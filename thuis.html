@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nIzW1CkZ0ISpZ1bFyNHQiowSEc7GOGW5NLVaTWgfODE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mrIj27hrEZRCqZhT3Ggjm1Zs+EYWuoGjwqoPdJwFHv0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -712,6 +712,12 @@
       </div>
     </div>
     <div class="blok">
+      <div class="kopbalk"><h2>Experimenteel</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
+      <div class="kaart">
+        <div class="rij"><span class="label" id="lblVolgorde">Nieuwe volgorde bij bewerken</span><button class="schakel" id="swVolgorde" type="button" role="switch" aria-labelledby="lblVolgorde"></button></div>
+      </div>
+    </div>
+    <div class="blok">
       <div class="kopbalk"><h2>Gegevens</h2></div>
       <div class="kaart">
         <button class="rij knoprij" id="naarBackups" type="button"><span class="label">Backups</span><span class="waarde" id="backupAantal"></span>
@@ -728,7 +734,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-005</div>
   </section>
 </main>
 
@@ -2281,7 +2287,11 @@ function winkelTellingen(artikelen, winkels) {
 /* Week (sinds 1352908): ISO-week, maandag t/m zondag, als 2026-W49 (het ISO-jaar: de week van 4 januari is week 1).
    Herhalen: elke week (geen vaste dag). */
 const PERIODE = { dag: /^\d{4}-\d{2}-\d{2}$/, week: /^\d{4}-W\d{2}$/, maand: /^\d{4}-\d{2}$/, kwartaal: /^\d{4}-K[1-4]$/, jaar: /^\d{4}$/ };
-const HERHAAL_BIJ = { dag: ['week', 'maand', 'kwartaal', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'jaar'], kwartaal: ['kwartaal', 'jaar'], jaar: ['jaar'] };
+/* Half jaar (29 nov): bij een dag, maand of kwartaal (een oudere app kent het niet en slaat zo'n actie over). */
+const HERHAAL_BIJ = { dag: ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'], kwartaal: ['kwartaal', 'halfjaar', 'jaar'], jaar: ['jaar'] };
+/* "elke week", "elk kwartaal", "elk half jaar" (lijst, CSV, botsingsmelding). */
+const HERHAAL_WOORD = { week: 'elke week', maand: 'elke maand', kwartaal: 'elk kwartaal', halfjaar: 'elk half jaar', jaar: 'elk jaar' };
+function herhaalWoord(h) { return eigen(HERHAAL_WOORD, h) ? HERHAAL_WOORD[h] : 'elke ' + h; }
 const MAANDEN_LANG = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const WEEKDAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 function periodeSoort(d) {
@@ -2322,18 +2332,18 @@ function verschuif(d, n, stap, dagWens) {
   if (s === 'dag') {
     const x = dagVan(d);
     if (stap === 'dag' || stap === 'week') { x.setDate(x.getDate() + n * (stap === 'week' ? 7 : 1)); return datumTekst(x); }
-    const maanden = n * (stap === 'maand' ? 1 : stap === 'kwartaal' ? 3 : 12);
+    const maanden = n * (stap === 'maand' ? 1 : stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);
     const doel = new Date(x.getFullYear(), x.getMonth() + maanden, 1);
     const laatste = new Date(doel.getFullYear(), doel.getMonth() + 1, 0).getDate();
     return datumTekst(new Date(doel.getFullYear(), doel.getMonth(), Math.min(dagWens || x.getDate(), laatste)));
   }
   if (s === 'week') { const m = weekMaandag(d); return weekVan(datumTekst(new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7 * n))); }
   if (s === 'maand') {
-    const x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 + n * (stap === 'kwartaal' ? 3 : stap === 'jaar' ? 12 : 1), 1);
+    const x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 + n * (stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : stap === 'jaar' ? 12 : 1), 1);
     return x.getFullYear() + '-' + tweeCijfers(x.getMonth() + 1);
   }
   if (s === 'kwartaal') {
-    const k = +d.slice(0, 4) * 4 + (+d.slice(6) - 1) + n * (stap === 'jaar' ? 4 : 1);
+    const k = +d.slice(0, 4) * 4 + (+d.slice(6) - 1) + n * (stap === 'jaar' ? 4 : stap === 'halfjaar' ? 2 : 1);
     return Math.floor(k / 4) + '-K' + (k % 4 + 1);
   }
   return String(+d + n);
@@ -2364,16 +2374,22 @@ function herhaalTekst(d, herhaal, maanddag) {
   const s = periodeSoort(d);
   if (!s || HERHAAL_BIJ[s].indexOf(herhaal) === -1) return '';
   const en = (xs) => xs.slice(0, -1).join(', ') + ' en ' + xs[xs.length - 1];
-  const elk = herhaal === 'week' ? 'Elke week' : herhaal === 'maand' ? 'Elke maand' : herhaal === 'kwartaal' ? 'Elk kwartaal' : 'Elk jaar';
+  const elk = herhaalWoord(herhaal).replace(/^e/, 'E');
   if (s === herhaal) return elk;
   if (s === 'dag') {
     const x = dagVan(d), dag = maanddag || x.getDate();
     if (herhaal === 'week') return 'Elke ' + WEEKDAGEN_LANG[x.getDay()];
     if (herhaal === 'maand') return 'Elke maand op de ' + dag + 'e' + (dag > 28 ? ', in een kortere maand de laatste dag van de maand' : '');
     if (herhaal === 'jaar') { const t = dag + ' ' + MAANDEN_LANG[x.getMonth()]; return 'Elk jaar op ' + t + (t === '29 februari' ? ', anders 28 februari' : ''); }
-    const keer = [0, 1, 2, 3].map((n) => dagVan(verschuif(d, n, 'kwartaal', maanddag))).sort((a, b) => a.getMonth() - b.getMonth());
-    return 'Elk kwartaal: ' + en(keer.map((k) => k.getDate() + ' ' + MAANDEN[k.getMonth()]));
+    const n = herhaal === 'halfjaar' ? 2 : 4, stap = herhaal === 'halfjaar' ? 'halfjaar' : 'kwartaal';
+    const keer = Array.from({ length: n }, (_, i) => dagVan(verschuif(d, i, stap, maanddag))).sort((a, b) => a.getMonth() - b.getMonth());
+    return elk + ': ' + en(keer.map((k) => k.getDate() + ' ' + MAANDEN[k.getMonth()]));
   }
+  if (s === 'maand' && herhaal === 'halfjaar') {
+    const m = +d.slice(5, 7) - 1;
+    return 'Elk half jaar: ' + en([m % 12, (m + 6) % 12].sort((a, b) => a - b).map((k) => MAANDEN_LANG[k]));
+  }
+  if (s === 'kwartaal' && herhaal === 'halfjaar') { const k = +d.slice(6); return 'Elk half jaar: kwartaal ' + en([k, (k + 1) % 4 + 1].sort()); }
   if (s === 'maand' && herhaal === 'kwartaal') {
     const m = +d.slice(5, 7) - 1;
     return 'Elk kwartaal: ' + en([0, 1, 2, 3].map((n) => (m + 3 * n) % 12).sort((a, b) => a - b).map((k) => MAANDEN_LANG[k]));
@@ -2635,7 +2651,7 @@ function backupCsv(model) {
   /* Acties op datum (begin van de periode), zonder datum achteraan. */
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
   for (const a of [...model.acties.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
-    rij({ soort: 'Actie', naam: a.naam, type: a.herhaal ? 'elke ' + a.herhaal : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
+    rij({ soort: 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
       status: [a.klaar ? 'afgerond ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'ster' : ''].filter(Boolean).join(', ') });
   for (const k of [...model.aankopen.values()].sort((x, y) => y.tijd.localeCompare(x.tijd)))
     rij({ soort: 'Aankoop', naam: k.naam, winkel: k.winkel ? naamOp(model.winkels, k.winkel) || '?' : '', datum: csvDatum(k.tijd), status: k.onzeker === '1' ? 'winkel onzeker' : '' });
@@ -3205,6 +3221,8 @@ const KEUZES = {
      Backups openen); Instellingen toont het zonder eigen netwerkvraag. */
   backupTal: { lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perMap: true, hulp: true },
   /* Weergave per telefoon: aantallen bij een winkel, de winkels onder een artikel (Artikelen). */
+  /* Experimenteel (29 nov, per telefoon, standaard uit): om iets uit te proberen zonder dat de ander het merkt. */
+  experiment: { lees: (v) => { experiment.volgorde = !!(v && v.volgorde === true); }, waarde: () => ({ volgorde: experiment.volgorde }), leeg: () => { experiment.volgorde = false; }, hulp: true },
   weergave: { lees: (v) => { for (const k of Object.keys(WEERGAVE_STANDAARD)) weergave[k] = v && typeof v[k] === 'boolean' ? v[k] : WEERGAVE_STANDAARD[k]; },
     waarde: () => Object.assign({}, weergave), leeg: () => { Object.assign(weergave, WEERGAVE_STANDAARD); } },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
@@ -3330,6 +3348,20 @@ $('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.pre
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (winkelOpen()) bezigKijken('b'); else if (!$('scherm-doen').hidden) bezigKijken('a'); });
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E75" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>';
 const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swAankoopWinkel', 'aankoopWinkel']];
+const experiment = { volgorde: false };
+$('swVolgorde').addEventListener('click', () => { experiment.volgorde = !experiment.volgorde; keuzeBewaren('experiment'); $('swVolgorde').setAttribute('aria-checked', String(experiment.volgorde)); });
+/* Nieuwe volgorde bij bewerken (experimenteel): de velden van een bewerkscherm in deze volgorde (elk element met
+   een van deze id's binnen het scherm; zijn .veld of .blok verhuist); wat niet genoemd is, blijft daarna staan. */
+function veldVolgorde(doel, ids) {
+  if (!experiment.volgorde) return;
+  const kop = doel.querySelector('.wdkop');
+  let na = kop;
+  for (const id of ids) {
+    const el = doel.querySelector('#' + id), blok = el && el.closest('.veld, .blok');
+    if (!blok || blok.parentElement !== doel) continue;
+    na.after(blok); na = blok;
+  }
+}
 /* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. (Winkels bij artikel is vervallen: de winkels
    staan in het paneel van het artikel (vegen); een oude waarde wordt bij het lezen genegeerd.) */
 const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true };
@@ -4318,7 +4350,7 @@ function waardeTekst(veld, v) {
   if (v === undefined || v === null || v === '') return 'leeg';
   if (veld === 'datum' && periodeSoort(v)) return periodeRegel(v, vandaag).lang;
   if (veld === 'link') { try { return linkNaam(v); } catch (e) { return v; } }
-  if (veld === 'herhaal') return { week: 'elke week', maand: 'elke maand', kwartaal: 'elk kwartaal', jaar: 'elk jaar' }[v] || v;
+  if (veld === 'herhaal') return herhaalWoord(v);
   if (TIJDSTIP.test(v)) return dagTekst(v, periodeTekst(v.slice(0, 10), vandaag)).lang;
   return '"' + String(v).replace(/\n+/g, ' ') + '"';
 }
@@ -7955,6 +7987,7 @@ function artikelOpenen(id) {
   /* Naam: één regel tekst die doorloopt, Enter sluit het toetsenbord. Notitie: meer regels, Enter = nieuwe regel. */
   tagKeuze('artikelNotitie', alleNotities, true);
   notitieKnoppen($('artikelNotitie'));
+  veldVolgorde(doel, ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink']);
   /* Op de lijst voor recepten: per recept een regel (aantal, recept, notitie van het ingrediënt), zoals in het
      paneel; alleen te lezen (bewerken in het recept). */
   if (a.op && a.voor.length) {
@@ -8246,7 +8279,7 @@ function actieRij(a, vandaag, groep) {
     if (band) { const ic = document.createElement('span'); ic.className = 'wicoon'; ic.innerHTML = svgIcoon(DOEN_PAD[band](DOEN_KLEUR[band]), DOEN_KLEUR[band], 16); w.appendChild(ic); }
     const dt = document.createElement('span'); dt.className = 'pasblok'; w.appendChild(dt);
     dagIn(dt, '', periodeRegel(a.datum, vandaag));
-    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(a.herhaal)); }
+    if (a.herhaal) { w.appendChild(document.createTextNode(' · ')); const h = document.createElement('span'); h.innerHTML = HERHAAL_IC; w.appendChild(h); w.appendChild(document.createTextNode(a.herhaal === 'halfjaar' ? 'half jaar' : a.herhaal)); }
     knop.appendChild(w);
   }
   /* Geen link in de lijst (wel in de actie zelf). */
@@ -8763,6 +8796,7 @@ function actieOpenen(id) {
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--paars)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>';
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
+  veldVolgorde(doel, ['actieNaam', 'actieNotitie', 'wanneerLabel', 'herhaalVeld', 'actieLink']);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
   for (const [v, veld] of vakken) {
@@ -8806,6 +8840,7 @@ const SEG = {
   Week: { kort: 'Wk', lang: 'Week', pad: DOEN_PAD.nu },
   Maand: { kort: 'Mnd', lang: 'Maand', pad: DOEN_PAD.maand },
   'Kw.': { kort: 'Kw.', lang: 'Kwartaal', pad: DOEN_PAD.kwartaal },
+  '½ jr': { kort: '½ jr', lang: 'Half jaar', pad: (k) => '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="' + k + '"></path>' },
   Jaar: { kort: 'Jr', lang: 'Jaar', pad: () => '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"></path><circle cx="12" cy="12" r="2"></circle>' }
 };
 function segment(doel, opties, nu, kies) {
@@ -8872,7 +8907,7 @@ function tekenWanneer() {
     nu.appendChild(k);
   }
   $('herhaalVeld').hidden = !soort;
-  if (soort) segment($('herhaalSoort'), [['', 'Nee']].concat(HERHAAL_BIJ[soort].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h[0].toUpperCase() + h.slice(1)])), bd.herhaal, (h) => { bd.herhaal = h; tekenWanneer(); });
+  if (soort) segment($('herhaalSoort'), [['', 'Nee']].concat(HERHAAL_BIJ[soort].map((h) => [h, h === 'kwartaal' ? 'Kw.' : h === 'halfjaar' ? '½ jr' : h[0].toUpperCase() + h.slice(1)])), bd.herhaal, (h) => { bd.herhaal = h; tekenWanneer(); });
   /* De onthouden dag geldt alleen zolang de datum niet zelf veranderd is (zoals bij opslaan). */
   const uitleg = $('herhaalUitleg');
   uitleg.textContent = herhaalTekst(bd.datum, bd.herhaal, bd.oud && bd.datum === bd.oud.datum ? bd.oud.maanddag : 0);
@@ -8959,6 +8994,7 @@ function tekenInstellingen() {
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
+  $('swVolgorde').setAttribute('aria-checked', String(experiment.volgorde));
   if (document.activeElement !== $('telNaam')) { $('telNaam').value = bezig.naam; $('telNaam').placeholder = ik || 'Naam'; }
   const ds = $('doenStandaard');
   ds.innerHTML = '';

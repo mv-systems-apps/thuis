@@ -1071,6 +1071,15 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   Niet terugzetten = de stand van OneDrive met wat je sindsdien deed erbovenop. Tot je kiest, schrijft de app niets.
   Mislukt het terugzetten, dan blijft de backup wachten. De wachttijdfunctie na een mislukte ronde heet nu `wachtNaFout`.
 
+- Instellingen › Experimenteel (per telefoon, standaard uit): om iets uit te proberen zonder dat de ander het merkt.
+  Eerste schakelaar "Nieuwe volgorde bij bewerken": artikel Soort, Naam, Notitie, Te koop bij, Link (Gekocht onderaan);
+  actie Naam, Notitie, Wanneer, Herhalen, Link (`veldVolgorde`). Bevalt het, dan wordt het de gewone volgorde.
+
+- Herhalen elk half jaar (`halfjaar`, knop "½ jr", half gevuld rondje): bij een dag, maand of kwartaal. Tekst
+  "Elk half jaar: 5 mrt en 5 sep" / "maart en september" / "kwartaal 1 en 3"; in de lijst "half jaar". Een oudere
+  app kent de waarde niet en slaat zo'n actie over (blijft in het bestand); daarom eerst beide telefoons bijwerken.
+  "elk kwartaal" in de CSV klopt nu ook (was "elke kwartaal").
+
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).

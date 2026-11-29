@@ -963,7 +963,7 @@ const BEGIN = [
       && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'n.v.t.,Dag,Wk,Mnd,Kw.,Jr' && dC.querySelector('#wanneerSoort [aria-checked="true"]').textContent === 'n.v.t.' && dC.getElementById('herhaalVeld').hidden);
     [...dC.querySelectorAll('#wanneerSoort button')][1].click(); await slaap(10);
     const vandaag = wC.eval('datumTekst(new Date())');
-    controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,Jr'
+    controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Half jaar/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,½ jr,Jr'
       && dC.querySelector('.blader label').textContent === 'vandaag, ' + wC.eval("periodeTekst(datumTekst(new Date()), datumTekst(new Date()), true)"), dC.querySelector('.blader label').textContent);
     dC.querySelectorAll('.blader button')[0].click(); await slaap(10);
     [...dC.querySelectorAll('#herhaalSoort button')][1].click(); await slaap(10);
@@ -1159,7 +1159,7 @@ const BEGIN = [
     wG.eval('logboekOpenen()'); await slaap(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Weergave, Doen, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Weergave,kop:Doen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
+      controle('per telefoon: telefoontje bij Weergave, Doen, Lokale backup, Experimenteel en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Weergave,kop:Doen,regel:Logboek,kop:Lokale backup,kop:Experimenteel,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }
@@ -3649,6 +3649,26 @@ const BEGIN = [
     on = true; wG.eval('planSync(0, true)'); await rust(2500);
     controle('intussen gewijzigd (de ander): dat staat in de vraag', /intussen gewijzigd, mogelijk ook door de ander/.test((dG.getElementById('m-terugwacht') || {}).textContent || ''));
     wG.close();
+  }
+  if (deel('5z79 experimenteel: nieuwe volgorde bij bewerken (29 nov)')) {
+    const odE = onedrive('winkel;Plus\nartikel;Melk;soort=wekelijks;ligt=Plus\nactie;Bellen;datum=2026-W50\n');
+    const wE = await start(odE); await rust(1500); const dE = wE.document;
+    const volg = (doel, ids) => [...dE.getElementById(doel).children].map((c) => ids.find((id) => c.querySelector('#' + id) || c.id === id) || '').filter(Boolean).join();
+    const A = ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink'], C = ['actieNaam', 'actieNotitie', 'wanneerLabel', 'herhaalVeld', 'actieLink'];
+    wE.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
+    controle('standaard uit: artikel in de oude volgorde', volg('artikelScherm', A) === 'artikelNaam,artikelNotitie,artikelLink,soortLabel,plekken', volg('artikelScherm', A));
+    dE.getElementById('artikelDicht').click(); await slaap(20);
+    dE.getElementById('tab-instellingen').click(); await slaap(30);
+    controle('instelling Experimenteel, schakelaar uit', dE.getElementById('swVolgorde').getAttribute('aria-checked') === 'false');
+    dE.getElementById('swVolgorde').click(); await slaap(30);
+    wE.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
+    controle('aan: artikel Soort, Naam, Notitie, Te koop bij, Link', volg('artikelScherm', A) === 'soortLabel,artikelNaam,artikelNotitie,plekken,artikelLink', volg('artikelScherm', A));
+    dE.getElementById('artikelDicht').click(); await slaap(20);
+    wE.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    controle('aan: actie Naam, Notitie, Wanneer, Herhalen, Link', volg('actieScherm', C) === 'actieNaam,actieNotitie,wanneerLabel,herhaalVeld,actieLink', volg('actieScherm', C));
+    await rust(1500);
+    controle('per telefoon bewaard, niet in het bestand', (await wE.eval("kvGet('experiment')")).volgorde === true && !/experiment|volgorde/.test(odE.bestanden['thuis.json'].tekst));
+    wE.close();
   }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
     const odS = onedrive('artikel;Melk;op=2026-11-20T10:00\n');

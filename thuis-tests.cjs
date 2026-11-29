@@ -1355,6 +1355,15 @@ controle('weerop in wereldtijd (29 nov): later erop gezet in Londen telt als lat
   const j = JSON.parse(k.schrijfBestand(m)).artikelen.mel01;
   return gelijk([opu, r.status, r2.status, String(j.opu)].join('|'), '2026-11-21T09:30|2026-11-21T09:30|weerop|weerop|2026-11-21T09:30|2026-11-21T09:30');
 });
+controle('herhalen elk half jaar (29 nov): dag, maand en kwartaal; tekst; schema; niet bij week of jaar', () => {
+  const v = [K.volgendeKeer('2026-03-05', 'halfjaar', '2026-03-06'), K.volgendeKeer('2026-08-31', 'halfjaar', '2026-09-01', 31), K.volgendeKeer('2026-03', 'halfjaar', '2026-04-01'), K.volgendeKeer('2026-K4', 'halfjaar', '2027-01-01')];
+  const t = [K.herhaalTekst('2026-03-05', 'halfjaar'), K.herhaalTekst('2026-03', 'halfjaar'), K.herhaalTekst('2026-K3', 'halfjaar'), K.herhaalTekst('2026-W10', 'halfjaar'), K.herhaalTekst('2026', 'halfjaar')];
+  const k = kern(), m = k.leegModel();
+  k.pasToe(m, { actie: 'nieuw', soort: 'actie', id: 'act01', velden: { naam: 'Filter', datum: '2026-03-05' } });
+  const z = k.pasToe(m, { actie: 'zet', soort: 'actie', id: 'act01', veld: 'herhaal', oud: '', nieuw: 'halfjaar' }).status;
+  return gelijk([v.join(), t.join(' | '), z].join(' || '),
+    '2026-09-05,2027-02-28,2026-09,2027-K2 || Elk half jaar: 5 mrt en 5 sep | Elk half jaar: maart en september | Elk half jaar: kwartaal 1 en 3 |  |  || ok');
+});
 controle('Nu tot en met zondag, ook als vandaag zondag is; maandag = Later', () => gelijk(['2026-11-29', '2026-11-30', '2026-W48'].map((d) => ['nu', 'later'].find((f) => K.inDoenFilter(d, f, '2026-11-29'))).join(), 'nu,later,nu'));
 controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.acties.get('act01').vast = '1'; m.acties.get('act01').ster = '1'; return /\nActie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
 controle('opdoor vervallen (29 nov): uit een bestaand bestand weg bij schrijven; een zet ervan (oudere wachtrij) doet niets', () => {
