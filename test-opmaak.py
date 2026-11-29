@@ -405,6 +405,14 @@ async def main():
           const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
           document.getElementById('actieDicht').click(); return res.join(); }''')
         check('notitieknoppen: labelregel even hoog als Naam, 4 px tot het veld, 30 px hoog', r == '0,4,30', r)
+        # Herhalen kiezen (29 nov): de uitleg eronder komt in beeld, zonder zelf te scrollen.
+        await pg.evaluate("() => { toonScherm('doen'); actieOpenen(acties[0].id); }"); await pg.wait_for_timeout(200)
+        await pg.click('#wanneerSoort button[aria-label="Dag"]'); await pg.wait_for_timeout(700)
+        await pg.click('#herhaalSoort button[aria-label="Maand"]'); await pg.wait_for_timeout(800)
+        r = await pg.evaluate('''() => { const u = document.getElementById('herhaalUitleg').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          const res = [!!document.getElementById('herhaalUitleg').textContent, u.bottom <= m.bottom + 1, u.top >= m.top]; document.getElementById('actieDicht').click();
+          const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); return res.join(); }''')
+        check('herhalen kiezen: de uitleg staat in beeld', r == 'true,true,true', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

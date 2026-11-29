@@ -1080,6 +1080,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   app kent de waarde niet en slaat zo'n actie over (blijft in het bestand); daarom eerst beide telefoons bijwerken.
   "elk kwartaal" in de CSV klopt nu ook (was "elke kwartaal").
 
+- Herhalen kiezen scrolt de uitleg eronder in beeld (zoals een periode kiezen bij Wanneer het herhaalveld).
+
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).
