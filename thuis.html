@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bEP0bNme3lkruvBE0mJzf7JSBRsdtlpShrU2qHx1JMI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ky3MbH0DKEV8DEUI6h6q73mJKZMFixGbw8ZzMdc/a90='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -734,7 +734,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-007</div>
   </section>
 </main>
 
@@ -7988,6 +7988,9 @@ function artikelOpenen(id) {
   tagKeuze('artikelNotitie', alleNotities, true);
   notitieKnoppen($('artikelNotitie'));
   veldVolgorde(doel, ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink']);
+  /* In de nieuwe volgorde zonder zichtbaar label Soort (de knoppen zeggen het al; scheelt ruimte); de schermlezer
+     hoort het nog wel (radiogroup met aria-labelledby). */
+  if (experiment.volgorde) $('soortLabel').classList.add('vh');
   /* Op de lijst voor recepten: per recept een regel (aantal, recept, notitie van het ingrediënt), zoals in het
      paneel; alleen te lezen (bewerken in het recept). */
   if (a.op && a.voor.length) {

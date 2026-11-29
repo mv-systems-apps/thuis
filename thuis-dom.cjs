@@ -3663,6 +3663,7 @@ const BEGIN = [
     dE.getElementById('swVolgorde').click(); await slaap(30);
     wE.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
     controle('aan: artikel Soort, Naam, Notitie, Te koop bij, Link', volg('artikelScherm', A) === 'soortLabel,artikelNaam,artikelNotitie,plekken,artikelLink', volg('artikelScherm', A));
+    controle('aan: het label Soort niet zichtbaar, wel voor de schermlezer', dE.getElementById('soortLabel').classList.contains('vh') && dE.querySelector('#artikelScherm .soorten').getAttribute('aria-labelledby') === 'soortLabel');
     dE.getElementById('artikelDicht').click(); await slaap(20);
     wE.eval("actieOpenen(acties[0].id)"); await slaap(30);
     controle('aan: actie Naam, Notitie, Wanneer, Herhalen, Link', volg('actieScherm', C) === 'actieNaam,actieNotitie,wanneerLabel,herhaalVeld,actieLink', volg('actieScherm', C));

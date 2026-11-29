@@ -1073,7 +1073,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 
 - Instellingen › Experimenteel (per telefoon, standaard uit): om iets uit te proberen zonder dat de ander het merkt.
   Eerste schakelaar "Nieuwe volgorde bij bewerken": artikel Soort, Naam, Notitie, Te koop bij, Link (Gekocht onderaan);
-  actie Naam, Notitie, Wanneer, Herhalen, Link (`veldVolgorde`). Bevalt het, dan wordt het de gewone volgorde.
+  actie Naam, Notitie, Wanneer, Herhalen, Link (`veldVolgorde`). In die variant geen zichtbaar label "Soort" (wel voor
+  de schermlezer). Bevalt het, dan wordt het de gewone volgorde.
 
 - Herhalen elk half jaar (`halfjaar`, knop "½ jr", half gevuld rondje): bij een dag, maand of kwartaal. Tekst
   "Elk half jaar: 5 mrt en 5 sep" / "maart en september" / "kwartaal 1 en 3"; in de lijst "half jaar". Een oudere
