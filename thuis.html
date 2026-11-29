@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vJsrciWg+3SScUDa0fl7/4tfBkTQf2Hxkt9n+muuiv8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nIzW1CkZ0ISpZ1bFyNHQiowSEc7GOGW5NLVaTWgfODE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -166,6 +166,8 @@
   .knop{min-height:52px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--paars),var(--violet))}
   .knop.tweede{background:#FFFFFF;color:var(--paars);border:2px solid var(--paars)}
   .knop.rood{background:#FFFFFF;color:var(--rood);border:2px solid var(--rood)}
+  .knop.oranje{background:#C2410C;color:#FFFFFF}
+  #keuze .paneeltekst.waarschuw{margin:4px 16px 6px;padding:10px 12px;border-radius:var(--r);background:var(--oranje-bg);color:var(--oranje)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
   .knoppen.vol .knop{flex:1 1 100%}
@@ -570,6 +572,8 @@
   .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
   .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E9E6F8;display:flex;align-items:center;justify-content:center}
+  /* Met een muis (laptop): lager, dan 8px ruimte erboven (de focusrand van het veld erboven komt er anders tegenaan). */
+  @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
   .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.icoonknop,.kopbalk .kopknop,#wekAlles,
   #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
@@ -724,7 +728,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-004</div>
   </section>
 </main>
 
@@ -3342,7 +3346,7 @@ async function keuzesWissen(alleenPerMap) {
   ws.open = '';
 }
 /* Elke sleutel die de app op de telefoon bewaart: de verbinding en de gegevens, plus de keuzes. */
-const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap'].concat(Object.keys(KEUZES));
+const ALLE_SLEUTELS = ['auth', 'map', 'kopie', 'wachtrij', 'terugWacht', 'stand', 'pkce', 'logboek', 'backupDag', 'stilMislukt', 'stilGeprobeerd', 'lokaalMap'].concat(Object.keys(KEUZES));
 async function afmelden() {
   /* Niet tijdens een lopende synchronisatie: die zou de lijst daarna weer opslaan. */
   if (sync.bezig) { sluitMelding('m-afmelden', 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
@@ -3358,7 +3362,7 @@ async function afmelden() {
   /* Alles van deze telefoon weg (conventies: alle sleutels in de reset). */
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   await keuzesWissen(false);
-  kopie = null; wachtrij = [];
+  kopie = null; wachtrij = []; terugWacht = null; meldingWeg('m-terugklaar'); meldingWeg('m-terugwacht');
   bouwModel(); tekenAlles();
   meldingWeg('m-aanmelden');
   await toonStatus();
@@ -3388,9 +3392,9 @@ async function mapKoppelen(toch) {
     /* Alles van de vorige map weg: kopie, wachtrij, mandje en keuzes. Was er nog geen
        map, dan blijft wat je al deed (de wachtrij gaat naar de nieuwe map). */
     if (vorigeMap) {
-      for (const k of ['kopie', 'wachtrij', 'backupDag']) await kvDel(k);
+      for (const k of ['kopie', 'wachtrij', 'backupDag', 'terugWacht']) await kvDel(k);
       await keuzesWissen(true);
-      kopie = null; wachtrij = [];
+      kopie = null; wachtrij = []; terugWacht = null; meldingWeg('m-terugklaar'); meldingWeg('m-terugwacht');
     } else { await kvDel('kopie'); await kvDel('backupDag'); kopie = null; }
     bouwModel();
     tekenAlles();
@@ -3527,7 +3531,29 @@ function herlaadNu() {
   __herladen = true;
   location.reload();
 }
-function herlaadMetWachtendeWorker() {
+/* Een wachtende worker (29 nov, als doen 1352909-00E): de oude worker zet de nieuwe pagina al in zijn eigen cache
+   (stale-while-revalidate), dus meestal draait de nieuwe versie al als de nieuwe worker klaar is. Is de nieuwste
+   versie in de eigen caches niet nieuwer dan wat draait, dan stil overstappen: geen tweede melding, niet herladen
+   (de controllerchange-luisteraar staat alleen in herlaadMetWachtendeWorker). Anders de melding zoals altijd. */
+async function wachtendeWorker() {
+  const reg = __swRegistratie, wachtend = reg && reg.waiting;
+  if (!wachtend) return;
+  let nieuwer = true;
+  try { const cur = currentVersionStamp(), cached = await cachedVersionStamp(); nieuwer = !cur || !cached || cached > cur; }
+  catch (e) { /* bij twijfel: de gewone melding */ }
+  if (nieuwer) toonUpdateBalk();
+  else wachtend.postMessage({ type: 'nuOverstappen' });
+}
+async function herlaadMetWachtendeWorker() {
+  /* Nog aan het installeren (en nog geen wachtende): eerst afwachten, hooguit 10 s; anders geeft de oude worker
+     na het herladen weer de oude pagina en komt de melding nog een keer. */
+  const reg = __swRegistratie, inst = reg && reg.installing;
+  if (inst && !reg.waiting) {
+    await new Promise((klaar) => {
+      const t = setTimeout(klaar, 10000);
+      inst.addEventListener('statechange', () => { if (inst.state !== 'installing') { clearTimeout(t); klaar(); } });
+    });
+  }
   const wachtend = __swRegistratie && __swRegistratie.waiting;
   if (!wachtend) { herlaadNu(); return; }
   navigator.serviceWorker.addEventListener('controllerchange', herlaadNu, { once: true });
@@ -3626,13 +3652,13 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('sw-thuis.js').then((reg) => {
       __swRegistratie = reg;
       __swUpdateLaatst = Date.now();
-      if (reg.waiting) toonUpdateBalk();
+      if (reg.waiting) wachtendeWorker();
       reg.addEventListener('updatefound', () => {
         const sw = reg.installing;
         if (!sw) return;
         sw.addEventListener('statechange', () => {
           if (sw.state !== 'installed') return;
-          if (reg.waiting) toonUpdateBalk(); else checkAppUpdate();
+          if (reg.waiting) wachtendeWorker(); else checkAppUpdate();
         });
       });
     }).catch(() => { /* zonder service worker werkt de app gewoon, alleen niet offline */ });
@@ -3658,6 +3684,9 @@ const VERVERS_GEWOON = 3 * 60 * 1000;
 const BESTAND = 'thuis.json';
 
 let kopie = null;          // { formaat, tekst, eTag, fileId, tijd }
+/* Offline teruggezette backup (29 nov): { tekst, label, eTag (van de kopie op dat moment) }. Staat in beeld; de kopie
+   blijft de stand van OneDrive. Bij de volgende verbinding eerst de vraag of hij terug mag (terugWachtVragen). */
+let terugWacht = null;
 let wachtrij = [];         // handelingen, oudste eerst
 let model = null;          // kopie + wachtrij, voor de weergave
 let artikelen = [];        // artikelLijst(model), één keer per wijziging
@@ -3720,7 +3749,9 @@ function dagNagaan() {
 /* Welke kapotte regels (1.3) al gemeld en weggeklikt zijn: dan niet opnieuw, tot er iets verandert. */
 let kapotGesloten = '';
 function bouwModel() {
-  const gelezen = leesBestand(kopie ? kopie.tekst : '');
+  /* Een offline teruggezette backup staat in beeld tot je bij verbinding kiest (de kopie blijft de stand van OneDrive). */
+  const tw = terugWacht ? leesBestand(terugWacht.tekst) : null;
+  const gelezen = tw && tw.ok ? tw : leesBestand(kopie ? kopie.tekst : '');
   model = gelezen.ok ? gelezen.model : leegModel();
   /* Een kopie op deze telefoon die niet te lezen is: zeggen, niet stil een lege lijst (review 1.5). */
   if (kopie && !gelezen.ok) kopie = Object.assign({}, kopie, { eTag: '' }); // de volgende sync haalt hem dan opnieuw op
@@ -3832,13 +3863,13 @@ function vervangLokaal(alias) {
 /* Na een mislukte ronde (geen bereik, server) steeds langer wachten: 10 s, 30 s, 1 min, dan hooguit 5 min (29 nov).
    direct (een eigen wijziging, "Nu synchroniseren"): niet wachten. */
 const SYNC_TERUG = [10e3, 30e3, 60e3, 300e3];
-function terugWacht() {
+function wachtNaFout() {
   if (!sync.mislukt) return 0;
   return Math.max(0, SYNC_TERUG[Math.min(sync.mislukt, SYNC_TERUG.length) - 1] - (Date.now() - sync.mislukOp));
 }
 function planSync(ms, direct) {
   clearTimeout(sync.klok);
-  sync.klok = setTimeout(synchroniseerNu, direct ? ms : Math.max(ms, terugWacht()));
+  sync.klok = setTimeout(synchroniseerNu, direct ? ms : Math.max(ms, wachtNaFout()));
 }
 
 async function synchroniseerNu() {
@@ -4059,8 +4090,10 @@ function bevestigPaneel(o) {
   const k = keuzePaneel(o.titel, false);
   k.querySelector('.opties').outerHTML = (o.tekst ? '<p class="paneeltekst"></p>' : '') +
     '<div class="bewerkknoppen" style="padding:10px 14px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
-    '<button class="knop' + (o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
+    '<button class="knop' + (o.oranje ? ' oranje' : o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
   if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;
+  /* oranje: een waarschuwing met gevolgen (offline terugzetten); de tekst in een oranje vlak. */
+  if (o.oranje && o.tekst) k.querySelector('.paneeltekst').classList.add('waarschuw');
   /* nee: false = alleen de ja-knop (annuleren met het kruisje). */
   const knoppen = k.querySelectorAll('.bewerkknoppen .knop'), ja = knoppen[knoppen.length - 1], nee = knoppen.length > 1 ? knoppen[0] : null;
   if (nee) { nee.textContent = o.nee || 'Annuleren'; nee.addEventListener('click', () => { sluitKeuze(); if (o.opNee) o.opNee(); }); }
@@ -4080,8 +4113,8 @@ function leegBeginnenVraag() {
       for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
       meldingWeg('m-leeg');
       if (sync.bezig) { sluitMelding('m-leeg', 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
-      kopie = null; wachtrij = [];
-      await kvDel('kopie'); await kvDel('wachtrij');
+      kopie = null; wachtrij = []; terugWacht = null; meldingWeg('m-terugklaar'); meldingWeg('m-terugwacht');
+      await kvDel('kopie'); await kvDel('wachtrij'); await kvDel('terugWacht');
       bouwModel(); tekenAlles();
       meldingWeg('m-weg'); planSync(0);
     } });
@@ -4145,6 +4178,9 @@ async function syncRonde() {
     if (wachtrij.length && !sync.persistGevraagd) { sync.persistGevraagd = true; opslagVastzetten(); }
     return;
   }
+  /* Een offline teruggezette backup: eerst vragen, niets schrijven tot je kiest (ook vanuit een ander venster). */
+  terugWacht = (await kvLees('terugWacht').catch(() => terugWacht)) || null;
+  if (terugWacht) { await terugWachtVragen(map); return; }
   const vorigeFout = sync.fout;
   sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
   let gelukt = false, veranderd = true, zelfde = false;
@@ -6210,6 +6246,7 @@ async function gegevensLaden() {
     }
     if (wachtrij.length) logboek(['Nieuwe app-versie: ' + telTekst(wachtrij.length, 'wijziging', 'wijzigingen') + ' van vóór de update worden alsnog verstuurd.']);
   }
+  terugWacht = (await kvGet('terugWacht')) || null;
   const auth = await kvGet('auth');
   ik = ((auth && auth.naam) || '').split(' ')[0];
   /* Wat al gezien is vóór de eerste tekening (anders staat er even "nieuw" bij wat je al zag). */
@@ -7191,8 +7228,9 @@ function meldingTijdelijk(id) { setTimeout(() => meldingWeg(id), ONGEDAAN); }
 /* Bij elk notitieveld (29 nov): rechts naast "Notitie" twee knoppen, een regel bovenaan en een regel onderaan. Een tik
    zet een lege regel daar (staat er al een lege eerste of laatste regel, dan die), zet de cursor erin en opent zo het
    toetsenbord. Via het input-event groeit het veld mee en telt het als wijziging. */
-const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M12 3v7M8.5 6.5h7"></path></svg>';
-const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><path d="M12 14v7M8.5 17.5h7"></path></svg>';
+/* Iconen: het gevulde blokje met een plus is de nieuwe regel, de streepjes de tekst die er al staat (29 nov). */
+const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="8" rx="1.5" fill="#D6D0F5"></rect><path d="M12 5v4M10 7h4"></path><path d="M4 15h16M4 19.5h11"></path></svg>';
+const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h16M4 9h11"></path><rect x="3.5" y="13" width="17" height="8" rx="1.5" fill="#D6D0F5"></rect><path d="M12 15v4M10 17h4"></path></svg>';
 function notitieKnoppen(vak) {
   const lab = vak && vak.parentElement && vak.parentElement.querySelector('label[for="' + vak.id + '"]');
   if (!lab || lab.parentElement.classList.contains('notkop')) return;
@@ -9108,8 +9146,52 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   const label = datumLabel(datumTekst(d)).replace(/^(Vandaag|Gisteren|Morgen) · /, '') + ' ' + tweeCijfers(d.getHours()) + ':' + tweeCijfers(d.getMinutes());
   const tel = [[g.model.artikelen.size, 'artikel', 'artikelen'], [g.model.acties.size, 'actie', 'acties'], [g.model.winkels.size, 'winkel', 'winkels'], [g.model.recepten.size, 'recept', 'recepten']]
     .filter(([n]) => n).map(([n, een, meer]) => telTekst(n, een, meer)).join(', ') || 'leeg';
+  /* Offline of nog niet gekoppeld (29 nov): de backup meteen in beeld; bij de volgende verbinding eerst de vraag. Een
+     oranje bevestiging met de gevolgen; wat nog op verzending wacht, vervalt (dat hoorde bij de stand die je vervangt). */
+  if (!navigator.onLine || !gekoppeld) {
+    const n = wachtrij.length;
+    bevestigPaneel({ titel: 'Backup terugzetten?', oranje: true, ja: 'Terugzetten',
+      tekst: label + ' · ' + tel + '. Je bent offline. De backup komt meteen in beeld; zodra er verbinding is, vraagt de app of hij hem in OneDrive terugzet.' +
+        (n ? ' ' + telTekst(n, 'wijziging die nog niet verstuurd is, vervalt.', 'wijzigingen die nog niet verstuurd zijn, vervallen.') : ''),
+      opJa: () => terugOffline(tekst, label) });
+    return;
+  }
   bevestigPaneel({ titel: 'Backup terugzetten?', tekst: label + ' · ' + tel + '. De huidige lijst wordt eerst bewaard.', ja: 'Terugzetten',
     opJa: async () => { if (await terugzetten(tekst, true)) teruggezetMelding(label); } });
+}
+async function terugOffline(tekst, label) {
+  if (wachtrij.length) { logboek(['Offline teruggezet (backup van ' + label + '): ' + telTekst(wachtrij.length, 'wijziging', 'wijzigingen') + ' die nog niet verstuurd ' + (wachtrij.length === 1 ? 'was, is' : 'waren, zijn') + ' vervallen.']); wachtrij = []; await bewaar('wachtrij', wachtrij); }
+  terugWacht = { tekst, label, eTag: kopie ? kopie.eTag : '' };
+  await bewaar('terugWacht', terugWacht);
+  bouwModel(); tekenAlles();
+  melding('m-terugklaar', ['Backup van ', { vet: label }, ' staat in beeld. Zodra er verbinding is, vraagt de app of hij hem in OneDrive terugzet.'], [], 'info');
+}
+/* Bij verbinding: mag de offline teruggezette backup in OneDrive? Terugzetten: zoals online (eerst de huidige stand
+   bewaren, met Ongedaan maken), daarna wat je sindsdien deed. Niet terugzetten: de stand van OneDrive, met wat je
+   sindsdien deed erbovenop (wat daar niet meer kan, vervalt met de gewone melding). */
+async function terugWachtVragen(map) {
+  if ($('m-terugwacht')) return; // de vraag staat er al
+  let anders = true;
+  try { const o = await bestandOphalen(map); anders = !(o && o.item && terugWacht && terugWacht.eTag && o.item.eTag === terugWacht.eTag); }
+  catch (e) { return; } // geen verbinding: de volgende ronde
+  if (!terugWacht || $('m-terugwacht')) return;
+  meldingWeg('m-terugklaar');
+  const label = terugWacht.label;
+  melding('m-terugwacht', ['Backup van ', { vet: label }, ' terugzetten in OneDrive? ' + (anders ? 'Het bestand is intussen gewijzigd, mogelijk ook door de ander.' : 'Het bestand is sindsdien niet gewijzigd.')], [
+    { tekst: 'Terugzetten', klasse: 'warn', actie: async (e) => {
+      const herstel = bezigKnop(e.currentTarget, 'Terugzetten…'), tw = terugWacht;
+      /* Eerst uit de opslag: terugzetten plant meteen een ronde, die anders de vraag opnieuw zou stellen. */
+      terugWacht = null; try { await kvDel('terugWacht'); } catch (x) { /* dan blijft hij; de vraag komt terug */ }
+      if (await terugzetten(tw.tekst, true, true)) { await terugWachtWeg(); teruggezetMelding(label); }
+      else { terugWacht = tw; await bewaar('terugWacht', tw); herstel(); }
+    } },
+    { tekst: 'Niet terugzetten', tweede: true, actie: async () => { await terugWachtWeg(); planSync(0, true); } }
+  ]);
+}
+async function terugWachtWeg() {
+  terugWacht = null; meldingWeg('m-terugwacht'); meldingWeg('m-terugklaar');
+  try { await kvDel('terugWacht'); } catch (e) { /* niet erg */ }
+  bouwModel(); tekenAlles();
 }
 /* Bij het starten: tijd voor een backup? Een oranje melding, 6 s (Downloaden of het kruisje). */
 function lokaalHerinneren() {
@@ -9328,7 +9410,7 @@ async function bestandInhoudOpNaam(naam) {
    bewaren (zodat ook terugzetten terug te draaien is), alleen als er geen
    wijzigingen meer klaarstaan, en met If-Match: is het bestand intussen
    veranderd, dan gebeurt er niets. */
-async function terugzetten(tekst, voorBewaren) {
+async function terugzetten(tekst, voorBewaren, metWachtrij) {
   const fout = (t) => { sluitMelding('m-terug', t); return false; };
   const terug = leesBestand(tekst);
   if (!terug.ok) return fout('Deze backup is niet te lezen.');
@@ -9351,7 +9433,8 @@ async function terugzetten(tekst, voorBewaren) {
     if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') return fout('Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.');
     /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
        dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
-    if (wachtrij.length && nuGelezen.ok) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
+    /* metWachtrij: na offline terugzetten horen de wachtende wijzigingen bovenop de backup (daarna verstuurd). */
+    if (wachtrij.length && nuGelezen.ok && !metWachtrij) { sync.opnieuw = true; return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.'); }
     if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) return fout('De datum van deze telefoon lijkt niet te kloppen; er is niets teruggezet.');
     if (voorBewaren) {
       /* Eerst de dagbackup van vandaag (als die er nog niet is). Daarna de stand van

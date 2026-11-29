@@ -1056,7 +1056,20 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 - Notitie (alle bewerkschermen en panelen): rechts naast "Notitie" twee knoppen, regel bovenaan en regel onderaan
   (30 px hoog, 44 px breed; steken boven en onder uit, de labelregel wordt niet hoger, 4 px tot het notitieveld). Een
   tik zet een lege regel (staat die er al, dan die), de cursor erin en het toetsenbord blijft of gaat open; een lege
-  regel alleen telt niet als wijziging. Bovenaan = een nieuwe eerste regel.
+  regel alleen telt niet als wijziging. Bovenaan = een nieuwe eerste regel. Met een muis (laptop; hover en pointer:fine) zijn ze 24 px hoog:
+  8 px ruimte erboven en 6 px tot het notitieveld (de focusrand van het veld erboven kwam er anders tegenaan).
+
+- Nieuwe versie vroeg twee keer om herladen (als doen 1352909-00E opgelost): een wachtende worker neemt stil over als
+  de nieuwste versie in de caches niet nieuwer is dan wat draait (`wachtendeWorker`); Herladen tijdens het installeren
+  wacht eerst tot de worker klaar is (hooguit 10 s). Test: `test-sw-eenkeer.py`.
+
+- Offline terugzetten uit bestand (als doen §6, maar voor twee personen, besloten 29 nov): offline of nog niet
+  gekoppeld een oranje bevestiging met de gevolgen; wat nog op verzending wacht, vervalt (gelogd). De backup staat
+  meteen in beeld (`terugWacht`, op de telefoon bewaard; de kopie blijft de stand van OneDrive). Bij de volgende
+  verbinding eerst de vraag "Backup van … terugzetten in OneDrive?" (met of het bestand intussen gewijzigd is, mogelijk
+  door de ander): Terugzetten = zoals online (stand ervoor bewaard, Ongedaan maken), daarna wat je sindsdien deed;
+  Niet terugzetten = de stand van OneDrive met wat je sindsdien deed erbovenop. Tot je kiest, schrijft de app niets.
+  Mislukt het terugzetten, dan blijft de backup wachten. De wachttijdfunctie na een mislukte ronde heet nu `wachtNaFout`.
 
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.

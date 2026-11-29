@@ -3546,7 +3546,7 @@ const BEGIN = [
     const wB = await start(odB); await rust(1500);
     odB.netwerkFout = 3;
     wB.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'notitie', oud: '', nieuw: 'a' }])"); await rust(2500);
-    controle('mislukt: daarna wachten (10 s), niet meteen weer', wB.eval('sync.mislukt') >= 1 && wB.eval('terugWacht()') > 5000, wB.eval('sync.mislukt') + ' ' + wB.eval('terugWacht()'));
+    controle('mislukt: daarna wachten (10 s), niet meteen weer', wB.eval('sync.mislukt') >= 1 && wB.eval('wachtNaFout()') > 5000, wB.eval('sync.mislukt') + ' ' + wB.eval('wachtNaFout()'));
     const n2 = odB.verzoeken.length; wB.eval('planSync(0)'); await slaap(400);
     controle('… een gewone ronde wacht ook', odB.verzoeken.length === n2, odB.verzoeken.slice(n2).join(' '));
     wB.document.dispatchEvent(new wB.Event('visibilitychange')); await slaap(1000);
@@ -3555,9 +3555,9 @@ const BEGIN = [
     wB.document.getElementById('btnSyncNu').click(); await rust(2500);
     controle('… Nu synchroniseren: meteen, en gelukt (wachten weer op nul)', /notitie=a/.test(R(odB.bestanden['thuis.json'].tekst)) && wB.eval('sync.mislukt') === 0, R(odB.bestanden['thuis.json'].tekst));
     wB.eval('sync.mislukt = 2; sync.mislukOp = Date.now()');
-    controle('… tweede keer mislukt: 30 s', wB.eval('terugWacht()') > 25000 && wB.eval('terugWacht()') <= 30000);
+    controle('… tweede keer mislukt: 30 s', wB.eval('wachtNaFout()') > 25000 && wB.eval('wachtNaFout()') <= 30000);
     wB.eval('sync.mislukt = 9; sync.mislukOp = Date.now()');
-    controle('… hooguit 5 minuten', wB.eval('terugWacht()') > 290000 && wB.eval('terugWacht()') <= 300000);
+    controle('… hooguit 5 minuten', wB.eval('wachtNaFout()') > 290000 && wB.eval('wachtNaFout()') <= 300000);
     wB.eval('sync.mislukt = 0'); wB.close();
 
     const odZ = onedrive('artikel;Melk;soort=wekelijks\n');
@@ -3604,6 +3604,51 @@ const BEGIN = [
       controle('winkelpaneel: ook de knoppen; leeg veld: alleen de cursor erin', vw.value === '' && dR.activeElement === vw, JSON.stringify(dR.getElementById('bewerkNotitie').value) + ' ' + (dR.activeElement && dR.activeElement.id));
     } else controle('winkelpaneel geopend', false, 'geen paneel');
     wR.close();
+  }
+  if (deel('5z78 offline terugzetten uit bestand (29 nov)')) {
+    const BACKUP = J('artikel;Thee;soort=wekelijks\n');
+    for (const keuze of ['Terugzetten', 'Niet terugzetten']) {
+      const odO = onedrive('artikel;Melk;soort=wekelijks\n');
+      const wO = await start(odO); await rust(1500); const dO = wO.document;
+      let online = false; Object.defineProperty(wO.navigator, 'onLine', { get: () => online, configurable: true });
+      wO.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }])"); await slaap(50);
+      wO.eval('window.__b = ' + JSON.stringify(BACKUP));
+      wO.eval("lokaalTerugVragen('thuis_lokaal_20261128_2010.json', 0, window.__b)"); await slaap(30);
+      const k = dO.getElementById('keuze');
+      if (keuze === 'Terugzetten') controle('offline: oranje bevestiging met de gevolgen en wat vervalt', !!k && /Je bent offline/.test(k.textContent) && /1 wijziging die nog niet verstuurd is, vervalt\./.test(k.textContent) && !!k.querySelector('.knop.oranje') && !!k.querySelector('.paneeltekst.waarschuw'), k && k.textContent);
+      k.querySelector('.knop.oranje').click(); await slaap(50);
+      if (keuze === 'Terugzetten') controle('offline teruggezet: de backup in beeld, de wachtrij leeg, de kopie (OneDrive) ongewijzigd, melding', wO.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && wO.eval('wachtrij.length') === 0 && /Melk/.test(wO.eval('kopie.tekst')) && !!dO.getElementById('m-terugklaar') && !!(await wO.eval("kvGet('terugWacht')")));
+      wO.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(50);
+      online = true; wO.eval('planSync(0, true)'); await rust(2500);
+      const v = dO.getElementById('m-terugwacht');
+      if (keuze === 'Terugzetten') controle('weer online: eerst de vraag, nog niets geschreven', !!v && /terugzetten in OneDrive\? Het bestand is sindsdien niet gewijzigd\./.test(v.textContent) && /Melk/.test(R(odO.bestanden['thuis.json'].tekst)) && !/Koffie|Thee/.test(R(odO.bestanden['thuis.json'].tekst)), v && v.textContent);
+      [...v.querySelectorAll('.knop')].find((b) => b.textContent === keuze).click(); await rust(3000);
+      const t = R(odO.bestanden['thuis.json'].tekst);
+      if (keuze === 'Terugzetten') controle('Terugzetten: de backup in OneDrive met wat je daarna deed (Koffie); de stand ervoor bewaard; Ongedaan maken', /Thee/.test(t) && /Koffie/.test(t) && !/Melk/.test(t) && !!odO.bestanden['thuis_voor_terugzetten.json'] && !!dO.querySelector('[id^="m-teruggezet-"]') && !(await wO.eval("kvGet('terugWacht')")) && !dO.getElementById('m-terugwacht'), t);
+      else controle('Niet terugzetten: de stand van OneDrive met wat je daarna deed (Koffie); geen backup', /Melk/.test(t) && /Koffie/.test(t) && !/Thee/.test(t) && wO.eval("artikelen.map((a) => a.naam).sort().join()") === 'Koffie,Melk' && !dO.getElementById('m-terugwacht'), t);
+      wO.close();
+    }
+    { /* Terugzetten mislukt (geen verbinding meer): de backup blijft wachten en de vraag komt terug. */
+      const odF = onedrive('artikel;Melk;soort=wekelijks\n');
+      const wF = await start(odF); await rust(1500); const dF = wF.document;
+      let on = false; Object.defineProperty(wF.navigator, 'onLine', { get: () => on, configurable: true });
+      wF.eval('window.__b = ' + JSON.stringify(BACKUP)); wF.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
+      dF.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(50);
+      on = true; wF.eval('planSync(0, true)'); await rust(2500);
+      odF.netwerkFout = 99;
+      [...dF.getElementById('m-terugwacht').querySelectorAll('.knop')].find((b) => b.textContent === 'Terugzetten').click(); await rust(2500);
+      controle('terugzetten mislukt: de backup blijft wachten (ook in de opslag), niets kwijt', !!(await wF.eval("kvGet('terugWacht')")) && wF.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && /Melk/.test(R(odF.bestanden['thuis.json'].tekst)));
+      odF.netwerkFout = 0; wF.close();
+    }
+    const odG = onedrive('artikel;Melk;soort=wekelijks\n');
+    const wG = await start(odG); await rust(1500); const dG = wG.document;
+    let on = false; Object.defineProperty(wG.navigator, 'onLine', { get: () => on, configurable: true });
+    wG.eval('window.__b = ' + JSON.stringify(BACKUP)); wG.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
+    dG.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(50);
+    { const j = JSON.parse(odG.bestanden['thuis.json'].tekst); j.artikelen.kaa01 = { naam: 'Kaas', soort: 'eenmalig' }; odG.zet('thuis.json', JSON.stringify(j)); }
+    on = true; wG.eval('planSync(0, true)'); await rust(2500);
+    controle('intussen gewijzigd (de ander): dat staat in de vraag', /intussen gewijzigd, mogelijk ook door de ander/.test((dG.getElementById('m-terugwacht') || {}).textContent || ''));
+    wG.close();
   }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
     const odS = onedrive('artikel;Melk;op=2026-11-20T10:00\n');

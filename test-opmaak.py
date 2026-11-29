@@ -211,7 +211,13 @@ async def main():
           const m = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }; const bt = [...document.querySelectorAll('nav button')];
           const uit = [m(document.querySelector('#receptBlok .wdkop')), m(document.querySelector('#receptBlok .kopnotitie')), m(document.querySelector('#receptBlok .blok')), m(document.querySelector('#balk-boodschappen .invoerbalk')), [m(bt[0])[0], m(bt[4])[1]], document.getElementById('midden').offsetWidth - document.getElementById('midden').clientWidth];
           receptDicht(true); return uit; }"""
-        await lp.wait_for_timeout(100); ul = await lp.evaluate(UITL); await lctx.close()
+        await lp.wait_for_timeout(100); ul = await lp.evaluate(UITL)
+        r = await lp.evaluate('''() => { toonScherm('doen'); actieOpenen(acties[0].id);
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), k = kop.querySelector('.notknop').getBoundingClientRect();
+          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(k.top - document.getElementById('actieNaam').getBoundingClientRect().bottom), Math.round(document.getElementById('actieNotitie').getBoundingClientRect().top - k.bottom), Math.round(k.height)];
+          document.getElementById('actieDicht').click(); return res.join(); }''')
+        check('notitieknoppen op de laptop (muis): 24 px, 8 px vrij erboven, 6 px tot het veld, regel niet hoger', r == '0,8,6,24', r)
+        await lctx.close()
         ut = await pg.evaluate(UITL)
         check('laptop: kop, band, blok, zoekbalk en tabknoppen even breed en recht onder elkaar (ook met scrollbalk); telefoon: kop en band rand tot rand',
               ul[5] > 0 and ul[0] == ul[1] == ul[2] == ul[3] and abs(ul[4][0] - ul[2][0]) <= 1 and abs(ul[4][1] - ul[2][1]) <= 1 and ut[0] == ut[1] == [0, 360] and ut[2] == ut[3] == [14, 346], [ul, ut])
