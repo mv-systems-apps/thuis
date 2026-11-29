@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qspflYTGXvg78vv5L0Pa29HvP87ARF+EtG9d37fGSiA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vJsrciWg+3SScUDa0fl7/4tfBkTQf2Hxkt9n+muuiv8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -566,6 +566,10 @@
   /* Afgeronde hoeken (29 nov), op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
+  /* Notitieknoppen (29 nov): 30px hoog, steken 8px boven en 2px onder de labelregel uit (de regel wordt niet hoger). */
+  .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
+  .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E9E6F8;display:flex;align-items:center;justify-content:center}
   :root{--r:6px;--rk:10px}
   .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.icoonknop,.kopbalk .kopknop,#wekAlles,
   #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
@@ -720,7 +724,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-003</div>
   </section>
 </main>
 
@@ -7184,6 +7188,41 @@ function ongedaanMelding(tekst, terug, voorvoegsel) {
    herinnering en "opgeslagen" (bewust, 28 nov). Alle andere blijven tot je ze wegtikt. */
 function meldingTijdelijk(id) { setTimeout(() => meldingWeg(id), ONGEDAAN); }
 
+/* Bij elk notitieveld (29 nov): rechts naast "Notitie" twee knoppen, een regel bovenaan en een regel onderaan. Een tik
+   zet een lege regel daar (staat er al een lege eerste of laatste regel, dan die), zet de cursor erin en opent zo het
+   toetsenbord. Via het input-event groeit het veld mee en telt het als wijziging. */
+const REGEL_BOVEN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="16" height="7" rx="1.5"></rect><path d="M12 3v7M8.5 6.5h7"></path></svg>';
+const REGEL_ONDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"></rect><path d="M12 14v7M8.5 17.5h7"></path></svg>';
+function notitieKnoppen(vak) {
+  const lab = vak && vak.parentElement && vak.parentElement.querySelector('label[for="' + vak.id + '"]');
+  if (!lab || lab.parentElement.classList.contains('notkop')) return;
+  const kop = document.createElement('div'); kop.className = 'notkop';
+  lab.before(kop); kop.appendChild(lab);
+  const rij = document.createElement('span'); rij.className = 'notknoppen';
+  for (const [waar, naam, ic] of [['boven', 'Regel bovenaan', REGEL_BOVEN], ['onder', 'Regel onderaan', REGEL_ONDER]]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
+    /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
+    b.addEventListener('pointerdown', (e) => e.preventDefault());
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('click', () => regelErbij(vak, waar));
+    rij.appendChild(b);
+  }
+  kop.appendChild(rij);
+}
+function regelErbij(vak, waar) {
+  const t = vak.value;
+  let pos;
+  if (waar === 'boven') { if (t && !t.startsWith('\n')) vak.value = '\n' + t; pos = 0; }
+  else { if (t && !t.endsWith('\n')) vak.value = t + '\n'; pos = vak.value.length; }
+  vak.focus();
+  try { vak.setSelectionRange(pos, pos); } catch (e) { /* niet erg */ }
+  /* Altijd, en pas na de cursor: de tagkeuze kijkt dan naar de lege regel en sluit een "#…"-lijstje dat bij het
+     focussen opkwam; meegroeien en de wijziging volgen ook dit event (zelfde tekst = geen wijziging). */
+  vak.dispatchEvent(new Event('input', { bubbles: true }));
+  vak.scrollTop = waar === 'boven' ? 0 : vak.scrollHeight;
+  if (vak.scrollIntoView) vak.scrollIntoView({ block: 'nearest' });
+}
+
 function bewerkPaneel(opt) {
   sluitKeuze();
   const k = document.createElement('div');
@@ -7204,6 +7243,7 @@ function bewerkPaneel(opt) {
   if (opt.metNotitie) {
     const nt = k.querySelector('#bewerkNotitie');
     nt.value = opt.notitie || ''; if (!opt.geenLink) k.querySelector('#bewerkLink').value = linkTekst(opt.link); tagKeuze(nt, alleNotities, true);
+    notitieKnoppen(nt);
     /* Groeit mee over meerdere regels; Enter = een nieuwe regel (een notitie mag meer regels hebben). */
     const hoog = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 4 + 'px'; };
     nt.addEventListener('input', hoog);
@@ -7876,6 +7916,7 @@ function artikelOpenen(id) {
     '<div class="blok"><div class="kopbalk"><h3>Gekocht</h3></div><div class="wkaart"><div class="gekochtregel" id="gekochtRegel"></div></div></div>';
   /* Naam: één regel tekst die doorloopt, Enter sluit het toetsenbord. Notitie: meer regels, Enter = nieuwe regel. */
   tagKeuze('artikelNotitie', alleNotities, true);
+  notitieKnoppen($('artikelNotitie'));
   /* Op de lijst voor recepten: per recept een regel (aantal, recept, notitie van het ingrediënt), zoals in het
      paneel; alleen te lezen (bewerken in het recept). */
   if (a.op && a.voor.length) {
@@ -8683,6 +8724,7 @@ function actieOpenen(id) {
     '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--paars)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--paars)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>';
   tagKeuze('actieNotitie', alleNotities, true);
+  notitieKnoppen($('actieNotitie'));
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
   for (const [v, veld] of vakken) {

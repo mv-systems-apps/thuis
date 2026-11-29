@@ -1053,6 +1053,11 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   ander toestel met dezelfde naam (jezelf op je laptop; daarom elk een eigen naam); na terugzetten de standaardmelding
   met Ongedaan maken (6 s, aftelbalkje, vinkje). Bezig blijft "gewijzigd in de laatste 2 minuten" (bewust).
 
+- Notitie (alle bewerkschermen en panelen): rechts naast "Notitie" twee knoppen, regel bovenaan en regel onderaan
+  (30 px hoog, 44 px breed; steken boven en onder uit, de labelregel wordt niet hoger, 4 px tot het notitieveld). Een
+  tik zet een lege regel (staat die er al, dan die), de cursor erin en het toetsenbord blijft of gaat open; een lege
+  regel alleen telt niet als wijziging. Bovenaan = een nieuwe eerste regel.
+
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).

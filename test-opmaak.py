@@ -392,6 +392,13 @@ async def main():
             cs(kaart.querySelector('.kopbalk')).borderBottomLeftRadius, cs(kaart.querySelector('.kaart:not([hidden])')).borderTopLeftRadius,
             cs(kaart.querySelector('.kaart:not([hidden])')).borderBottomLeftRadius, sel('#lokaalKop').borderBottomLeftRadius, sel('#scherm-instellingen .kaart').overflow, sel('#tagLijst').overflowY, sel('#tagLijst').borderTopLeftRadius].join(); }''')
         check('ronde hoeken: knop 6, veld 6, kop boven 10 en onder 0, kaart boven 0 en onder 10, ingeklapte kop rond, kaart knipt af; de taglijst blijft scrollen', r == '6px,6px,10px,0px,0px,10px,10px,hidden,auto,10px', r)
+        # Notitieknoppen (29 nov): de labelregel wordt niet hoger; de knoppen raken het notitieveld niet.
+        r = await pg.evaluate('''() => { toonScherm('doen'); actieOpenen(acties[0].id);
+          const kop = document.querySelector('#actieScherm .notkop'), naam = document.querySelector('label[for="actieNaam"]'), vak = document.getElementById('actieNotitie');
+          const k = kop.querySelector('.notknop').getBoundingClientRect(), v = vak.getBoundingClientRect();
+          const res = [Math.round(kop.getBoundingClientRect().height - naam.getBoundingClientRect().height), Math.round(v.top - k.bottom), Math.round(k.height)];
+          document.getElementById('actieDicht').click(); return res.join(); }''')
+        check('notitieknoppen: labelregel even hoog als Naam, 4 px tot het veld, 30 px hoog', r == '0,4,30', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
         await b.close()
 

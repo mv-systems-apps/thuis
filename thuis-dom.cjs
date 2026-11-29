@@ -3576,6 +3576,35 @@ const BEGIN = [
     controle('Herhalen: Nee (niet gekozen) grijs, net als n.v.t.', nee.getAttribute('aria-label') === 'Niet herhalen' && nee.getAttribute('aria-checked') === 'false' && /stroke="#5A6472"/.test(nee.innerHTML), nee.innerHTML.slice(0, 120));
     wN.close();
   }
+  if (deel('5z77 notitie: regel bovenaan en onderaan (29 nov)')) {
+    const odR = onedrive('winkel;Plus;notitie=open zondag\nartikel;Melk;soort=wekelijks;notitie=#zuivel\nactie;Bellen;notitie=nummer\n');
+    const wR = await start(odR); await rust(1500); const dR = wR.document;
+    const knop = (doel, n) => doel.querySelector('.notknop[aria-label="' + n + '"]');
+    wR.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    const va = dR.getElementById('actieNotitie');
+    controle('actie: twee knoppen rechts naast Notitie', !!knop(dR.getElementById('actieScherm'), 'Regel bovenaan') && !!knop(dR.getElementById('actieScherm'), 'Regel onderaan') && va.previousElementSibling.classList.contains('notkop'));
+    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); await slaap(20);
+    controle('onderaan: lege regel erbij, cursor erop (een lege regel alleen telt niet als wijziging)', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length, JSON.stringify(va.value) + ' ' + (dR.activeElement === va) + ' ' + va.selectionStart + ' ' + wR.eval('bdGewijzigd()'));
+    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); await slaap(20);
+    controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
+    knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await slaap(20);
+    controle('bovenaan: nieuwe eerste regel, cursor op plek 0', va.value === '\nnummer\n' && va.selectionStart === 0 && dR.activeElement === va);
+    dR.getElementById('actieDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
+    dR.getElementById('tab-boodschappen').click(); await slaap(30);
+    wR.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
+    const vm = dR.getElementById('artikelNotitie');
+    knop(dR.getElementById('artikelScherm'), 'Regel bovenaan').click(); await slaap(30);
+    controle('artikel: bovenaan bij een notitie met een tag; geen "#…"-lijstje open', vm.value === '\n#zuivel' && vm.selectionStart === 0 && dR.getElementById('tagLijst').hidden);
+    dR.getElementById('artikelDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
+    wR.eval("winkelBewerken(winkels[0])"); await slaap(30);
+    const kp = dR.getElementById('keuze');
+    if (kp) {
+      knop(kp, 'Regel onderaan').click(); await slaap(20);
+      const vw = dR.getElementById('bewerkNotitie');
+      controle('winkelpaneel: ook de knoppen; leeg veld: alleen de cursor erin', vw.value === '' && dR.activeElement === vw, JSON.stringify(dR.getElementById('bewerkNotitie').value) + ' ' + (dR.activeElement && dR.activeElement.id));
+    } else controle('winkelpaneel geopend', false, 'geen paneel');
+    wR.close();
+  }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
     const odS = onedrive('artikel;Melk;op=2026-11-20T10:00\n');
     const oud = { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() - 21 * 3600e3, naam: 'Testspeler Een', naamOp: Date.now() };
