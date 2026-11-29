@@ -126,7 +126,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, voorBewaren, voorTerug, bouwOpDeLijst, bouwVanDeLijst, bouwWeerOpDeLijst, bouwAantal, bouwAfvinken, bouwTerugUitMand, bouwWekelijks, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, artikelLijst, winkelLijst, winkelIndeling, winkelAanbod, winkelTellingen, teKoopIn, afdelingIn, suggestie, suggestieTekst, gekochtTekst, zoekArtikelen, winkelZoek, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoekPast, tagTelling, receptLijst, voorVan, backupCsv, csvCel, lokaalStam, lokaalOpruimen };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, voorBewaren, voorTerug, bouwOpDeLijst, bouwVanDeLijst, bouwWeerOpDeLijst, bouwAantal, bouwAfvinken, bouwTerugUitMand, bouwWekelijks, bouwAfronden, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, tijdstipTekst, artikelLijst, winkelLijst, winkelIndeling, winkelAanbod, winkelTellingen, teKoopIn, afdelingIn, suggestie, suggestieTekst, gekochtTekst, zoekArtikelen, winkelZoek, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, zetVolgendeWeek, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, zoekPast, tagTelling, receptLijst, voorVan, backupCsv, csvCel, lokaalStam, lokaalOpruimen };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -1363,6 +1363,15 @@ controle('herhalen elk half jaar (29 nov): dag, maand en kwartaal; tekst; schema
   const z = k.pasToe(m, { actie: 'zet', soort: 'actie', id: 'act01', veld: 'herhaal', oud: '', nieuw: 'halfjaar' }).status;
   return gelijk([v.join(), t.join(' | '), z].join(' || '),
     '2026-09-05,2027-02-28,2026-09,2027-K2 || Elk half jaar: 5 mrt en 5 sep | Elk half jaar: maart en september | Elk half jaar: kwartaal 1 en 3 |  |  || ok');
+});
+controle('Volgende week vanaf (29 nov): vanaf die dag loopt Nu t/m de zondag van volgende week; n.v.t. = deze zondag', () => {
+  const k = kern(), nu = (d, v) => ['2026-12-03', '2026-12-06', '2026-W49'].map((x) => k.inDoenFilter(x, 'nu', d, '') ? 'nu' : 'later').join('/');
+  const r = [];
+  k.zetVolgendeWeek(0); r.push(nu('2026-11-26'));
+  k.zetVolgendeWeek(4); r.push(nu('2026-11-26')); r.push(nu('2026-11-25'));
+  k.zetVolgendeWeek(7); r.push(nu('2026-11-29')); r.push(nu('2026-11-28'));
+  k.zetVolgendeWeek(9); r.push(nu('2026-11-26'));
+  return gelijk(r.join(' '), 'later/later/later nu/nu/nu later/later/later nu/nu/nu later/later/later later/later/later');
 });
 controle('Nu tot en met zondag, ook als vandaag zondag is; maandag = Later', () => gelijk(['2026-11-29', '2026-11-30', '2026-W48'].map((d) => ['nu', 'later'].find((f) => K.inDoenFilter(d, f, '2026-11-29'))).join(), 'nu,later,nu'));
 controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.acties.get('act01').vast = '1'; m.acties.get('act01').ster = '1'; return /\nActie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });

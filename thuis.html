@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E5Jld+2f0Wf8g4SiHRyWUBc0+A+PkLBKXnOvNLkZTR4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CdxswHVmecKhZrrIfRjTMmVBmyE/5ELAvCNACSwjggo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -688,6 +688,7 @@
       <div class="kopbalk"><h2>Doen</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup" aria-label="Standaard tonen"></div></div>
+        <div class="rij"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button" aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
@@ -729,7 +730,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-009</div>
   </section>
 </main>
 
@@ -2395,11 +2396,17 @@ function herhaalTekst(d, herhaal, maanddag) {
 /* Filters bij Doen (volgorde van de knoppen); zie doenBand. */
 const DOEN_FILTERS = ['alles', 'nu', 'later', 'ooit', 'herhaal'];
 /* De zondag van deze week (JJJJ-MM-DD). */
-const zondagGeheugen = { v: '', z: '' }; // één keer per dag uitrekenen, niet per actie (review)
+/* De zondag waar Nu tot en met loopt: deze zondag, of vanaf de ingestelde dag de zondag van volgende week (Volgende
+   week vanaf, 29 nov, zoals in doen; per telefoon: 1 = maandag … 7 = zondag, 0 = n.v.t.). */
+let volgendeWeekVanaf = 0;
+function zetVolgendeWeek(n) { volgendeWeekVanaf = Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0; }
+const zondagGeheugen = { v: '', z: '', w: 0 }; // één keer per dag (en instelling) uitrekenen, niet per actie (review)
 function zondagVan(vandaag) {
-  if (zondagGeheugen.v === vandaag) return zondagGeheugen.z;
-  const v = dagVan(vandaag);
-  zondagGeheugen.v = vandaag; zondagGeheugen.z = datumTekst(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (7 - v.getDay()) % 7));
+  if (zondagGeheugen.v === vandaag && zondagGeheugen.w === volgendeWeekVanaf) return zondagGeheugen.z;
+  const v = dagVan(vandaag), dag = v.getDay() || 7;
+  const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;
+  zondagGeheugen.v = vandaag; zondagGeheugen.w = volgendeWeekVanaf;
+  zondagGeheugen.z = datumTekst(new Date(v.getFullYear(), v.getMonth(), v.getDate() + (7 - v.getDay()) % 7 + erbij));
   return zondagGeheugen.z;
 }
 /* Filters in Doen (28 nov), elk een vraag: Nu (wat moet ik doen?) = alles wat te laat is plus wat uiterlijk deze
@@ -3233,6 +3240,8 @@ const KEUZES = {
       lokaal.mapNaam = typeof o.mapNaam === 'string' ? o.mapNaam : ''; },
     waarde: () => ({ aan: lokaal.aan, herinner: lokaal.herinner, bewaar: lokaal.bewaar, laatst: lokaal.laatst, mapNaam: lokaal.mapNaam }),
     leeg: () => { Object.assign(lokaal, { aan: false, herinner: 'w', bewaar: 12, laatst: 0, mapNaam: '' }); } },
+  /* Volgende week vanaf (29 nov, per telefoon): 0 = n.v.t., 1–7 = maandag–zondag. */
+  volgendeWeek: { lees: (v) => zetVolgendeWeek(v), waarde: () => volgendeWeekVanaf, leeg: () => zetVolgendeWeek(0) },
   doenStandaard: { lees: (v) => { doen.standaard = DOEN_FILTERS.indexOf(v) !== -1 ? v : 'alles'; doen.filter = doen.standaard; }, waarde: () => doen.standaard, leeg: () => { doen.standaard = 'alles'; doen.filter = 'alles'; } }
 };
 const backupTal = { n: null };
@@ -3543,7 +3552,7 @@ function herlaadNu() {
   __herladen = true;
   location.reload();
 }
-/* Een wachtende worker (29 nov, als doen 1352909-00E): de oude worker zet de nieuwe pagina al in zijn eigen cache
+/* Een wachtende worker (29 nov, zoals in doen): de oude worker zet de nieuwe pagina al in zijn eigen cache
    (stale-while-revalidate), dus meestal draait de nieuwe versie al als de nieuwe worker klaar is. Is de nieuwste
    versie in de eigen caches niet nieuwer dan wat draait, dan stil overstappen: geen tweede melding, niet herladen
    (de controllerchange-luisteraar staat alleen in herlaadMetWachtendeWorker). Anders de melding zoals altijd. */
@@ -8971,12 +8980,17 @@ $('actieWeg').addEventListener('click', actieVerwijderen);
 $('actieWeg').innerHTML = PRULLENBAK;
 
 /* ---------- tabblad Instellingen: weergave, Doen, bewaren, backups, logboek ---------- */
+const VOLGENDE_WEEK = ['n.v.t.', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
+$('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende week vanaf',
+  secties: [{ opties: VOLGENDE_WEEK.map((n, i) => ({ id: String(i), naam: n, actief: volgendeWeekVanaf === i })) }],
+  kies: (id) => { zetVolgendeWeek(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); tekenDoen(); } }));
 function tekenInstellingen() {
   if (!model) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
   if (document.activeElement !== $('telNaam')) { $('telNaam').value = bezig.naam; $('telNaam').placeholder = ik || 'Naam'; }
+  $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
   const ds = $('doenStandaard');
   ds.innerHTML = '';
   for (const k of DOEN_FILTERS) {

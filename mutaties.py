@@ -147,6 +147,7 @@ MUTATIES = [
   ("weerop: lokale tijd in plaats van wereldtijd", "      if (ou && hu ? ou > hu : isTekst(h.t) && cur > h.t.slice(0, 16)) return", "      if (isTekst(h.t) && cur > h.t.slice(0, 16)) return"),
   ("opu ook bij een ongewijzigde op", "  else if (r.op !== voorOp) { const t = handelingTijd(h);", "  else { const t = handelingTijd(h);"),
   ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
+  ("volgende week vanaf genegeerd", "  const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;", "  const erbij = 0;"),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))

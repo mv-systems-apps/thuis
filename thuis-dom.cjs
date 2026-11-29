@@ -3667,6 +3667,22 @@ const BEGIN = [
     controle('geen instelling Experimenteel meer; de oude keuze is opgeruimd', !dE.getElementById('swVolgorde') && !/Experimenteel/.test(dE.getElementById('scherm-instellingen').textContent) && (oud === undefined || oud === null), JSON.stringify(oud));
     wE.close();
   }
+  if (deel('5z80 Volgende week vanaf (29 nov)')) {
+    /* De zondag van volgende week: zonder instelling Later, met "vanaf maandag" altijd Nu (elke dag is ≥ maandag). */
+    const z = new Date(); z.setDate(z.getDate() + (7 - z.getDay()) % 7 + 7);
+    const vw = z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0') + '-' + String(z.getDate()).padStart(2, '0');
+    const odV = onedrive('actie;Volgende week;datum=' + vw + '\n');
+    const wV = await start(odV); await rust(1500); const dV = wV.document;
+    const inNu = () => wV.eval("inDoenFilter(acties[0].datum, 'nu', datumTekst(new Date()), '')");
+    dV.getElementById('tab-instellingen').click(); await slaap(30);
+    const knop = dV.getElementById('volgendeWeek');
+    controle('Instellingen, blok Doen: "Volgende week vanaf" met n.v.t.; de zondag van volgende week niet in Nu', dV.getElementById('volgendeWeekLabel').textContent === 'Volgende week vanaf' && knop.textContent.trim() === 'n.v.t.' && !inNu());
+    knop.click(); await slaap(30);
+    [...dV.getElementById('keuze').querySelectorAll('.optie')].find((o) => /Maandag/.test(o.textContent)).click(); await slaap(30);
+    await rust(500);
+    controle('Maandag: de zondag van volgende week staat in Nu; bewaard op deze telefoon, niet in het bestand', knop.textContent.trim() === 'Maandag' && inNu() && (await wV.eval("kvGet('volgendeWeek')")) === 1 && !/volgendeWeek/.test(odV.bestanden['thuis.json'].tekst), knop.textContent + ' ' + inNu());
+    wV.close();
+  }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {
     const odS = onedrive('artikel;Melk;op=2026-11-20T10:00\n');
     const oud = { access: 'a', accessTot: Date.now() + 3600e3, refresh: 'r', aangemeldOp: Date.now() - 21 * 3600e3, naam: 'Testspeler Een', naamOp: Date.now() };
