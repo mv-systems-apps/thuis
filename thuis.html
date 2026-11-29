@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ky3MbH0DKEV8DEUI6h6q73mJKZMFixGbw8ZzMdc/a90='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E5Jld+2f0Wf8g4SiHRyWUBc0+A+PkLBKXnOvNLkZTR4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -711,11 +711,6 @@
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
       </div>
     </div>
-    <div class="blok">
-      <div class="kopbalk"><h2>Experimenteel</h2><svg class="pertel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></div>
-      <div class="kaart">
-        <div class="rij"><span class="label" id="lblVolgorde">Nieuwe volgorde bij bewerken</span><button class="schakel" id="swVolgorde" type="button" role="switch" aria-labelledby="lblVolgorde"></button></div>
-      </div>
     </div>
     <div class="blok">
       <div class="kopbalk"><h2>Gegevens</h2></div>
@@ -734,7 +729,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-008</div>
   </section>
 </main>
 
@@ -3221,8 +3216,6 @@ const KEUZES = {
      Backups openen); Instellingen toont het zonder eigen netwerkvraag. */
   backupTal: { lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perMap: true, hulp: true },
   /* Weergave per telefoon: aantallen bij een winkel, de winkels onder een artikel (Artikelen). */
-  /* Experimenteel (29 nov, per telefoon, standaard uit): om iets uit te proberen zonder dat de ander het merkt. */
-  experiment: { lees: (v) => { experiment.volgorde = !!(v && v.volgorde === true); }, waarde: () => ({ volgorde: experiment.volgorde }), leeg: () => { experiment.volgorde = false; }, hulp: true },
   weergave: { lees: (v) => { for (const k of Object.keys(WEERGAVE_STANDAARD)) weergave[k] = v && typeof v[k] === 'boolean' ? v[k] : WEERGAVE_STANDAARD[k]; },
     waarde: () => Object.assign({}, weergave), leeg: () => { Object.assign(weergave, WEERGAVE_STANDAARD); } },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
@@ -3348,20 +3341,7 @@ $('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.pre
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (winkelOpen()) bezigKijken('b'); else if (!$('scherm-doen').hidden) bezigKijken('a'); });
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E75" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>';
 const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swAankoopWinkel', 'aankoopWinkel']];
-const experiment = { volgorde: false };
-$('swVolgorde').addEventListener('click', () => { experiment.volgorde = !experiment.volgorde; keuzeBewaren('experiment'); $('swVolgorde').setAttribute('aria-checked', String(experiment.volgorde)); });
-/* Nieuwe volgorde bij bewerken (experimenteel): de velden van een bewerkscherm in deze volgorde (elk element met
-   een van deze id's binnen het scherm; zijn .veld of .blok verhuist); wat niet genoemd is, blijft daarna staan. */
-function veldVolgorde(doel, ids) {
-  if (!experiment.volgorde) return;
-  const kop = doel.querySelector('.wdkop');
-  let na = kop;
-  for (const id of ids) {
-    const el = doel.querySelector('#' + id), blok = el && el.closest('.veld, .blok');
-    if (!blok || blok.parentElement !== doel) continue;
-    na.after(blok); na = blok;
-  }
-}
+
 /* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. (Winkels bij artikel is vervallen: de winkels
    staan in het paneel van het artikel (vegen); een oude waarde wordt bij het lezen genegeerd.) */
 const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true };
@@ -7978,19 +7958,15 @@ function artikelOpenen(id) {
   const doel = $('artikelScherm');
   deelOpen(doel, 'balk-artikel');
   doel.innerHTML = '<div class="wdkop"><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
+    '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea><div class="rnotities" id="artikelRnot" hidden></div></div>' +
-    '<div class="veld"><label for="artikelLink">Link</label><input id="artikelLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '<div class="veld"><span class="label2" id="soortLabel" style="font-weight:600;color:var(--paars)">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Te koop bij</h3><span class="tal" id="plekTal"></span></div><div class="wkaart" id="plekken"></div></div>' +
+    '<div class="veld"><label for="artikelLink">Link</label><input id="artikelLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Gekocht</h3></div><div class="wkaart"><div class="gekochtregel" id="gekochtRegel"></div></div></div>';
   /* Naam: één regel tekst die doorloopt, Enter sluit het toetsenbord. Notitie: meer regels, Enter = nieuwe regel. */
   tagKeuze('artikelNotitie', alleNotities, true);
   notitieKnoppen($('artikelNotitie'));
-  veldVolgorde(doel, ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink']);
-  /* In de nieuwe volgorde zonder zichtbaar label Soort (de knoppen zeggen het al; scheelt ruimte); de schermlezer
-     hoort het nog wel (radiogroup met aria-labelledby). */
-  if (experiment.volgorde) $('soortLabel').classList.add('vh');
   /* Op de lijst voor recepten: per recept een regel (aantal, recept, notitie van het ingrediënt), zoals in het
      paneel; alleen te lezen (bewerken in het recept). */
   if (a.op && a.voor.length) {
@@ -8794,12 +8770,11 @@ function actieOpenen(id) {
   doel.innerHTML = '<div class="wdkop"><h2>Actie</h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
-    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--paars)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
-    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--paars)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>';
+    '<div class="veld" id="herhaalVeld"><span class="label2" id="herhaalLabel" style="font-weight:600;color:var(--paars)">Herhalen</span><div class="segment" id="herhaalSoort" role="radiogroup" aria-labelledby="herhaalLabel"></div><div id="herhaalUitleg" aria-live="polite"></div></div>' +
+    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>';
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
-  veldVolgorde(doel, ['actieNaam', 'actieNotitie', 'wanneerLabel', 'herhaalVeld', 'actieLink']);
   const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
   const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
   for (const [v, veld] of vakken) {
@@ -9001,7 +8976,6 @@ function tekenInstellingen() {
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
-  $('swVolgorde').setAttribute('aria-checked', String(experiment.volgorde));
   if (document.activeElement !== $('telNaam')) { $('telNaam').value = bezig.naam; $('telNaam').placeholder = ik || 'Naam'; }
   const ds = $('doenStandaard');
   ds.innerHTML = '';
@@ -9610,6 +9584,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) nieuw
   try {
     await gegevensLaden();
     await winkelLaden();
+    kvDel('experiment').catch(() => {}); // de oude instelling Experimenteel (29 nov) opruimen; weg rond eind december
     opslagVastzetten();
     await terugVanMicrosoft();
     stilMag = true; // 5.1: alleen bij het starten

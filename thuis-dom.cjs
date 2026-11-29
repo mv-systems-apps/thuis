@@ -901,7 +901,7 @@ const BEGIN = [
     const melk = () => [...dB.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Melk');
     melk().querySelector('.tekst').click(); await slaap(20);
     const ln = dB.getElementById('artikelLink');
-    controle('link: veld onder Notitie, plaatshouder "Link of zoekwoorden"', !!ln && ln.placeholder === 'Link of zoekwoorden' && ln.closest('.veld').previousElementSibling.querySelector('#artikelNotitie'));
+    controle('link: veld onder Te koop bij (29 nov), plaatshouder "Link of zoekwoorden"', !!ln && ln.placeholder === 'Link of zoekwoorden' && !!ln.closest('.veld').previousElementSibling.querySelector('#plekken'));
     ln.value = 'http://ah.nl'; ln.dispatchEvent(new wB.Event('input'));
     dB.getElementById('artikelOpslaan').click(); await slaap(20);
     controle('link: onveilig geweigerd met melding, scherm blijft open', !dB.getElementById('artikelScherm').hidden && /Alleen links met https:\/\/ zijn toegestaan/.test((dB.getElementById('m-fout') || {}).textContent || ''));
@@ -1159,7 +1159,7 @@ const BEGIN = [
     wG.eval('logboekOpenen()'); await slaap(50);
     const kop = dG.querySelector('#backupScherm .kopbalk');
     { const waar = [...dG.querySelectorAll('#scherm-instellingen .pertel')].map((x) => (x.closest('.kopbalk') ? 'kop:' + x.closest('.kopbalk').querySelector('h2').textContent : 'regel:' + x.closest('.label').textContent.trim())).join();
-      controle('per telefoon: telefoontje bij Weergave, Doen, Lokale backup, Experimenteel en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Weergave,kop:Doen,regel:Logboek,kop:Lokale backup,kop:Experimenteel,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
+      controle('per telefoon: telefoontje bij Weergave, Doen, Lokale backup en beide Logboek-regels (met tekst voor de schermlezer)', waar === 'kop:Weergave,kop:Doen,regel:Logboek,kop:Lokale backup,regel:Logboek' && [...dG.querySelectorAll('.pertel')].every((x) => x.getAttribute('aria-label') === 'geldt alleen op deze telefoon'), waar); }
     controle('logboek: kop "Regels" met alleen het getal', kop.querySelector('h3').textContent === 'Regels' && kop.querySelector('.tal').textContent === '25', kop.textContent);
     wG.close();
   }
@@ -3650,25 +3650,21 @@ const BEGIN = [
     controle('intussen gewijzigd (de ander): dat staat in de vraag', /intussen gewijzigd, mogelijk ook door de ander/.test((dG.getElementById('m-terugwacht') || {}).textContent || ''));
     wG.close();
   }
-  if (deel('5z79 experimenteel: nieuwe volgorde bij bewerken (29 nov)')) {
+  if (deel('5z79 volgorde bij bewerken (29 nov, was experimenteel)')) {
     const odE = onedrive('winkel;Plus\nartikel;Melk;soort=wekelijks;ligt=Plus\nactie;Bellen;datum=2026-W50\n');
-    const wE = await start(odE); await rust(1500); const dE = wE.document;
+    const wE = await start(odE, { experiment: { volgorde: true } }); await rust(1500); const dE = wE.document;
     const volg = (doel, ids) => [...dE.getElementById(doel).children].map((c) => ids.find((id) => c.querySelector('#' + id) || c.id === id) || '').filter(Boolean).join();
-    const A = ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink'], C = ['actieNaam', 'actieNotitie', 'wanneerLabel', 'herhaalVeld', 'actieLink'];
+    const A = ['soortLabel', 'artikelNaam', 'artikelNotitie', 'plekken', 'artikelLink', 'gekochtRegel'], C = ['actieNaam', 'actieNotitie', 'wanneerLabel', 'herhaalVeld', 'actieLink'];
     wE.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
-    controle('standaard uit: artikel in de oude volgorde', volg('artikelScherm', A) === 'artikelNaam,artikelNotitie,artikelLink,soortLabel,plekken', volg('artikelScherm', A));
-    dE.getElementById('artikelDicht').click(); await slaap(20);
-    dE.getElementById('tab-instellingen').click(); await slaap(30);
-    controle('instelling Experimenteel, schakelaar uit', dE.getElementById('swVolgorde').getAttribute('aria-checked') === 'false');
-    dE.getElementById('swVolgorde').click(); await slaap(30);
-    wE.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
-    controle('aan: artikel Soort, Naam, Notitie, Te koop bij, Link', volg('artikelScherm', A) === 'soortLabel,artikelNaam,artikelNotitie,plekken,artikelLink', volg('artikelScherm', A));
-    controle('aan: het label Soort niet zichtbaar, wel voor de schermlezer', dE.getElementById('soortLabel').classList.contains('vh') && dE.querySelector('#artikelScherm .soorten').getAttribute('aria-labelledby') === 'soortLabel');
+    controle('artikel: Soort, Naam, Notitie, Te koop bij, Link, Gekocht', volg('artikelScherm', A) === 'soortLabel,artikelNaam,artikelNotitie,plekken,artikelLink,gekochtRegel', volg('artikelScherm', A));
+    controle('het label Soort niet zichtbaar, wel voor de schermlezer', dE.getElementById('soortLabel').classList.contains('vh') && dE.querySelector('#artikelScherm .soorten').getAttribute('aria-labelledby') === 'soortLabel');
     dE.getElementById('artikelDicht').click(); await slaap(20);
     wE.eval("actieOpenen(acties[0].id)"); await slaap(30);
-    controle('aan: actie Naam, Notitie, Wanneer, Herhalen, Link', volg('actieScherm', C) === 'actieNaam,actieNotitie,wanneerLabel,herhaalVeld,actieLink', volg('actieScherm', C));
-    await rust(1500);
-    controle('per telefoon bewaard, niet in het bestand', (await wE.eval("kvGet('experiment')")).volgorde === true && !/experiment|volgorde/.test(odE.bestanden['thuis.json'].tekst));
+    controle('actie: Naam, Notitie, Wanneer, Herhalen, Link', volg('actieScherm', C) === 'actieNaam,actieNotitie,wanneerLabel,herhaalVeld,actieLink', volg('actieScherm', C));
+    dE.getElementById('actieDicht').click(); await slaap(20);
+    dE.getElementById('tab-instellingen').click(); await slaap(30);
+    const oud = await wE.eval("kvGet('experiment')");
+    controle('geen instelling Experimenteel meer; de oude keuze is opgeruimd', !dE.getElementById('swVolgorde') && !/Experimenteel/.test(dE.getElementById('scherm-instellingen').textContent) && (oud === undefined || oud === null), JSON.stringify(oud));
     wE.close();
   }
   if (deel('5z66 stil opnieuw aanmelden (5.1)')) {

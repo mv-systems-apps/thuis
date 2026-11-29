@@ -1071,10 +1071,10 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   Niet terugzetten = de stand van OneDrive met wat je sindsdien deed erbovenop. Tot je kiest, schrijft de app niets.
   Mislukt het terugzetten, dan blijft de backup wachten. De wachttijdfunctie na een mislukte ronde heet nu `wachtNaFout`.
 
-- Instellingen › Experimenteel (per telefoon, standaard uit): om iets uit te proberen zonder dat de ander het merkt.
-  Eerste schakelaar "Nieuwe volgorde bij bewerken": artikel Soort, Naam, Notitie, Te koop bij, Link (Gekocht onderaan);
-  actie Naam, Notitie, Wanneer, Herhalen, Link (`veldVolgorde`). In die variant geen zichtbaar label "Soort" (wel voor
-  de schermlezer). Bevalt het, dan wordt het de gewone volgorde.
+- Volgorde bij bewerken (eerst als experiment getest, daarna definitief; 29 nov): artikel Soort (de knoppen, zonder
+  zichtbaar label; de schermlezer hoort "Soort"), Naam, Notitie, Te koop bij, Link, Gekocht; actie Naam, Notitie,
+  Wanneer, Herhalen, Link. De instelling Experimenteel en de oude volgorde zijn weg; de oude keuze `experiment` op de
+  telefoon wordt bij het starten opgeruimd.
 
 - Herhalen elk half jaar (`halfjaar`, knop "½ jr", half gevuld rondje): bij een dag, maand of kwartaal. Tekst
   "Elk half jaar: 5 mrt en 5 sep" / "maart en september" / "kwartaal 1 en 3"; in de lijst "half jaar". Een oudere
@@ -1086,6 +1086,7 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).
+- De regel `kvDel('experiment')` bij het starten.
 
 ## 7b. Veiligheid
 
