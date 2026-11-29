@@ -592,9 +592,9 @@ const BEGIN = [
   paneel.querySelector('.knop').click();
   await slaap(500);
   controle('terugzetten: backup staat in thuis.json, huidige stand bewaard, melding met Ongedaan maken',
-    zonderPauze(R(od.bestanden['thuis.json'].tekst)) === zonderPauze(BEGIN) && /^instelling;opruimen;tot=\d{4}-\d{2}-\d{2}$/m.test(R(od.bestanden['thuis.json'].tekst)) && od.bestanden['thuis_voor_terugzetten.json'].tekst === voorTerug && !!d.getElementById('m-terug') && /Ongedaan maken/.test(d.getElementById('m-terug').textContent),
+    zonderPauze(R(od.bestanden['thuis.json'].tekst)) === zonderPauze(BEGIN) && /^instelling;opruimen;tot=\d{4}-\d{2}-\d{2}$/m.test(R(od.bestanden['thuis.json'].tekst)) && od.bestanden['thuis_voor_terugzetten.json'].tekst === voorTerug && !!d.querySelector('[id^="m-teruggezet-"] .aftel') && /Ongedaan maken/.test(d.querySelector('[id^="m-teruggezet-"]').textContent),
     R(od.bestanden['thuis.json'].tekst));
-  [...d.getElementById('m-terug').querySelectorAll('button')].find((b) => b.textContent === 'Ongedaan maken').click();
+  [...d.querySelector('[id^="m-teruggezet-"]').querySelectorAll('button')].find((b) => b.textContent === 'Ongedaan maken').click();
   await slaap(500);
   controle('ongedaan maken: de stand van voor het terugzetten is terug (met dezelfde pauze voor opruimen)', zonderPauze(R(od.bestanden['thuis.json'].tekst)) === zonderPauze(R(voorTerug))); // het oude wekelijkse moment (dag/tijd) leest de app niet meer (R2)
   /* M4: twee keer kort na elkaar terugzetten: de stand van vóór de eerste poging blijft bewaard. */
@@ -602,7 +602,7 @@ const BEGIN = [
     d.getElementById('naarBackups').click(); await slaap(300);
     d.querySelector('#backupScherm .backuprij').click(); await slaap(300);
     d.getElementById('keuze').querySelector('.knop').click(); await slaap(500);
-    const mt = d.getElementById('m-terug'); if (mt) mt.remove();
+    for (const mt of d.querySelectorAll('#m-terug,[id^="m-teruggezet-"]')) mt.remove();
     if (keer === 0) {
       /* Tussendoor schrijft een gewone ronde (hier: de ander voegt iets toe): telt niet als eigen wijziging (M4 ronde 4). */
       const jj = JSON.parse(od.bestanden['thuis.json'].tekst); jj.artikelen.tus01 = { naam: 'Tussendoor', soort: 'eenmalig' }; od.zet('thuis.json', JSON.stringify(jj));
@@ -3263,9 +3263,14 @@ const BEGIN = [
     const wP = await start(odP, { telNaam: 'Bram' }); await rust(1500); const dP = wP.document;
     odP.serverNu = new Date().toISOString(); odP.zet('thuis_bezig_abcdef12_Sanne.json', '{}'); odP.zet('thuis_bezigdoen_abcdef12_Sanne.json', '{}'); odP.serverNu = null;
     odP.serverNu = new Date(Date.now() - 5 * 60e3).toISOString(); odP.zet('thuis_bezig_oud12345_Piet.json', '{}'); odP.serverNu = null;
+    odP.serverNu = new Date().toISOString(); odP.zet('thuis_bezig_laptop99_Bram.json', '{}'); odP.serverNu = null;
     dP.getElementById('tab-winkel').click(); await rust(800);
     const regel = dP.getElementById('bezigRegel');
     controle('5.2: de ander bezig (< 2 min): "Sanne is ook bezig…"; een oud bestandje telt niet', !regel.hidden && regel.textContent === 'Sanne is ook bezig…', regel.hidden + ' ' + regel.textContent);
+    delete odP.bestanden['thuis_bezig_abcdef12_Sanne.json']; wP.eval('bezigKijken("b")'); await rust(400);
+    controle('je eigen andere toestel (zelfde naam, laptop) telt niet (29 nov)', regel.hidden, regel.textContent);
+    delete odP.bestanden['thuis_bezig_laptop99_Bram.json'];
+    odP.serverNu = new Date().toISOString(); odP.zet('thuis_bezig_abcdef12_Sanne.json', '{}'); odP.serverNu = null; wP.eval('bezigKijken("b")'); await rust(400);
     const eigen = () => Object.keys(odP.bestanden).find((n) => /^thuis_bezig_[a-z0-9]+_Bram\.json$/.test(n));
     const eigenDoen = () => Object.keys(odP.bestanden).find((n) => /^thuis_bezigdoen_[a-z0-9]+_Bram\.json$/.test(n));
     const klok = Object.keys(odP.bestanden).find((n) => /^thuis_klok_[a-z0-9]+\.json$/.test(n));
@@ -3416,7 +3421,7 @@ const BEGIN = [
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
     controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.acties.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await slaap(20);
-    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; punaise rechts', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && !!dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg'), koppen() + ' ' + namen());
+    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; punaise rechts', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg').getAttribute('width') === '24', koppen() + ' ' + namen());
     for (const f of ['Nu', 'Ooit', 'Herhalend']) {
       [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(f + ',')).click(); await slaap(20);
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
@@ -3532,7 +3537,7 @@ const BEGIN = [
     const kt = dT.getElementById('keuze');
     controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 artikelen, 1 actie\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
-    controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("artikelen.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.getElementById('m-terug') || {}).textContent || ''), wT.eval("artikelen.map((a) => a.naam).join()"));
+    controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("artikelen.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.querySelector('[id^="m-teruggezet-"]') || {}).textContent || ''), wT.eval("artikelen.map((a) => a.naam).join()"));
     wT.eval("lokaalTerugVragen('iets.json', 0, 'geen backup')"); await slaap(20);
     controle('geen leesbare backup: melding, niets gevraagd', /geen leesbare backup/.test(dT.getElementById('m-terug').textContent) && !dT.getElementById('keuze'));
     wT.close();

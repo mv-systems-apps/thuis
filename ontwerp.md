@@ -1049,6 +1049,10 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   Containers knippen af met overflow:hidden (clip kent een oudere iPhone niet); de focusrand van een knop daarin ligt
   binnen de knop. De taglijst scrollt zelf en knipt niet extra af.
 
+- Middag 29 nov: titel linksboven "Thuis"; punaise en ster in de actielijst 24 px; "… is ook bezig" negeert een
+  ander toestel met dezelfde naam (jezelf op je laptop; daarom elk een eigen naam); na terugzetten de standaardmelding
+  met Ongedaan maken (6 s, aftelbalkje, vinkje). Bezig blijft "gewijzigd in de laatste 2 minuten" (bewust).
+
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).

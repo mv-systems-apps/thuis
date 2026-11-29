@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DZQAQ8V+iZzwCzkPVjT1YXzFb/4zOfTZNqXUcgpLvbY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qspflYTGXvg78vv5L0Pa29HvP87ARF+EtG9d37fGSiA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -594,7 +594,7 @@
 <header>
   <div class="merk">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5EE0E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>
-    <span>thuis</span>
+    <span>Thuis</span>
   </div>
   <button id="wolk" type="button" aria-label="Synchroniseren">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken" d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
@@ -720,7 +720,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-002</div>
   </section>
 </main>
 
@@ -3282,7 +3282,8 @@ async function bezigKijken(soort) {
     let ander = '';
     for (const i of (await res.json()).value || []) {
       const m = re.exec(i.name || '');
-      if (!m || m[1] === bezig.id || !(i.size > 0)) continue;
+      /* Niet dit toestel, en ook niet een ander toestel met dezelfde naam (jezelf op je laptop, 29 nov). */
+      if (!m || m[1] === bezig.id || m[2] === bezigNaamNu() || !(i.size > 0)) continue;
       const t = Date.parse(i.lastModifiedDateTime);
       if (t && nu - t < BEZIG_VERS) { ander = m[2] && m[2] !== 'ander' ? m[2] : 'De ander'; break; }
     }
@@ -3317,7 +3318,6 @@ $('telNaam').addEventListener('change', () => {
   if (bezigNaamNu() !== oud) bezigOpruimen(oud, false);
 });
 $('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('telNaam').blur(); } });
-/* Terug in de app: weer bezig; naar de achtergrond: niet meer (de ander ziet het dan meteen bij de volgende ronde). */
 /* Terug in de app: meteen kijken. */
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (winkelOpen()) bezigKijken('b'); else if (!$('scherm-doen').hidden) bezigKijken('a'); });
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E75" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>';
@@ -8178,7 +8178,7 @@ function actieRij(a, vandaag, groep) {
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', met ster' : '');
     knop.appendChild(sr);
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (a.vast ? PIN(true).replace(/width="24" height="24"/, 'width="18" height="18"') : '') + (a.ster ? STER_GEEL(true, 18) : '');
+    m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals de andere iconen (29 nov)
     rij.appendChild(m);
   }
   return rij;
@@ -9271,13 +9271,12 @@ async function backupBekijken(b) {
   });
 }
 /* Na terugzetten (OneDrive-backup of lokaal bestand): met Ongedaan maken (de stand van vóór het terugzetten). */
+/* De standaardmelding met Ongedaan maken (6 s, aftelbalkje, vinkje), zoals overal (29 nov). */
 function teruggezetMelding(label) {
-  const id = 'm-terug';
-  melding(id, ['Backup van ', { vet: label }, ' teruggezet.'], [{ tekst: 'Ongedaan maken', actie: async (e) => {
-    bezigKnop(e.currentTarget, 'Bezig…');
-    try { if (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(VOOR_TERUGZETTEN)), false)) sluitMelding(id, 'Terugzetten ongedaan gemaakt.', 'info'); }
-    catch (e) { sluitMelding(id, 'Ongedaan maken niet gelukt (' + e.message + ').'); }
-  } }], 'info');
+  ongedaanMelding(['Backup van ', { vet: label }, ' teruggezet.'], async () => {
+    try { if (await terugzetten(new TextDecoder().decode(await bestandInhoudOpNaam(VOOR_TERUGZETTEN)), false)) sluitMelding('m-terug', 'Terugzetten ongedaan gemaakt.', 'info'); }
+    catch (e) { sluitMelding('m-terug', 'Ongedaan maken niet gelukt (' + e.message + ').'); }
+  }, 'm-teruggezet-');
 }
 async function bestandInhoudOpNaam(naam) {
   return OPSLAG.inhoudOpNaam(await kvGet('map'), naam);
