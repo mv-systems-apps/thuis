@@ -1086,6 +1086,48 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 - Volgende week vanaf (zoals in doen; Instellingen › Doen, per telefoon; n.v.t., maandag … zondag; standaard n.v.t.):
   vanaf die dag t/m zondag loopt Nu t/m de zondag van volgende week; Later begint daarna (`zondagVan`).
 
+### Nachtreview 29 nov (eigen review en onafhankelijke review, verwerkt)
+- Offline terugzetten:
+  - de wachtende backup (`terugWacht`) hoort bij de stand van de vensters (`STAND_SLEUTELS`); een tweede venster neemt hem over;
+  - `syncRonde` leest `terugWacht` eerst opnieuw in; is hij in een ander venster afgehandeld, dan verdwijnen de meldingen;
+  - het wolkje staat niet meer op offline zolang de vraag openstaat;
+  - bij de tik wordt de eTag opnieuw gelezen: intussen gewijzigd = eerst opnieuw vragen;
+  - geen thuis.json meer: "als nieuwe lijst in OneDrive zetten?" (`terugAlsNieuw`, via `OPSLAG.maken`);
+  - offline met een wachtende nieuwere wijziging: weigeren met de tekst "werk eerst de app bij";
+  - niet gekoppeld: eigen tekst in plaats van "Je bent offline";
+  - beide knoppen uit tijdens het terugzetten;
+  - `terugOffline` wacht tot 10 s op een lopende ronde.
+- Sync:
+  - `rondeKlaar` haalt het verstuurde weg op kenmerk (`hid`), niet op aantal;
+  - `planSync`: een gewone planning schuift een directe ronde niet op (`klokTot`, `klokDirect`).
+- Updates: herladen op verzoek van een ander venster schrijft de wachtrij alleen als die nog niet bewaard is;
+  het bericht draagt het stempel; een venster met een nieuwere versie negeert het.
+- Kleinere reparaties: wijzigingen in een paneel vergeleken na opschonen (een lege regel is geen wijziging); de sleutel
+  van een actieregel in het geheugen bevat de zondag; `gezienBijwerken` snoeit niet zolang een backup wacht; sorteren in
+  Doen met `SORTEER.compare`; bezig-bestand en filter met `bezigNaamNu()`.
+- Opgeruimd: `dezeZondag(vandaag)` (in `actieGroep`, `zondagVan`, `doenKop`); `HERHAAL_NAAM` en `HERHAAL_KNOP`.
+- Besproken en gebouwd (29 nov, avond):
+  - Ongedaan maken na offline terugzetten: de oude stand terug, met de wijzigingen die je daarna deed er opnieuw op
+    (`teruggezetMelding(label, sinds)`, `naTerug`); wat nog in de wachtrij staat gaat niet dubbel (op `hid`).
+  - Afmelden, een andere map of Leeg beginnen terwijl een teruggezette backup wacht: eerst een waarschuwing
+    (`verlorenTekst`).
+  - Terugzetten zonder antwoord: nakijken; staat precies de backup in thuis.json, dan gelukt.
+  - Zonder `:has` (iOS 15.0–15.3): klassen `metmveld` en `metsub`; de kop zonder kaart eronder via het script
+    `kopAlleen` (alleen als de browser `:has` niet kent).
+  - "Winkel?" en "Afdeling?" grijs, als kop en als keuze. "Waar is … te koop?": Huidig is "Winkel?" (niet de winkel
+    die bovenaan gekozen is); "Waar ligt …?" begint met "Afdeling?". Die kiezen = zo laten.
+- Zo gelaten (besproken): de tekst bij "nog niet gekoppeld"; wereldtijd in de overgangsfase; de herlaadmelding bij
+  een open bewerkscherm; de kop "Deze en volgende week".
+- Twee zichtbare vensters overschreven elkaars wachtrij (bevestigd in een test). Opgelost (30 nov): de wachtrij wordt
+  samenvoegend opgeslagen (`kvWachtrijSamenvoegen`, `wachtrijSamenvoegen`, `wachtrijGezien`), in één transactie.
+  Heeft geen ander venster iets opgeslagen (stand gelijk), dan gewoon schrijven. Anders geldt de opslag voor wat al eens
+  opgeslagen was (wat er niet meer staat, is door het andere venster verstuurd en gaat dus niet dubbel), met de eigen
+  versie van die handelingen, plus de eigen nog niet opgeslagen. Dan ook de kopie van het andere venster overnemen.
+  Leegmaken (afmelden, andere map, Leeg beginnen, offline terugzetten), na een ronde en Ongedaan maken: vervangen
+  (`bewaar(…, true)`). De wachtrij wordt pas in de transactie gelezen (twee snelle tikken).
+- Tests datumbestendig gemaakt: de filtertest ("Deze maand" hoort bij Nu in de laatste week van de maand) en de
+  opruimtest van lokale backups (namen ten opzichte van vandaag).
+
 ### Opruimen rond eind december 2026 (als beide telefoons zijn bijgewerkt)
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).

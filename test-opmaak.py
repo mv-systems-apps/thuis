@@ -413,7 +413,36 @@ async def main():
           const res = [!!document.getElementById('herhaalUitleg').textContent, u.bottom <= m.bottom + 1, u.top >= m.top]; document.getElementById('actieDicht').click();
           const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); return res.join(); }''')
         check('herhalen kiezen: de uitleg staat in beeld', r == 'true,true,true', r)
+        # Winkel? (29 nov): grijs in de lijst en als Huidig in de winkelkiezer.
+        r = await pg.evaluate('''() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'gr1', velden: { naam: 'Grijs test', soort: 'eenmalig' } }, { actie: 'zet', soort: 'artikel', id: 'gr1', veld: 'op', oud: '', nieuw: '2026-11-29T10:00' }]);
+          toonScherm('winkel'); const kop = document.querySelector('.winkelkaart.zonder .winkelkop h3'); const c1 = kop ? getComputedStyle(kop).color : '';
+          bijWinkel(artikelen.find((a) => a.id === 'gr1')); const o = document.querySelector('#keuze .optie.actief'); const c2 = o ? getComputedStyle(o).color + '|' + o.textContent : '';
+          document.querySelector('#keuze .kruis').click(); return c1 + ',' + c2; }''')
+        check('Winkel?: grijs in de lijst en in de kiezer', r == 'rgb(90, 100, 114),rgb(90, 100, 114)|Winkel?', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
+        # Zonder :has (iOS 15.0-15.3, 29 nov): koppen even rond als met :has, ook na in- en uitklappen.
+        RADII = '''() => [...document.querySelectorAll('.blok > .kopbalk, .blok > .klapkop > .kopbalk')].filter((k) => k.offsetParent).map((k) => k.closest('.blok').id + ':' + getComputedStyle(k).borderBottomLeftRadius).join()'''
+        async def radii(pagina):
+            uit = []
+            for scherm in ['artikelen', 'winkel', 'doen', 'instellingen']:
+                await pagina.evaluate("(s) => toonScherm(s)", scherm); await pagina.wait_for_timeout(150)
+                uit.append(scherm + '=' + await pagina.evaluate(RADII))
+            await pagina.evaluate("() => { toonScherm('winkel'); const k = document.querySelector('.blok .klapkop, .blok .kopbalk.klapbaar, [data-klap]'); if (k) k.click(); }"); await pagina.wait_for_timeout(200)
+            uit.append('ingeklapt=' + await pagina.evaluate(RADII))
+            return uit
+        async def vers(init):
+            c = await b.new_context(viewport={'width': 360, 'height': 700}, has_touch=True, is_mobile=True)
+            q = await c.new_page()
+            if init: await q.add_init_script(init)
+            await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600)
+            if init:  # ook de :has-regels zelf weg (Chrome kent :has wel): zo ziet het eruit op een toestel zonder
+                n = await q.evaluate('''() => { let n = 0; for (const sh of document.styleSheets) { const r = sh.cssRules; for (let i = r.length - 1; i >= 0; i--) if (r[i].selectorText && r[i].selectorText.includes(':has(')) { sh.deleteRule(i); n++; } } return n; }''')
+                check('zonder :has: de :has-regel is weg', n == 1, n)
+            await q.evaluate(DATA); await q.wait_for_timeout(100)
+            return q
+        met = await radii(await vers(None))
+        zonder = await radii(await vers("CSS.supports = () => false;"))
+        check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)
         await b.close()
 
 asyncio.run(main())
