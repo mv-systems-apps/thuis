@@ -1125,6 +1125,18 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   versie van die handelingen, plus de eigen nog niet opgeslagen. Dan ook de kopie van het andere venster overnemen.
   Leegmaken (afmelden, andere map, Leeg beginnen, offline terugzetten), na een ronde en Ongedaan maken: vervangen
   (`bewaar(…, true)`). De wachtrij wordt pas in de transactie gelezen (twee snelle tikken).
+- 30 nov (ochtend):
+  - Een aankoop verwijderen uit Aankopen haalt ook de aankoopdag bij het artikel weg (tenzij die dag nog een aankoop
+    van dit artikel heeft); Ongedaan maken zet beide terug. Suggesties blijven op de aankoopdagen bij het artikel
+    gebaseerd (besloten: werkt ook met Aankopen uit, na hernoemen en na 500 regels).
+  - Artikel bewerken: Gekocht inklapbaar met het aantal dagen; "meestal …" paars op een eigen regel; open: elke dag
+    met grijs de winkel of "niet in Aankopen" en een prullenbak. Weghalen bij Opslaan: de dag en de aankopen van die
+    dag (`tekenGekocht`, `gekochtAankopen`, `bw.gekochtWeg`).
+  - Instelling Weergave › Suggesties (per telefoon, standaard aan; `weergave.suggesties`).
+  - Koppen: icoon voor de naam (winkel, afdeling (bordje), artikel (soort, volgt de keuze), actie (klembord)); direct
+    na de terugpijl 12 px naar links. Lange naam ingekort (twee regels; met een regel eronder één); tik op het icoon of
+    de naam klapt de hele naam open en dicht (`ws.kopVol`, blijft bij opnieuw tekenen, weg bij een andere
+    winkel/afdeling).
 - Tests datumbestendig gemaakt: de filtertest ("Deze maand" hoort bij Nu in de laatste week van de maand) en de
   opruimtest van lokale backups (namen ten opzichte van vandaag).
 

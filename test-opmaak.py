@@ -420,6 +420,14 @@ async def main():
           document.querySelector('#keuze .kruis').click(); return c1 + ',' + c2; }''')
         check('Winkel?: grijs in de lijst en in de kiezer', r == 'rgb(90, 100, 114),rgb(90, 100, 114)|Winkel?', r)
         check('geen fouten op de pagina', not pagefout, pagefout)
+        # Kop met icoon (30 nov): icoon dicht bij de pijl (hooguit 8 px tussen pijlpunt en icoon), lange namen blijven binnen 60 px.
+        r = await pg.evaluate('''() => { for (const m of document.querySelectorAll('.melding')) m.remove();
+          handelen([{ actie: 'zet', soort: 'winkel', id: 'pls', veld: 'naam', oud: winkelOpId.get('pls').naam, nieuw: 'Albert Heijn XL Utrecht Leidsche Rijn Centrum Noord' }]);
+          toonScherm('winkels'); winkelOpenen('pls'); const uit = [];
+          const meet = () => { const k = document.querySelector('#winkelDetail .wdkop'), p = k.querySelector('.terug svg').getBoundingClientRect(), i = k.querySelector('.kopicoon svg').getBoundingClientRect();
+            uit.push(Math.round(i.left - p.right) + '/' + Math.round(k.getBoundingClientRect().height)); };
+          meet(); afdelingOpenen(winkelOpId.get('pls').afdelingen[0].id); meet(); afdelingDicht(true); winkelSluiten(); return uit; }''')
+        check('kop: icoon dicht bij de pijl, lange naam binnen 60 px', all(0 <= int(x.split('/')[0]) <= 8 and int(x.split('/')[1]) <= 61 for x in r), r)
         # Zonder :has (iOS 15.0-15.3, 29 nov): koppen even rond als met :has, ook na in- en uitklappen.
         RADII = '''() => [...document.querySelectorAll('.blok > .kopbalk, .blok > .klapkop > .kopbalk')].filter((k) => k.offsetParent).map((k) => k.closest('.blok').id + ':' + getComputedStyle(k).borderBottomLeftRadius).join()'''
         async def radii(pagina):

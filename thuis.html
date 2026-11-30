@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AKwVWyEntjQrieVATg3FtmThjkhhq/zlaCYyfVRG0KA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-avKsvZeWvW0jjfivkdqud143QQt0MK3zz8JfGf+LUbA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -88,6 +88,11 @@
   .plekrij .sub.leeg2{color:#6B7482}
   .toevoegrij{width:100%;min-height:52px;border:0;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--paars);font-size:18px;font-weight:600;text-align:left}
   .gekochtregel{padding:12px 14px;font-size:17px;color:var(--grijs)}
+  .gekochtregel .meestal{display:block;color:var(--paars)}
+  .gekochtdag{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 8px 4px 14px;border-top:1px solid var(--rij)}
+  .gekochtdag .nm{flex:1;min-width:0;font-size:18px;color:var(--tekst)}
+  .gekochtdag .sub{display:block;font-size:16px;color:var(--grijs)}
+  .gekochtdag .prulknop{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5;border-radius:var(--r)}
   #balk-actie .bewerkknoppen,#balk-artikel .bewerkknoppen{max-width:612px;margin:0 auto;display:flex;gap:10px}
   .bewerkknoppen .prul{width:56px;height:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#FBE4E5}
   #balk-artikel .knop,#balk-actie .knop{flex:1;min-height:56px;font-size:18px}
@@ -387,6 +392,21 @@
   #winkelDetail,#backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
   #winkelsOverzicht{display:flex;flex-direction:column;gap:12px}
   .wdkop h2{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--tekst);overflow-wrap:anywhere;line-height:1.2}
+  /* Icoon voor de naam (30 nov): direct na de terugpijl 12 px naar links (de pijl staat midden in zijn 44 px-vlak).
+     Een lange naam hooguit twee regels; met een regel eronder (afdeling: de winkel) één. */
+  .wdkop .kopicoon{display:flex;flex-shrink:0;margin:0 2px 0 6px}
+  .wdkop .terug + .kopicoon{margin-left:-12px}
+  .wdkop h2.kort,.wdkop h2.metsub .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .wdkop h2.metsub .nm{-webkit-line-clamp:1}
+  .wdkop h2.metsub .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Tik op het icoon (30 nov): de hele naam (en de regel eronder) zichtbaar, nog een tik: weer ingekort. */
+  .wdkop button.kopicoon{border:0;background:transparent;padding:10px 4px;margin:0 -2px 0 -16px;cursor:pointer;color:inherit}
+  .wdkop .terug + button.kopicoon{margin-left:-16px}
+  /* Ook een tik op de naam zelf klapt open en dicht (de naam doet verder niets). */
+  .wdkop button.kopicoon + h2{cursor:pointer}
+  .wdkop.vol{height:auto;min-height:60px;padding-top:6px;padding-bottom:6px}
+  .wdkop.vol h2.kort,.wdkop.vol h2.metsub .nm{display:block;-webkit-line-clamp:unset}
+  .wdkop.vol h2.metsub .sub{white-space:normal}
   .wdkop{min-height:60px;height:auto}
   /* Breed scherm: de witte kop en de notitieband even breed als de blokken eronder (zodra er ruimte naast de inhoud is); op de telefoon van rand tot rand. */
   @media (min-width:656px){.wdkop,.kopnotitie{margin-left:0;margin-right:0}}
@@ -686,6 +706,7 @@
       <div class="kaart">
         <div class="rij metmveld"><label class="label" for="telNaam">Naam op deze telefoon</label><input class="mveld" id="telNaam" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>
         <div class="rij"><span class="label" id="lblWinkelTal">Aantal afdelingen en artikelen bij winkel</span><button class="schakel" id="swWinkelTal" type="button" role="switch" aria-labelledby="lblWinkelTal"></button></div>
+        <div class="rij"><span class="label" id="lblSuggesties">Suggesties</span><button class="schakel" id="swSuggesties" type="button" role="switch" aria-labelledby="lblSuggesties"></button></div>
         <div class="rij"><span class="label" id="lblAankoopWinkel">Winkel bij aankoop</span><button class="schakel" id="swAankoopWinkel" type="button" role="switch" aria-labelledby="lblAankoopWinkel"></button></div>
       </div>
     </div>
@@ -734,7 +755,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352909-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352909-00C</div>
   </section>
 </main>
 
@@ -3389,11 +3410,12 @@ $('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.pre
 /* Terug in de app: meteen kijken. */
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (winkelOpen()) bezigKijken('b'); else if (!$('scherm-doen').hidden) bezigKijken('a'); });
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6E75" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>';
-const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swAankoopWinkel', 'aankoopWinkel']];
+const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swSuggesties', 'suggesties'], ['swAankoopWinkel', 'aankoopWinkel']];
 
 /* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. (Winkels bij artikel is vervallen: de winkels
    staan in het paneel van het artikel (vegen); een oude waarde wordt bij het lezen genegeerd.) */
-const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true };
+/* Suggesties (30 nov): het blok onder Op de lijst, standaard aan. */
+const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true, suggesties: true };
 const weergave = Object.assign({}, WEERGAVE_STANDAARD);
 function backupTalZetten(n) { if (backupTal.n === n) return; backupTal.n = n; keuzeBewaren('backupTal'); if ($('backupAantal')) $('backupAantal').textContent = n; }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
@@ -5327,19 +5349,6 @@ function suggestieRegel(s) {
   const t = dagTekst(new Date(s.laatst * 86400000).toISOString().slice(0, 10), dagLabel(s.laatst)), na = ' · ' + elkeTekst(s.interval);
   return { lang: t.lang + na, kort: t.kort + na };
 }
-/* "Laatst gekocht gisteren 27 sep · meestal elke week" (11); de kern (gekochtTekst) blijft zonder. */
-function gekochtRegelZetten(el, gekocht) {
-  const tekst = gekochtTekst(gekocht), p = koopPatroon(gekocht);
-  if (!p) { el.textContent = tekst; return; }
-  const lab = dagLabel(p.laatst), i = tekst.indexOf(lab);
-  if (i < 0) { el.textContent = tekst; return; }
-  /* Alleen "Laatst gekocht gisteren 27 nov" wordt gemeten (eigen blokje); " · meestal …" breekt vrij af. */
-  el.textContent = '';
-  const deel1 = document.createElement('span'); deel1.className = 'pasblok';
-  el.appendChild(deel1);
-  el.appendChild(document.createTextNode(tekst.slice(i + lab.length)));
-  dagIn(deel1, tekst.slice(0, i), dagTekst(new Date(p.laatst * 86400000).toISOString().slice(0, 10), lab));
-}
 /* Meer treden (R7): de eerste die past (gemeten), anders de volgende; de laatste blijft. */
 function pasTreden(el, zet, treden) {
   zet(treden[0]);
@@ -5544,7 +5553,7 @@ function tekenBoodschappen() {
 function tekenSuggesties(zoekend) {
   let sec = $('suggesties');
   if (sec) sec.remove();
-  if (zoekend || scherm.filter !== 'L') return;
+  if (zoekend || scherm.filter !== 'L' || !weergave.suggesties) return;
   const vandaag = datumTekst(new Date());
   const sug = artikelen.filter((a) => !a.op && sugVan(a, vandaag));
   if (!sug.length) return;
@@ -7255,9 +7264,19 @@ function logOpnieuw(soort, id) {
 function logRegelWegMetOngedaan(soort, id) {
   const x = verzameling(model, soort).get(id);
   if (!x) return;
-  const terug = Object.assign({ actie: soort, soort, id, naam: x.naam, tijd: x.tijd }, x.winkel ? { winkel: x.winkel } : {}, x.onzeker ? { onzeker: x.onzeker } : {});
-  handelen([{ actie: 'weg', soort, id }]);
-  ongedaanMelding([{ vet: x.naam }, ' verwijderd.'], [terug]);
+  const terug = [Object.assign({ actie: soort, soort, id, naam: x.naam, tijd: x.tijd }, x.winkel ? { winkel: x.winkel } : {}, x.onzeker ? { onzeker: x.onzeker } : {})];
+  const hs = [{ actie: 'weg', soort, id }];
+  /* Een aankoop weg: ook de aankoopdag bij het artikel (30 nov: anders bleef die als "laatst gekocht" en in de
+     suggesties staan). Niet als er die dag nog een aankoop van dit artikel is; de kern kijkt dat bij het samenvoegen
+     nog eens na (aankoop en naam mee). */
+  if (soort === 'aankoop') {
+    const art = artikelen.find((a) => a.sleutel === normNaam(x.naam)), dag = String(x.tijd || '').slice(0, 10);
+    const echt = art && art.gekocht.find((d) => d.slice(0, 10) === dag);
+    const ook = Array.from(model.aankopen.values()).some((k) => k.id !== id && String(k.tijd || '').slice(0, 10) === dag && normNaam(k.naam) === normNaam(x.naam));
+    if (echt && !ook) { hs.unshift({ actie: 'nietGekocht', soort: 'artikel', id: art.id, datum: echt, aankoop: id, naam: x.naam }); terug.push({ actie: 'gekocht', soort: 'artikel', id: art.id, datum: echt }); }
+  }
+  handelen(hs);
+  ongedaanMelding([{ vet: x.naam }, ' verwijderd.'], terug);
 }
 function logSluiten() {
   const soort = logStand.open;
@@ -7583,7 +7602,7 @@ function tekenWinkelDetail(w) {
   /* Zonder afdelingen meteen de artikelen; met afdelingen de route. */
   const metAfd = w.afdelingen.length > 0;
   if (!metAfd) ws.volgorde = false;
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button" aria-label="Terug naar winkels">' + PIJL_TERUG + '</button><h2></h2>' +
+  doel.innerHTML = '<div class="wdkop' + (ws.kopVol ? ' vol' : '') + '"><button class="terug" type="button" aria-label="Terug naar winkels">' + PIJL_TERUG + '</button>' + kopIcoonKnop(ICOON_WINKEL('#4B3CC0')) + '<h2 class="kort"></h2>' +
     '<button class="icoonknop ster" type="button"></button><button class="icoonknop bewerk" type="button" aria-label="Winkel bewerken">' + POTLOOD() + '</button></div>' +
     '<div class="blok"><div class="kopbalk"><h3></h3><span class="tal"></span>' +
     (metAfd ? '<button class="volgorde kopknop" type="button"></button>' : '') + '</div><div class="wkaart" id="afdelingen"></div></div>';
@@ -7717,7 +7736,7 @@ function tekenAfdelingen(lijstEl, zicht, aanbod) {
    plus '+ [soort] …'. Kiezen legt het artikel hier. */
 function afdelingOpenen(id) {
   ws.afdScroll = $('midden').scrollTop;
-  ws.afd = id; ws.teller = '';
+  ws.afd = id; ws.teller = ''; ws.kopVol = false;
   vakLeeg($('winkelsTekst'));
   ws.afdLaag = laagOpen(() => { ws.afdLaag = null; afdelingDicht(true); return true; });
   tekenWinkels();
@@ -7725,7 +7744,7 @@ function afdelingOpenen(id) {
 }
 function afdelingDicht(tekenen) {
   const dicht = ws.afd;
-  ws.afd = ''; ws.teller = '';
+  ws.afd = ''; ws.teller = ''; ws.kopVol = false;
   if (ws.afdLaag) { laagDicht(ws.afdLaag); ws.afdLaag = null; }
   vakLeeg($('winkelsTekst'));
   tagLijst.hidden = true;
@@ -7741,7 +7760,7 @@ function afdHier(w) {
 function tekenAfdelingScherm(w) {
   const doel = $('winkelDetail');
   const h = afdHier(w);
-  doel.innerHTML = '<div class="wdkop"><button class="terug" type="button"></button><h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2>' +
+  doel.innerHTML = '<div class="wdkop' + (ws.kopVol ? ' vol' : '') + '"><button class="terug" type="button"></button>' + kopIcoonKnop(svgIcoon(AFD_PAD, '#4B3CC0', 24)) + '<h2 class="metsub"><span class="nm"></span><span class="sub"></span></h2>' +
     '<button class="icoonknop bewerk" type="button" aria-label="Afdeling bewerken">' + POTLOOD() + '</button></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Artikelen</h3><span class="tal"></span></div><div class="wkaart" id="afdArtikelen"></div></div>';
   doel.querySelector('.terug').innerHTML = PIJL_TERUG;
@@ -7866,6 +7885,9 @@ function winkelOplichten(soort, id) { oplichten($('winkelDetail').querySelector(
 /* Artikelen in een winkel, zoals op Artikelen: het rondje zet op de lijst, het icoon
    (of "2×") opent de teller, de naam opent het artikel. Eén luisteraar voor het hele scherm. */
 $('winkelDetail').addEventListener('click', (e) => {
+  /* Icoon in de kop: de hele naam tonen of weer inkorten. */
+  const ic = e.target.closest && (e.target.closest('.wdkop button.kopicoon') || (e.target.closest('.wdkop h2') && e.target.closest('.wdkop').querySelector('button.kopicoon')));
+  if (ic) { ws.kopVol = ic.closest('.wdkop').classList.toggle('vol'); ic.setAttribute('aria-expanded', String(ws.kopVol)); ic.setAttribute('aria-label', ws.kopVol ? 'Naam inkorten' : 'Hele naam tonen'); return; }
   if (tellerKlik(e, ws, tekenWinkels, $('winkelDetail'))) return;
   const rij = e.target.closest('.item');
   if (!rij) return;
@@ -7934,9 +7956,14 @@ function slepenAan(lijstEl, klaar) {
   lijstEl.addEventListener('contextmenu', (e) => { if (e.target.closest('.greep')) e.preventDefault(); });
 }
 
+/* Het icoon in de kop van winkel en afdeling klapt de hele naam open en dicht (30 nov). Open blijft open als het
+   scherm opnieuw getekend wordt (ws.kopVol), tot je een andere winkel of afdeling opent. */
+function kopIcoonKnop(svg) {
+  return '<button class="kopicoon" type="button" aria-label="' + (ws.kopVol ? 'Naam inkorten' : 'Hele naam tonen') + '" aria-expanded="' + !!ws.kopVol + '">' + svg + '</button>';
+}
 function winkelOpenen(id) {
   tagTerugVergeten();
-  if (ws.open !== id) { ws.volgorde = false; ws.teller = ''; }
+  if (ws.open !== id) { ws.volgorde = false; ws.teller = ''; ws.kopVol = false; }
   if (ws.afd) afdelingDicht(false);
   ws.open = id;
   vakLeeg($('winkelsTekst'));
@@ -8061,6 +8088,7 @@ function bwGewijzigd() {
   /* Alleen winkels die nog bestaan (verwijdert de ander er een, dan is dat geen wijziging van jou). */
   const oudPlek = o.plekken.filter((p) => winkelOpId.has(p.winkel));
   if (schoonTekst(bw.naam) !== o.naam || schoonNotitie(bw.notitie) !== o.notitie || bw.link.trim() !== linkTekst(o.link) || bw.soort !== o.letter || bw.plekken.size !== oudPlek.length) return true;
+  if (bw.gekochtWeg && bw.gekochtWeg.size) return true;
   return oudPlek.some((p) => bw.plekken.get(p.winkel) !== p.afd);
 }
 
@@ -8075,7 +8103,7 @@ function bewerkFocus(doel, naamId) {
 function artikelOpenen(id) {
   const a = artikelOpId.get(id);
   if (!a) return;
-  Object.assign(bw, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])) });
+  Object.assign(bw, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false });
   bw.laag = laagOpen(() => {
     if (!bw.id) return true;
     /* Terugknop met wijzigingen: blijven staan en vragen. */
@@ -8084,13 +8112,13 @@ function artikelOpenen(id) {
   });
   const doel = $('artikelScherm');
   deelOpen(doel, 'balk-artikel');
-  doel.innerHTML = '<div class="wdkop"><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
+  doel.innerHTML = '<div class="wdkop"><span class="kopicoon" id="artikelKopIcoon"></span><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea><div class="rnotities" id="artikelRnot" hidden></div></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Te koop bij</h3><span class="tal" id="plekTal"></span></div><div class="wkaart" id="plekken"></div></div>' +
     '<div class="veld"><label for="artikelLink">Link</label><input id="artikelLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-    '<div class="blok"><div class="kopbalk"><h3>Gekocht</h3></div><div class="wkaart"><div class="gekochtregel" id="gekochtRegel"></div></div></div>';
+    '<div class="blok" id="gekochtBlok"></div>';
   /* Naam: één regel tekst die doorloopt, Enter sluit het toetsenbord. Notitie: meer regels, Enter = nieuwe regel. */
   tagKeuze('artikelNotitie', alleNotities, true);
   notitieKnoppen($('artikelNotitie'));
@@ -8123,6 +8151,8 @@ function artikelOpenen(id) {
 function tekenSoorten() {
   const doel = $('artikelScherm').querySelector('.soorten');
   doel.innerHTML = '';
+  /* Het icoon in de kop volgt de gekozen soort (30 nov). */
+  if ($('artikelKopIcoon')) $('artikelKopIcoon').innerHTML = svgIcoon(PADEN[bw.soort], KLEUR[bw.soort], 24);
   for (const k of ['E', 'W', 'R']) {
     const b = document.createElement('button');
     const aan = bw.soort === k;
@@ -8159,6 +8189,8 @@ function artikelBijwerken() {
     if ($('artikelNaam')) { $('artikelNaam').value = bw.naam; }
     if ($('artikelNotitie')) { $('artikelNotitie').value = bw.notitie; }
     if ($('artikelLink')) { $('artikelLink').value = bw.link; }
+    /* Samengevoegd met een ander artikel (andere id) en daardoor een andere soort: knoppen en kopicoon mee (review 30 nov). */
+    if ($('artikelScherm').querySelector('.soorten')) tekenSoorten();
   }
   if (!a) {
     /* Intussen verwijderd (door de ander of het archief): niet stil sluiten. */
@@ -8199,10 +8231,52 @@ function artikelBijwerken() {
   plus.innerHTML = RONDJE.plus + '<span>Winkel toevoegen</span>';
   plus.addEventListener('click', artikelWinkelKiezen);
   doel.appendChild(plus);
-  gekochtRegelZetten($('gekochtRegel'), a.gekocht);
+  tekenGekocht();
   /* Op de lijst is "Gekocht" niet relevant (ook niet voor een eenmalig artikel dat terug is uit het archief):
      dan niet tonen. De geschiedenis blijft bewaard (Suggesties gebruiken hem). */
-  $('gekochtRegel').closest('.blok').hidden = !!a.op;
+  $('gekochtBlok').hidden = !!a.op;
+}
+
+/* Gekocht in Artikel bewerken (30 nov): inklapbaar met het aantal dagen. Bovenaan "Laatst gekocht …", met
+   "meestal …" paars op een eigen regel. Open: elke aankoopdag (nieuwste eerst) met daaronder grijs de winkel of
+   "niet in Aankopen", en een prullenbak. Weghalen telt pas bij Opslaan (bw.gekochtWeg). */
+function gekochtAankopen(a, dag) {
+  const nn = normNaam(a.naam);
+  return Array.from(model.aankopen.values()).filter((k) => String(k.tijd || '').slice(0, 10) === dag && normNaam(k.naam) === nn);
+}
+function tekenGekocht() {
+  const blok = $('gekochtBlok'), a = bw.oud;
+  if (!blok || !a) return;
+  const dagen = a.gekocht.filter((d) => !bw.gekochtWeg.has(d)).sort().reverse();
+  blok.innerHTML = '';
+  if (dagen.length) blok.appendChild(alsKop(klapKop('Gekocht', String(dagen.length), bw.gekochtOpen, () => { bw.gekochtOpen = !bw.gekochtOpen; tekenGekocht(); })));
+  else blok.innerHTML = '<div class="kopbalk"><h3>Gekocht</h3></div>';
+  const kaart = document.createElement('div'); kaart.className = 'wkaart';
+  const regel = document.createElement('div'); regel.className = 'gekochtregel'; regel.id = 'gekochtRegel';
+  const p = koopPatroon(dagen);
+  if (!p) regel.textContent = 'Nog niet gekocht';
+  else {
+    const r1 = document.createElement('span'); r1.className = 'pasblok';
+    regel.appendChild(r1);
+    const lab = dagLabel(p.laatst);
+    dagIn(r1, 'Laatst gekocht ', dagTekst(new Date(p.laatst * 86400000).toISOString().slice(0, 10), lab));
+    if (p.interval !== null) { const r2 = document.createElement('span'); r2.className = 'meestal'; r2.textContent = 'meestal ' + elkeTekst(p.interval); regel.appendChild(r2); }
+  }
+  kaart.appendChild(regel);
+  if (bw.gekochtOpen) for (const d of dagen) {
+    const dag = d.slice(0, 10), x = dagVan(dag), ks = gekochtAankopen(a, dag);
+    const rij = document.createElement('div'); rij.className = 'gekochtdag';
+    rij.innerHTML = '<span class="nm"><span class="dg"></span><span class="sub"></span></span><button class="prulknop" type="button">' + PRULLENBAK + '</button>';
+    const tekst = WEEKDAGEN[x.getDay()] + ' ' + x.getDate() + ' ' + MAANDEN[x.getMonth()] + jaarErbij(x.getFullYear());
+    rij.querySelector('.dg').textContent = tekst;
+    const waar = Array.from(new Set(ks.map((k) => (k.winkel && winkelOpId.get(k.winkel) ? winkelOpId.get(k.winkel).naam : 'Winkel?') + (k.onzeker ? '?' : ''))));
+    rij.querySelector('.sub').textContent = ks.length ? waar.join(' · ') : 'niet in Aankopen';
+    const prul = rij.querySelector('.prulknop');
+    prul.setAttribute('aria-label', tekst + ' weghalen');
+    prul.addEventListener('click', () => { bw.gekochtWeg.add(d); tekenGekocht(); });
+    kaart.appendChild(rij);
+  }
+  blok.appendChild(kaart);
 }
 
 /* Winkel kiezen of toevoegen, net als in de Winkels-tab; daarna meteen de afdeling. */
@@ -8264,6 +8338,11 @@ function artikelOpslaan() {
   for (const [winkelId, afd] of bw.plekken) {
     const was = o.plekken.find((p) => p.winkel === winkelId);
     if (!was || was.afd !== afd) h.push({ actie: 'plaats', soort: 'artikel', id: o.id, winkel: winkelId, afd });
+  }
+  /* Weggehaalde aankoopdagen (30 nov): de dag weg, en de aankopen van dit artikel op die dag in Aankopen ook. */
+  for (const dag of bw.gekochtWeg) {
+    for (const k of gekochtAankopen(o, dag.slice(0, 10))) h.push({ actie: 'weg', soort: 'aankoop', id: k.id });
+    h.push({ actie: 'nietGekocht', soort: 'artikel', id: o.id, datum: dag });
   }
   artikelDicht();
   if (h.length) handelen(h);
@@ -8900,7 +8979,7 @@ function actieOpenen(id) {
   });
   const doel = $('actieScherm');
   deelOpen(doel, 'balk-actie');
-  doel.innerHTML = '<div class="wdkop"><h2>Actie</h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
+  doel.innerHTML = '<div class="wdkop"><span class="kopicoon">' + svgIcoon(ACTIE_PAD, KLEUR_ACTIE, 24) + '</span><h2>Actie</h2><button class="icoonknop" id="actieDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><label for="actieNaam">Naam</label><textarea id="actieNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
     '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--paars)">Wanneer</span><div id="wanneerNu"></div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
@@ -9507,7 +9586,7 @@ function tikbareRij(id) {
   rij.addEventListener('click', (e) => { if (!e.target.closest('.schakel')) $(id).click(); });
 }
 for (const [id, k] of SCHAKELAARS) {
-  $(id).addEventListener('click', () => { weergave[k] = !weergave[k]; keuzeBewaren('weergave'); tekenInstellingen(); });
+  $(id).addEventListener('click', () => { weergave[k] = !weergave[k]; keuzeBewaren('weergave'); tekenInstellingen(); if (k === 'suggesties') tekenSuggesties(false); });
   tikbareRij(id);
 }
 
