@@ -4,7 +4,7 @@ Vierde app naast golf-score, trends en events. Boodschappen en acties voor twee
 personen (een stel), elk op een eigen Android-telefoon (Edge of Chrome,
 als PWA op het beginscherm). Vervangt Microsoft To Do.
 
-Status (03-12-2026): in gebruik, versie 1352953-002. Dit document beschrijft
+Status (03-12-2026): in gebruik, versie 1352953-003. Dit document beschrijft
 het ontwerp zoals het gebouwd is; §7a de bewuste keuzes uit de reviews.
 
 Volgt `apps-basis/conventies.md`, behalve waar §8 een bewuste afwijking noemt.
@@ -1213,6 +1213,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
     bestand, laat `van` staan en toont de kopie als gewone afgeronde actie. Kopieën worden opgeruimd zoals elke
     afgeronde actie (Afgerond in Doen: verwijderen na).
   - 3 dec: Herh. aanzetten schuift Herhalen helemaal in beeld (na de opbouw, 16 px boven de onderbalk).
+  - 3 dec: Winkel? in Boodschappen: de klappijl donker (grijs als de naam) in plaats van wit; Volgorde in Winkels: negen
+    puntjes zonder witte achtergrond (aan: paars met vink).
   - 3 dec: Opslaan, prullenbak en de knoppen in vragen 48 px hoog (was 56/54), zo hoog als de invoerbalk, zoals Doen.
   - Opgeruimd: `aankopenBewarenZetten`, de ongebruikte parameter van `kaartB`, verwijzingen naar reviews (R-nummers,
     punten) uit het commentaar; browsertests met datums ten opzichte van vandaag.

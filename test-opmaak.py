@@ -481,6 +481,13 @@ async def main():
         hz = await q.evaluate("() => { const h = document.getElementById('herhaalSoort').getBoundingClientRect(), u = document.getElementById('herhaalUitleg').getBoundingClientRect(), b = document.getElementById('balk-actie').getBoundingClientRect(), m = document.getElementById('midden').getBoundingClientRect(); return [Math.round(b.top - h.bottom), Math.round(u.top - m.top)]; }")
         check('Herh. aan op een laag scherm: Herhalen helemaal in beeld, minstens 12 px boven de onderbalk', voor and hz[0] >= 12 and hz[1] >= 0, [voor, hz])
         await q.set_viewport_size({'width': 390, 'height': 700}); await q.evaluate("() => actieDicht()")
+        # Winkel? (grijs) met een donkere pijl; Volgorde: negen puntjes zonder achtergrond, aan paars (3 dec).
+        kl = await q.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'zou01', velden: { naam: 'Zout', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }]);
+          toonScherm('winkel'); kiesWinkel(winkels[0].id); const s = document.querySelector('.winkelkaart.zonder > .winkelkop svg');
+          toonScherm('winkels'); winkelOpenen(winkels[0].id); const v = document.querySelector('.kopbalk .volgorde');
+          const uit = [s && getComputedStyle(s).stroke, v && getComputedStyle(v).backgroundColor, v && v.querySelectorAll('circle').length];
+          v.click(); const v2 = document.querySelector('.kopbalk .volgorde'); uit.push(getComputedStyle(v2).backgroundColor); v2.click(); return uit; }""")
+        check('Winkel?: pijl donker; Volgorde: negen puntjes, geen achtergrond, aan paars', kl == ['rgb(90, 100, 114)', 'rgba(0, 0, 0, 0)', 9, 'rgb(75, 60, 192)'], kl)
         check('kopknoppen Actie: 8 px ertussen', len(ta) >= 2 and set(ta) == {8}, ta)
         check('bewerkknoppen (Actie, Artikel, vragen) 48 px hoog, zoals de invoerbalk (3 dec)', all(v and set(v) == {48} for v in hoog.values()), hoog)
         await c.close()

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rtZiDTVYvEvxg7GQ6iz0m2AGlHCfe1qRzVpiuHIILQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7bpV5w2X7O9829MioGdwPacWTV4ZWe5t46twO9K1kU0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -445,7 +445,7 @@
   /* In de kop (flex): iets over de rand, zoals Volgorde. #wekAlles staat los (absoluut) en midden in de kop: geen marge. */
   .kopbalk .kopknop{margin:-4px 0}
   .kopbalk .kopknop[hidden]{display:none}
-  .kopbalk .volgorde{margin-right:-8px}
+  .kopbalk .volgorde{margin-right:-8px;background:transparent} /* geen witte achtergrond (3 dec); aan: paars met vink */
   .kopbalk .volgorde[aria-pressed="true"],#wekAlles[aria-pressed="true"]{background:var(--paars)}
   #wekAlles[aria-pressed="true"] svg{stroke:#FFFFFF}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
@@ -487,6 +487,8 @@
   #keuze .optie.actief.onbekend{color:var(--grijs);border-left-color:var(--grijs)}
   .winkelkop h3{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--grijs)}
   .winkelkaart.zonder > .winkelkop .tal{color:var(--grijs)}
+  /* Winkel? is grijs, niet paars: de pijl donker zoals de naam, niet wit (3 dec). */
+  .winkelkaart.zonder > .winkelkop svg{stroke:var(--grijs)}
   .winkelkop{min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 14px}
   .winkelkop.klapbaar{cursor:pointer}
   .winkelkop .winkelnaam{flex:1;min-width:0;font-size:20px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
@@ -770,7 +772,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352953-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352953-003</div>
   </section>
 </main>
 
@@ -4747,7 +4749,8 @@ const RONDJE = {
 const SPELD = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>';
 const MANDJE_WEG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7A4A05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 9.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z"></path><path d="M8 10l4-6 4 6"></path><path d="M10 13.5l4 4M14 13.5l-4 4"></path></svg>';
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A93C9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
-const VOLGORDE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"></path></svg>';
+/* Volgorde wijzigen (3 dec): negen puntjes, zoals een greep. */
+const VOLGORDE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#4B3CC0" aria-hidden="true">' + [6, 12, 18].map((y) => [6, 12, 18].map((x) => '<circle cx="' + x + '" cy="' + y + '" r="1.9"></circle>').join('')).join('') + '</svg>';
 const VINK_WIT = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
 const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
 const POTLOOD = (kleur) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || '#4B3CC0') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
