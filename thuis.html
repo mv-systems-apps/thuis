@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WMUO1Wlmb1jInmqz0IsiWUVLX4w2G6LlIMI02qS9Auc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rtZiDTVYvEvxg7GQ6iz0m2AGlHCfe1qRzVpiuHIILQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -166,6 +166,7 @@
   #wanneerSoort .herhaalaan[aria-checked="true"]{background:var(--herhaal);color:#FFFFFF}
   .segment button:disabled{opacity:.35;cursor:default}
   #herhaalSoort button[aria-checked="true"]{background:var(--herhaal)}
+  #herhaalVeld{scroll-margin-bottom:16px}
   .wkop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
   #wanneerNu{display:flex;justify-content:flex-end;margin:-12px 0}
   #herhaalUitleg{color:var(--grijs);font-size:17px;line-height:1.3;margin:0 0 8px}
@@ -769,7 +770,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352953-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352953-002</div>
   </section>
 </main>
 
@@ -9286,7 +9287,8 @@ const HERHAAL_AAN_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="no
 function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function tekenWanneer() {
   const vandaag = datumTekst(new Date()), soort = periodeSoort(bd.datum);
-  const herhaalInBeeld = () => { const hv = $('herhaalVeld'); if (hv && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  /* Herhalen kan onder de onderbalk vallen: na de opbouw (volgende frame) in beeld schuiven, met wat ruimte eronder. */
+  const herhaalInBeeld = () => requestAnimationFrame(() => { const hv = $('herhaalVeld'); if (hv && !hv.hidden && hv.scrollIntoView) hv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   segment($('wanneerSoort'), [['dag', 'Dag'], ['week', 'Week'], ['maand', 'Maand'], ['kwartaal', 'Kw.'], ['jaar', 'Jaar']], soort, (s) => {
     /* Nog een tik op de gekozen periode: geen datum (geen knop n.v.t. meer). */
     if (s && s === soort) s = '';
