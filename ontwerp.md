@@ -4,7 +4,7 @@ Vierde app naast golf-score, trends en events. Boodschappen en acties voor twee
 personen (een stel), elk op een eigen Android-telefoon (Edge of Chrome,
 als PWA op het beginscherm). Vervangt Microsoft To Do.
 
-Status (27-11-2026): in gebruik, versie 1352906-007. Dit document beschrijft
+Status (03-12-2026): in gebruik, versie 1352953-001. Dit document beschrijft
 het ontwerp zoals het gebouwd is; §7a de bewuste keuzes uit de reviews.
 
 Volgt `apps-basis/conventies.md`, behalve waar §8 een bewuste afwijking noemt.
@@ -88,7 +88,8 @@ daarvoor niet te veranderen.
 ## 3. Bestand
 
 Eén bestand `thuis.json` in de gedeelde map, plus dagbackups
-(`thuis_backup_JJJJMMDD.json`) en `thuis_voor_terugzetten.json`. Niet bedoeld
+(`thuis_backup_JJJJMMDD.json`), `thuis_voor_terugzetten.json` en `thuis_van_deze_telefoon.json` (de lijst van
+een telefoon toen `thuis.json` opnieuw was aangemaakt; beide staan in Backups onder Overig). Niet bedoeld
 om met de hand te bewerken.
 
 - UTF-8, geldige JSON, en de opbouw hieronder. Klopt een van die drie niet,
@@ -161,6 +162,7 @@ om met de hand te bewerken.
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg; 29 nov). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
 | `historie` | per id `naam`, `tijd` (actie afgerond; niet wie) |
+| `verwerkt` | per telefoon (de vaste id, `telId`) de `hid` van de laatste handeling die in het bestand staat (1 dec; optioneel deel, een oudere app laat het staan). Komt dezelfde wachtrij nog eens (antwoord op een upload kwijt), dan slaat de kern over wat er al in staat (`alVerwerkt`) |
 
 Datums: dag `2026-11-19`, maand `2026-12`, kwartaal `2027-K1`, jaar `2027`;
 tijdstippen `2026-11-21T10:12` in lokale tijd (Europe/Amsterdam).
@@ -1105,7 +1107,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 - Kleinere reparaties: wijzigingen in een paneel vergeleken na opschonen (een lege regel is geen wijziging); de sleutel
   van een actieregel in het geheugen bevat de zondag; `gezienBijwerken` snoeit niet zolang een backup wacht; sorteren in
   Doen met `SORTEER.compare`; bezig-bestand en filter met `bezigNaamNu()`.
-- Opgeruimd: `dezeZondag(vandaag)` (in `actieGroep`, `zondagVan`, `doenKop`); `HERHAAL_NAAM` en `HERHAAL_KNOP`.
+- Opgeruimd: `dezeZondag(vandaag)` (in `actieGroep`, `zondagVan`, `doenKop`); `HERHAAL_NAAM` (`HERHAAL_KNOP` is nog
+  in gebruik: de namen op de knoppen van Herhalen).
 - Besproken en gebouwd (29 nov, avond):
   - Ongedaan maken na offline terugzetten: de oude stand terug, met de wijzigingen die je daarna deed er opnieuw op
     (`teruggezetMelding(label, sinds)`, `naTerug`); wat nog in de wachtrij staat gaat niet dubbel (op `hid`).
@@ -1137,6 +1140,81 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
     na de terugpijl 12 px naar links. Lange naam ingekort (twee regels; met een regel eronder één); tik op het icoon of
     de naam klapt de hele naam open en dicht (`ws.kopVol`, blijft bij opnieuw tekenen, weg bij een andere
     winkel/afdeling).
+- Review 30 nov (eigen en onafhankelijk), besloten en gebouwd:
+  - Twee vensters: vóór een ronde de wachtrij uit de opslag bijwerken als een ander venster iets opsloeg
+    (`wachtrijUitOpslag`), zodat al verstuurde handelingen niet opnieuw gaan.
+  - Als nieuwe lijst terugzetten (`terugAlsNieuw`): het geschreven bestand meteen als eigen kopie bewaren.
+  - Terugtikken uit het mandje gebruikt de aankoop zoals die nu is (dag en naam kunnen in Aankopen gewijzigd zijn).
+  - Logboek: regels na elkaar wegschrijven (`logboekKetting`).
+  - Gekocht-blok: Ongedaan maken na Opslaan (dagen en aankopen terug); de kern laat een dag staan als er die dag nog
+    een andere aankoop is (`nietGekocht` met `aankopen` en `naam`); woorden als het aankooppaneel (Onbekend,
+    Verwijderde winkel, Plus?); weekdag bij "Laatst gekocht".
+  - Download korter dan de opgegeven grootte: netwerkfout, niet "beschadigd".
+  - Winkels: regels hergebruiken in een winkel zonder afdelingen en in een afdeling (`aanbodRij`, eigen geheugen);
+    prestatietest met 400 artikelen.
+  - Lettergrootte overal minstens 17 px (ook de teller bij Boodschappen en de namen onder de iconen van Wanneer en
+    Herhalen; past op 320 px).
+  - Receptkop: pannetje, ingekort en open te klappen zoals winkel en afdeling (`kopKlik`, `rs.kopVol`).
+  - Opgeruimd: `gekochtTekst`/`suggestieTekst` (alleen nog in de tests), kopstijl samengevoegd, verwijzingen naar
+    reviews uit het commentaar.
+  - Bewust zo gelaten: aankopen houden de oude naam na hernoemen; Gekocht-blok alleen als het artikel niet op de
+    lijst staat; wijzigingen van de ander tijdens het bewerken pas na opnieuw openen; tikvlak van het kopicoon 32 px
+    (de naam ernaast tikt ook); geen icoon in de koppen van Aankopen, Gedaan, Backups en Logboek.
+  - Doen, het regeltje van een actie (30 nov avond): korte namen, de data tussen haakjes blijven. Deze week "Nu (…)",
+    volgende week "Wk → (…)", andere weken "Wk 52 (…)", maanden "dec", kwartalen "Kw. 4"; herhalen Wk, Mnd, Kw., ½ jr,
+    Jr (`lijstPeriode`, `HERHAAL_KORT`); herhaalicoon en woord samen. De kop boven de lijst bij het filter Nu heet "Nu",
+    ook met "Volgende week vanaf".
+  - Winkels: "Afdeling?" bovenaan een winkel inklapbaar (standaard open, dicht blijft dicht zolang de app open is, ook
+    in een andere winkel; bij zoeken open; `ws.zonderDicht`).
+  - Tests: vaste testdatum (`test-klok.cjs`, TEST_DATUM; standaard ma 30 nov 2026 10:00, `echt` of een andere dag kan
+    ook). Na de jaarwisseling (TEST_DATUM=2027-01-04T10:00) groen.
+- Review 1 dec (eigen en onafhankelijk), besloten en gebouwd:
+  - Na een ronde kopie en wachtrij in één transactie (`kvNaRonde`): een tik in een ander venster tijdens het afronden
+    gaat niet meer verloren.
+  - Geen `thuis.json` en geen lijst op de telefoon: eerst vragen ("Nieuwe lijst maken"), niet stil een leeg bestand.
+    Na Leeg beginnen niet nog eens vragen (`sync.leegGekozen`). Opnieuw aangemaakt (andere id) terwijl de telefoon
+    een eigen lijst heeft: die eerst bewaren als `thuis_van_deze_telefoon.json`, dan vragen "Mijn lijst terugzetten" of
+    "Nieuwe lijst gebruiken"; tot de keuze schrijft en neemt de app niets over (`opnieuwVragen`, `sync.opnieuwOk`).
+  - Ongedaan maken van terugzetten wacht hooguit 10 s op een lopende ronde; mislukt het, dan komt de knop terug met
+    weer 6 seconden. Backups: groep Overig met "Vóór het terugzetten" en "Bij opnieuw aanmaken" (ook terug te zetten,
+    tellen niet mee in het aantal).
+  - Aankopen/Gedaan: een gewijzigde regel (naam, tijd, winkel, onzeker) of een hernoemde winkel komt meteen in beeld;
+    zoeken vindt de nieuwe naam.
+  - `thuis.json` verplaatst naar een andere map (op id nog te vinden): niet meer schrijven, melding "Zet het terug in de
+    gedeelde map" (`parentReference` in `$select`, geen extra verzoek).
+  - Verloren antwoord bij uploaden: `verwerkt` in het bestand (§3); geen onterechte botsing meer, en niets weer op de
+    lijst dat de ander er intussen af haalde.
+  - Smal scherm of grote systeemletter: de kop "Actie" alleen als hij past (anders alleen het icoon); "Naam op deze
+    telefoon" wordt "Mijn naam" en het veld geeft mee tot 110 px (`pasOfKort`, gemeten bij elke maatverandering).
+  - `color-scheme: only light`: een browser met automatisch donker kleurt de app niet om.
+  - Terugkomen na minstens een uur weg telt als starten: stil opnieuw aanmelden mag (`verborgenSinds`).
+  - Naar de achtergrond met een wachtrij: meteen versturen, ook tijdens de wachttijd na een mislukte ronde.
+  - Foutcodes in gewone woorden met het nummer erachter (`codeTekst`, `foutUitleg`: 507 vol, 429 even wachten, 423 in
+    gebruik, 5xx niet bereikbaar). Bij 429/503 met Retry-After niet eerder opnieuw (hooguit 10 minuten, `sync.wachtTot`).
+  - Bezig- en klokbestandjes die 30 dagen niet zijn bijgewerkt: weg bij de dagbackup, met de maplijst die er dan toch
+    al is (`oudeBezig`).
+  - App-icoon met licht afgeronde hoeken (`rx="60"` op 512, ±12%): `icon.svg`, `icon-192.png`, `icon-512.png` met
+    doorzichtige hoeken; voor Android aparte maskable iconen met rechte hoeken (`icon-maskable-*.png`; de telefoon
+    knipt zelf).
+  - 3 dec: knoppen rechtsboven in Actie 8 px uit elkaar (was 14; Doen 4).
+  - 3 dec, herhalen zoals Doen (stap A): geen n.v.t. meer (nog een tik op de gekozen periode = geen datum); Herh. als
+    laatste knop van Wanneer (zonder datum vaag), aan = de herhaling die bij de periode hoort (dag: elke week);
+    Herhalen alleen als hij aan staat, alle vijf, wat niet kan vaag, geen Nee; een andere periode houdt de herhaling
+    (die van de nieuwe periode). Groen als het filter Herhaal. Terug naar nu: het icoon links in de datumregel én het
+    woord rechtsboven (Vandaag, Deze week, …). Instellingen › Standaard tonen: namen 15 px zoals Doen.
+  - 3 dec, bijgesteld: geen icoon in de datumregel (pijlen weer links en rechts, terug naar nu met het woord
+    rechtsboven); Herhalen zonder kopje, de uitleg boven de knoppen.
+  - 3 dec, afronden zoals Doen (stap B): een herhalende actie afronden geeft in Afgerond een afgeronde kopie (naam,
+    de keer die af is als datum, notitie, link, `van` = de herhalende). De regel in Gedaan en de kopie dragen `bij`/`voor`
+    (de herhalende en zijn datum bij het afronden); de kern slaat ze over als die datum al doorgeschoven is: dezelfde
+    keer op twee telefoons afgerond geeft één Gedaan-regel en één kopie. Terugtikken op de kopie: is de herhalende
+    sindsdien niet opnieuw afgerond, dan terug naar die keer en kopie en Gedaan-regel weg; anders wordt de kopie een
+    gewone open actie. Een kopie telt niet mee bij namen (`zoekOpNaam`, toevoegen, hernoemen). Een oudere app leest het
+    bestand, laat `van` staan en toont de kopie als gewone afgeronde actie. Kopieën worden opgeruimd zoals elke
+    afgeronde actie (Afgerond in Doen: verwijderen na).
+  - 3 dec: Opslaan, prullenbak en de knoppen in vragen 48 px hoog (was 56/54), zo hoog als de invoerbalk, zoals Doen.
+  - Opgeruimd: `aankopenBewarenZetten`, de ongebruikte parameter van `kaartB`, verwijzingen naar reviews (R-nummers,
+    punten) uit het commentaar; browsertests met datums ten opzichte van vandaag.
 - Tests datumbestendig gemaakt: de filtertest ("Deze maand" hoort bij Nu in de laatste week van de maand) en de
   opruimtest van lokale backups (namen ten opzichte van vandaag).
 
@@ -1144,6 +1222,9 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 - `opdoor` uit het schema (type `vervallen`) en het type zelf.
 - De overgang van "gezien" (oude vorm: een lijst; `gezien.overgang`, `gezienOvergang`).
 - De regel `kvDel('experiment')` bij het starten.
+- Wereldtijd: de overgangsregels voor handelingen zonder wereldtijd (`opMetWereldtijd`, `opWereld`) als beide
+  telefoons bij zijn (besloten 29 nov).
+
 
 ## 7b. Veiligheid
 
@@ -1164,6 +1245,9 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   de opslag in de browser. Later een eigen subdomein per app. Tot dan: CSP in
   alle apps en geen code van anderen; tweestapsverificatie op GitHub.
 - Links (artikelen, winkels, recepten, acties) alleen met `https://`, bij opslaan én bij tonen.
+- Telefoon kwijt: in het Microsoft-account "Overal afmelden" (account.microsoft.com › Beveiliging). Dat maakt het
+  vernieuwtoken op de telefoon ongeldig; de app kan daarna niet meer bij OneDrive. Afmelden in de app wist alleen de
+  aanmelding op de telefoon, niet die bij Microsoft (bewust: geen extra omleiding).
 
 ## 8. Bewuste afwijkingen van conventies.md (op te nemen in §4)
 

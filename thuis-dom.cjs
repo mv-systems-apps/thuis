@@ -5,6 +5,7 @@
    Microsoft. Het test de samenwerking van scherm, lokale kopie, wachtrij en de
    synchronisatie met OneDrive (lezen, If-Match, 412, dagbackup). Exitcode 1 bij een fout. */
 'use strict';
+const { klokVoorVenster } = require('./test-klok.cjs'); // vaste testdatum (TEST_DATUM)
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -12,6 +13,8 @@ const { JSDOM } = require('jsdom');
 const APP = process.env.APP || path.join(__dirname, 'thuis.html');
 const html = fs.readFileSync(APP, 'utf8');
 const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Jaartalbestendig vergelijken (TEST_DATUM in een ander jaar): de app zet " 2026" achter datums van vorig jaar. */
+const zj = (t) => String(t).replace(/ 2026\b/g, '');
 /* Wachten tot elk geopend venster rustig is (geen geplande of lopende ronde), met een
    maximum: sneller dan een vaste tijd, en even betrouwbaar. */
 const vensters = [];
@@ -51,12 +54,20 @@ function onedrive(begintekst) {
   od.zet = zet;
   const antwoord = (status, body) => ({
     ok: status >= 200 && status < 300, status,
+    headers: { get: (k) => (status === od.foutStatus && od.retryAfter && k === 'Retry-After' ? String(od.retryAfter) : null) },
     json: async () => body,
     arrayBuffer: async () => (body instanceof Uint8Array ? body : new TextEncoder().encode(String(body))).buffer
   });
   /* od.zonderLinkBijSelectie: doen alsof de server bij $select geen downloadlink meegeeft (vangnet testen). */
-  const metSelectie = (it, g) => { if (od.zonderLinkBijSelectie && /\$select/.test(g)) delete it['@microsoft.graph.downloadUrl']; return it; };
-  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam, eTag: od.bestanden[naam].eTag, lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
+  /* Met $select alleen de gevraagde velden, zoals Graph (zo valt een vergeten veld op). */
+  const metSelectie = (it, g) => {
+    const m = /\$select=([^&]+)/.exec(g);
+    if (m) { const wil = new Set(decodeURIComponent(m[1]).split(',')); for (const k of Object.keys(it)) if (!wil.has(k)) delete it[k]; }
+    if (od.zonderLinkBijSelectie && m) delete it['@microsoft.graph.downloadUrl'];
+    return it;
+  };
+  const item = (naam) => ({ id: od.bestanden[naam].id, name: naam, parentReference: { driveId: 'D', id: od.bestanden[naam].map || 'MAP' }, eTag: od.bestanden[naam].eTag, size: grootte(od.bestanden[naam]), lastModifiedDateTime: od.bestanden[naam].gewijzigd, '@microsoft.graph.downloadUrl': 'https://download.test/' + naam });
+  function grootte(b) { return b.bytes ? b.bytes.length : Buffer.byteLength(String(b.tekst || ''), 'utf8'); }
   const naamVanId = (id) => Object.keys(od.bestanden).find((n) => od.bestanden[n].id === id);
   od.fetch = async (url, init) => {
     init = init || {};
@@ -66,6 +77,8 @@ function onedrive(begintekst) {
       /* od.hangDownload: de inhoud komt nooit (zwak bereik); alleen afbreken (de tijdsgrens) maakt er een einde aan. */
       if (od.hangDownload) { od.hangDownload = false; const sig = init && init.signal; return { ok: true, status: 200, arrayBuffer: () => new Promise((_, nee) => { if (sig) sig.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'AbortError'; nee(e); }); }) }; }
       const b = od.bestanden[decodeURIComponent(url.slice(22))];
+      /* od.afgebroken: status 200, maar maar de helft van de inhoud (verbinding halverwege weg). */
+      if (b && od.afgebroken) { od.afgebroken = false; const t = String(b.tekst || ''); return antwoord(200, t.slice(0, Math.floor(t.length / 2))); }
       return b ? antwoord(200, b.bytes || b.tekst) : antwoord(404, {});
     }
     if (url.includes('/.well-known/openid-configuration')) return od.microsoftWeg ? Promise.reject(new TypeError('Failed to fetch')) : antwoord(200, {});
@@ -75,6 +88,8 @@ function onedrive(begintekst) {
     if (od.geenToegang) return antwoord(404, {});
     /* od.netwerkFout: zoveel keer geen verbinding (zwak bereik). */
     if (od.netwerkFout > 0) { od.netwerkFout--; throw new TypeError('Failed to fetch'); }
+    /* od.foutKeer: zoveel keer status od.foutStatus (met od.retryAfter als kop). */
+    if (od.foutKeer > 0) { od.foutKeer--; return antwoord(od.foutStatus, {}); }
     /* od.token401: zoveel keer 401 (het toegangstoken geldt niet meer). */
     if (od.token401 > 0) { od.token401--; return antwoord(401, {}); }
     let m = /^\/drives\/D\/items\/MAP:\/([^:?]+)(:\/content)?/.exec(g);
@@ -89,7 +104,7 @@ function onedrive(begintekst) {
       }
     }
     if (/^\/drives\/D\/items\/MAP(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'thuis', folder: {} });
-    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => ({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd })) });
+    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: Object.keys(od.bestanden).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g)) });
     m = /^\/drives\/D\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
       const naam = naamVanId(m[1]);
@@ -137,7 +152,7 @@ async function start(od, vooraf, gedeeld, adres) {
     url: adres || 'https://mv-systems-apps.github.io/thuis/thuis.html',
     runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
-      w.indexedDB = idb;
+      w.indexedDB = idb; klokVoorVenster(w);
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
       w.matchMedia = () => ({ matches: true, addEventListener() {} });
@@ -643,7 +658,7 @@ const BEGIN = [
       d5.getElementById('artikelDicht').click(); await slaap(20);
       w5.eval("handelen([{ actie: 'zet', soort: 'artikel', id: '" + id + "', veld: 'op', oud: '" + op + "', nieuw: '' }])"); await slaap(20);
       w5.eval("artikelOpenen('" + id + "')"); await slaap(20);
-      controle('artikel niet op de lijst: laatst gekocht, "meestal" paars op een tweede regel (30 nov)', !d5.getElementById('gekochtRegel').closest('.blok').hidden && d5.querySelector('#gekochtRegel .pasblok').textContent === 'Laatst gekocht 15 nov' && d5.querySelector('#gekochtRegel .meestal').textContent === 'meestal elke week', d5.getElementById('gekochtRegel').textContent);
+      controle('artikel niet op de lijst: laatst gekocht, "meestal" paars op een tweede regel (30 nov)', !d5.getElementById('gekochtRegel').closest('.blok').hidden && zj(d5.querySelector('#gekochtRegel .pasblok').textContent) === 'Laatst gekocht zo 15 nov' && d5.querySelector('#gekochtRegel .meestal').textContent === 'meestal elke week', d5.getElementById('gekochtRegel').textContent);
       d5.getElementById('artikelDicht').click(); await slaap(20);
       w5.eval("handelen([{ actie: 'zet', soort: 'artikel', id: '" + id + "', veld: 'op', oud: '', nieuw: '" + op + "' }])"); await slaap(20);
       w5.eval("tekenBoodschappen()"); await slaap(20);
@@ -775,11 +790,11 @@ const BEGIN = [
     controle('archief dichtklappen: onthouden per telefoon', !arch().querySelector('.lijst') && w7.eval('KEUZES.archiefOpen.waarde()') === false);
     arch().querySelector('.kopbalk').click(); await slaap(20);
     const archNamen = [...arch().querySelectorAll('.item')].map((r) => naamVanRij(r) + ':' + r.querySelector('.hint').textContent).join();
-    controle('archief uitgeklapt: nieuwste eerst, gekocht of van de lijst', archNamen === 'Hummus:gekocht 19 nov,Zonnebrand:van de lijst 10 nov', archNamen);
+    controle('archief uitgeklapt: nieuwste eerst, gekocht of van de lijst', zj(archNamen) === 'Hummus:gekocht 19 nov,Zonnebrand:van de lijst 10 nov', archNamen);
     controle('archief: grijs klokje voor "gekocht …", niet voor "van de lijst …" (28 nov)', [...arch().querySelectorAll('.item')].map((r) => !!r.querySelector('.hint .wicoon svg')).join() === 'true,false');
     { const iv = d7.getElementById('invoerTekst'); iv.value = 'zonne'; iv.dispatchEvent(new w7.Event('input')); await slaap(20);
       const r = [...d7.querySelectorAll('#lijst .item')].find((x) => naamVanRij(x) === 'Zonnebrand');
-      controle('zoeken: een artikel uit het archief met "van de lijst 10 nov", niet gedempt', !!r && r.querySelector('.hint').textContent === 'van de lijst 10 nov' && !r.classList.contains('archief'), r && r.textContent);
+      controle('zoeken: een artikel uit het archief met "van de lijst 10 nov", niet gedempt', !!r && zj(r.querySelector('.hint').textContent) === 'van de lijst 10 nov' && !r.classList.contains('archief'), r && r.textContent);
       iv.value = ''; iv.dispatchEvent(new w7.Event('input')); await slaap(20); }
     [...arch().querySelectorAll('.item')][0].querySelector('.rondje').click(); await slaap(20);
     controle('archief: + zet Hummus terug op de lijst, onder Eenmalig', namen7() === 'Hummus,Pesto' && [...arch().querySelectorAll('.item')].length === 1, namen7());
@@ -959,17 +974,18 @@ const BEGIN = [
     const laat = (n) => !!rijC(n) && !!rijC(n).querySelector('.wanneer.laat');
     controle('doen: nieuwe acties in Alles, zonder tussenkop (28 nov) en zonder datum', groepen() === '' && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
     rijC('Vuilnis buiten zetten').querySelector('.tekst').click(); await slaap(30);
-    controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (n.v.t. gekozen), geen Herhalen', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
-      && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'n.v.t.,Dag,Wk,Mnd,Kw.,Jr' && dC.querySelector('#wanneerSoort [aria-checked="true"]').textContent === 'n.v.t.' && dC.getElementById('herhaalVeld').hidden);
-    [...dC.querySelectorAll('#wanneerSoort button')][1].click(); await slaap(10);
+    controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (niets gekozen, Herh. uit en vaag), geen Herhalen (3 dec)', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
+      && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [aria-checked="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
+    [...dC.querySelectorAll('#wanneerSoort button')][0].click(); await slaap(10);
+    controle('doen: Dag gekozen: Herh. te kiezen, Herhalen nog niet in beeld (3 dec)', !dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && dC.getElementById('herhaalVeld').hidden);
+    dC.getElementById('herhaalAan').click(); await slaap(10);
     const vandaag = wC.eval('datumTekst(new Date())');
-    controle('doen: Dag kiezen begint bij vandaag, herhalen verschijnt met Nee/Week/Maand/Kwartaal/Half jaar/Jaar', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk,Mnd,Kw.,½ jr,Jr'
+    controle('doen: Dag begint bij vandaag; Herh. aan: Herhalen met Wk/Mnd/Kw./½ jr/Jr, elke week gekozen (3 dec)', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Wk,Mnd,Kw.,½ jr,Jr' && dC.querySelector('#herhaalSoort [aria-checked="true"]').textContent === 'Wk' && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true'
       && dC.querySelector('.blader label').textContent === 'vandaag, ' + wC.eval("periodeTekst(datumTekst(new Date()), datumTekst(new Date()), true)"), dC.querySelector('.blader label').textContent);
-    dC.querySelectorAll('.blader button')[0].click(); await slaap(10);
-    [...dC.querySelectorAll('#herhaalSoort button')][1].click(); await slaap(10);
+    dC.querySelector('.blader button[aria-label="Eerder"]').click(); await slaap(10);
     dC.getElementById('actieOpslaan').click(); await slaap(50);
     const gisteren = wC.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
-    controle('doen: gisteren is te laat (rood, bovenaan), met herhaalteken', laat('Vuilnis buiten zetten') && dC.querySelector('#doenLijst .actierij .nm').textContent === 'Vuilnis buiten zetten' && /week$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
+    controle('doen: gisteren is te laat (rood, bovenaan), met herhaalteken', laat('Vuilnis buiten zetten') && dC.querySelector('#doenLijst .actierij .nm').textContent === 'Vuilnis buiten zetten' && /Wk$/.test(rijC('Vuilnis buiten zetten').querySelector('.wanneer').textContent), groepen());
     const w0 = wC.eval('wachtrij.length'), h0 = wC.eval('model.historie.size');
     rijC('Vuilnis buiten zetten').querySelector('.rondje').click(); await slaap(50);
     const volgende = wC.eval("volgendeKeer('" + gisteren + "', 'week', datumTekst(new Date()))");
@@ -983,11 +999,11 @@ const BEGIN = [
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
     controle('doen: gewoon afronden blijft eerst grijs staan', rijC('Lamp vervangen').classList.contains('vertrekt'));
     await slaap(1700); await rust(1800);
-    controle('doen: daarna onder "Afgerond" (ingeklapt)', /Afgerond1$/.test(groepen()) && !rijC('Lamp vervangen'), groepen());
+    controle('doen: daarna onder "Afgerond" (ingeklapt; ook de kopie van Vuilnis, 3 dec)', /Afgerond2$/.test(groepen()) && !rijC('Lamp vervangen'), groepen());
     dC.querySelector('#afgerond .kopbalk').click(); await slaap(20);
     controle('doen: Afgerond uitgeklapt toont wanneer, niet wie', /^afgerond (vandaag( \d+ [a-z]+)?|gisteren( \d+ [a-z]+)?|[a-z]{2} \d+ [a-z]+)$/.test(rijC('Lamp vervangen').querySelector('.wanneer').textContent), rijC('Lamp vervangen').textContent);
     rijC('Lamp vervangen').querySelector('.rondje').click(); await slaap(30);
-    controle('doen: heropenen zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('afgerond') && !dC.getElementById('afgerond'), groepen());
+    controle('doen: heropenen zet hem terug in de lijst (zonder datum)', !!rijC('Lamp vervangen') && !rijC('Lamp vervangen').classList.contains('afgerond') && /Afgerond1$/.test(groepen()), groepen());
     rijC('Lamp vervangen').querySelector('.tekst').click(); await slaap(20);
     dC.getElementById('actieLink').value = 'http://ah.nl'; dC.getElementById('actieLink').dispatchEvent(new wC.Event('input'));
     dC.getElementById('actieOpslaan').click(); await slaap(20);
@@ -1000,7 +1016,7 @@ const BEGIN = [
     vak.value = 'lamp'; vak.dispatchEvent(new wC.Event('input')); await slaap(20);
     controle('balk links: typen filtert', [...dC.querySelectorAll('#doenLijst .actierij')].length === 1);
     links.click(); await slaap(20);
-    controle('balk links: de pijl maakt leeg, sluit het toetsenbord en toont alles weer', vak.value === '' && dC.activeElement !== vak && links.getAttribute('aria-label') === 'Zoeken' && [...dC.querySelectorAll('#doenLijst .actierij')].length === 2);
+    controle('balk links: de pijl maakt leeg, sluit het toetsenbord en toont alles weer', vak.value === '' && dC.activeElement !== vak && links.getAttribute('aria-label') === 'Zoeken' && [...dC.querySelectorAll('#doenLijst .actierij')].length === 3); // 2 open + de kopie in Afgerond (open geklapt)
   }
 
   /* 5n. Tags: # in een zoekvak toont de tags; kiezen zoekt op de tag; # voegt niets toe. Winkel met notitie en link. */
@@ -1450,10 +1466,148 @@ const BEGIN = [
     const tekstI = odI.bestanden['thuis.json'].tekst;
     odI.nieuweIds = true; delete odI.bestanden['thuis.json']; odI.zet('thuis.json', (() => { const j = JSON.parse(tekstI); j.artikelen.brd01 = { naam: 'Brood', soort: 'eenmalig' }; return JSON.stringify(j); })());
     wI.eval('planSync(0)'); await slaap(1000);
-    controle('nieuwe id: geen melding "weg", nieuwe inhoud binnen (M2 ronde 4)', !wI.document.getElementById('m-weg') && wI.eval("artikelen.some((a) => a.naam === 'Brood')") && wI.eval('kopie.fileId') === odI.bestanden['thuis.json'].id, [!wI.document.getElementById('m-weg'), wI.eval("artikelen.some((a) => a.naam === 'Brood')"), wI.eval('kopie.fileId'), odI.bestanden['thuis.json'].id].join());
     const mO = wI.document.getElementById('m-opnieuw');
-    controle('nieuwe id: wel een melding "opnieuw aangemaakt" met Backups (M2 data)', !!mO && /opnieuw aangemaakt/.test(mO.textContent) && /Backups/.test(mO.textContent));
+    controle('nieuwe id: geen melding "weg", wel de vraag met twee keuzes (review 1 dec)', !wI.document.getElementById('m-weg') && !!mO && /opnieuw aangemaakt/.test(mO.textContent) && /Mijn lijst terugzetten/.test(mO.textContent) && /Nieuwe lijst gebruiken/.test(mO.textContent), mO && mO.textContent);
+    controle('nieuwe id: tot de keuze niets overgenomen, eigen lijst apart bewaard', !wI.eval("artikelen.some((a) => a.naam === 'Brood')") && !!odI.bestanden['thuis_van_deze_telefoon.json'] && /Melk/.test(R(odI.bestanden['thuis_van_deze_telefoon.json'].tekst)) && !/Brood/.test(R(odI.bestanden['thuis_van_deze_telefoon.json'].tekst)));
+    wI.eval('planSync(0)'); await slaap(800);
+    controle('nieuwe id: nog een ronde, nog steeds niets overgenomen of geschreven', !wI.eval("artikelen.some((a) => a.naam === 'Brood')") && /Brood/.test(R(odI.bestanden['thuis.json'].tekst)));
+    [...mO.querySelectorAll('button')].find((b) => b.textContent === 'Nieuwe lijst gebruiken').click(); await rust(1500);
+    controle('nieuwe id: Nieuwe lijst gebruiken → nieuwe inhoud binnen, geen tweede melding (M2 ronde 4)', wI.eval("artikelen.some((a) => a.naam === 'Brood')") && wI.eval('kopie.fileId') === odI.bestanden['thuis.json'].id && !wI.document.getElementById('m-opnieuw'), [wI.eval('kopie.fileId'), odI.bestanden['thuis.json'].id, !!wI.document.getElementById('m-opnieuw')].join());
     wI.close();
+  }
+
+  /* 5z15b. Opnieuw aangemaakt, kiezen voor de eigen lijst: die komt terug in thuis.json. */
+  if (deel('5z15b Opnieuw aangemaakt: Mijn lijst terugzetten')) {
+    const odJ = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    const wJ = await start(odJ); await rust(800);
+    odJ.nieuweIds = true; delete odJ.bestanden['thuis.json'];
+    odJ.zet('thuis.json', J('artikel;Brood\n'));
+    wJ.eval('planSync(0)'); await slaap(1000);
+    const mJ = wJ.document.getElementById('m-opnieuw');
+    [...mJ.querySelectorAll('button')].find((b) => b.textContent === 'Mijn lijst terugzetten').click(); await rust(2500);
+    controle('opnieuw aangemaakt: Mijn lijst terugzetten → Melk weer in thuis.json, melding "teruggezet"', /Melk/.test(R(odJ.bestanden['thuis.json'].tekst)) && wJ.eval("artikelen.some((a) => a.naam === 'Melk')") && !wJ.eval("artikelen.some((a) => a.naam === 'Brood')") && !wJ.document.getElementById('m-opnieuw') && /deze telefoon/.test((wJ.document.querySelector('[id^="m-teruggezet-"]') || {}).textContent || ''), JSON.stringify([R(odJ.bestanden['thuis.json'].tekst), wJ.eval('artikelen.map((a) => a.naam).join()'), !!wJ.document.getElementById('m-opnieuw'), (wJ.document.querySelector('[id^="m-teruggezet-"]') || {}).textContent]));
+    wJ.close();
+  }
+
+  /* 5z15c. Foutcodes als tekst; 429 met Retry-After: niet eerder opnieuw proberen. */
+  if (deel('5z15c Foutcodes als tekst en Retry-After')) {
+    const odC = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    const wC = await start(odC); await rust(800);
+    controle('codeTekst: 507, 423, 503 en een onbekende code', wC.eval('codeTekst(507)') === 'OneDrive is vol (507)' && wC.eval('codeTekst(423)') === 'thuis.json is even in gebruik (423)' && wC.eval('codeTekst(503)') === 'OneDrive is even niet bereikbaar (503)' && wC.eval('codeTekst(418)') === 'code 418' && wC.eval('foutUitleg(429)') === ' (OneDrive vraagt om even te wachten (429)).');
+    odC.foutStatus = 429; odC.retryAfter = 120; odC.foutKeer = 1;
+    wC.eval('planSync(0, true)'); await rust(1500);
+    controle('429: de fout in gewone woorden', /OneDrive vraagt om even te wachten \(429\)/.test(wC.eval('sync.fout')), wC.eval('sync.fout'));
+    const over = wC.eval('sync.wachtTot - Date.now()');
+    controle('429 met Retry-After 120: de volgende poging pas na 2 minuten', over > 100000 && over <= 120000, over);
+    const n = odC.verzoeken.length;
+    wC.eval('planSync(0, true)'); await slaap(800);
+    controle('429: binnen de wachttijd geen nieuw verzoek', odC.verzoeken.length === n, odC.verzoeken.slice(n).join());
+    wC.eval('sync.wachtTot = Date.now()'); wC.eval('planSync(0, true)'); await rust(1500);
+    controle('na de wachttijd weer gewoon', odC.verzoeken.length > n && !wC.eval('sync.fout'), wC.eval('sync.fout'));
+    wC.close();
+  }
+
+  /* 5z15d. Ongedaan maken van terugzetten tijdens een lopende ronde: wachten, niet weigeren; mislukt het, dan komt de knop terug. */
+  if (deel('5z15d Ongedaan maken van terugzetten tijdens een ronde')) {
+    const BACKUP = J('artikel;Thee;soort=wekelijks\n');
+    const od = onedrive('artikel;Melk;soort=wekelijks\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
+    d.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(50);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(50);
+    on = true; w.eval('planSync(0, true)'); await rust(2500);
+    const echt = od.fetch; od.fetch = async (url, init) => { if (init && init.method === 'PUT' && /\/items\/id-thuis\.json\/content/.test(url)) await slaap(1500); return echt(url, init); };
+    [...d.getElementById('m-terugwacht').querySelectorAll('.knop')].find((b) => b.textContent === 'Terugzetten').click();
+    for (let i = 0; i < 200 && !d.querySelector('[id^="m-teruggezet-"]'); i++) await slaap(25);
+    await slaap(300);
+    const bezig = w.eval('sync.bezig');
+    [...d.querySelector('[id^="m-teruggezet-"]').querySelectorAll('button')].find((b) => b.textContent.startsWith('Ongedaan')).click();
+    await slaap(4000); await rust(8000);
+    const t = R(od.bestanden['thuis.json'].tekst), mt = d.getElementById('m-terug');
+    controle('ongedaan tijdens een ronde: gewacht en gelukt, Melk terug, Koffie blijft (review 1 dec)', bezig && /^artikel;Melk;/m.test(t) && /^artikel;Koffie;/m.test(t) && !/^artikel;Thee;/m.test(t) && !!mt && /ongedaan gemaakt/.test(mt.textContent), JSON.stringify([bezig, t, mt && mt.textContent]));
+    od.fetch = echt;
+    /* Mislukt: de stand van vóór het terugzetten is weg → melding, en de knop komt terug met nieuwe tijd. */
+    w.eval('window.__b2 = ' + JSON.stringify(J('artikel;Thee;soort=wekelijks\n'))); await w.eval("terugzetten(window.__b2, true).then((ok) => ok && teruggezetMelding('test'))"); await rust(2500);
+    delete od.bestanden['thuis_voor_terugzetten.json'];
+    [...d.querySelector('[id^="m-teruggezet-"]').querySelectorAll('button')].find((b) => b.textContent.startsWith('Ongedaan')).click();
+    await rust(2500); await slaap(100);
+    const terug = d.querySelector('[id^="m-teruggezet-"]');
+    controle('ongedaan mislukt: foutmelding en de knop Ongedaan maken staat er weer', !!terug && /Ongedaan maken/.test(terug.textContent) && /niet gelukt/.test((d.getElementById('m-terug') || {}).textContent || ''), (d.getElementById('m-terug') || {}).textContent);
+    await slaap(6600);
+    controle('ongedaan mislukt: de teruggekomen knop verdwijnt na 6 s', !d.querySelector('[id^="m-teruggezet-"]'));
+    /* Mislukt in terugzetten zelf (OneDrive even niet bereikbaar): ook dan komt de knop terug. */
+    await w.eval("terugzetten(window.__b2, true).then((ok) => ok && teruggezetMelding('test'))"); await rust(2500);
+    od.zet('thuis_voor_terugzetten.json', J('artikel;Melk;soort=wekelijks\n'));
+    const echt2 = od.fetch; let eenmaal = false;
+    od.fetch = async (url, init) => { if (!eenmaal && /items\/id-thuis\.json(\?|$)/.test(url) && !(init && init.method)) { eenmaal = true; od.foutStatus = 503; od.foutKeer = 1; } return echt2(url, init); };
+    [...d.querySelector('[id^="m-teruggezet-"]').querySelectorAll('button')].find((b) => b.textContent.startsWith('Ongedaan')).click();
+    await rust(2500); await slaap(100); od.fetch = echt2;
+    controle('ongedaan mislukt bij OneDrive (503): de knop staat er weer', eenmaal && !!d.querySelector('[id^="m-teruggezet-"]') && /503/.test((d.getElementById('m-terug') || {}).textContent || ''), (d.getElementById('m-terug') || {}).textContent);
+    w.close();
+  }
+
+  /* 5z15e. Backups: ook de stand van vóór het terugzetten en de lijst van bij opnieuw aanmaken, in een eigen groep. */
+  if (deel('5z15e Backups: groep Overig')) {
+    const od = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    od.zet('thuis_backup_20261129.json', J('artikel;Melk\n'));
+    od.zet('thuis_voor_terugzetten.json', J('artikel;Melk\nartikel;Peper\n'));
+    od.zet('thuis_van_deze_telefoon.json', J('artikel;Zout\n'));
+    const w = await start(od); await rust(1500); const d = w.document;
+    await w.eval('backupsOpenen()'); await rust(1500);
+    const groepen = [...d.querySelectorAll('#backupScherm .backupgroep')];
+    const ov = groepen.find((g) => g.querySelector('h3').textContent === 'Overig');
+    const rijen = ov ? [...ov.querySelectorAll('.backuprij .nm')].map((x) => x.firstChild.textContent) : [];
+    controle('backups: groep Overig met Vóór het terugzetten en Bij opnieuw aanmaken (review 1 dec)', rijen.join('|') === 'Vóór het terugzetten|Bij opnieuw aanmaken' && ov.querySelector('.tal').textContent === '2', rijen.join('|'));
+    controle('backups: het aantal telt alleen de dagbackups', d.getElementById('backupAantal').textContent === '1', d.getElementById('backupAantal').textContent);
+    ov.querySelectorAll('.backuprij')[1].click(); await rust(1500);
+    const k = d.getElementById('keuze');
+    controle('backups: Bij opnieuw aanmaken openen toont de inhoud en kan terug', !!k && k.querySelector('h3').textContent === 'Bij opnieuw aanmaken' && !k.querySelector('.knop').disabled && /Artikelen1/.test(k.querySelector('#backupInhoud').textContent.replace(/\s/g, '')), k && k.textContent);
+    k.querySelector('.knop').click(); await rust(2500);
+    controle('backups: teruggezet, Zout in thuis.json, melding met de naam', /^artikel;Zout/m.test(R(od.bestanden['thuis.json'].tekst)) && /bij opnieuw aanmaken/.test((d.querySelector('[id^="m-teruggezet-"]') || {}).textContent || ''), R(od.bestanden['thuis.json'].tekst));
+    w.close();
+  }
+
+  /* 5z15f. Een aankoop wijzigen in Aankopen: de lijst wordt bijgewerkt en zoeken vindt de nieuwe naam (review 1 dec). */
+  if (deel('5z15f Aankoop wijzigen: lijst en zoeken bij')) {
+    const od = onedrive('winkel;Plus\nwinkel;AH\nartikel;Melk;soort=wekelijks;op=2026-11-29T10:00\n');
+    const w = await start(od, { weergave: { winkelTal: true, aankoopWinkel: true } }); await rust(1500); const d = w.document;
+    w.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen(bouwAfvinken(a, { nu: '2026-11-30T09:00', aankoop: 'ak001', winkel: winkels.find((x) => x.naam === 'Plus').id })); })()");
+    await rust(2500);
+    w.eval("logOpenen('aankoop')"); await slaap(100);
+    const rijTekst = () => [...d.querySelectorAll('#aankopenScherm .aankooprij')].map((r) => r.textContent).join(' | ');
+    const z = d.getElementById('logZoek'); z.value = 'mel'; z.dispatchEvent(new w.Event('input')); await slaap(50);
+    z.value = ''; z.dispatchEvent(new w.Event('input')); await slaap(50);
+    const voor = rijTekst();
+    w.eval("(() => { const st = { naam: 'Karnemelk', datum: '2026-11-30', tijd: '09:00', winkel: winkels.find((x) => x.naam === 'AH').id, onzeker: '' }; logOpslaan('aankoop', 'ak001', st); sluitKeuze(); })()");
+    await slaap(100);
+    controle('aankoop gewijzigd: de regel toont meteen de nieuwe naam en winkel', voor === 'MelkPlus' && rijTekst() === 'KarnemelkAH', voor + ' → ' + rijTekst());
+    z.value = 'karne'; z.dispatchEvent(new w.Event('input')); await slaap(50);
+    controle('aankoop gewijzigd: zoeken vindt de nieuwe naam', rijTekst() === 'KarnemelkAH', rijTekst());
+    z.value = ''; z.dispatchEvent(new w.Event('input')); await slaap(50);
+    w.eval("(() => { const st = { naam: 'Karnemelk vol', datum: '2026-11-30', tijd: '09:00', winkel: winkels.find((x) => x.naam === 'AH').id, onzeker: '' }; logOpslaan('aankoop', 'ak001', st); sluitKeuze(); })()");
+    await slaap(100);
+    controle('aankoop: alleen de naam gewijzigd, ook bijgewerkt', rijTekst() === 'Karnemelk volAH', rijTekst());
+    w.eval("(() => { const st = { naam: 'Karnemelk', datum: '2026-11-30', tijd: '09:00', winkel: winkels.find((x) => x.naam === 'AH').id, onzeker: '' }; logOpslaan('aankoop', 'ak001', st); sluitKeuze(); })()");
+    await slaap(100);
+    w.eval("handelen([{ actie: 'zet', soort: 'winkel', id: winkels.find((x) => x.naam === 'AH').id, veld: 'naam', oud: 'AH', nieuw: 'Albert Heijn' }])"); await slaap(100);
+    controle('winkel hernoemd: de regel in Aankopen toont de nieuwe winkelnaam', rijTekst() === 'KarnemelkAlbert Heijn', rijTekst());
+    w.close();
+  }
+
+  /* 5z15g. thuis.json verplaatst naar een andere map (op id nog bereikbaar): niet meer schrijven, melding (review 1 dec). */
+  if (deel('5z15g thuis.json verplaatst')) {
+    const od = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    od.bestanden['thuis.json'].map = 'ANDER';
+    const tekst = od.bestanden['thuis.json'].tekst, puts = od.puts;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(2500);
+    const m = d.getElementById('m-verplaatst');
+    controle('verplaatst: melding, niets geschreven, wijziging blijft wachten', !!m && /verplaatst naar een andere map/.test(m.textContent) && /gedeelde map thuis/.test(m.textContent) && od.puts === puts && od.bestanden['thuis.json'].tekst === tekst && w.eval('wachtrij.length') === 1, JSON.stringify([m && m.textContent, od.puts - puts, w.eval('wachtrij.length')]));
+    delete od.bestanden['thuis.json'].map;
+    w.eval('planSync(0, true)'); await rust(2500);
+    controle('teruggezet in de map: melding weg, Kaas opgeslagen', !d.getElementById('m-verplaatst') && /Kaas/.test(R(od.bestanden['thuis.json'].tekst)) && w.eval('wachtrij.length') === 0);
+    w.close();
   }
 
   /* 5z16. M3 ronde 4: na lang niet gebruiken één keer peilen; daarna gewoon (geen melding, wekelijks terug). */
@@ -1496,7 +1650,7 @@ const BEGIN = [
     const aid = wH5.eval("acties[0].id");
     wH5.document.getElementById('tab-doen').click(); await slaap(30);
     wH5.eval("actieOpenen('" + aid + "')");
-    [...wH5.document.querySelectorAll('#herhaalSoort button')].find((b) => b.textContent === 'Nee').click();
+    wH5.document.getElementById('herhaalAan').click();
     wH5.document.getElementById('actieOpslaan').click(); await slaap(100);
     controle('herhalen uit bij een eerder afgeronde actie: blijft open (M5 ronde 4)', wH5.eval("acties[0].open") === true && !wH5.eval("acties[0].herhaal"));
     wH5.close();
@@ -1569,7 +1723,7 @@ const BEGIN = [
     const ok = await wB3.eval('terugzetten(' + JSON.stringify(odB3.bestanden['thuis_backup_20261122.json'].tekst) + ', true)');
     await rust(2500);
     const tB3 = R(odB3.bestanden['thuis.json'].tekst);
-    controle('beschadigd bestand: terugzetten lukt ondanks wachtende wijziging, die komt erbij', ok === true && /^artikel;Thee;/m.test(tB3) && /^artikel;Brood;/m.test(tB3) && wB3.eval('wachtrij.length') === 0, tB3);
+    controle('beschadigd bestand: terugzetten lukt ondanks wachtende wijziging, die komt erbij', ok === true && /^artikel;Thee;/m.test(tB3) && /^artikel;Brood;/m.test(tB3) && wB3.eval('wachtrij.length') === 0, JSON.stringify([ok, tB3, wB3.eval('wachtrij.length'), (wB3.document.getElementById('m-terug') || {}).textContent, wB3.eval('sync.fout'), wB3.eval('JSON.stringify(wachtrij)'), [...wB3.document.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent).join('|')]));
     wB3.close();
   }
 
@@ -1692,7 +1846,7 @@ const BEGIN = [
     dA.getElementById('tab-instellingen').click(); await slaap(50);
     const ab = dA.getElementById('aankopenBewaren');
     controle('instelling: aankopen bewaren standaard 500', ab.textContent.trim() === '500', ab.textContent);
-    wA.eval("aankopenBewarenZetten('1500')");
+    wA.eval("logBewarenZetten('aankopen', '1500')");
     controle('instelling: buiten 0..1000 verandert niets', ab.textContent.trim() === '500');
     ab.click(); await slaap(20);
     [...dA.querySelectorAll('#keuze .optie')].find((b) => /^250/.test(b.textContent.trim())).click(); await rust(2600);
@@ -1845,7 +1999,7 @@ const BEGIN = [
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
       controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
     knop('Nu').click(); await slaap(20);
-    controle('Nu: te laat en deze week', koppen() === 'Te laat,Deze week' && /Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
+    controle('Nu: te laat en Nu (deze week)', koppen() === 'Te laat,Nu' && /Te laat/.test(namen()) && /Vandaag/.test(namen()) && !/Volgend jaar|Zomaar/.test(namen()), koppen() + ' ' + namen());
     knop('Later').click(); await slaap(20);
     controle('Later: na deze week (ook volgend jaar), niet zonder periode', /Volgend jaar/.test(namen()) && !/Zomaar|Vandaag|Te laat/.test(namen()), namen());
     knop('Ooit').click(); await slaap(20);
@@ -2057,9 +2211,11 @@ const BEGIN = [
     controle('editor: Vandaag zet de dag op vandaag; de knop wordt grijs', wD.eval('bd.datum') === datumTekstT(0) && nuK().disabled);
     [...dD.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Mnd').click(); await slaap(10);
     controle('editor: bij Maand heet de knop Deze maand (grijs: staat er al)', nuK().textContent === 'Deze maand' && nuK().disabled);
-    dD.querySelectorAll('.blader button')[1].click(); await slaap(10);
+    dD.querySelector('.blader button[aria-label="Later"]').click(); await slaap(10);
+    { const kn = [...dD.querySelectorAll('.blader > *')];
+      controle('editor: datumregel: pijl links, datum, pijl rechts; geen icoon (3 dec)', kn.length === 3 && kn[0].getAttribute('aria-label') === 'Eerder' && kn[2].getAttribute('aria-label') === 'Later' && !dD.querySelector('.blader .naarnu'), kn.map((x) => x.outerHTML.slice(0, 40)).join('|')); }
     controle('editor: een maand later → Deze maand aan, tik = terug', !nuK().disabled && (nuK().click(), wD.eval('bd.datum') === datumTekstT(0).slice(0, 7)));
-    for (const [s, w] of [['Kw.', 'Dit kwartaal'], ['Jr', 'Dit jaar'], ['n.v.t.', '']]) {
+    for (const [s, w] of [['Kw.', 'Dit kwartaal'], ['Jr', 'Dit jaar'], ['Jr', '']]) { // nog eens Jr: geen datum (3 dec)
       [...dD.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === s).click(); await slaap(10);
       controle('editor: knop bij ' + s + ': ' + (w || 'geen'), w ? nuK() && nuK().textContent === w : !nuK());
     }
@@ -2096,7 +2252,7 @@ const BEGIN = [
     controle('naam: bij de eerste start opgevraagd, bij de volgende niet', eerste === 1 && tweede === 0, eerste + '/' + tweede);
     const voor = odN.verzoeken.length;
     wN2.document.getElementById('tab-instellingen').click(); await slaap(50);
-    controle('ronde: alleen de nodige velden van het bestand opgevraagd ($select)', odN.verzoeken.some((v) => /^GET .*thuis\.json\?\$select=id,eTag,size,lastModifiedDateTime,@microsoft\.graph\.downloadUrl$/.test(v)) && !odN.verzoeken.some((v) => /^GET https:\/\/graph.*thuis\.json$/.test(v)));
+    controle('ronde: alleen de nodige velden van het bestand opgevraagd ($select)', odN.verzoeken.some((v) => /^GET .*thuis\.json\?\$select=id,eTag,size,lastModifiedDateTime,parentReference,@microsoft\.graph\.downloadUrl$/.test(v)) && !odN.verzoeken.some((v) => /^GET https:\/\/graph.*thuis\.json$/.test(v)));
     /* Korter bewaren ruimt meteen op de telefoon op, nog vóór de sync. */
     await wN2.eval("handelen([{ actie: 'historie', soort: 'historie', id: 'houd1', naam: 'Oud', tijd: '" + datumTekstT(-60) + "T10:00' }, { actie: 'nieuw', soort: 'actie', id: 'aoud1', velden: { naam: 'Oud', klaar: '" + datumTekstT(-60) + "T10:00' } }, { actie: 'nieuw', soort: 'actie', id: 'anie1', velden: { naam: 'Nieuw', klaar: '" + datumTekstT(-2) + "T10:00' } }])");
     await wN2.eval("bewarenZetten('historie', '3m', '1m')");
@@ -2178,7 +2334,7 @@ const BEGIN = [
     open('Plus'); await slaap(30);
     const afd = () => [...dW.querySelectorAll('#afdelingen .afdrij')].map((r) => r.querySelector('.nm').textContent + r.querySelector('.tal').textContent).join();
     const items = () => [...dW.querySelectorAll('#afdArtikelen .item, #afdelingen .item')].map((r) => r.querySelector('.naam > span').textContent).join();
-    const zonder = () => { const b = dW.getElementById('zonderAfd'); return b ? b.querySelector('h3').textContent + b.querySelector('.tal').textContent + ':' + [...b.querySelectorAll('.item')].map((r) => r.querySelector('.naam > span').textContent + (r.querySelector('.waar') ? '@' : '')).join() : ''; };
+    const zonder = () => { const b = dW.getElementById('zonderAfd'); return b ? b.querySelector('.kopnaam').textContent + b.querySelector('.tal').textContent + ':' + [...b.querySelectorAll('.item')].map((r) => r.querySelector('.naam > span').textContent + (r.querySelector('.waar') ? '@' : '')).join() : ''; };
     controle('"Afdeling?" bovenaan met de artikelen en de speld (zoals Boodschappen), daaronder de route', zonder() === 'Afdeling?1:Stroopwafels@' && dW.getElementById('zonderAfd').nextElementSibling.querySelector('#afdelingen') !== null);
     controle('afdelingen in de route als rijen met aantal en pijltje, geen "Afdeling?" in de route, geen knop "alles"', afd() === 'Groente1,Zuivel2,Brood0' && !dW.querySelector('#afdelingen .item') && !dW.querySelector('#afdelingen .greep') &&
       !dW.querySelector('#winkelDetail .alles') && !!dW.querySelector('#afdelingen .afdrij svg') && !dW.querySelector('#afdelingen .afdrij[aria-expanded]'), afd());
@@ -2251,7 +2407,7 @@ const BEGIN = [
     await typ('schroeven');
     controle('Schroeven (nergens vastgelegd): in het lijstje met zijn soorticoon, zonder winkelicoon, geen + Artikel', keuze() === 'Schroeven:' && ![...dW.querySelectorAll('#tagLijst svg')].some((x) => /M4 9l1.5-5h13/.test(x.innerHTML)) && !!dW.querySelector('#tagLijst .tagoptie > svg'), keuze());
     dW.getElementById('winkelsPlus').click(); await slaap(30);
-    controle('artikel erbij in een afdeling: de regel licht op', !!dW.querySelector('#winkelDetail .item.oplicht') && naamVanRij(dW.querySelector('#winkelDetail .item.oplicht')) === 'Schroeven');
+    controle('artikel erbij in een afdeling: de regel licht op', [...dW.querySelectorAll('#winkelDetail .item.oplicht')].some((x) => naamVanRij(x) === 'Schroeven'));
     controle('+ bij een bestaande naam: geen tweede artikel, het bestaande ligt nu hier', items() === 'Appels,Kaas,Melk,Schroeven' && wW.eval("artikelen.filter((a) => normNaam(a.naam) === 'schroeven').length") === 1, items());
     /* een artikel dat alleen in een andere winkel ligt */
     wW.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'drp01', velden: { naam: 'Drop' } }, { actie: 'plaats', soort: 'artikel', id: 'drp01', winkel: winkels.find((w) => w.naam === 'Albert Heijn').id, afd: '' }])"); await slaap(20);
@@ -2877,21 +3033,31 @@ const BEGIN = [
     [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Wk').click(); await slaap(10);
     const label = () => dW.querySelector('#wanneerBlader label') ? dW.querySelector('#wanneerBlader label').firstChild.textContent : '';
     controle('Week kiezen: deze week, met kalender (dag in die week) en "Deze week" (grijs)', label().startsWith('deze week (') && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.querySelector('#wanneerNu button').textContent === 'Deze week' && dW.querySelector('#wanneerNu button').disabled, label());
-    controle('Week: herhalen alleen Nee/Week', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Nee,Wk');
-    dW.querySelectorAll('#wanneerBlader button')[1].click(); await slaap(10);
+    dW.getElementById('herhaalAan').click(); await slaap(10);
+    controle('Week, Herh. aan: alle vijf, alleen Wk te kiezen en gekozen (3 dec)', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-' && dW.querySelector('#herhaalSoort [aria-checked="true"]').textContent === 'Wk');
+    dW.getElementById('herhaalAan').click(); await slaap(10);
+    controle('Herh. weer uit: Herhalen weg, geen herhaling', dW.getElementById('herhaalVeld').hidden && wW.eval('bd.herhaal') === '');
+    /* Andere periode met herhaling aan: de herhaling van die periode, niet uit (3 dec, zoals Doen). */
+    dW.getElementById('herhaalAan').click(); await slaap(10);
+    [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Mnd').click(); await slaap(10);
+    controle('Week → Maand met herhaling: elke maand', wW.eval('bd.herhaal') === 'maand' && !dW.getElementById('herhaalVeld').hidden, wW.eval('bd.herhaal'));
+    [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Mnd').click(); await slaap(10);
+    controle('nog een tik op Mnd: geen datum, geen herhaling, Herh. vaag', wW.eval('bd.datum') === '' && wW.eval('bd.herhaal') === '' && dW.getElementById('herhaalAan').disabled && dW.getElementById('herhaalVeld').hidden);
+    [...dW.querySelectorAll('#wanneerSoort button')].find((b) => b.textContent === 'Wk').click(); await slaap(10);
+    dW.querySelector('#wanneerBlader button[aria-label="Later"]').click(); await slaap(10);
     controle('Later: volgende week', label().startsWith('volgende week (') && !dW.querySelector('#wanneerNu button').disabled, label());
     const inp = dW.querySelector('#wanneerBlader input[type="date"]');
     const verder = wW.eval("verschuif(datumTekst(new Date()), 21, 'dag')");
     inp.value = verder; inp.dispatchEvent(new wW.Event('change')); await slaap(10);
     controle('kalender: een dag kiezen zet de week van die dag', wW.eval('bd.datum') === wW.eval("weekVan('" + verder + "')") && /^week \d+/.test(label()), wW.eval('bd.datum') + ' ' + label());
-    dW.querySelectorAll('#wanneerBlader button')[0].click(); dW.querySelectorAll('#wanneerBlader button')[0].click(); dW.querySelectorAll('#wanneerBlader button')[0].click(); await slaap(10);
+    for (let i = 0; i < 3; i++) dW.querySelector('#wanneerBlader button[aria-label="Eerder"]').click(); await slaap(10);
     dW.getElementById('actieOpslaan') ? dW.getElementById('actieOpslaan').click() : dW.querySelector('#actieScherm .opslaan').click(); await slaap(40);
     controle('opgeslagen als ISO-week', wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum") === nu, wW.eval("acties.find((a) => a.naam === 'Ramen lappen').datum"));
     const wanneer = () => { const r = [...dW.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === 'Ramen lappen'); return r && r.querySelector('.wanneer') ? r.querySelector('.wanneer').textContent : ''; };
-    controle('in de lijst: "deze week (…)" met het icoon van Week', wanneer().startsWith('deze week (') && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
+    controle('in de lijst: "Nu (…)" met het icoon van Week (30 nov: korte namen)', wanneer().startsWith('Nu (') && !!dW.querySelector('#doenLijst .actierij .wicoon'), wanneer());
     wW.eval("Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return this.classList.contains('pas') ? 80 : 0; } }); Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get() { return this.classList.contains('pas') ? 200 : 0; } })");
     wW.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties.find((a) => a.naam === 'Ramen lappen').id, veld: 'datum', oud: '" + nu + "', nieuw: '" + wW.eval("verschuif('" + nu + "', 3, 'week')") + "' }])"); await slaap(60);
-    controle('past niet (gemeten): "week N" (nooit "wk", 28 nov)', /^week \d+$/.test(wanneer()), wanneer());
+    controle('past niet (gemeten): "Wk N" zonder de data (30 nov: korte namen)', /^Wk \d+$/.test(wanneer()), wanneer());
     void volgende;
     wW.close();
   }
@@ -3052,7 +3218,7 @@ const BEGIN = [
     controle('R12: vandaag boven de week (op einde)', volg.indexOf('Vandaag') < volg.indexOf('Week klus'), volg.join());
     const rijK = [...dC.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Kwartaalding');
     const w = rijK.querySelector('.wanneer');
-    controle('R6: alleen de datum is meetbaar (eigen blokje), de herhaling loopt vrij', !!w.querySelector('.pasblok.pas') && !w.classList.contains('pas') && /kwartaal/.test(w.textContent));
+    controle('R6: alleen de datum is meetbaar (eigen blokje), de herhaling loopt vrij', !!w.querySelector('.pasblok.pas') && !w.classList.contains('pas') && /Kw\./.test(w.textContent));
     /* R7: bewerkscherm, drie treden */
     rijK.querySelector('.tekst').click(); await slaap(30);
     const lt = () => dC.querySelector('#wanneerBlader label span');
@@ -3546,7 +3712,7 @@ const BEGIN = [
     wT.eval('window.__tekst = ' + JSON.stringify(J('artikel;Thee\nartikel;Koffie\nactie;Bellen\n')));
     wT.eval("lokaalTerugVragen('thuis_lokaal_20261128_2010.json', 0, window.__tekst)"); await slaap(30);
     const kt = dT.getElementById('keuze');
-    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 artikelen, 1 actie\. De huidige lijst wordt eerst bewaard\./.test(kt.textContent), kt && kt.textContent);
+    controle('terugzetten uit bestand: eerst datum, tijd en wat erin staat', !!kt && /28 nov 20:10 · 2 artikelen, 1 actie\. De huidige lijst wordt eerst bewaard\./.test(zj(kt.textContent)), kt && kt.textContent);
     [...kt.querySelectorAll('.bewerkknoppen .knop')].pop().click(); await rust(2500);
     controle('… na bevestigen: teruggezet, de huidige stand bewaard, met Ongedaan maken', wT.eval("artikelen.map((a) => a.naam).sort().join()") === 'Koffie,Thee' && !!odT.bestanden[wT.eval('VOOR_TERUGZETTEN')] && /Ongedaan maken/.test((dT.querySelector('[id^="m-teruggezet-"]') || {}).textContent || ''), wT.eval("artikelen.map((a) => a.naam).join()"));
     wT.eval("lokaalTerugVragen('iets.json', 0, 'geen backup')"); await slaap(20);
@@ -3583,8 +3749,8 @@ const BEGIN = [
     const odN = onedrive('actie;Bellen;datum=2026-W50;herhaal=week\n');
     const wN = await start(odN); await rust(1500); const dN = wN.document;
     wN.eval("actieOpenen(acties[0].id)"); await slaap(30);
-    const nee = dN.querySelector('#herhaalSoort button');
-    controle('Herhalen: Nee (niet gekozen) grijs, net als n.v.t.', nee.getAttribute('aria-label') === 'Niet herhalen' && nee.getAttribute('aria-checked') === 'false' && /stroke="#5A6472"/.test(nee.innerHTML), nee.innerHTML.slice(0, 120));
+    const kn = [...dN.querySelectorAll('#herhaalSoort button')];
+    controle('Herhalen: groen (zoals het filter Herhaal), geen Nee meer, wat niet kan uit (3 dec)', kn.length === 5 && !kn.some((x) => /Nee/.test(x.textContent)) && /stroke="#2F7D32"/.test(kn[1].innerHTML) && kn[1].disabled && !kn[0].disabled && kn[0].getAttribute('aria-checked') === 'true' && dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', kn.map((x) => x.textContent + x.disabled).join());
     wN.close();
   }
   if (deel('5z77 notitie: regel bovenaan en onderaan (29 nov)')) {
@@ -3712,7 +3878,7 @@ const BEGIN = [
     dV.getElementById('tab-doen').click(); await slaap(30);
     wV.eval("doen.filter = 'nu'; tekenDoen()"); await slaap(30);
     const kop = [...dV.querySelectorAll('#doenLijst .kopbalk')].map((k) => k.firstChild.textContent).join();
-    controle('kop van Nu: "Deze en volgende week" (review 29 nov)', /Deze en volgende week/.test(kop), kop);
+    controle('kop van Nu: "Nu", ook met Volgende week vanaf (30 nov)', kop === 'Nu', kop);
     controle('Maandag: de zondag van volgende week staat in Nu; bewaard op deze telefoon, niet in het bestand', knop.textContent.trim() === 'Maandag' && inNu() && (await wV.eval("kvGet('volgendeWeek')")) === 1 && !/volgendeWeek/.test(odV.bestanden['thuis.json'].tekst), knop.textContent + ' ' + inNu());
     wV.close();
   }
@@ -3931,14 +4097,26 @@ const BEGIN = [
       controle('Gekocht: dicht, met het aantal dagen', !!kop && /3/.test(kop.textContent) && !d.querySelector('#gekochtBlok .gekochtdag'), kop && kop.textContent);
       kop.click(); await slaap(20);
       const rijen = () => [...d.querySelectorAll('#gekochtBlok .gekochtdag')].map((r) => r.querySelector('.dg').textContent + '|' + r.querySelector('.sub').textContent);
-      controle('Gekocht open: alle dagen, nieuwste eerst; winkel of "niet in Aankopen" op een eigen regel', rijen().join() === 'za 28 nov|niet in Aankopen,vr 27 nov|Plus,vr 20 nov|niet in Aankopen', rijen().join());
+      { /* Review 30 nov punt 10: woorden zoals het aankooppaneel; weekdag bovenaan. */
+        w.eval("handelen([{ actie: 'aankoop', soort: 'aankoop', id: 'akb2', naam: 'Bessen', tijd: '2026-11-20T10:00' }, { actie: 'aankoop', soort: 'aankoop', id: 'akb3', naam: 'Bessen', tijd: '2026-11-28T09:00', winkel: 'weg99', onzeker: '1' }])"); await slaap(30);
+        w.eval("bw.oud = artikelOpId.get(bw.id); tekenGekocht()"); await slaap(20);
+        const t = rijen().join();
+        controle('Gekocht: "Onbekend" zonder winkel, "Verwijderde winkel?" bij een verwijderde (onzekere) winkel', /vr 20 nov\|Onbekend/.test(zj(t)) && /za 28 nov\|Verwijderde winkel\?/.test(zj(t)), t);
+        controle('Gekocht: bovenaan met weekdag', /^Laatst gekocht za 28 nov$/.test(zj(d.querySelector('#gekochtRegel .pasblok').textContent)), d.querySelector('#gekochtRegel .pasblok').textContent);
+        w.eval("handelen([{ actie: 'weg', soort: 'aankoop', id: 'akb2' }, { actie: 'weg', soort: 'aankoop', id: 'akb3' }]); bw.oud = artikelOpId.get(bw.id); tekenGekocht()"); await slaap(30);
+      }
+      controle('Gekocht open: alle dagen, nieuwste eerst; winkel of "niet in Aankopen" op een eigen regel', zj(rijen().join()) === 'za 28 nov|niet in Aankopen,vr 27 nov|Plus,vr 20 nov|niet in Aankopen', rijen().join());
       d.querySelectorAll('#gekochtBlok .prulknop')[0].click(); await slaap(20);
       d.querySelectorAll('#gekochtBlok .prulknop')[0].click(); await slaap(20);
-      controle('weghalen: meteen uit de lijst, laatst gekocht schuift mee; nog niets opgeslagen', rijen().join() === 'vr 20 nov|niet in Aankopen' && /20 nov/.test(d.getElementById('gekochtRegel').textContent) && w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.length") === 3, rijen().join());
+      controle('weghalen: meteen uit de lijst, laatst gekocht schuift mee; nog niets opgeslagen', zj(rijen().join()) === 'vr 20 nov|niet in Aankopen' && /20 nov/.test(d.getElementById('gekochtRegel').textContent) && w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.length") === 3, rijen().join());
       d.getElementById('artikelDicht').click(); await slaap(30);
       controle('sluiten na weghalen: eerst de vraag "Wijzigingen opslaan?"', !!d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label') === 'Wijzigingen opslaan?', d.getElementById('keuze') && d.getElementById('keuze').getAttribute('aria-label'));
       w.eval('artikelOpslaan()'); await slaap(50);
       controle('opslaan: de dagen weg bij het artikel, en de aankoop van 27 nov ook uit Aankopen', w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.join()") === '2026-11-20T10:00' && !w.eval("[...model.aankopen.values()].some((k) => k.naam === 'Bessen')"), w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.join()"));
+      { const m = [...d.querySelectorAll('[id^="m-weg-"]')].pop();
+        controle('na opslaan: melding "2 aankoopdagen van Bessen weggehaald." met Ongedaan maken', !!m && /2 aankoopdagen van Bessen weggehaald\./.test(m.textContent), m && m.textContent);
+        [...m.querySelectorAll('.knop')].find((b) => b.textContent === 'Ongedaan maken').click(); await slaap(50);
+        controle('Ongedaan maken: dagen en aankoop terug (zelfde aankoop)', w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.length") === 3 && w.eval("model.aankopen.has('akb1') && !!model.aankopen.get('akb1').winkel"), w.eval("artikelen.find((a) => a.naam === 'Bessen').gekocht.join()")); }
       w.close();
     }
     { /* Suggesties aan/uit (30 nov, per telefoon, standaard aan). */
@@ -3986,11 +4164,148 @@ const BEGIN = [
       controle('kop actie: groen klembord', d.querySelector('#actieScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#1F6F43');
       w.close();
     }
+    /* Review 30 nov punt 1: tweede venster stuurt al verstuurde handelingen niet opnieuw. */
+  {
+    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
+    const w1 = await start(od, undefined, g); await rust(1500); const w2 = await start(od, undefined, g); await rust(1500);
+    let on = false;
+    for (const w of [w1, w2]) Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    w1.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(150);
+    w2.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])"); await slaap(150);
+    w2.eval('clearTimeout(sync.klok); sync.klok = 0; window.__gepland = false'); on = true; w1.eval('planSync(0, true)'); await rust(2500);
+    // de andere telefoon verwijdert Koffie
+    { const j = JSON.parse(od.bestanden['thuis.json'].tekst); delete j.artikelen.kof01; od.zet('thuis.json', JSON.stringify(j)); }
+    w2.eval('planSync(0, true)'); await rust(2500);
+    const t = R(od.bestanden['thuis.json'].tekst);
+    controle('tweede venster: wat het eerste al verstuurde, gaat niet opnieuw (Koffie blijft weg)', !/Koffie/.test(t), t);
+    w1.close(); w2.close();
+  }
+    /* Review 30 nov punt 2. */
+  {
+    const BACKUP = J('artikel;Thee;soort=wekelijks\n');
+    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+    let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
+    d.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(80);
+    delete od.bestanden['thuis.json'];
+    on = true; w.eval('planSync(0, true)'); await rust(2500);
+    // Na het maken van thuis.json meteen weer offline (zwak bereik)
+    const origFetch = od.fetch; let gemaakt = false;
+    od.fetch = async (url, init) => { const r = await origFetch(url, init); if (/thuis\.json:\/content\?@microsoft\.graph\.conflictBehavior=fail/.test(url) && init && init.method === 'PUT') { gemaakt = true; on = false; } return r; };
+    [...d.getElementById('m-terugwacht').querySelectorAll('.knop')].find((b) => b.textContent === 'Terugzetten').click(); await rust(3000);
+    controle('na als nieuwe lijst terugzetten: de lijst blijft in beeld als de verbinding wegvalt (ook na herstart: kopie bewaard)', w.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && !!(await w.eval("kvLees('kopie')")));
+    w.close();
+  }
+    /* Review 30 nov punt 4. */
+  {
+    const od = onedrive('winkel;Plus\nartikel;Bessen;ligt=Plus;op=2026-11-29T10:00\n'); const w = await start(od); await rust(1500);
+    w.eval("winkel.id = winkels[0].id; afvinken(artikelen.find((a) => a.naam === 'Bessen'))"); await rust(2500);
+    const ak = w.eval("[...model.aankopen.values()].find((k) => k.naam === 'Bessen').id");
+    const gisteren = w.eval("verschuif(datumTekst(new Date()), -1, 'dag')");
+    w.eval("logOpslaan('aankoop', '" + ak + "', { naam: 'Bessen', datum: '" + gisteren + "', tijd: '09:00', winkel: winkels[0].id, onzeker: '' })"); await rust(2000);
+    w.eval("terugOpLijst(artikelen.find((a) => a.naam === 'Bessen').id)"); await rust(2500);
+    const g = w.eval("JSON.stringify(artikelen.find((a) => a.naam === 'Bessen').gekocht)"), n = w.eval("model.aankopen.size");
+    controle('terugtikken na verzetten van de aankoop: geen aankoopdag zonder aankoop', !(n === 0 && g !== '[]'));
+    w.close();
+  }
+    /* Review 30 nov punt 5. */
+  {
+    const od = onedrive('artikel;Melk;soort=wekelijks\nartikel;Kaas;soort=wekelijks\n'); const w = await start(od); await rust(1500);
+    const ids = w.eval("artikelen.map((a) => a.id)");
+    w.eval("meldResultaten([" + ids.map((id, i) => "{ status: 'botsing', h: { actie: 'zet', soort: 'artikel', id: '" + id + "', veld: 'notitie', oud: '', nieuw: 'mijn" + i + "' }, vorige: 'ander" + i + "' }").join(',') + "])");
+    await slaap(300);
+    const log = await w.eval("kvLees('logboek')");
+    controle('twee botsingen in één ronde: beide in het logboek', (log || []).filter((x) => /intussen ook gewijzigd/.test(x)).length === 2);
+    w.close();
+  }
+    { /* Review 30 nov punt 8: een afgebroken download (status 200, half bestand) is een netwerkfout, geen "beschadigd". */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+      { const j = JSON.parse(od.bestanden['thuis.json'].tekst); j.artikelen.kaa01 = { naam: 'Kaas', soort: 'eenmalig' }; od.zet('thuis.json', JSON.stringify(j)); }
+      od.afgebroken = true; w.eval('planSync(0, true)'); await rust(2000);
+      const mb = d.getElementById('m-bestand');
+      controle('afgebroken download: geen melding "beschadigd", niet onthouden als onleesbaar', !mb && !w.eval('onleesbaar.eTag'), mb && mb.textContent);
+      w.eval('sync.mislukt = 0; planSync(0, true)'); await rust(2500);
+      controle('afgebroken download: de volgende ronde haalt het hele bestand (Kaas in beeld)', w.eval("artikelen.some((a) => a.naam === 'Kaas')"));
+      w.close();
+    }
+    { /* Review 30 nov punt 9: winkel zonder afdelingen hergebruikt regels bij typen; wijzigt een artikel, dan een nieuwe regel. */
+      const od = onedrive('winkel;Gamma\nartikel;Schroeven;ligt=Gamma\nartikel;Spijkers;ligt=Gamma\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("toonScherm('winkels'); winkelOpenen(winkels[0].id)"); await slaap(30);
+      const rij = () => [...d.querySelectorAll('#winkelDetail .item')].find((x) => naamVanRij(x) === 'Schroeven');
+      const r1 = rij(); const vak = d.getElementById('winkelsTekst');
+      vak.value = 'sch'; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+      const r2 = rij();
+      w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Schroeven').id, veld: 'notitie', oud: '', nieuw: 'kruiskop' }])"); await slaap(30);
+      const r3 = rij();
+      controle('winkel zonder afdelingen: typen hergebruikt de regel; na een wijziging een nieuwe regel met de notitie', !!r1 && r1 === r2 && r3 !== r2 && /kruiskop/.test(r3.textContent));
+      w.close();
+    }
+    { /* Review 30 nov punt 14: receptkop met pannetje, ingekort, open te klappen via icoon en naam. */
+      const od = onedrive('artikel;Melk\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'rec01', velden: { naam: 'Lasagne van oma met extra veel kaas en spinazie uit de oven' } }])"); await slaap(30);
+      w.eval("toonScherm('boodschappen'); scherm.filter = 'K'; tekenBoodschappen(); receptOpenen('rec01')"); await slaap(30);
+      const kop = () => d.querySelector('#receptBlok .wdkop');
+      const a1 = !!kop().querySelector('.terug + button.kopicoon + h2.kort') && kop().querySelector('.kopicoon svg').getAttribute('stroke') === '#B0452A';
+      kop().querySelector('button.kopicoon').click(); await slaap(10); const a2 = kop().classList.contains('vol');
+      kop().querySelector('h2').click(); await slaap(10); const a3 = !kop().classList.contains('vol');
+      controle('receptkop: pannetje na de terugpijl, naam ingekort, tik op icoon of naam klapt open en dicht', a1 && a2 && a3, [a1, a2, a3].join());
+      w.close();
+    }
+    { /* Stempel met een letter in het datumdeel (30 nov 2026 = 135290A): nieuwer dan 1352909-…; ook van venster tot venster. */
+      const od = onedrive('artikel;Melk\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("document.getElementById('app-version-stamp').textContent = 'Versie 1352909-00C'; updateBarShown = false; toonUpdateBalk = () => { window.__balk = 1; }; cachedVersionStamp = async () => '135290A-001'");
+      await w.eval('checkAppUpdate()'); await slaap(20);
+      const a1 = w.eval('window.__balk') === 1 && w.eval('currentVersionStamp()') === '1352909-00C';
+      w.eval("window.__balk = 0; document.getElementById('app-version-stamp').textContent = 'Versie 135290A-001'; cachedVersionStamp = async () => '1352909-FFF'");
+      await w.eval('checkAppUpdate()'); await slaap(20);
+      controle('versiestempel met letter (135290A): geldt als nieuwer dan 1352909-…, en niet andersom', a1 && !w.eval('window.__balk'));
+      w.close();
+    }
+    { /* Korte namen in het regeltje (30 nov): Wk →, Wk 52, dec, Kw. 4, ⟳ Wk/Mnd/Kw./½ jr/Jr; icoon en woord bij elkaar. */
+      const od = onedrive('artikel;Melk\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval(`(() => { const v = datumTekst(new Date()), wk = weekVan(v);
+        const L = [['A', verschuif(wk, 1, 'week'), 'week'], ['B', verschuif(wk, 3, 'week'), ''], ['C', v.slice(0, 7), 'maand'], ['D', v.slice(0, 4) + '-K4', 'kwartaal'], ['E', String(+v.slice(0, 4) + 1), 'jaar']];
+        handelen(L.map(([n, dt, h], i) => ({ actie: 'nieuw', soort: 'actie', id: 'kn' + i, velden: Object.assign({ naam: n, datum: dt }, h ? { herhaal: h } : {}) }))); })()`); await slaap(30);
+      d.getElementById('tab-doen').click(); w.eval("doen.filter = 'alles'; tekenDoen()"); await slaap(30);
+      const wn = (n) => { const r = [...d.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === n); return r ? r.querySelector('.wanneer').textContent.replace(/\s+/g, ' ').trim() : ''; };
+      const t = ['A', 'B', 'C', 'D', 'E'].map(wn).join('|');
+      controle('regeltje: Wk → (…), Wk N (…), maand kort, Kw. N, korte herhaling', /^Wk → \(.+\) · Wk\|Wk \d+ \(.+\)\|[a-z]{3} · Mnd\|Kw\. 4 · Kw\.\|\d{4} · Jr$/.test(t) && !!d.querySelector('#doenLijst .wanneer .herh svg'), t);
+      w.close();
+    }
+    { /* Afdeling? in Winkels inklapbaar (30 nov): standaard open, dicht blijft dicht (ook in een andere winkel), bij zoeken open. */
+      const od = onedrive('winkel;Plus;route=Zuivel\nwinkel;AH;route=Brood\nartikel;Kaarsen;ligt=Plus\nartikel;Zeep;ligt=AH\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("toonScherm('winkels'); winkelOpenen(winkels.find((x) => x.naam === 'Plus').id)"); await slaap(30);
+      const blok = () => d.getElementById('zonderAfd');
+      const a1 = !!blok().querySelector('.item');
+      blok().querySelector('.klapkop').firstElementChild.click(); await slaap(30);
+      const a2 = !!blok() && !blok().querySelector('.item') && blok().querySelector('.tal').textContent === '1';
+      w.eval("winkelSluiten(); winkelOpenen(winkels.find((x) => x.naam === 'AH').id)"); await slaap(30);
+      const a3 = !!blok() && !blok().querySelector('.item');
+      const vak = d.getElementById('winkelsTekst'); vak.value = 'ze'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
+      const a4 = !!blok() && !!blok().querySelector('.item');
+      controle('Afdeling? in Winkels: open, dicht (aantal blijft), dicht ook in een andere winkel, bij zoeken open', a1 && a2 && a3 && a4, [a1, a2, a3, a4].join());
+      w.close();
+    }
+    { /* Review 1 dec punt 1. */
+  /* P-D: venster B sluit een ronde af (naRondeOpslaan) terwijl venster A precies dan tikt. */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
+      const wA = await start(od, undefined, g); await rust(1500); const wB = await start(od, undefined, g); await rust(1500);
+      // haak in B: vlak vóór het opslaan van de kopie (na de standcontrole) tikt A iets en wacht tot A het heeft opgeslagen
+      wB.__haak = async () => { wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'wekelijks' } }])"); await slaap(100); };
+      wB.eval("{ const b = kvNaRonde; kvNaRonde = async function () { if (window.__haak) { const h = window.__haak; window.__haak = null; await h(); } return b.apply(this, arguments); }; }");
+      wB.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])");
+      await rust(4000); await slaap(300);
+      const opgeslagen = (await wA.eval("kvLees('wachtrij')")).map((h) => h.id).join();
+      // A tikt nog iets (samenvoegend opslaan) en synchroniseert
+      wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'bro01', velden: { naam: 'Brood', soort: 'wekelijks' } }])"); await rust(4000);
+      controle('twee vensters: een tik in A precies tijdens het afronden van een ronde in B gaat niet verloren (Kaas in OneDrive)', /artikel;Kaas;/.test(R(od.bestanden['thuis.json'].tekst)), R(od.bestanden['thuis.json'].tekst));
+      wA.close(); wB.close();
+    }
     { /* Lijstregel van een halfjaarlijkse actie: "half jaar", niet "halfjaar". */
       const od = onedrive('actie;APK;datum=2026-12-01;herhaal=halfjaar\n'); const w = await start(od); await rust(1500); const d = w.document;
       d.getElementById('tab-doen').click(); await slaap(50);
       const t = (d.getElementById('doenLijst') || d.body).textContent.replace(/\s+/g, ' ');
-      controle('lijst: herhaling elk half jaar heet "half jaar"', /half jaar/.test(t) && !/halfjaar/.test(t), t.slice(0, 300));
+      controle('lijst: herhaling elk half jaar heet kort "½ jr" (30 nov)', /½ jr/.test(t) && !/halfjaar/.test(t), t.slice(0, 300));
       w.close();
     }
   }
@@ -4018,6 +4333,63 @@ const BEGIN = [
     const w3 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }) }); await slaap(400);
     controle('5.1: jonger dan 20 uur: niets', !(await w3.eval("kvGet('pkce')")));
     w3.close();
+    /* Review 1 dec: de app bleef in het geheugen; terugkomen na minstens een uur weg telt als starten. */
+    const w4 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }) }); await slaap(400);
+    let verborgen = false; Object.defineProperty(w4.document, 'hidden', { get: () => verborgen, configurable: true });
+    const wissel = async (v) => { verborgen = v; w4.document.dispatchEvent(new w4.Event('visibilitychange')); await slaap(300); };
+    await w4.eval("kvSet('auth', Object.assign({}, " + JSON.stringify(oud) + ", { aangemeldOp: Date.now() - 21 * 3600e3 }))");
+    await wissel(true); w4.eval('verborgenSinds = Date.now() - 50 * 60e3'); await wissel(false);
+    controle('stil aanmelden: 50 minuten weg → niet stil (review 1 dec)', !(await w4.eval("kvGet('pkce')")));
+    await wissel(true); w4.eval('verborgenSinds = Date.now() - 61 * 60e3'); await wissel(false);
+    const p4 = await w4.eval("kvGet('pkce')");
+    controle('stil aanmelden: meer dan een uur weg en ouder dan 20 uur → stil naar Microsoft (review 1 dec)', !!p4 && p4.stil === true, JSON.stringify(p4));
+    w4.close();
+  }
+  if (deel('5z66d herhalend afronden: kopie in Afgerond, terugtikken, niet dubbel (3 dec)')) {
+    const od = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nactie;Planten water;datum=' + datumTekstT(-1) + ';herhaal=week;notitie=ook balkon\n');
+    const w = await start(od); await rust(1500); const d = w.document;
+    w.eval("doen.filter = 'alles'; doen.afgerondOpen = true"); d.getElementById('tab-doen').click(); await slaap(30);
+    const rijen = () => [...d.querySelectorAll('#doenLijst .actierij')].filter((r) => r.querySelector('.nm').textContent === 'Planten water');
+    const voor = datumTekstT(-1);
+    rijen()[0].querySelector('.rondje').click(); await slaap(1700); await rust(2500);
+    const af = d.getElementById('afgerond');
+    const kopie = w.eval("acties.find((a) => a.van)");
+    controle('afronden: de herhalende schuift door, in Afgerond een kopie met de keer die af is', rijen().length === 2 && !!af && af.querySelectorAll('.actierij').length === 1 && !!kopie && kopie.datum === voor && kopie.notitie === 'ook balkon' && w.eval("acties.find((a) => a.herhaal).datum") !== voor, JSON.stringify(kopie));
+    const t = R(od.bestanden['thuis.json'].tekst);
+    controle('in het bestand: de kopie met van, de herhalende met de volgende keer; één regel in Gedaan', new RegExp('^actie;Planten water;datum=' + voor + ';[^\\n]*van=', 'm').test(t) && /^actie;Planten water;[^\n]*herhaal=week/m.test(t) && w.eval('model.historie.size') === 1, t);
+    /* Terugtikken op de kopie: de herhalende terug naar die keer, kopie en Gedaan-regel weg. */
+    af.querySelector('.actierij .rondje').click(); await slaap(100); await rust(2500);
+    controle('terugtikken op de kopie: terug naar die keer, kopie en Gedaan-regel weg', !w.eval('acties.some((a) => a.van)') && w.eval("acties.find((a) => a.herhaal).datum") === voor && w.eval('model.historie.size') === 0 && !d.getElementById('afgerond'), JSON.stringify([w.eval('acties.length'), w.eval('model.historie.size')]));
+    /* Dezelfde keer op de andere telefoon afgerond terwijl deze offline afrondt: één kopie, één Gedaan-regel. */
+    const w2 = await start(od); await rust(1500);
+    let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    rijen()[0].querySelector('.rondje').click(); await slaap(1700);
+    w2.eval("doen.filter = 'alles'"); w2.document.getElementById('tab-doen').click(); await slaap(30);
+    [...w2.document.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === 'Planten water').querySelector('.rondje').click(); await slaap(1700); await rust(2500);
+    on = true; w.eval('planSync(0, true)'); await rust(2500);
+    const t2 = R(od.bestanden['thuis.json'].tekst);
+    controle('twee telefoons ronden dezelfde keer af: één kopie, één Gedaan-regel, één keer doorgeschoven', (t2.match(/;van=/g) || []).length === 1 && JSON.parse(od.bestanden['thuis.json'].tekst).historie && Object.keys(JSON.parse(od.bestanden['thuis.json'].tekst).historie).length === 1 && w.eval("acties.find((a) => a.herhaal).datum") === w.eval("volgendeKeer('" + voor + "', 'week', datumTekst(new Date()))"), t2);
+    w.close(); w2.close();
+  }
+  if (deel('5z66c oude bezig-bestandjes opgeruimd bij de dagbackup')) {
+    const od = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    od.zet('thuis_bezig_ab12cd34_Oud.json', '{}'); od.bestanden['thuis_bezig_ab12cd34_Oud.json'].gewijzigd = new Date(Date.now() - 40 * 86400000).toISOString();
+    od.zet('thuis_klok_cd34ef56.json', '{}');
+    const w = await start(od); await rust(1500);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(2600);
+    controle('dagbackup: bezig-bestandje van 40 dagen oud weg, recent klokbestandje blijft (review 1 dec)', !od.bestanden['thuis_bezig_ab12cd34_Oud.json'] && !!od.bestanden['thuis_klok_cd34ef56.json'] && Object.keys(od.bestanden).some((n) => /^thuis_backup_/.test(n)), Object.keys(od.bestanden).join());
+    w.close();
+  }
+  if (deel('5z66b naar de achtergrond met een wachtrij: meteen versturen, ook tijdens de wachttijd')) {
+    const od = onedrive('instelling;wekelijks;auto=ja;dag=za;tijd=06:00;teruggezet=2999-01-01T06:00\nartikel;Melk\n');
+    const w = await start(od); await rust(1500);
+    let verborgen = false; Object.defineProperty(w.document, 'hidden', { get: () => verborgen, configurable: true });
+    od.netwerkFout = 1;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(2600);
+    const fout = w.eval('sync.fout');
+    verborgen = true; w.document.dispatchEvent(new w.Event('visibilitychange')); await slaap(600); await rust(1500);
+    controle('naar de achtergrond na een mislukte ronde: meteen verstuurd, niet na de wachttijd (review 1 dec)', !!fout && /Kaas/.test(R(od.bestanden['thuis.json'].tekst)) && w.eval('wachtrij.length') === 0, JSON.stringify([fout, w.eval('wachtrij.length')]));
+    w.close();
   }
   if (deel('5z67 netwerkfouten: vastgelopen download, upload gelukt maar antwoord kwijt (3.4)')) {
     const odN = onedrive('winkel;Plus\nartikel;Melk;ligt=Plus;op=2026-11-20T10:00\n');
@@ -4037,6 +4409,16 @@ const BEGIN = [
     wN.eval('planSync(0, true)'); await rust(2000);
     const tk = R(odN.bestanden['thuis.json'].tekst);
     controle('volgende ronde: wachtrij leeg, één aankoop, één aankoopdag, geen botsing', wN.eval('wachtrij.length') === 0 && (tk.match(/^aankoop;/gm) || []).length === 1 && /^artikel;Melk;[^\n]*gekocht=\d{4}-\d\d-\d\dT\d\d:\d\d$/m.test(tk) && !dN.getElementById('m-botsing'), tk);
+    /* 3. Notitie A → B, antwoord kwijt, de ander zet B → C: de herhaling slaat over (review 1 dec), C blijft, geen botsing. */
+    odN.verliesAntwoord = true;
+    wN.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'notitie', oud: a.notitie || '', nieuw: 'B' }]); })()");
+    await rust(2600);
+    { const j = JSON.parse(odN.bestanden['thuis.json'].tekst); const id = Object.keys(j.artikelen).find((k) => j.artikelen[k].naam === 'Melk'); j.artikelen[id].notitie = 'C'; odN.zet('thuis.json', JSON.stringify(j)); }
+    const meldingenVoor = dN.querySelectorAll('.melding').length;
+    wN.eval('planSync(0, true)'); await rust(2000);
+    const tk3 = R(odN.bestanden['thuis.json'].tekst);
+    const log3 = (await wN.eval("kvGet('logboek')")) || [];
+    controle('verloren antwoord + wijziging van de ander: C blijft, geen botsing, wachtrij leeg', /^artikel;Melk;[^\n]*notitie=C/m.test(tk3) && wN.eval('wachtrij.length') === 0 && !log3.some((r) => /intussen|botsing/.test(r)) && dN.querySelectorAll('.melding').length <= meldingenVoor && /"verwerkt"/.test(odN.bestanden['thuis.json'].tekst), JSON.stringify([tk3, log3.slice(-3), [...dN.querySelectorAll('.melding')].map((m) => m.textContent)]));
     wN.close();
   }
   if (deel('5z59 starten en terugkomen: niet onnodig tekenen (2.6)')) {
@@ -4150,7 +4532,7 @@ const BEGIN = [
   }
   if (deel('5z55 review D: sprong na 50, mand zonder winkel, R14 randen')) {
     const v = datumTekstT(0);
-    let tekst = 'winkel;Plus;route=Zuivel|Brood;notitie=#dichtbij\nartikel;Melk;ligt=Plus:Zuivel;op=' + v + 'T08:00\nartikel;Zeldzaam;gekocht=2026-01-02\n';
+    let tekst = 'winkel;Plus;route=Zuivel|Brood;notitie=#dichtbij\nartikel;Melk;ligt=Plus:Zuivel;op=' + v + 'T08:00\nartikel;Zeldzaam;gekocht=' + datumTekstT(-330) + '\n';
     for (let i = 0; i < 80; i++) tekst += 'artikel;Oud ' + String(i).padStart(3, '0') + ';gekocht=2026-1' + (i % 2) + '-0' + (1 + i % 9) + '\n';
     const odE = onedrive(tekst);
     const wE = await start(odE); await rust(1500); const dE = wE.document;
@@ -4708,10 +5090,11 @@ const BEGIN = [
       rij('#doenLijst .actierij', 'Filter kopen').querySelector('.tekstknop').click(); await slaap(30);
       controle('Doen: tik = meteen het bewerkscherm, met de nieuwe stand (geen botsing bij opslaan)', !sch.hidden && dR.getElementById('actieNotitie').value === 'Maat 40 #klus' && !wR.eval('bdGewijzigd()'), dR.getElementById('actieNotitie').value);
       { const u = dR.getElementById('herhaalUitleg'); controle('Doen: onder Herhalen in tekst hoe de herhaling uitpakt; Nee = geen tekst', /^Elke maand op de \d+e/.test(u.textContent) && !u.hidden, u.textContent);
-        [...dR.querySelectorAll('#herhaalSoort button')][1].click(); await slaap(10);
-        const wk = dR.getElementById('herhaalUitleg').textContent;
         [...dR.querySelectorAll('#herhaalSoort button')][0].click(); await slaap(10);
-        controle('Doen: herhaaltekst verandert mee (Week = "Elke <dag>", Nee = weg)', /^Elke (zon|maan|dins|woens|donder|vrij|zater)dag$/.test(wk) && dR.getElementById('herhaalUitleg').hidden, wk);
+        const wk = dR.getElementById('herhaalUitleg').textContent;
+        dR.getElementById('herhaalAan').click(); await slaap(10);
+        { const hv = dR.getElementById('herhaalVeld'); controle('Herhalen: geen kopje, de uitleg boven de knoppen (3 dec)', !hv.querySelector('.label2') && hv.firstElementChild.id === 'herhaalUitleg' && hv.lastElementChild.id === 'herhaalSoort'); }
+      controle('Doen: herhaaltekst verandert mee (Week = "Elke <dag>", Herh. uit = weg)', /^Elke (zon|maan|dins|woens|donder|vrij|zater)dag$/.test(wk) && dR.getElementById('herhaalUitleg').hidden, wk);
         wR.eval("bd.herhaal = 'maand'; tekenWanneer()"); }
       controle('Doen: het bewerkscherm (alle velden, onderbalk)', sch.querySelector('.wdkop h2').textContent === 'Actie' && !sch.querySelector(':scope > .notitievol') && !dR.getElementById('balk-actie').hidden && !!dR.getElementById('actieNaam'));
       dR.getElementById('actieDicht').click(); await slaap(20);
@@ -4791,6 +5174,9 @@ const BEGIN = [
   od = onedrive(null);
   w = await start(od);
   await rust(800);
+  { const m = w.document.getElementById('m-weg');
+    controle('nieuwe map zonder thuis.json: eerst de vraag, nog niets gemaakt (review 1 dec)', !!m && /Een nieuwe lege lijst maken/.test(m.textContent) && !od.bestanden['thuis.json'], m && m.textContent);
+    [...m.querySelectorAll('button')].find((b) => b.textContent === 'Nieuwe lijst maken').click(); await rust(1200); }
   controle('nieuwe map: thuis.json aangemaakt, zonder wekelijks moment (R2)', !!od.bestanden['thuis.json'] && !/instelling;wekelijks/.test(R(od.bestanden['thuis.json'].tekst)),
     JSON.stringify(Object.keys(od.bestanden)));
 

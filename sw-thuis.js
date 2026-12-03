@@ -14,7 +14,7 @@
    Het versiestempel in thuis.html is een eigen teller en gaat met de hand
    omhoog. */
 
-const CACHE_VERSION = 23;
+const CACHE_VERSION = 24;
 const CACHE_NAME = 'thuis-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches
@@ -27,7 +27,7 @@ const VERPLICHT = ['./thuis.html'];
    manifest en icoon zijn voor het installeren als app. Ze mogen mislukken:
    niet elke server beantwoordt een kale map, en dan zou die ene de hele
    installatie blokkeren. */
-const OPTIONEEL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const OPTIONEEL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 const ASSETS = VERPLICHT.concat(OPTIONEEL);
 
 /* De eigen bestanden als pad: de cacheopslag is van de hele origin, en elke

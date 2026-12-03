@@ -26,6 +26,15 @@ def check(naam, echt, verwacht):
 
 def norm(p): return './' + p[2:] if p.startswith('./') else './' + p
 check('de iconen uit manifest.json bestaan', [i for i in ICONEN if not os.path.exists(os.path.join(MAP, norm(i)[2:]))], [])
+# Afgeronde hoeken (1 dec): de gewone iconen met doorzichtige hoeken, de maskable vol (de telefoon knipt zelf).
+try:
+    from PIL import Image
+    hoek = lambda f: Image.open(os.path.join(MAP, norm(f)[2:])).convert('RGBA').getpixel((0, 0))[3]
+    png = [i for i in man.get('icons', []) if i['src'].endswith('.png')]
+    check('gewone iconen: hoeken doorzichtig', [i['src'] for i in png if i.get('purpose', 'any') == 'any' and hoek(i['src']) != 0], [])
+    check('maskable iconen: tot in de hoek gevuld', [i['src'] for i in png if i.get('purpose') == 'maskable' and hoek(i['src']) != 255], [])
+except ImportError:
+    pass
 check('elk icoon uit manifest.json staat in de lijst van de service worker', [i for i in ICONEN if f"'{norm(i)}'" not in _sw and f'"{norm(i)}"' not in _sw], [])
 
 H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})

@@ -20,6 +20,9 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
     for (let k = 0; k < 10; k++) hs.push({ actie: 'ingredient', soort: 'recept', id: 're' + String(r).padStart(4, '0'), ingredient: 'in' + r + 'x' + k, naam: 'Artikel ' + ((r * 31 + k * 7) % N), aantal: '1' }); }
   for (let a = 0; a < 300; a++) hs.push({ actie: 'nieuw', soort: 'actie', id: 'ac' + String(a).padStart(4, '0'), velden: { naam: 'Actie ' + a, datum: a % 3 ? verschuif(v, a % 40 - 5, 'dag') : '' } });
   for (let k = 0; k < 500; k++) hs.push({ actie: 'aankoop', soort: 'aankoop', id: 'ak' + String(k).padStart(4, '0'), naam: 'Artikel ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0'), winkel: 'w' + (k % 6) + 'xyz' });
+  /* Een winkel zonder afdelingen met 400 artikelen (review 30 nov): typen in het zoekvak. */
+  hs.push({ actie: 'nieuw', soort: 'winkel', id: 'w9xyz', velden: { naam: 'Bouwmarkt' } });
+  for (let i = 0; i < 400; i++) hs.push({ actie: 'plaats', soort: 'artikel', id: 'ar' + String(i * 5).padStart(5, '0'), winkel: 'w9xyz', afd: '' });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
 MEET = """async () => {
   const uit = {}; const m = (naam, f) => { const t0 = performance.now(); f(); const d = performance.now() - t0; uit[naam] = Math.round(d); };
@@ -51,6 +54,9 @@ MEET = """async () => {
   m('Recepten', () => { toonScherm('boodschappen'); scherm.filter = 'K'; tekenBoodschappen(); lay(); });
   m('Winkels + winkel open', () => { toonScherm('winkels'); winkelOpenen(winkels[0].id); lay(); });
   m('afdeling open', () => { afdelingOpenen(winkels[0].afdelingen[0].id); lay(); });
+  { afdelingDicht(true); winkelOpenen('w9xyz'); lay(); const wv = document.getElementById('winkelsTekst');
+    const tw = (t) => { wv.value = t; wv.dispatchEvent(new Event('input')); lay(); };
+    m('winkel zonder afdelingen: typen "a"', () => tw('a')); m('winkel zonder afdelingen: typen "ar"', () => tw('ar')); m('winkel zonder afdelingen: typen "art"', () => tw('art')); tw(''); }
   return uit; }"""
 async def main():
     async with async_playwright() as p:
@@ -65,7 +71,8 @@ async def main():
     GRENS = {'synchroniseer zonder wachtrij': 400, 'lezen + model': 450, 'Artikelen filter L': 450, 'Artikelen filter W': 300,
              'Artikelen filter R': 300, 'Artikelen filter E': 300, 'Artikelen filter alles': 300, 'zoeken "m"': 300, 'zoeken "mel"': 120,
              'zoeken B "/art"': 300, 'één artikel op de lijst (handelen)': 300, '  tekenAlles() op Op de lijst': 250,
-             'tab Boodschappen': 600, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400}
+             'tab Boodschappen': 600, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400,
+             'winkel zonder afdelingen: typen "a"': 120, 'winkel zonder afdelingen: typen "ar"': 120, 'winkel zonder afdelingen: typen "art"': 120}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
     for k, g in GRENS.items():

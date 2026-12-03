@@ -16,7 +16,7 @@ for f in os.listdir(MAP):
     if os.path.isfile(os.path.join(MAP, f)) and not f.endswith(('.py', '.cjs', '.md')): shutil.copy(os.path.join(MAP, f), WERK)
 APP = os.path.join(WERK, 'thuis.html')
 TEKST = open(APP, encoding='utf-8').read()
-OUD = re.search(r'Versie (\d{7}-[0-9A-F]{3})', TEKST).group(1)
+OUD = re.search(r'Versie ([0-9A-F]{7}-[0-9A-F]{3})', TEKST).group(1)
 NIEUW = OUD[:8] + 'FFF'
 
 fouten = []

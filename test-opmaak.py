@@ -408,13 +408,14 @@ async def main():
         # Herhalen kiezen (29 nov): de uitleg eronder komt in beeld, zonder zelf te scrollen.
         await pg.evaluate("() => { toonScherm('doen'); actieOpenen(acties[0].id); }"); await pg.wait_for_timeout(200)
         await pg.click('#wanneerSoort button[aria-label="Dag"]'); await pg.wait_for_timeout(700)
+        await pg.click('#herhaalAan'); await pg.wait_for_timeout(300)
         await pg.click('#herhaalSoort button[aria-label="Maand"]'); await pg.wait_for_timeout(800)
         r = await pg.evaluate('''() => { const u = document.getElementById('herhaalUitleg').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
           const res = [!!document.getElementById('herhaalUitleg').textContent, u.bottom <= m.bottom + 1, u.top >= m.top]; document.getElementById('actieDicht').click();
           const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); return res.join(); }''')
         check('herhalen kiezen: de uitleg staat in beeld', r == 'true,true,true', r)
         # Winkel? (29 nov): grijs in de lijst en als Huidig in de winkelkiezer.
-        r = await pg.evaluate('''() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'gr1', velden: { naam: 'Grijs test', soort: 'eenmalig' } }, { actie: 'zet', soort: 'artikel', id: 'gr1', veld: 'op', oud: '', nieuw: '2026-11-29T10:00' }]);
+        r = await pg.evaluate('''() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'gr1', velden: { naam: 'Grijs test', soort: 'eenmalig' } }, { actie: 'zet', soort: 'artikel', id: 'gr1', veld: 'op', oud: '', nieuw: tijdstipTekst(new Date(Date.now() - 864e5)) }]);
           toonScherm('winkel'); const kop = document.querySelector('.winkelkaart.zonder .winkelkop h3'); const c1 = kop ? getComputedStyle(kop).color : '';
           bijWinkel(artikelen.find((a) => a.id === 'gr1')); const o = document.querySelector('#keuze .optie.actief'); const c2 = o ? getComputedStyle(o).color + '|' + o.textContent : '';
           document.querySelector('#keuze .kruis').click(); return c1 + ',' + c2; }''')
@@ -428,6 +429,54 @@ async def main():
             uit.push(Math.round(i.left - p.right) + '/' + Math.round(k.getBoundingClientRect().height)); };
           meet(); afdelingOpenen(winkelOpId.get('pls').afdelingen[0].id); meet(); afdelingDicht(true); winkelSluiten(); return uit; }''')
         check('kop: icoon dicht bij de pijl, lange naam binnen 60 px', all(0 <= int(x.split('/')[0]) <= 8 and int(x.split('/')[1]) <= 61 for x in r), r)
+        # 17 px (review 30 nov): de korte namen onder de iconen van Wanneer en Herhalen passen ook op 320 px breed.
+        c320 = await b.new_context(viewport={'width': 320, 'height': 700}, has_touch=True, is_mobile=True)
+        q = await c320.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
+        r = await q.evaluate('''() => { handelen([{ actie: 'zet', soort: 'actie', id: 'ac1', veld: 'datum', oud: '', nieuw: datumTekst(new Date(Date.now() + 4 * 864e5)) }]); toonScherm('doen'); actieOpenen('ac1'); if (!bd.herhaal) document.getElementById('herhaalAan').click();
+          const uit = []; for (const b of document.querySelectorAll('#wanneerSoort .segic, #herhaalSoort .segic')) { const sp = b.querySelector('span'); const fs = getComputedStyle(b).fontSize;
+            if (sp.scrollWidth > b.clientWidth || sp.getBoundingClientRect().right > b.getBoundingClientRect().right + 0.5 || fs !== '17px') uit.push(sp.textContent + ':' + fs); }
+          const t = document.getElementById('winkelTeller'); return uit.concat(getComputedStyle(t).fontSize === '17px' ? [] : ['teller ' + getComputedStyle(t).fontSize]); }''')
+        check('17 px: knopnamen passen op 320 px, teller 17 px', r == [], r)
+        await c320.close()
+        # Smal of grote systeemletter (review 1 dec, nagebootst als 277 px): "Actie" alleen als het past (anders alleen
+        # het icoon, nooit midden in het woord gebroken), "Naam op deze telefoon" wordt "Mijn naam". Breed: voluit.
+        PAS = '''async () => { toonScherm('instellingen'); await new Promise((k) => setTimeout(k, 150)); const l = document.getElementById('telNaamLabel');
+          const naam = [l.textContent, l.scrollWidth <= l.clientWidth + 1];
+          toonScherm('doen'); actieOpenen('ac1'); await new Promise((k) => setTimeout(k, 150)); const h = document.getElementById('actieKop');
+          const regel = parseFloat(getComputedStyle(h).lineHeight) || 26;
+          return naam.concat([h.classList.contains('alleenicoon'), h.textContent, h.getBoundingClientRect().height <= regel + 1, getComputedStyle(h).color, h.scrollWidth <= h.clientWidth + 1]); }'''
+        uit = {}
+        for breed in (240, 277, 390):
+            c = await b.new_context(viewport={'width': breed, 'height': 700}, has_touch=True, is_mobile=True)
+            q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
+            uit[breed] = await q.evaluate(PAS)
+            if breed == 390:  # draaien of smaller venster: meteen bijgewerkt
+                await q.evaluate("() => { actieDicht(); toonScherm('instellingen'); }"); await q.set_viewport_size({'width': 277, 'height': 700}); await q.wait_for_timeout(300)
+                uit['390→277'] = await q.evaluate("() => document.getElementById('telNaamLabel').textContent")
+            await c.close()
+        check('smal (277 px): Mijn naam, past; Actie op één regel, voluit als het past, anders alleen het icoon', uit[277][:2] == ['Mijn naam', True] and uit[277][4] and (uit[277][6] if not uit[277][2] else uit[277][5] == 'rgba(0, 0, 0, 0)'), uit[277])
+        check('heel smal (240 px): Actie alleen icoon, één regel, tekst onzichtbaar', uit[240][2:6] == [True, 'Actie', True, 'rgba(0, 0, 0, 0)'], uit[240])
+        check('breed (390 px): Naam op deze telefoon en Actie voluit', uit[390][:5] == ['Naam op deze telefoon', True, False, 'Actie', True], uit[390])
+        # Knoppen rechtsboven in Actie: 8 px ertussen (3 dec).
+        c = await b.new_context(viewport={'width': 390, 'height': 700}, has_touch=True, is_mobile=True)
+        q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
+        TUSSEN = '''(sel) => { const k = [...document.querySelectorAll(sel + ' .wdkop .icoonknop')].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect());
+          return k.slice(1).map((r, i) => Math.round(r.left - k[i].right)); }'''
+        await q.evaluate("() => { toonScherm('doen'); actieOpenen('ac1'); }"); await q.wait_for_timeout(200)
+        ta = await q.evaluate(TUSSEN, '#actieScherm')
+        HOOG = '''(sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height))'''
+        hoog = {'actie': await q.evaluate(HOOG, '#balk-actie .bewerkknoppen > *')}
+        await q.evaluate("() => { actieDicht(); toonScherm('artikelen'); artikelOpenen(artikelen[0].id); }"); await q.wait_for_timeout(200)
+        hoog['artikel'] = await q.evaluate(HOOG, '#balk-artikel .bewerkknoppen > *')
+        await q.evaluate("() => { artikelDicht(); bevestigPaneel({ titel: 'Proef', tekst: 'x', ja: 'Ja', opJa: () => {} }); }"); await q.wait_for_timeout(200)
+        hoog['vraag'] = await q.evaluate(HOOG, '#keuze .bewerkknoppen > *')
+        await q.evaluate("() => { sluitKeuze(); toonScherm('instellingen'); }"); await q.wait_for_timeout(200)
+        sf = await q.evaluate("() => [...document.querySelectorAll('#doenStandaard button span')].map((x) => [x.textContent, getComputedStyle(x).fontSize, x.scrollWidth <= x.parentElement.clientWidth])")
+        check('Instellingen, Standaard tonen: namen 15 px zoals Doen, passen (3 dec)', len(sf) == 5 and all(f == '15px' and p for _, f, p in sf), sf)
+        check('kopknoppen Actie: 8 px ertussen', len(ta) >= 2 and set(ta) == {8}, ta)
+        check('bewerkknoppen (Actie, Artikel, vragen) 48 px hoog, zoals de invoerbalk (3 dec)', all(v and set(v) == {48} for v in hoog.values()), hoog)
+        await c.close()
+        check('smaller venster (390 → 277 px): meteen Mijn naam', uit['390→277'] == 'Mijn naam', uit['390→277'])
         # Zonder :has (iOS 15.0-15.3, 29 nov): koppen even rond als met :has, ook na in- en uitklappen.
         RADII = '''() => [...document.querySelectorAll('.blok > .kopbalk, .blok > .klapkop > .kopbalk')].filter((k) => k.offsetParent).map((k) => k.closest('.blok').id + ':' + getComputedStyle(k).borderBottomLeftRadius).join()'''
         async def radii(pagina):
