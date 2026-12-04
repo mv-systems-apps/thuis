@@ -32,6 +32,16 @@ in git.
 - Aankopen en Gedaan: elke dag een inklapkop; bij openen alleen vandaag open (niets vandaag: de meest recente dag);
   tijdens zoeken alles open; een verzette regel houdt zijn nieuwe dag open.
 - Zoek- en invoerbalk onderaan zonder eigen vlak (transparant), zoals Doen.
+- Route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood (een tik op de naam opent Afdeling bewerken).
+- Geen achtergrond meer bij de knoppen in de kop van een scherm (ster, punaise, potlood, kruisje), het kruisje in een
+  paneel, de knoppen bovenin Boodschappen en de notitieknoppen; die laatste alleen zichtbaar met de focus in de notitie.
+- Doen › Alles: de lijst onder een inklapkop "Acties" met het aantal, zoals de andere groepen.
+- Acties: belangrijk is het rode uitroepteken van Doen in plaats van de ster (veld blijft `ster`); de ster is alleen
+  nog favoriet. Naar links vegen toont het oog van Doen in plaats van het blaadje.
+- Knoppen rechtsboven overal 8 px uit elkaar, zoals in Actie bewerken.
+- Terug op Artikelen (niets erboven) vraagt "**Thuis** afsluiten?" met Nee | Ja, zoals Doen.
+- Leesvenster in de opzet van Doen: oog links, knoppen 8 px uit elkaar zonder achtergrond, de naam eronder over de
+  volle breedte, achtergrond van de app.
 - Weghalen (✕) bij Te koop bij zonder achtergrond.
 - Prullenbak naast Opslaan wit met een rode rand (zoals Doen); Opnieuw in Aankopen en Gedaan met het icoon van Doen
   (lijstje met een plus), ook bij vegen.

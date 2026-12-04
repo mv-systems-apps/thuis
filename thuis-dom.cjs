@@ -477,7 +477,7 @@ const BEGIN = [
   controle('winkel: gewoon geen greepjes, wel afdelingen met aantal en pijltje', !d.querySelector('#afdelingen .greep') && [...d.querySelectorAll('#afdelingen .afdrij .nm')].map((x) => x.textContent).join() === 'Groente & fruit,Brood,Zuivel' &&
     d.querySelector('#winkelDetail .kopbalk .volgorde').getAttribute('aria-pressed') === 'false');
   d.querySelector('#winkelDetail .kopbalk .volgorde').click(); await slaap(20);
-  controle('Volgorde aan: greepjes en potloden, knop ingedrukt', d.querySelectorAll('#afdelingen .arij .greep').length === 3 && d.querySelectorAll('#afdelingen .arij .potlood').length === 3 &&
+  controle('Volgorde aan: afdelingsicoon vooraan, greep rechts, geen potlood, knop ingedrukt', d.querySelectorAll('#afdelingen .arij .greep').length === 3 && !d.querySelector('#afdelingen .arij .potlood') && [...d.querySelectorAll('#afdelingen .arij')].every((r) => r.firstElementChild.classList.contains('wic') && r.lastElementChild.classList.contains('greep')) &&
     d.querySelector('#winkelDetail .kopbalk .volgorde').getAttribute('aria-pressed') === 'true');
   const afdNamen = () => [...d.querySelectorAll('#afdelingen .arij .nm')].map((x) => x.textContent).join();
   controle('afdelingen toevoegen, achteraan', afdNamen() === 'Groente & fruit,Brood,Zuivel', afdNamen());
@@ -984,7 +984,7 @@ const BEGIN = [
     const groepen = () => [...dC.querySelectorAll('#doenLijst .kopbalk')].map((k) => k.textContent.replace(/\s+/g, ' ').trim()).join('|');
     const rijC = (n) => [...dC.querySelectorAll('#doenLijst .actierij')].find((r) => r.querySelector('.nm').textContent === n);
     const laat = (n) => !!rijC(n) && !!rijC(n).querySelector('.wanneer.laat');
-    controle('doen: nieuwe acties in Alles, zonder tussenkop en zonder datum', groepen() === '' && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
+    controle('doen: nieuwe acties in Alles, onder de kop "Acties" met het aantal, zonder datum', /^Acties2?$/.test(groepen()) && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
     rijC('Vuilnis buiten zetten').querySelector('.tekst').click(); await slaap(30);
     controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (niets gekozen, Herh. uit en vaag), geen Herhalen', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
       && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [aria-checked="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
@@ -2006,7 +2006,7 @@ const BEGIN = [
     /* "Deze maand" hoort bij Nu als de maand deze week eindigt (de laatste dagen van de maand), anders bij Later. */
     const zondag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + (7 - nu.getDay()) % 7), maandEind = new Date(nu.getFullYear(), nu.getMonth() + 1, 0);
     const verwacht = maandEind <= zondag ? 'Alles:5*,Nu:3,Later:1,Ooit:1,Herhalend:0' : 'Alles:5*,Nu:2,Later:2,Ooit:1,Herhalend:0';
-    controle('doen-filters: Alles (standaard, links), Nu, Later, Ooit, Herhalend; icoon en aantal', knoppen() === verwacht && koppen() === '', knoppen() + ' ' + koppen());
+    controle('doen-filters: Alles (standaard, links), Nu, Later, Ooit, Herhalend; icoon en aantal', knoppen() === verwacht && koppen() === 'Acties', knoppen() + ' ' + koppen());
     controle('Alles: echt alles, zonder tussenkoppen; eerst te laat (rood), dan alle andere op alfabet', namen() === 'Te laat,Deze maand,Vandaag,Volgend jaar,Zomaar' && !!dF.querySelector('#doenLijst .actierij .wanneer.laat'), namen());
     { const ic = (naam) => { const r = [...dF.querySelectorAll('#doenLijst .actierij')].find((x) => x.querySelector('.nm').textContent === naam); const s = r && r.querySelector('.wanneer .wicoon svg'); return s ? s.getAttribute('stroke') : '-'; };
       controle('rij: klein icoon van het filter in die kleur voor de datum (te laat: Nu); zonder periode geen icoon', ic('Te laat') === '#C2410C' && ic('Volgend jaar') === '#0E6E8C' && ic('Zomaar') === '-', [ic('Te laat'), ic('Volgend jaar'), ic('Zomaar')].join()); }
@@ -2455,10 +2455,10 @@ const BEGIN = [
     if (dW.querySelector('#winkelDetail h2 .sub')) dW.querySelector('#winkelDetail .terug').click();
     await slaap(30);
     dW.querySelector('#winkelDetail .kopbalk .volgorde').click(); await slaap(20);
-    controle('Volgorde: greepjes en potloden, geen artikelen, geen Afdeling?', dW.querySelectorAll('#afdelingen .arij .greep').length === 3 && dW.querySelectorAll('#afdelingen .potlood').length === 3 && !dW.getElementById('zonderAfd') &&
+    controle('Volgorde: icoon, naam en greep (geen potlood), geen artikelen, geen Afdeling?', dW.querySelectorAll('#afdelingen .arij .greep').length === 3 && !dW.querySelector('#afdelingen .potlood') && !dW.getElementById('zonderAfd') &&
       !dW.querySelector('#afdelingen .afdrij') && !dW.querySelector('#afdelingen .item'));
-    dW.querySelector('#afdelingen .potlood').click(); await slaap(20);
-    controle('potlood: "Afdeling bewerken"', !!dW.getElementById('keuze') && dW.getElementById('keuze').getAttribute('aria-label') === 'Afdeling bewerken' && dW.getElementById('bewerkNaam').value === 'Groente');
+    dW.querySelector('#afdelingen .arij .nm').click(); await slaap(20);
+    controle('tik op de naam: "Afdeling bewerken"', !!dW.getElementById('keuze') && dW.getElementById('keuze').getAttribute('aria-label') === 'Afdeling bewerken' && dW.getElementById('bewerkNaam').value === 'Groente');
     dW.querySelector('#keuze .kruis').click(); await slaap(20);
     dW.querySelector('#winkelDetail .kopbalk .volgorde').click(); await slaap(20);
     controle('ster: vaste naam, alleen ingedrukt wisselt', (() => { const st = dW.querySelector('#winkelDetail .ster'); const v = st.getAttribute('aria-pressed'); st.click();
@@ -3605,12 +3605,12 @@ const BEGIN = [
     /* Leesvenster: punaise en ster in de kop, meteen */
     wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).links(); await slaap(20);
     const k = dP.getElementById('keuze');
-    controle('leesvenster: punaise en ster in de kop, uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && !!k.querySelector('.kop .merk-ster') && k.querySelector('.kop .merk-ster').nextElementSibling.classList.contains('kruis'));
+    controle('leesvenster: punaise en belangrijk (uitroepteken, paars) in de kop, uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && !!k.querySelector('.kop .merk-ster') && k.querySelector('.kop .merk-ster').getAttribute('aria-label') === 'Belangrijk' && !!k.querySelector('.kop .merk-ster circle') && !k.querySelector('.kop .merk-ster').innerHTML.includes('C62828') && k.querySelector('.kop .merk-ster').nextElementSibling.classList.contains('kruis'));
     k.querySelector('.merk-vast').focus(); k.querySelector('.merk-vast').click(); await slaap(30);
     controle('punaise: de focus blijft op de knop (review)', dP.activeElement === k.querySelector('.merk-vast'));
     controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.acties.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');
     k.querySelector('.kruis').click(); await slaap(20);
-    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder; punaise rechts', koppen() === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg').getAttribute('width') === '24', koppen() + ' ' + namen());
+    controle('lijst: blok Vastgezet bovenaan, niet nog eens eronder (daaronder Acties); punaise rechts', koppen() === 'Vastgezet,Acties' && namen().split(',')[0] === 'Kerstkaarten' && namen().split(',').filter((x) => x === 'Kerstkaarten').length === 1 && dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"] .rijmerk svg').getAttribute('width') === '24', koppen() + ' ' + namen());
     for (const f of ['Nu', 'Ooit', 'Herhalend']) {
       [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith(f + ',')).click(); await slaap(20);
       controle('vastgezet ook in ' + f, koppen().split(',')[0] === 'Vastgezet' && namen().split(',')[0] === 'Kerstkaarten', koppen() + ' ' + namen());
@@ -3623,12 +3623,12 @@ const BEGIN = [
     controle('ster: meteen (zonder Opslaan), geen vraag bij sluiten', wP.eval("model.acties.get(" + JSON.stringify(id('APK')) + ").ster") === '1' && !wP.eval('bdGewijzigd()'));
     dP.getElementById('actieDicht').click(); await slaap(30);
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'ster')"); await slaap(30);
-    controle('Vastgezet: met ster eerst; schermlezer hoort "vastgezet, met ster"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, met ster/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
+    controle('Vastgezet: belangrijk eerst; schermlezer hoort "vastgezet, belangrijk"', namen().split(',').slice(0, 2).join() === 'Zomaar,Kerstkaarten' && /, vastgezet, belangrijk/.test(dP.querySelector('.actierij[data-id="' + id('Zomaar') + '"] .tekstknop').textContent), namen());
     wP.eval("actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'vast'); actieMerk(" + JSON.stringify(id('Zomaar')) + ", 'ster')"); await slaap(30);
     [...dP.querySelectorAll('#doenFilters .filter')].find((b) => b.getAttribute('aria-label').startsWith('Later,')).click(); await slaap(20);
     controle('Later: met ster bovenaan in de groep', namen().split(',').slice(1).join() === 'APK', namen());
     [...dP.querySelectorAll('#doenFilters .filter')][0].click(); await slaap(20);
-    controle('Alles: te laat, dan met ster, dan de rest op alfabet; ster rechts', namen() === 'Kerstkaarten,Belasting,APK,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg'), namen());
+    controle('Alles: te laat, dan belangrijk, dan de rest op alfabet; rood uitroepteken rechts (geen ster)', namen() === 'Kerstkaarten,Belasting,APK,Zomaar' && !!dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk svg circle') && dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk').innerHTML.includes('C62828') && !dP.querySelector('.actierij[data-id="' + id('APK') + '"] .rijmerk').innerHTML.includes('E0A458'), namen());
     const zoek = (t, f) => { dP.getElementById('doenTekst').value = t; wP.eval("doen.zoekIn = " + JSON.stringify(f) + "; tekenDoen()"); };
     zoek('kaart', 'nu'); await slaap(20);
     controle('zoeken binnen Nu: vastgezet Kerstkaarten (Later) niet erbij', !/Vastgezet/.test(koppen()) && !/Kerstkaarten/.test(namen()), koppen() + ' ' + namen());
@@ -4449,6 +4449,40 @@ const BEGIN = [
     const s6 = [...gs.querySelectorAll('.aankoopgroep')].map((g) => g.querySelector('.kopbalk').getAttribute('aria-expanded') + ':' + g.querySelectorAll('.aankooprij').length).join(' ');
     w.eval('logSluiten()');
     controle('gedaan: ook per dag inklapbaar, alleen vandaag open', s6 === 'true:1 false:0', s6);
+  }
+  if (deel('5z66m terug op Artikelen: Thuis afsluiten?')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const terug = async () => { w.history.back(); await slaap(80); };
+    const tab = () => [...d.querySelectorAll('nav button')].find((x) => x.getAttribute('aria-current') === 'page').dataset.scherm;
+    const vraag = () => { const k = d.getElementById('keuze'); return k ? [k.querySelector('h3').textContent, (k.querySelector('h3 b') || {}).textContent, [...k.querySelectorAll('.bewerkknoppen .knop')].map((x) => x.textContent).join('|')].join(',') : ''; };
+    d.getElementById('tab-winkels').click(); await slaap(30);
+    await terug(); const s1 = [tab(), vraag()].join();
+    await terug(); const s2 = vraag();
+    [...d.querySelectorAll('#keuze .knop')].find((x) => x.textContent === 'Nee').click(); await slaap(30);
+    const s3 = [tab(), vraag()].join();
+    await terug(); const s4 = vraag(); await terug(); const s5 = [tab(), vraag()].join();
+    await terug(); [...d.querySelectorAll('#keuze .knop')].find((x) => x.textContent === 'Ja').click(); await slaap(80);
+    const s6 = String(w.eval('basisLaag === null'));
+    controle('terug: van een ander tabblad naar Artikelen (geen vraag); op Artikelen "Thuis afsluiten?" (Thuis vet) met Nee | Ja; Nee en nog eens terug blijven; Ja: verder terug',
+      s1 === 'artikelen,' && s2 === 'Thuis afsluiten?,Thuis,Nee|Ja' && s3 === 'artikelen,' && s4 === 'Thuis afsluiten?,Thuis,Nee|Ja' && s5 === 'artikelen,' && s6 === 'true', [s1, s2, s3, s4, s5, s6].join(' | '));
+  }
+  if (deel('5z66l naar links vegen: het oog van Doen')) {
+    const w = await start(onedrive(BEGIN));
+    const r = w.eval("[VEEG_ICOON.not.includes('M2 12s3.6-7 10-7'), VEEG_ICOON.not.includes('M9 10h6'), VEEG_ICOON.leeg.includes('M2 12s3.6-7 10-7') && VEEG_ICOON.leeg.includes(KL.lilaGrijs) && !VEEG_ICOON.leeg.includes(KL.paars)].join()");
+    controle('naar links vegen: het oog (geen blaadje); zonder notitie grijs', r === 'true,false,true', r);
+  }
+  if (deel('5z66k Doen, filter Alles: inklapkop "Acties"')) {
+    const w = await start(onedrive(BEGIN)), d = w.document;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'aq001', velden: { naam: 'Lamp vervangen' } }, { actie: 'nieuw', soort: 'actie', id: 'aq002', velden: { naam: 'Band plakken' } }])");
+    w.eval("toonScherm('doen'); doen.filter = 'alles'; tekenDoen()"); await slaap(20);
+    const kop = () => d.querySelector('#doenLijst .kopbalk'), rijen = () => d.querySelectorAll('#doenLijst .actierij').length;
+    const s1 = [kop().textContent.replace(/\s+/g, ' ').trim(), kop().getAttribute('aria-expanded'), rijen()].join();
+    kop().click(); await slaap(20);
+    const s2 = [kop().getAttribute('aria-expanded'), rijen()].join();
+    w.eval("tekenDoen()"); const s3 = [kop().getAttribute('aria-expanded'), rijen()].join();
+    const zk = d.getElementById('doenTekst'); zk.value = 'lamp'; zk.dispatchEvent(new w.Event('input')); await slaap(20);
+    const s4 = [kop().getAttribute('aria-expanded'), rijen()].join(); zk.value = ''; zk.dispatchEvent(new w.Event('input'));
+    controle('Doen, Alles: kop "Acties" met het aantal; dicht blijft dicht; tijdens zoeken open', s1 === 'Acties2,true,2' && s2 === 'false,0' && s3 === 'false,0' && s4 === 'true,1', [s1, s2, s3, s4].join(' | '));
   }
   if (deel('5z66i meldingen blijven staan, alleen Ongedaan maken gaat vanzelf weg')) {
     const w = await start(onedrive(BEGIN)), d = w.document;

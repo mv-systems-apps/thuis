@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-M8e8HlAP2pp9K0wEvXmtBEXnOdMKrgYVfd/nQCbIUxM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IA7PRqY85NYaDg04TqgfzBBghDRHAo0Ma/8U8HxtZjc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -292,7 +292,9 @@
   /* "0 van 3" links onder de titel, binnen de hoogte van de knoppen (was rechts naast de titel). */
   .koptekst{flex:1;min-width:0;display:flex;flex-direction:column;align-self:center}
   #winkelTeller{font-size:17px;color:var(--grijs);line-height:1.2}
-  #klapAlles,#zoekBood{margin-left:10px;align-self:center}
+  #klapAlles,#zoekBood{margin-left:8px;align-self:center} /* 8 px ertussen, zoals rechtsboven op elk scherm */
+  /* Bovenin Boodschappen: alleen het icoon (zoeken aan: wit op paars). */
+  #klapAlles,#zoekBood:not([aria-pressed="true"]){background:transparent}
   #zoekBood[aria-pressed="true"]{background:var(--paars)}
   #zoekBood:disabled,#klapAlles:disabled{opacity:.4;cursor:default}
   /* "Sanne is ook bezig…" onder de kop van de voortgang. */
@@ -449,7 +451,6 @@
   .arij.favrij{gap:19px;padding:4px 4px 4px 14px;min-height:60px}
   .arij.favrij .nm{padding:0}
   .arij.favrij .wic{display:flex;align-items:center;flex-shrink:0}
-  .arij .potlood{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   /* Volgorde aan/uit in de kop: aan is gevuld paars met een vinkje. */
   .kopbalk .kopknop,#wekAlles{width:32px;height:32px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent}
   /* Het tikvlak blijft 44 px: een onzichtbare rand van 6 px om de knop van 32 px. */
@@ -556,7 +557,9 @@
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
   #keuze h3.delen{font-weight:400}
   #keuze h3.delen b{font-weight:700}
-  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:#E9E6F8}
+  #keuze .kruis{width:44px;height:44px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent}
+  /* Knoppen in de kop van een scherm (ster, punaise, potlood, kruisje): alleen het icoon, zoals de koppen in de lijsten. */
+  .wdkop .icoonknop{background:transparent}
   #keuze .opties{flex:1;min-height:120px;overflow-y:auto}
   #keuze .kop .schakel{margin:0 12px 0 8px}
   #keuze .optie:disabled{color:#9AA0AA;cursor:default}
@@ -569,11 +572,18 @@
   .notitievol .notitie,.rnotities .notitie{display:block;color:var(--paars);font-size:17px;line-height:1.3}
   .notitievol .rtekst,.rnotities .rtekst,.notitievol .rtekst .notitie,.rnotities .rtekst .notitie{color:#8E3A22}
   .notitievol .grijs{color:var(--grijs)}
-  #artikelScherm .wdkop .icoonknop+.icoonknop,#actieScherm .wdkop .icoonknop+.icoonknop{margin-left:2px} /* 8 px tussen de knoppen */
-  /* Punaise en ster rechts in een actieregel; in de kop van het leesvenster kleine knoppen. */
+  .wdkop .icoonknop+.icoonknop{margin-left:2px} /* 8 px tussen de knoppen rechtsboven, op elk scherm (zoals Actie bewerken) */
+  /* Punaise en uitroepteken rechts in een actieregel; in de kop van het leesvenster kleine knoppen. */
   .actierij .rijmerk{display:flex;gap:6px;align-items:center;flex-shrink:0;align-self:center}
   .actierij .rijmerk svg{display:block}
-  #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:4px}
+  #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:0} /* 8 px (de gap), zoals rechtsboven op elk scherm */
+  /* Het leesvenster (opzet van Doen): bovenaan links het oog, rechts de knoppen (8 px ertussen, zoals rechtsboven op
+     elk scherm, zonder achtergrond); daaronder de naam over de volle breedte; de achtergrond van de app. */
+  #keuze.lees .paneel{background:var(--achter)}
+  #keuze.lees .kop{align-items:flex-start;gap:8px;padding:6px 16px}
+  #keuze.lees .kop .leesplek{flex:1;min-height:44px;display:flex;align-items:center}
+  #keuze.lees .kop .icoonknop.klein{margin:0;background:transparent}
+  #keuze.lees h3.leesnaam{flex:none;margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);font-weight:700;overflow-wrap:anywhere}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen paars met een vinkje, links-vegen lichtpaars met het notitie-icoon
      (zonder notitie grijs), in Gedaan en Aankopen rood met de prullenbak. */
@@ -625,7 +635,9 @@
   /* Notitieknoppen: 30px hoog, steken 8px boven en 2px onder de labelregel uit (de regel wordt niet hoger). */
   .notkop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .notknoppen{display:flex;gap:6px;margin:-8px 0 -2px;align-self:flex-start}
-  .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:#E9E6F8;display:flex;align-items:center;justify-content:center}
+  .notknop{width:44px;height:30px;flex-shrink:0;border:0;padding:0;border-radius:var(--r);background:transparent;display:flex;align-items:center;justify-content:center}
+  /* Alleen zichtbaar als de notitie (of een van de knoppen) de focus heeft; de plek blijft, er verspringt niets. */
+  .metnotknoppen:not(:focus-within) .notknoppen{visibility:hidden}
   /* Met een muis (laptop): lager, dan 8px ruimte erboven (de focusrand van het veld erboven komt er anders tegenaan). */
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
@@ -786,7 +798,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352954-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352954-002</div>
   </section>
 </main>
 
@@ -893,7 +905,7 @@
      (weggeklikte kapotte regels) · onleesbaar (onleesbaar bestand) · logboekKetting (logboek schrijven).
    Synchroniseren: sync (ronde, wachttijd, fouten) · getekend (versie op het scherm) · bezig (wie ook bezig is) ·
      statusGetekend (status in beeld).
-   Meldingen en lagen: meldingKeer (volgnummer) · laagNummer, lagen, tabLaag, backupLaag (terugknop) · deelscherm
+   Meldingen en lagen: meldingKeer (volgnummer) · laagNummer, lagen, tabLaag, backupLaag, basisLaag (terugknop; basisLaag = Thuis afsluiten?) · deelscherm
      (open deelscherm) · scrollDoorApp (scrollen door de app).
    Instellingen: logboekMax, backupTal (aantallen) · lokaal (lokale backup) · lokaalMapH (gekozen map).
    Artikelen: scherm (filter, zoeken, teller) · receptStand (recepten) · rijVeeg, rijLang (vegen en lang indrukken) ·
@@ -1054,7 +1066,8 @@ const SCHEMA = {
     notitie: { type: 'tekst', zet: true },
     link: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     klaar: { type: 'tekst', zet: true, samen: 'nieuwste' },
-    /* "1": vastgezet (staat in elk filter bovenaan) en met een ster (staat in zijn groep bovenaan). Gedeeld.
+    /* "1": vastgezet (staat in elk filter bovenaan) en ster = belangrijk (staat in zijn groep bovenaan; in beeld het
+       uitroepteken, de veldnaam blijft voor oudere apps). Gedeeld.
        Een oudere app laat de velden staan (onbekende velden blijven bewaard). */
     vast: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
@@ -2851,7 +2864,7 @@ function bouwAfronden(a, record, t, vandaag, historieId, kopieId) {
     const md = wens && +volgende.slice(8, 10) !== wens ? String(wens) : '';
     if (md !== (record.maanddag || '')) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'maanddag', oud: record.maanddag || '', nieuw: md });
   } else {
-    /* Klaar (niet herhalend): niet meer vastgezet en geen ster; heropenen zet ze niet terug. */
+      /* Klaar (niet herhalend): niet meer vastgezet en niet belangrijk; heropenen zet ze niet terug. */
     for (const veld of ['vast', 'ster']) if (record[veld]) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld, oud: record[veld], nieuw: '' });
   }
   return hs;
@@ -2922,7 +2935,7 @@ function backupCsv(model) {
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
   for (const a of [...model.acties.values()].sort((x, y) => begin(x).localeCompare(begin(y)) || opNaam(x, y)))
     rij({ soort: 'Actie', naam: a.naam, type: a.herhaal ? herhaalWoord(a.herhaal) : '', notitie: a.notitie, link: a.link, datum: csvDatum(a.datum),
-      status: [a.klaar ? 'afgerond ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'ster' : ''].filter(Boolean).join(', ') });
+      status: [a.klaar ? 'afgerond ' + csvDatum(a.klaar.slice(0, 16)) : '', a.vast === '1' ? 'vastgezet' : '', a.ster === '1' ? 'belangrijk' : ''].filter(Boolean).join(', ') });
   for (const k of [...model.aankopen.values()].sort((x, y) => y.tijd.localeCompare(x.tijd)))
     rij({ soort: 'Aankoop', naam: k.naam, winkel: k.winkel ? naamOp(model.winkels, k.winkel) || '?' : '', datum: csvDatum(k.tijd), status: k.onzeker === '1' ? 'winkel onzeker' : '' });
   for (const h of [...model.historie.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Gedaan', naam: h.naam, datum: csvDatum(h.tijd) });
@@ -2978,8 +2991,7 @@ const KL = Object.freeze({
   turkooisDonker: '#0B6E75',
   turkooisLicht: '#14B3BF',
   bruin: '#7A4A05',
-  sterVul: '#E0A458',
-  sterRand: '#B7791F',
+  prioHoog: '#C62828',
   eenmalig: '#8E33A6',
   kobalt: '#1D3FAF',
   oker: '#9A5B06',
@@ -3231,6 +3243,14 @@ let scrollDoorApp = 0;
 function naarBoven() { const m = $('midden'); if (m.scrollTop !== 0) { scrollDoorApp = Date.now(); m.scrollTop = 0; } }
 function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
+/* De onderste laag (zoals Doen): terug op Artikelen, met niets erboven, vraagt eerst "Thuis afsluiten?". Ja: deze laag
+   weg en verder terug (de app uit; in een browsertabblad de vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
+let basisLaag = null;
+function afsluitenVraag() {
+  bevestigPaneel({ titel: [{ vet: 'Thuis' }, ' afsluiten?'], ja: 'Ja', nee: 'Nee', rood: false,
+    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } });
+}
+function basisLaagOpen() { basisLaag = laagOpen(() => () => afsluitenVraag()); }
 
 /* ---------- deelschermen ---------- */
 /* Editors (artikel, actie), Aankopen, Gedaan, Backups en Logboek openen in één laag
@@ -4941,9 +4961,12 @@ const MANDJE_WEG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 const PIJL_IN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + KL.lila + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 5l7 7-7 7"></path></svg>';
 const PIJL_TERUG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.paars + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>';
 const POTLOOD = (kleur) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || KL.paars) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>';
-/* Vastzetten (punaise) en ster bij acties: de ster geel als hij aan staat (zoals in de lijst). */
+/* Vastzetten (punaise) en belangrijk bij acties. */
 const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? KL.paars : 'none') + '" stroke="' + KL.paars + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4z"></path><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
-const STER_GEEL = (aan, maat) => '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="' + (aan ? KL.sterVul : 'none') + '" stroke="' + (aan ? KL.sterRand : KL.paars) + '" stroke-width="' + (aan ? 1.6 : 2) + '" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
+/* Belangrijk (veld ster, gedeeld): het rode uitroepteken van Doen, een gevulde wig met een punt; uit: paars.
+   De ster blijft voor favorieten (winkels, recepten). */
+const BELANGRIJK = (aan, maat) => { const k = aan ? KL.prioHoog : KL.paars;
+  return '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + k + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6h3.6l-.65 10.4h-2.3z" fill="' + k + '" stroke-width="1"></path><circle cx="12" cy="18.4" r="2" fill="' + k + '" stroke="none"></circle></svg>'; };
 const STER = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + (aan ? KL.paars : 'none') + '" stroke="' + KL.paars + '" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"></path></svg>';
 /* Greep: zelfde paars en maat als het potlood ernaast, zodat ze even zwaar ogen. */
 /* Greep en knop Volgorde: één icoon, het zespuntsicoon van Doen; de knop aan = hetzelfde icoon wit op paars. */
@@ -5286,7 +5309,9 @@ const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="non
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="' + KL.wit + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-const VEEG_NOTITIE = NOTITIE_ICOON.replace('width="17" height="17"', 'width="28" height="28"');
+/* Lezen: het oog van Doen (het blaadje betekent alleen notitie); zonder notitie grijs. */
+const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || KL.paars) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
 const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replaceAll(KL.paars, KL.lilaGrijs),
   weg: PRULLENBAK.replaceAll(KL.prul, KL.wit).replace('width="24" height="24"', 'width="28" height="28"') };
@@ -5489,7 +5514,8 @@ function notitiePaneel(a, inhoud) {
   k.setAttribute('role', 'dialog');
   k.setAttribute('aria-modal', 'true');
   k.setAttribute('aria-label', 'Notitie bij ' + a.naam);
-  k.innerHTML = '<div class="paneel"><div class="kop"><h3></h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div></div>';
+  k.className = 'lees';
+  k.innerHTML = '<div class="paneel"><div class="kop"><span class="leesplek">' + OOG(24) + '</span><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div><h3 class="leesnaam"></h3></div>';
   k.querySelector('h3').textContent = a.naam;
   k.querySelector('.paneel').appendChild(inhoud || notitieVol(a));
   k.querySelector('.kruis').addEventListener('click', sluitKeuze);
@@ -7804,6 +7830,7 @@ function notitieKnoppen(vak) {
     rij.appendChild(b);
   }
   kop.appendChild(rij);
+  vak.parentElement.classList.add('metnotknoppen');
 }
 function regelErbij(vak, waar) {
   const t = vak.value;
@@ -8123,18 +8150,18 @@ function kopKnoppen(doel) {
   knop.addEventListener('click', () => { winkelsStand.volgorde = !winkelsStand.volgorde; tekenWinkels(); });
 }
 
-/* Volgorde: greep om te verslepen (niet tijdens zoeken), naam en potlood openen Afdeling bewerken. */
+/* Volgorde: zoals de favorieten het afdelingsicoon vooraan en de greep rechts om te verslepen (niet tijdens zoeken);
+   een tik op de naam opent Afdeling bewerken. */
 function tekenVolgorde(lijstEl, w, zicht, zoekend) {
   for (const a of zicht) {
     const rij = document.createElement('div');
-    rij.className = 'arij';
+    rij.className = 'arij favrij';
     rij.dataset.id = a.id;
-    rij.innerHTML = (zoekend ? '<span class="greep" style="visibility:hidden"></span>' : '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>') +
-      '<button class="nm" type="button"></button><button class="potlood" type="button">' + POTLOOD(KL.paars) + '</button>';
+    rij.innerHTML = '<span class="wic">' + AFD_ICOON + '</span><button class="nm" type="button"></button>' +
+      (zoekend ? '<span class="greep" style="visibility:hidden"></span>' : '<span class="greep" role="img" aria-label="Verslepen">' + GREEP + '</span>');
     rij.querySelector('.nm').textContent = a.naam;
     rij.querySelector('.nm').setAttribute('aria-label', a.naam + ' bewerken');
-    rij.querySelector('.potlood').setAttribute('aria-label', a.naam + ' bewerken');
-    for (const b of rij.querySelectorAll('button')) b.addEventListener('click', () => afdelingBewerken(w, a));
+    rij.querySelector('.nm').addEventListener('click', () => afdelingBewerken(w, a));
     lijstEl.appendChild(rij);
   }
   if (!zoekend) slepenAan(lijstEl, (volgorde) => handelen([{ actie: 'volgorde', soort: 'winkel', id: w.id, volgorde }]));
@@ -8903,13 +8930,13 @@ function actieRij(a, vandaag, groep) {
   }
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
-  /* Rechts in de regel: de punaise (vastgezet) en de ster. */
+  /* Rechts in de regel: de punaise (vastgezet) en het uitroepteken (belangrijk). */
   if (a.open && (a.vast || a.ster)) {
-    /* Voor de schermlezer: ", vastgezet" / ", met ster" bij de naam. */
-    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', met ster' : '');
+    /* Voor de schermlezer: ", vastgezet" / ", belangrijk" bij de naam. */
+    const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', belangrijk' : '');
     knop.appendChild(sr);
     const m = document.createElement('span'); m.className = 'rijmerk';
-    m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster ? STER_GEEL(true, 24) : ''); // 24 px, zoals de andere iconen
+    m.innerHTML = (a.vast ? PIN(true) : '') + (a.ster ? BELANGRIJK(true, 24) : ''); // 24 px, zoals de andere iconen
     rij.appendChild(m);
   }
   return rij;
@@ -8948,12 +8975,12 @@ function actieMerk(id, veld) {
   const oud = r[veld] || '';
   handelen([{ actie: 'zet', soort: 'actie', id, veld, oud, nieuw: oud ? '' : '1' }]);
 }
-/* De twee knoppen (punaise, ster) in de kop van het leesvenster of het bewerkscherm, vóór het kruisje. */
+/* De twee knoppen (punaise, belangrijk) in de kop van het leesvenster of het bewerkscherm, vóór het kruisje. */
 function actieMerkKnoppen(kop, id, klasse) {
   if (!model.acties.get(id)) return;
   const kruis = kop.querySelector('.kruis, #actieDicht');
   /* Eén keer maken en daarna alleen bijwerken: de focus blijft op de knop die je aantikte. */
-  for (const [veld, ic, naam] of [['vast', PIN, 'Vastzetten'], ['ster', (x) => STER_GEEL(x), 'Ster']]) {
+  for (const [veld, ic, naam] of [['vast', PIN, 'Vastzetten'], ['ster', (x) => BELANGRIJK(x), 'Belangrijk']]) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = (klasse || 'icoonknop') + ' merkknop merk-' + veld;
     b.setAttribute('aria-label', naam);
@@ -8995,7 +9022,7 @@ function tekenDoen() {
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   const actief = z ? doen.zoekIn : doen.filter;
   tekenDoenFilters(open, vandaag, !!z, actief);
-  /* Vastgezet: in elk filter bovenaan in een eigen blok, en dan niet nog eens eronder. Met een ster: in
+  /* Vastgezet: in elk filter bovenaan in een eigen blok, en dan niet nog eens eronder. Belangrijk: in
      zijn groep bovenaan (stabiel: verder de gewone volgorde). */
   const sterEerst = (l) => l.filter((a) => a.ster).concat(l.filter((a) => !a.ster));
   /* Zoeken binnen een filter: ook van het vastgezette alleen wat in dat filter hoort. */
@@ -9008,18 +9035,24 @@ function tekenDoen() {
     if (laat.length) doenGroep(doel, 'Te laat', laat, vandaag, 'laat');
     if (rest.length) doenGroep(doel, doenKop(actief), rest, vandaag, actief === 'herhaal' ? 'week' : actief);
   } else {
-    /* Alles: één lijst zonder tussenkoppen (daar zijn de filters voor): eerst wat te laat is (rood, vroegste
-       eerst), dan alle andere op alfabet. Het icoon voor de datum toont het filter. */
+    /* Alles: één lijst onder de inklapkop "Acties" (zonder verdere tussenkoppen, daar zijn de filters voor): eerst
+       wat te laat is (rood, vroegste eerst), dan alle andere op alfabet. Het icoon voor de datum toont het filter. */
     let laat = [], rest = [];
     for (const a of zicht) (actieGroep(a.datum, vandaag) === 'laat' ? laat : rest).push(a);
     rest.sort((x, y) => SORTEER.compare(x.naam, y.naam)); // één Intl.Collator, niet per vergelijking een nieuwe
     laat = sterEerst(laat); rest = sterEerst(rest);
     if (zicht.length) {
       const sec = document.createElement('section'); sec.className = 'blok';
-      const lijstEl = document.createElement('div'); lijstEl.className = 'lijst';
-      for (const a of laat) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'laat'));
-      for (const a of rest) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'alles'));
-      sec.appendChild(lijstEl); doel.appendChild(sec);
+      /* Inklapbaar zoals de andere groepen: dicht blijft dicht tot je hem weer opent (niet tijdens zoeken). */
+      const isOpen = !doen.dicht.has('Acties') || !!z;
+      sec.appendChild(alsKop(klapKop('Acties', String(zicht.length), isOpen, () => { if (doen.dicht.has('Acties')) doen.dicht.delete('Acties'); else doen.dicht.add('Acties'); tekenDoen(); }, { klasse: '' })));
+      if (isOpen) {
+        const lijstEl = document.createElement('div'); lijstEl.className = 'lijst';
+        for (const a of laat) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'laat'));
+        for (const a of rest) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'alles'));
+        sec.appendChild(lijstEl);
+      }
+      doel.appendChild(sec);
     }
   }
   const af = !actief || actief === 'alles' ? alle.filter((a) => !a.open && !doen.vertrekt.has(a.id)).sort((x, y) => (x.klaar < y.klaar ? 1 : -1)) : [];
@@ -9423,7 +9456,7 @@ function actieOpenen(id) {
   link.addEventListener('input', () => { actieBewerk.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
-  /* Vastzetten en ster: meteen, los van Opslaan; niet bij een afgeronde actie. */
+  /* Vastzetten en belangrijk: meteen, los van Opslaan; niet bij een afgeronde actie. */
   if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id);
   tekenWanneer();
   naarBoven();
@@ -10355,6 +10388,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) nieuw
 
 /* ---------- start ---------- */
 (async () => {
+  basisLaagOpen(); // als eerste: de onderste laag, onder elk ander tabblad of paneel
   try {
     await gegevensLaden();
     await winkelLaden();

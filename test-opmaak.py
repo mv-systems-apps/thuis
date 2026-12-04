@@ -69,7 +69,7 @@ async def main():
         await pg.evaluate("() => { toonScherm('winkels'); winkelOpenen('pls'); winkelsStand.volgorde = true; tekenWinkels(); document.getElementById('midden').scrollTop = 99999; }")
         await pg.wait_for_timeout(100)
         scroll = await pg.evaluate("() => document.getElementById('midden').scrollTop")
-        await pg.click('#afdelingen .arij:last-child .potlood'); await pg.wait_for_timeout(100)
+        await pg.click('#afdelingen .arij:last-child .nm'); await pg.wait_for_timeout(100)
         await pg.click('#keuze .prul'); await pg.wait_for_timeout(700)
         r = await pg.evaluate("() => { const m = document.querySelector('.melding'); if (!m) return null; const r = m.getBoundingClientRect(); return [r.top, r.bottom, innerHeight, document.getElementById('midden').scrollTop]; }")
         check('melding: ver gescrold (' + str(scroll) + ' px) en toch helemaal in beeld', scroll > 100 and r is not None and r[0] >= 0 and r[1] <= r[2] and r[3] > 100, r)
@@ -538,6 +538,49 @@ async def main():
         check('inklapkoppen 41 px zoals Doen (ook Winkel? en de winkels in de winkelmand), knoppen erin 32 px', kp[:2] == ['41', '32'], kp)
         tb = await pg.evaluate("() => { const n = document.querySelector('nav'), i = n.querySelector('svg'); return [Math.round(n.getBoundingClientRect().height), Math.round(i.getBoundingClientRect().width)]; }")
         check('tabbalk 44 px, iconen 24 px, zoals Doen', tb == [44, 24], tb)
+        c = await b.new_context(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True)
+        q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
+        kk = await q.evaluate("""() => { const bg = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => getComputedStyle(x).backgroundColor);
+          const uit = []; toonScherm('winkels'); winkelOpenen('pls'); uit.push(...bg('#winkelDetail .wdkop .icoonknop'));
+          winkelsStand.volgorde = true; tekenWinkels(); const r = document.querySelector('#afdelingen .arij');
+          const rij = r ? [r.firstElementChild.className, r.lastElementChild.className, !!r.querySelector('.potlood')].join() : 'geen';
+          winkelsStand.volgorde = false; tekenWinkels(); winkelBewerken(winkelOpId.get('pls')); uit.push(...bg('#keuze .kruis')); sluitKeuze(); winkelSluiten();
+          toonScherm('artikelen'); artikelOpenen(artikelen[0].id); uit.push(...bg('#artikelScherm .wdkop .icoonknop')); artikelDicht();
+          toonScherm('boodschappen'); uit.push(...bg('#zoekBood, #klapAlles'));
+          toonScherm('doen'); actieOpenen('ac1'); uit.push(...bg('#actieScherm .wdkop .icoonknop')); actieDicht();
+          return [[...new Set(uit)].join(), uit.length, rij]; }""")
+        await q.evaluate("() => { toonScherm('artikelen'); artikelOpenen(artikelen[0].id); document.getElementById('artikelNaam').focus(); }"); await q.wait_for_timeout(100)
+        zien = "() => { const k = document.querySelector('#artikelScherm .notknop'); return [getComputedStyle(k).visibility, getComputedStyle(k).backgroundColor].join(); }"
+        nk1 = await q.evaluate(zien)
+        await q.focus('#artikelNotitie'); await q.wait_for_timeout(50); nk2 = await q.evaluate(zien)
+        await q.tap('#artikelScherm .notknop'); await q.wait_for_timeout(50)
+        nk3 = await q.evaluate("() => document.activeElement.id + ',' + getComputedStyle(document.querySelector('#artikelScherm .notknop')).visibility")
+        check('notitieknoppen zonder achtergrond, alleen zichtbaar met de focus in de notitie (en na een tik erop)', nk1 == 'hidden,rgba(0, 0, 0, 0)' and nk2 == 'visible,rgba(0, 0, 0, 0)' and nk3 == 'artikelNotitie,visible', [nk1, nk2, nk3])
+        # Leesvenster (opzet van Doen): links het oog, rechts de knoppen 8 px uit elkaar zonder achtergrond, de naam eronder.
+        lv = await q.evaluate("""() => { sluitKeuze(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen();
+          veegActies(document.querySelector('.actierij[data-id="ac1"]')).links();
+          const k = document.getElementById('keuze'), kop = k.querySelector('.kop'), kn = [...kop.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
+          const tussen = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)), h = k.querySelector('h3');
+          const uit = [kn.length, tussen.join('/'), [...new Set([...kop.querySelectorAll('button')].map((x) => getComputedStyle(x).backgroundColor))].join(),
+            !!kop.querySelector('.leesplek svg path[d^="M2 12s3.6"]'), !kop.contains(h) && h.getBoundingClientRect().top >= kop.getBoundingClientRect().bottom - 1,
+            getComputedStyle(h).fontSize, getComputedStyle(k.querySelector('.paneel')).backgroundColor];
+          sluitKeuze(); return uit.join(); }""")
+        check('leesvenster: oog links, knoppen 8 px uit elkaar zonder achtergrond, naam 20 px eronder, achtergrond van de app', lv == '3,8/8,rgba(0, 0, 0, 0),true,true,20px,rgb(244, 243, 251)', lv)
+        # Knoppen rechtsboven: overal 8 px ertussen, zoals in Actie bewerken.
+        q2 = await c.new_page(); await q2.goto(BASIS + 'thuis.html'); await q2.wait_for_timeout(600); await q2.evaluate(DATA); await q2.wait_for_timeout(100)
+        tg = await q2.evaluate("""() => { const t = (sel) => { const kn = [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+            return kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).join('/'); };
+          const uit = {}; sluitKeuze(); toonScherm('boodschappen'); uit.bood = t('#zoekBood, #klapAlles');
+          toonScherm('winkels'); winkelOpenen('pls'); uit.winkel = t('#winkelDetail .wdkop .icoonknop'); winkelSluiten();
+          if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc901', velden: { naam: 'Lasagne' } }]);
+          toonScherm('artikelen'); receptOpenen([...model.recepten.keys()][0]); uit.recept = t('#receptBlok .wdkop .icoonknop');
+          toonScherm('doen'); actieOpenen('ac1'); uit.actie = t('#actieScherm .wdkop .icoonknop'); actieDicht();
+          doen.filter = 'alles'; tekenDoen(); veegActies(document.querySelector('.actierij[data-id="ac1"]')).links(); uit.lees = t('#keuze .kop button'); sluitKeuze();
+          return JSON.stringify(uit); }""")
+        check('knoppen rechtsboven overal 8 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster)', tg == '{"bood":"8","winkel":"8","recept":"8","actie":"8/8","lees":"8/8"}', tg)
+        await c.close()
+        check('knoppen in de kop van een scherm, bovenin Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
+        check('route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood', kk[2] == 'wic,greep,false', kk)
         ob = await pg.evaluate("() => [...document.querySelectorAll('.onderbalk')].map((b) => getComputedStyle(b).backgroundColor + '|' + getComputedStyle(b).borderTopWidth + '|' + getComputedStyle(b).boxShadow)")
         check('zoek- en invoerbalk onderaan zonder eigen vlak (transparant, geen lijn of schaduw), zoals Doen', len(ob) >= 3 and set(ob) == {'rgba(0, 0, 0, 0)|0px|none'}, ob)
         px = await pg.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'px001', velden: { naam: 'Proefx', ligt: { pls: '' } } }]); artikelOpenen('px001');

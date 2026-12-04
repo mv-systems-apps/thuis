@@ -1573,7 +1573,7 @@ controle('Volgende week vanaf: vanaf die dag loopt Nu t/m de zondag van volgende
   return gelijk(r.join(' '), 'later/later/later nu/nu/nu later/later/later nu/nu/nu later/later/later later/later/later');
 });
 controle('Nu tot en met zondag, ook als vandaag zondag is; maandag = Later', () => gelijk(['2026-11-29', '2026-11-30', '2026-W48'].map((d) => ['nu', 'later'].find((f) => K.inDoenFilter(d, f, '2026-11-29'))).join(), 'nu,later,nu'));
-controle('CSV: vastgezet en ster in de status van een actie', () => { const m = VB_CSV(); m.acties.get('act01').vast = '1'; m.acties.get('act01').ster = '1'; return /\nActie;Schilder bellen;[^\r]*;vastgezet, ster\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
+controle('CSV: vastgezet en belangrijk in de status van een actie', () => { const m = VB_CSV(); m.acties.get('act01').vast = '1'; m.acties.get('act01').ster = '1'; return /\nActie;Schilder bellen;[^\r]*;vastgezet, belangrijk\r/.test(K.backupCsv(m)) || 'niet gevonden'; });
 controle('opdoor vervallen: uit een bestaand bestand weg bij schrijven; een zet ervan (oudere wachtrij) doet niets', () => {
   const k = kern(), m = lees({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-21T10:05', opdoor: 'Sanne' } } });
   const r = k.pasAllesToe(m, [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'opdoor', oud: 'Sanne', nieuw: 'Bram' })]).resultaten.map((x) => x.status).join();

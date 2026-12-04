@@ -267,8 +267,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   artikelen zonder afdeling liggen: de artikelen zelf, met de speld (Waar ligt dit? in déze winkel)
   vóór het rondje; niet tijdens Volgorde en niet tijdens zoeken (tenzij op "afd…").
   De kop heet "Route", rechts het aantal afdelingen (alleen het getal) en "Volgorde": het zespuntsicoon van Doen,
-  zonder achtergrond; aan = hetzelfde icoon wit op paars (geen vinkje). Dan een greep (hetzelfde icoon) om te
-  verslepen en een potlood (ook tik op de naam) voor Afdeling bewerken; de rijen blijven even hoog (56/60 px),
+  zonder achtergrond; aan = hetzelfde icoon wit op paars (geen vinkje). Dan per afdeling het afdelingsicoon vooraan
+  en rechts een greep (hetzelfde icoon) om te verslepen; een tik op de naam opent Afdeling bewerken; de rijen blijven even hoog (56/60 px),
   niets verspringt. Nog een tik zet het terug. "Afdeling?" bovenaan een winkel is inklapbaar (standaard open; dicht
   blijft dicht zolang de app open is, ook in een andere winkel; bij zoeken open). Een winkel zonder afdelingen toont
   meteen de artikelen onder "Artikelen". Onderaan altijd "Artikel of afdeling": typen filtert (de route
@@ -452,6 +452,10 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Detailschermen (band onder de titel, notitiepaneel): eerst de notitie, dan de link op een
   eigen regel, dan de tags; ook een ingrediëntnotitie heeft daar zijn tags op een eigen regel. Letter
   en regelafstand overal gelijk aan de lijsten (17 px, 1,3, geen extra ruimte tussen de regels).
+- Leesvenster (notitiepaneel: naar links vegen, lang indrukken), opzet van Doen: bovenaan links het oog (geen knop),
+  rechts de knoppen 8 px uit elkaar zoals rechtsboven op elk scherm, zonder achtergrond; daaronder de naam over de volle
+  breedte (20 px, vet, donker); het venster in de achtergrondkleur van de app.
+- Knoppen rechtsboven (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster): overal 8 px ertussen.
 - Boodschappen: tik op de regel = afvinken (ook op de notitie).
 - Vegen, in elke lijst met rijen (Boodschappen, Artikelen ook in een winkel, afdeling of recept, Doen,
   Gedaan, Aankopen): naar rechts = het rondje (afvinken, op de lijst / eraf, afronden); naar links = het
@@ -464,7 +468,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   laptop (niet vegen) doet de rechtermuisknop wat naar links vegen doet. Vegen telt pas bij een duidelijk horizontale beweging en na een derde van de
   breedte; anders schuift de rij terug. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon
   zelf, zonder op de app te wachten (alle luisteraars passief). De rij schuift mee met eronder paars +
-  vinkje, lichtpaars + notitie-icoon (grijs zonder notitie) of rood + prullenbak.
+  vinkje, lichtpaars + het oog van Doen (lezen; grijs zonder notitie) of rood + prullenbak.
 - Tagkeuze: zwevend boven het vak waarin je typt (notitie: 6 px, het toetsenbord zit
   eronder; zoekvak: 9 px, zodat ook de focusrand zichtbaar blijft), even breed, met een
   paarse rand en een lichte schaduw; schuift mee als het scherm verschuift.
@@ -588,14 +592,15 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   filter met achtergrond), elk een eigen kleur: Alles paars (lijst), Nu oranjerood (kalender met één rij), Later
   blauwgroen (kalender met een pijl), Ooit grijs (kalender met een streep), Herhalend groen (herhaalpijlen). In een
   filter de koppen Te laat (gewoon lichtpaars; de datum in de regel rood) en Deze week / Later / Zonder periode /
-  Herhalend. Alles is één lijst zonder tussenkoppen: eerst wat te laat is, dan alle andere op alfabet; daaronder
-  Afgerond. In elke actieregel staat voor de datum klein het icoon van Nu of Later, in die kleur. Een nieuwe actie
+  Herhalend. Alles is één lijst onder de inklapkop Acties (met het aantal; geen verdere tussenkoppen): eerst wat te
+  laat is, dan alle andere op alfabet; daaronder Afgerond. In elke actieregel staat voor de datum klein het icoon van Nu of Later, in die kleur. Een nieuwe actie
   buiten het gekozen filter: naar het filter waar hij staat. In Instellingen per telefoon te kiezen (dezelfde iconen
-  en kleuren met de kortste naam: Alles, Nu, Later, Ooit, Herhaal). Vastzetten en ster (gedeeld in het bestand:
-  velden vast en ster, "1"): een
+  en kleuren met de kortste naam: Alles, Nu, Later, Ooit, Herhaal). Vastzetten en belangrijk (gedeeld in het bestand:
+  velden vast en ster, "1"; de veldnaam blijft voor oudere apps): een
   vastgezette actie staat in elk filter bovenaan in het inklapbare blok Vastgezet (en dan niet nog eens eronder), met
-  rechts in de regel een punaise; een actie met een ster staat in zijn groep bovenaan (in Alles: na te laat), met
-  rechts een gele ster. Aan/uit met de punaise en de ster in de kop van het leesvenster en van het bewerkscherm, vóór
+  rechts in de regel een punaise; een belangrijke actie staat in zijn groep bovenaan (in Alles: na te laat), met
+  rechts het rode uitroepteken van Doen (uit: paars). De ster is alleen favoriet (winkels, recepten). Aan/uit met
+  de punaise en het uitroepteken in de kop van het leesvenster en van het bewerkscherm, vóór
   het kruisje: meteen, zonder Opslaan (niet bij een afgeronde actie). Tijdens
   zoeken is geen filter actief; een tik zoekt alleen daarin.
 - Groepen met inklapbare kopbalken (open; dicht blijft dicht tot je hem weer opent, tijdens zoeken open), vroegste eerst; vandaag en morgen heten zo. Per regel het rondje en de
@@ -607,7 +612,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Afronden: het rondje vult zich en de actie blijft 1,5 s grijs staan; terugtikken binnen die tijd =
   niets gebeurd (geen melding met Ongedaan maken, net als bij boodschappen). Pas daarna wordt het
   verstuurd (naar de achtergrond: meteen): een herhalende actie schuift door naar de volgende keer, een
-  gewone gaat naar "Afgerond" (ingeklapt, met wanneer; het rondje heropent; punaise en ster gaan eraf en komen bij
+  gewone gaat naar "Afgerond" (ingeklapt, met wanneer; het rondje heropent; punaise en belangrijk gaan eraf en komen bij
   heropenen niet terug). Wie het deed wordt niet bewaard.
 - Een herhalende actie afronden geeft in Afgerond een afgeronde kopie: naam, de keer die af is als datum, notitie,
   link, `van` (de herhalende), `gedaan` (zijn regel in Gedaan) en `maanddag`. De regel in Gedaan en de kopie dragen
@@ -967,7 +972,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Suggesties: Weergave › Suggesties (per telefoon, standaard aan).
 ### Bewerken, terugknop en meldingen
 - Eén stapel lagen (paneel, subscherm, ander tabblad dan Artikelen), elk een stap in de geschiedenis.
-  Terug sluit altijd de bovenste; op Artikelen zonder lagen sluit terug de app. Escape (laptop) doet
+  Terug sluit altijd de bovenste; op Artikelen zonder lagen vraagt terug eerst "**Thuis** afsluiten?"
+  (Nee | Ja, zoals Doen); Ja sluit de app, Nee, het kruisje of nog eens terug blijft. Escape (laptop) doet
   hetzelfde bij een paneel of een deelscherm (editor, Aankopen, Gedaan, Backups, Logboek).
 - Invoervelden: lichte rand #CFCBE6, met focus fel paars. Bewust: mooier dan een donkerder rand, ook al haalt
   hij de 3:1 voor contrast niet (getest met #8A83BE, 27-11-2026).
@@ -983,7 +989,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 
 - Volgorde in de editors: artikel Soort (knoppen, de schermlezer hoort "Soort"), Naam, Notitie, Te koop bij, Link,
   Gekocht; actie Naam, Notitie, Wanneer, Herhalen, Link.
-- Notitie (bewerkschermen en panelen, niet bij Winkel bewerken): rechts naast "Notitie" drie knoppen: regel
+- Notitie (bewerkschermen en panelen, niet bij Winkel bewerken): rechts naast "Notitie" drie knoppen zonder
+  achtergrond, alleen zichtbaar als de notitie de focus heeft (de plek blijft, niets verspringt): regel
   bovenaan, regel onderaan en Datum bovenaan ("03-12 " als nieuwe eerste regel, een logboekje). 30 px hoog, 44 px
   breed (met een muis 24 px); de labelregel wordt niet hoger. Een tik zet een lege regel met de cursor erin; een
   lege regel alleen telt niet als wijziging.
