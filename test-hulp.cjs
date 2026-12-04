@@ -3,11 +3,13 @@
    id's. Zo blijven de verwachtingen leesbaar. Alleen voor de tests.
      instelling;wekelijks;dag=za;tijd=06:00
      winkel;Albert Heijn;route=Groente & fruit|Zuivel
-     artikel;Melk;soort=wekelijks;ligt=Albert Heijn:Zuivel|Plus;op=…;gekocht=a|b */
+     artikel;Melk;soort=wekelijks;ligt=Albert Heijn:Zuivel|Plus;op=…;gekocht=a|b
+     recept;Pasta;ingredienten={"i0001":{"naam":"Tomaten","aantal":"2"}}
+   Een veld met een object als waarde (ingredienten, voor) staat er als JSON. */
 const FORMAAT = /const FORMAAT = '([^']+)'/.exec(require('fs').readFileSync(process.env.APP || require('path').join(__dirname, 'thuis.html'), 'utf8'))[1];
 
 function regelsNaarJson(tekst) {
-  const d = { versie: FORMAAT, instellingen: {}, winkels: {}, artikelen: {}, acties: {} };
+  const d = { versie: FORMAAT, instellingen: {}, winkels: {}, artikelen: {}, recepten: {}, acties: {}, aankopen: {}, historie: {} };
   let n = 0;
   const id = (p) => p + String(++n).padStart(4, '0');
   const winkelId = new Map(), afdId = new Map();
@@ -33,9 +35,11 @@ function regelsNaarJson(tekst) {
           o.ligt[winkelId.get(wn)] = an ? afdId.get(wn + ':' + an) : '';
         }
       } else if (k === 'gekocht') o.gekocht = v.gekocht.split('|');
-      else o[k] = v[k];
+      else o[k] = /^[{[]/.test(v[k]) ? JSON.parse(v[k]) : v[k];
     }
-    d[soort === 'artikel' ? 'artikelen' : 'acties'][id(soort === 'artikel' ? 'p' : 'c')] = o;
+    const deel = { artikel: ['artikelen', 'p'], recept: ['recepten', 'r'], actie: ['acties', 'c'], aankoop: ['aankopen', 'k'], historie: ['historie', 'h'] }[soort];
+    if (!deel) throw new Error('test-hulp kent deze soort niet: ' + soort);
+    d[deel[0]][id(deel[1])] = o;
   }
   return JSON.stringify(d);
 }
@@ -51,14 +55,14 @@ function jsonNaarRegels(tekst) {
     uit.push(['winkel', o.naam].concat(o.afdelingen ? ['route=' + o.afdelingen.map((a) => a.naam).join('|')] : [],
       Object.keys(o).filter((k) => k !== 'naam' && k !== 'afdelingen').map((k) => k + '=' + o[k])).join(';'));
   }
-  for (const deel of ['artikelen', 'acties']) {
+  for (const deel of ['artikelen', 'recepten', 'acties']) {
     for (const id of Object.keys(d[deel] || {})) {
       const o = d[deel][id];
       const velden = Object.keys(o).filter((k) => k !== 'naam').map((k) => {
         if (k === 'ligt') return 'ligt=' + Object.keys(o.ligt).map((w) => o.ligt[w] ? wNaam(w) + ':' + aNaam(w, o.ligt[w]) : wNaam(w)).join('|');
-        return k + '=' + (Array.isArray(o[k]) ? o[k].join('|') : o[k]);
+        return k + '=' + (Array.isArray(o[k]) ? o[k].join('|') : o[k] && typeof o[k] === 'object' ? JSON.stringify(o[k]) : o[k]);
       });
-      uit.push([deel === 'artikelen' ? 'artikel' : 'actie', o.naam].concat(velden).join(';'));
+      uit.push([{ artikelen: 'artikel', recepten: 'recept', acties: 'actie' }[deel], o.naam].concat(velden).join(';'));
     }
   }
   for (const id of Object.keys(d.aankopen || {})) {
@@ -69,6 +73,10 @@ function jsonNaarRegels(tekst) {
     const o = d.historie[id];
     uit.push(['historie', o.naam].concat(Object.keys(o).filter((k) => k !== 'naam').map((k) => k + '=' + o[k])).join(';'));
   }
+  /* Een deel dat hier niet bekend is, valt niet stil weg uit de vergelijking. */
+  const bekend = ['versie', 'instellingen', 'winkels', 'artikelen', 'recepten', 'acties', 'aankopen', 'historie', 'verwerkt'];
+  const onbekend = Object.keys(d).filter((k) => !bekend.includes(k));
+  if (onbekend.length) throw new Error('test-hulp kent dit deel niet: ' + onbekend.join(', '));
   return uit.join('\n') + (uit.length ? '\n' : '');
 }
 

@@ -4,6 +4,8 @@ van 28-11-2026); te traag = FOUT. Gebruik: python3 test-prestaties.py   (Chrome 
 """
 import asyncio, http.server, threading, functools, json, sys, os
 from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from testklok import vaste_klok  # dezelfde vaste testdatum als de DOM-tests
 H = type('S', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=os.environ.get('APP') or os.path.dirname(os.path.abspath(__file__))))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -31,15 +33,15 @@ MEET = """async () => {
   m('synchroniseer zonder wachtrij', () => synchroniseer(schrijfBestand(model), [], new Date(), null));
   m('bestand schrijven', () => schrijfBestand(model)); uit['bestand KB'] = Math.round(schrijfBestand(model).length / 1024);
   m('lezen + model', () => { const r = leesBestand(schrijfBestand(model)); });
-  toonScherm('boodschappen');
-  for (const f of ['L', 'W', 'R', 'E', '']) m('Artikelen filter ' + (f || 'alles'), () => { scherm.filter = f; rijGeheugen.clear(); tekenBoodschappen(); lay(); });
-  m('Artikelen alles (2e keer, geheugen)', () => { tekenBoodschappen(); lay(); });
+  toonScherm('artikelen');
+  for (const f of ['L', 'W', 'R', 'E', '']) m('Artikelen filter ' + (f || 'alles'), () => { scherm.filter = f; rijGeheugen.clear(); tekenArtikelen(); lay(); });
+  m('Artikelen alles (2e keer, geheugen)', () => { tekenArtikelen(); lay(); });
   const vak = document.getElementById('invoerTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
   vak.focus(); m('zoeken "m"', () => typ('m')); m('zoeken "me"', () => typ('me')); m('zoeken "mel"', () => typ('mel'));
   m('zoeken B "/art"', () => typ('/art')); m('zoeken B "/arti"', () => typ('/arti')); typ(''); vak.blur();
   m('één artikel op de lijst (handelen)', () => { handelen(opDeLijst(artikelen.find((a) => !a.op), tijdstipTekst(new Date()))); lay(); });
-  toonScherm('boodschappen'); scherm.filter = 'L'; tekenBoodschappen();
+  toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen();
   m('  afgeleid()', () => afgeleid());
   m('    opNaam artikelen', () => opNaam(model.artikelen));
   m('    normNaam+zoekVorm alle', () => { for (const r of model.artikelen.values()) { normNaam(r.naam); zoekVorm(r.naam); } });
@@ -47,11 +49,11 @@ MEET = """async () => {
   m('    receptLijst', () => receptLijst(model)); m('    actieLijst', () => actieLijst(model)); m('  tekenAlles() op Op de lijst', () => { tekenAlles(); lay(); });
   m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'artikel', id: artikelen[5].id, veld: 'notitie', oud: artikelen[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
-  m('tab Boodschappen', () => { winkel.id = winkels[0].id; toonScherm('winkel'); lay(); });
+  m('tab Boodschappen', () => { boodschappenStand.id = winkels[0].id; toonScherm('boodschappen'); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
-  m('Aankopen openen', () => { toonScherm('winkel'); logOpenen('aankoop'); lay(); });
+  m('Aankopen openen', () => { toonScherm('boodschappen'); logOpenen('aankoop'); lay(); });
   logSluiten();
-  m('Recepten', () => { toonScherm('boodschappen'); scherm.filter = 'K'; tekenBoodschappen(); lay(); });
+  m('Recepten', () => { toonScherm('artikelen'); scherm.filter = 'K'; tekenArtikelen(); lay(); });
   m('Winkels + winkel open', () => { toonScherm('winkels'); winkelOpenen(winkels[0].id); lay(); });
   m('afdeling open', () => { afdelingOpenen(winkels[0].afdelingen[0].id); lay(); });
   { afdelingDicht(true); winkelOpenen('w9xyz'); lay(); const wv = document.getElementById('winkelsTekst');
@@ -61,6 +63,7 @@ MEET = """async () => {
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
+        vaste_klok(b)
         pg = await b.new_page(viewport={'width':390,'height':800})
         cdp = await pg.context.new_cdp_session(pg)
         await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/thuis.html'); await pg.wait_for_timeout(800)

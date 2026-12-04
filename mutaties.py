@@ -10,7 +10,7 @@ MUTATIES = [
   ("verkeerde opbouw stil overslaan", "    if (!isObject(deel)) throw new Error(k + ' is geen object');", "    if (!isObject(deel)) continue;"),
   ("dubbele naam niet samenvoegen", "const zelfde = verz.get(h.id) || (v.van ? null : zoekOpNaam(verz, v.naam));", "const zelfde = verz.get(h.id);"),
   ("afdeling-id niet vervangen", "    if (veld === 'afd.id') { if (isObject(h.afd) && typeof h.afd.id === 'string') n.afd = Object.assign({}, h.afd, { id: a(h.afd.id) }); continue; }", "    if (veld === 'afd.id') continue;"),
-  ("melding met Sluiten verdwijnt vanzelf", "function sluitMelding(id, tekst, soort) { melding(", "function sluitMelding(id, tekst, soort) { setTimeout(() => meldingWeg(id), 9000); melding("),
+  ("melding met Sluiten verdwijnt vanzelf", "function sluitMelding(id, tekst, soort) { melding(", "function sluitMelding(id, tekst, soort) { setTimeout(() => meldingWeg(id), 9000); melding(", 'dom:meldingen blijven'),
   ("vervanging niet doorgeven", "    const h = vervangIds(h0, alias);", "    const h = h0;"),
   ("verwijderde winkel blijft bij artikelen", "  if (h.soort === 'winkel') for (const a of model.artikelen.values()) a.ligt.delete(h.id);", ""),
   ("patroon al bij twee aankopen", "if (d.length < 3 || gaten.length < 2) return { laatst, interval: null };", "if (gaten.length < 1) return { laatst, interval: null };"),
@@ -45,6 +45,14 @@ MUTATIES = [
   ("losse < weer weg", "    .replace(/<!--(?:[^-]|-(?!->))*-->/g, ' ')", "    .replace(/<!--(?:[^-]|-(?!->))*-->/g, ' ').replace(/[<>]/g, '')"),
   ("onzichtbare tekens blijven", "\\u180E\\u200B-\\u200F", "\\u180E\\u200C"),
   ("alle backups weg", "return lijstB.filter((b) => !(b.d >= grensDag || (b.maand >= grensMaand && eersteVanMaand.has(b.n)))).map((b) => b.n);", "return lijstB.map((b) => b.n);"),
+  ("verzameling: altijd null", "  return (deel && model[deel]) || null;", "  return null;"),
+  ("leegModel: delen vergeten", "  for (const deel of Object.keys(DEEL)) m[deel] = new Map();", "  for (const deel of Object.keys(DEEL).slice(0, 3)) m[deel] = new Map();"),
+  ("aankopenOpDag: behalve telt toch mee", "filter((k) => !uit.has(k.id) && String(k.tijd", "filter((k) => String(k.tijd"),
+  ("aankopenOpDag: naam telt niet", " && nn.has(normNaam(k.naam)));", ");"),
+  ("bouwLogWeg: dag altijd weg", "    if (echt && !aankopenOpDag(model.aankopen, x.naam, dag, id).length) {", "    if (echt) {"),
+  ("bouwLogWeg: terug zonder aankoopdag", "      terug.push({ actie: 'gekocht', soort: 'artikel', id: art.id, datum: echt });\n    }\n  }\n  return { hs, terug };", "    }\n  }\n  return { hs, terug };"),
+  ("bouwLogZet: dag verhuist niet mee", "    if (nieuw) hs.push({ actie: 'gekocht', soort: 'artikel', id: nieuw.id, datum: st.tijd, naAankoop: id });", ""),
+  ("bouwLogZet: andere tijd vergeten", "  if (st.tijd !== x.tijd) h.tijd = st.tijd;", ""),
   ("aanbod: zonder winkels telt mee", "    const p = a.plekken.find((x) => x.winkel === winkel.id);\n    if (!p) continue;", "    const p = a.plekken.find((x) => x.winkel === winkel.id) || { afd: '' };"),
   ("aanbod: verdwenen afdeling kwijt", "    if (p.afd && per.has(p.afd)) per.get(p.afd).push(a); else onbekend.push(a);", "    if (p.afd && per.has(p.afd)) per.get(p.afd).push(a); else if (!p.afd) onbekend.push(a);"),
   ("link: schema wordt zoekopdracht", "  if (/^[a-z][a-z0-9+.-]*:\\/\\//i.test(t)) return veiligeLink(t);", ""),
@@ -116,7 +124,7 @@ MUTATIES = [
   ("naar dag: altijd de eerste dag", "return g.begin <= vandaag && vandaag <= g.eind ? vandaag : g.begin;", "return g.begin;"),
   ("einde van de periode ontbreekt", "eind: datum ? periodeGrenzen(datum).eind : '',", "eind: '',"),
   ("oude wekelijks-handeling geeft melding", "  if (h.naam === 'wekelijks') return { status: 'al' };\n", ""),
-  ("R13: kern kijkt niet naar andere aankopen", "if ((isTekst(h.aankoop) || Array.isArray(h.aankopen)) && Array.from(model.aankopen.values())", "if (false && Array.from(model.aankopen.values())"),
+  ("R13: kern kijkt niet naar andere aankopen", "if ((isTekst(h.aankoop) || Array.isArray(h.aankopen)) && aankopenOpDag(", "if (false && aankopenOpDag("),
   ("zoeken: vooraf berekende vorm genegeerd bij wijziging", "(zoek !== undefined ? zoek : zoekVorm(naam)).indexOf(z) !== -1", "zoek.indexOf(z) !== -1"),
   ("gewijzigd: alleen tekstvergelijking (opruimen vergeten in meerDanWachtrij)", "const meerDanWachtrij = opgeruimd > 0 || rechtgezet > 0", "const meerDanWachtrij = rechtgezet > 0"),
   ("heen-en-weer: schrijven zonder wachtrij bij andere opmaak", "gewijzigd: opgeruimd > 0 || rechtgezet > 0 || (wachtrij.length > 0 && (tekst !== voor || !!gelezen.omgezet)) };", "gewijzigd: opgeruimd > 0 || rechtgezet > 0 || tekst !== voor };"),
@@ -149,20 +157,25 @@ MUTATIES = [
   ("opu ook bij een ongewijzigde op", "  else if (r.op !== voorOp) { const t = handelingTijd(h);", "  else { const t = handelingTijd(h);"),
   ("half jaar verschuift als een kwartaal", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 6 : 12);", "stap === 'kwartaal' ? 3 : stap === 'halfjaar' ? 3 : 12);"),
   ("volgende week vanaf genegeerd", "  const erbij = volgendeWeekVanaf && dag >= volgendeWeekVanaf ? 7 : 0;", "  const erbij = 0;"),
-  ("Gekocht-blok: aankoop van de ander genegeerd", "if ((isTekst(h.aankoop) || Array.isArray(h.aankopen)) && Array.from", "if (isTekst(h.aankoop) && Array.from"),
+  ("Gekocht-blok: aankoop van de ander genegeerd", "if ((isTekst(h.aankoop) || Array.isArray(h.aankopen)) && aankopenOpDag(", "if (isTekst(h.aankoop) && aankopenOpDag("),
   ("Gekocht-blok: weggehaalde aankopen tellen mee", "const weg = new Set([h.aankoop].concat(Array.isArray(h.aankopen) ? h.aankopen : []).filter(isTekst));", "const weg = new Set([h.aankoop].filter(isTekst));"),
   ("terugtikken: oude dag uit het mandje", "  const ak = m.aankoop && aankopen.get(m.aankoop);", "  const ak = null;"),
-  ("verwerkt: niets overslaan", "  const i = v && isTekst(v) ? wachtrij.findIndex((h) => h.hid === v) : -1;", "  const i = -1;"),
-  ("verwerkt: niet onthouden", "  v[telId] = laatste;\n", ""),
+  ("verwerkt: niets overslaan (oude vorm)", "  const i = v && isTekst(v) ? wachtrij.findIndex((h) => h.hid === v) : -1;", "  const i = -1;"),
+  ("verwerkt: nieuwe vorm genegeerd", "  if (isObject(v) && Array.isArray(v.h)) {", "  if (false) {"),
+  ("verwerkt: alles tot de laatste overslaan", "    return { over: wachtrij.filter((h) => h.hid && al.has(h.hid)), reeks: wachtrij.filter((h) => !h.hid || !al.has(h.hid)) };", "    const i = wachtrij.findIndex((h) => h.hid === v.h[v.h.length - 1]); return { over: wachtrij.slice(0, i + 1), reeks: wachtrij.slice(i + 1) };"),
+  ("verwerkt: niet opruimen", "if (k !== telId && !(isObject(x) && isTekst(x.t) && Date.parse(x.t) < grens)) v[k] = x;", "if (k !== telId) v[k] = x;"),
+  ("verwerkt: niet onthouden", "  v[telId] = { h: hids, t: tijdstipTekst(nu) };\n", ""),
   ("verwerkt: van elke telefoon", "  const v = telId && isObject(model.extra.verwerkt) ? model.extra.verwerkt[telId] : '';", "  const v = isObject(model.extra.verwerkt) ? Object.values(model.extra.verwerkt)[0] : '';"),
   ("verwerkt: alles overslaan", "  return { over: wachtrij.slice(0, i + 1), reeks: wachtrij.slice(i + 1) };", "  return { over: i >= 0 ? wachtrij : [], reeks: i >= 0 ? [] : wachtrij };"),
   ("verwerkt: overgeslagen nieuw zonder samenvoeging", "if (z) alias.set(h.id, z.id);", ""),
-  ("verwerkt: oude telefoons gewist", "  const v = isObject(model.extra.verwerkt) ? Object.assign({}, model.extra.verwerkt) : {};", "  const v = {};"),
+  ("verwerkt: andere telefoons gewist", "    if (k !== telId && !(isObject(x)", "    if (false && !(isObject(x)"),
   ("oude bezig: geen grens", "  return items.filter((i) => BEZIG_BESTAND.test(i.naam) && i.gewijzigd && Date.parse(i.gewijzigd) < grens);", "  return items.filter((i) => BEZIG_BESTAND.test(i.naam));"),
   ("oude bezig: elke naam", "  return items.filter((i) => BEZIG_BESTAND.test(i.naam) && i.gewijzigd", "  return items.filter((i) => i.gewijzigd"),
-  ("kopie: niet dubbel uit", "  if (isTekst(h.bij) && typeof h.voor === 'string') { const r = model.acties.get(h.bij); if (r && r.herhaal && r.datum !== h.voor) return { status: 'al', reden: 'al-gedaan' }; }", ""),
+  ("kopie: niet dubbel uit", "    if (r && r.herhaal && (typeof h.voorKlaar === 'string' ? (r.klaar || '') !== h.voorKlaar : typeof h.voor === 'string' && r.datum !== h.voor)) return { status: 'al', reden: 'al-gedaan' };", ""),
+  ("kopie: niet dubbel op de datum", "(r.klaar || '') !== h.voorKlaar :", "r.datum !== h.voorKlaar :"),
+  ("kopie: oude handelingen niet begrepen", ": typeof h.voor === 'string' && r.datum !== h.voor)) return", ": false)) return"),
   ("kopie: geen kopie", "  if (a.herhaal && kopieId) {", "  if (false) {"),
-  ("kopie: zonder bij/voor", "  const keer = a.herhaal ? { bij: a.id, voor: a.datum || '' } : {};", "  const keer = {};"),
+  ("kopie: zonder bij/voorKlaar", "  const keer = a.herhaal ? { bij: a.id, voorKlaar: record.klaar || '' } : {};", "  const keer = {};"),
   ("kopie: op naam samengevoegd", "  const zelfde = verz.get(h.id) || (v.van ? null : zoekOpNaam(verz, v.naam));", "  const zelfde = verz.get(h.id) || zoekOpNaam(verz, v.naam);"),
   ("kopie terug: altijd gewoon open", "  if (a.van && herhalend && herhalend.klaar && herhalend.klaar === record.klaar) {", "  if (false) {"),
   ("kopie terug: ook als sindsdien opnieuw afgerond", "herhalend.klaar && herhalend.klaar === record.klaar) {", "herhalend.klaar) {"),
@@ -170,17 +183,27 @@ MUTATIES = [
   ("kopie terug: datum niet terug", "if (herhalend.datum !== record.datum && record.datum) hs.push(", "if (false) hs.push("),
   ("kopie terug: van blijft", "  if (record.van) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'van', oud: record.van, nieuw: '' });", ""),
   ("kopie: telt mee bij naam", "if (r.id !== behalve && !r.van && normNaam(r.naam) === n) return r;", "if (r.id !== behalve && normNaam(r.naam) === n) return r;"),
+  ("kopie terug: maanddag niet terug", "    if ((herhalend.maanddag || '') !== (record.maanddag || '')) hs.push(", "    if (false) hs.push("),
+  ("kopie: zonder maanddag", "    if (record.maanddag) v.maanddag = record.maanddag;", ""),
+  ("kopie: zonder gedaan-id", "    if (historieId) v.gedaan = historieId;", ""),
+  ("kopie terug: gedaan-id genegeerd", "    if (record.gedaan && historie && historie.has(record.gedaan)) hs.push(", "    if (false) hs.push("),
   ("dubbele functienaam", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()
-map_ = tempfile.mkdtemp(prefix='thuis-mut-'); shutil.copy(os.path.join(hier, 'sw-thuis.js'), map_)
+map_ = tempfile.mkdtemp(prefix='thuis-mut-'); shutil.copy(os.path.join(hier, 'sw-thuis.js'), map_); shutil.copy(os.path.join(hier, 'ontwerp.md'), map_); shutil.copy(os.path.join(hier, 'update_cache_version.py'), map_)
 slecht = 0
-for naam, van, naar in MUTATIES:
+# Een vierde veld 'dom:<deel>': deze mutatie raakt het scherm; dan draait dat deel van de DOM-tests (thuis-dom.cjs,
+# met de testklok in een paar seconden) in plaats van de kerntests.
+for naam, van, naar, *waar in MUTATIES:
     if van not in t:
         print(f'{naam}: grijpt niet meer aan (tekst niet gevonden)'); slecht += 1; continue
     open(os.path.join(map_, 'thuis.html'), 'w', encoding='utf-8').write(t.replace(van, naar, 1))
-    r = subprocess.run(['node', os.path.join(hier, 'thuis-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'thuis.html')), capture_output=True, text=True)
+    if waar and waar[0].startswith('dom:'):
+        subprocess.run(['python3', os.path.join(map_, 'update_cache_version.py'), '--alleen-hash'], cwd=map_, capture_output=True)  # de kopie: het script past het bestand naast zichzelf aan
+        r = subprocess.run(['node', os.path.join(hier, 'thuis-dom.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'thuis.html'), DEEL=waar[0][4:]), capture_output=True, text=True)
+    else:
+        r = subprocess.run(['node', os.path.join(hier, 'thuis-tests.cjs')], env=dict(os.environ, APP=os.path.join(map_, 'thuis.html')), capture_output=True, text=True)
     rood = [l.split(' — ')[0][6:] for l in r.stdout.splitlines() if l.startswith('FOUT ')]
     print(f"{naam}: {len(rood)} rood" + (' — ' + '; '.join(rood[:2]) if rood else ''))
     if not rood: slecht += 1
