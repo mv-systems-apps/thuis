@@ -358,9 +358,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   zoals op de lijst) en een eigen icoon (blad, in de receptkleur); geen notitie, link of winkels van een gelijknamig
   artikel. Op de lijst en in Boodschappen staat het artikel zelf, met het icoon van zijn soort (via het rondje
   aangemaakt: eenmalig). Icoon, "4×" of de naam opent het paneel Ingrediënt (geen teller op de regel): Naam,
-  "Aantal  [verpakking]  − n +" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; weigert niets) en
-  Notitie; een hoeveelheid achter de naam ("Bakpoeder 7g") gaat bij opslaan naar aantal en hoeveelheid, behalve als
-  de hele naam een bestaand artikel of ander ingrediënt is. Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
+  "Aantal  − n +  [verpakking]" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; weigert niets) en
+  Notitie; de naam blijft wat je typt (een bewerkscherm leest niets uit, zie 5.3a). Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
   hoeveelheid terug). Typen onderaan leest aantal en hoeveelheid uit de naam zoals bij een artikel ("boter 250g",
   "2 teentjes knoflook"); de hoeveelheid is per stuk: "boter 2x 250g" = 2× met 250 g. Een getal zonder maat is in een
   recept stuks, geen aantal keer kopen: "3 eieren" of "eieren 3x" = turquoise "3 stuks", op de lijst "Lasagne 3 stuks"
@@ -526,8 +525,10 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   tomaten"; vooraan of achteraan, 1–99) is het aantal deze keer (eenmalig: het aantal) en verdwijnt uit de naam; "koek
   2x" vindt zo het bestaande Koek. In de filters Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en
   hoeveelheid worden het normale (vervangen, niet opgeteld) en het komt op de lijst met die waarden. Bij toevoegen in
-  een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale aantal. In Artikel bewerken wordt
-  niets uitgelezen: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus). Midden in de naam of zonder x of
+  een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale aantal. Alleen de invoervelden lezen
+  uit (Artikelen, Boodschappen, Winkels, ingrediënt toevoegen); een bewerkscherm (Artikel bewerken, paneel Ingrediënt)
+  nooit: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus), en daar helpt alleen het hoeveelheidsveld ("2 e"
+  → el, "300g" → eenheidknop g). Midden in de naam of zonder x of
   verpakking telt het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan telt het aantal erbij op
   ("koek 2x" en daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter
   250g" = boter 3×, 750 g (3× 250); gelijke delen samen getoond). Bestaat de hele getypte naam al ("Cola 1,5l"), dan
@@ -565,7 +566,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - De verpakking is de eenheid van het aantal (veld `verp` bij artikel en ingrediënt): half, heel (zonder getal: "Brood half"; geen
   teller in Artikel bewerken, het lijstje staat dan rechts; typen "half brood", "een heel brood", "brood half"; niet
   voor een maat: "een half pond kaas" blijft 250 g kaas), pak, pakje, zak, zakje, fles, flesje, blik, blikje, doos,
-  doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend. Kiezen met een knop naast de teller
+  doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend (op de knop "?"). Kiezen met een knop rechts van de teller (even breed als de eenheidknop eronder)
   (Artikel bewerken, paneel Ingrediënt) die een eigen keuze opent (geen uitklapmenu): onbekend bovenaan, dan
   inklapbare koppen (met aantal; open of dicht blijft zolang de app open is) Deel (half | heel), Verpakking (groot en
   klein naast elkaar: bak | bakje, …) en Groot (krat, tray), elk op alfabet; een tik kiest en sluit. Over

@@ -588,16 +588,25 @@ async def main():
         # het veld Hoeveelheid in de teller op de lijst past binnen de teller.
         ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'regelmatig', op: '2026-12-01T10:00', hoeveel: '250 g' } }]);
           const lijn = (naam, label, plus, veld) => { const n = document.querySelector(naam).getBoundingClientRect(), l = document.querySelector(label).getBoundingClientRect(), p = document.querySelector(plus).getBoundingClientRect(), v = document.querySelector(veld).getBoundingClientRect();
-            return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right); };
-          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .meer', '#artikelHoeveelEenheid'); artikelDicht();
+            return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right) + '/' + Math.round(p.width - v.width) + '/' + Math.round(p.left - document.querySelector(plus.replace('.keuzeknop', '.meer')).getBoundingClientRect().right); };
+          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .keuzeknop', '#artikelHoeveelEenheid'); artikelDicht();
           if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc901', velden: { naam: 'Lasagne' } }]);
           const r = recepten[0]; handelen([{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: 'ig901', naam: 'Ui', aantal: '1' }]);
           receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
-          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .meer', '#bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
+          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .keuzeknop', '#bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
           scherm.filter = 'L'; scherm.teller = 'ht901'; tekenArtikelen();
           const t = document.querySelector('.teller').getBoundingClientRect(), v = document.getElementById('tellerHoeveel').getBoundingClientRect();
           const uit = [a, i, v.right <= t.right - 8 && v.left >= t.left].join(); scherm.teller = ''; tekenArtikelen(); return uit; }""")
-        check('aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met de eenheidknop eronder (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0,0/0,true', ht)
+        check('aantal en hoeveelheid: label links gelijk met Naam; de verpakking rechts naast de teller (8 px), even breed als de eenheidknop eronder en rechts gelijk (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0/0/8,0/0/0/8,true', ht)
+        # De langste eenheid (scheutje) en verpakking (flesje) passen in hun knop: geen tekst over het pijltje (36 px rechts).
+        past = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'hoeveel', oud: '250 g', nieuw: '1 scheutje' },
+            { actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'verp', oud: '', nieuw: 'flesje' }]);
+          artikelOpenen('ht901'); const meet = (k) => { const r = document.createRange(); r.selectNodeContents(k); const t = r.getBoundingClientRect(), b = k.getBoundingClientRect();
+            return k.textContent + ':' + (t.right <= b.right - 30); };
+          const uit = [meet(document.getElementById('artikelHoeveelEenheid')), meet(document.getElementById('artikelAantalVerp'))].join();
+          artikelDicht(); handelen([{ actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'hoeveel', oud: '1 scheutje', nieuw: '250 g' },
+            { actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'verp', oud: 'flesje', nieuw: '' }]); return uit; }""")
+        check('langste eenheid en verpakking passen in hun knop (scheutje, flesje; niet over het pijltje)', past == 'scheutje:true,flesje:true', past)
         # De eenheidknop ziet er overal hetzelfde uit: rand, pijltje, gewone letterdikte en zo hoog als het veld ernaast.
         eh = await q2.evaluate("""() => { toonScherm('artikelen');
           const stijl = (id) => { const k = document.getElementById(id), v = document.getElementById(id.replace('Eenheid', '')), c = getComputedStyle(k);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-f7wIvZr+RjZu3kr2ZpBJOdeXDDo9c1MIGcqSyg7X6Z4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-asLmpVOrDTHL2G2DUzBmiVcMg+AbRejgD27Ls0PurDY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -20,6 +20,8 @@
     --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --rec:#B0452A; --nieuw:#0A6570; --nieuwvlak:#DDF1F2;
     --bezig:#0B6E75; --balk:#DCD7F3; --oplicht:#DCD6F7; --prulrand:#B4232A;
     --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32;
+    /* Verpakkings- en eenheidknop: de langste tekst (scheutje, 8 tekens) plus pijltje; in tekens, groeit mee met de letters. */
+    --keuzebreed:calc(8ch + 50px);
   }
   /* Donkere modus (instelling Donkere modus, per telefoon): dezelfde rollen, donkere waarden. */
   html.donker{color-scheme:dark;--herhaal:#7BCB7F;
@@ -546,16 +548,17 @@
   .aantalrij .vlabel{flex:1}
   .aantalknoppen{display:flex;align-items:center}
   .aantalrij.zondergetal .aantalknoppen{display:none}
-  .aantalrij.zondergetal .keuzeknop{margin-right:0}
+  .aantalrij .keuzeknop{margin:0 0 0 8px;width:var(--keuzebreed);flex:none}
   .hvrij{display:flex;gap:8px;align-items:stretch}
   .hvrij input{flex:1;min-width:0}
-  .keuzeknop.eenhknop{margin-right:0;flex:none;height:auto}
-  .teller .keuzeknop.eenhknop{width:auto;height:auto;padding:0 36px 0 12px;border:1px solid var(--veldrand);font-size:17px;font-weight:400;
+  /* Verpakking en eenheid even breed (rechterkanten onder elkaar); past "eenheid", "doosjes". */
+  .keuzeknop.eenhknop{margin-right:0;flex:none;height:auto;width:var(--keuzebreed)}
+  .teller .keuzeknop.eenhknop{width:var(--keuzebreed);height:auto;padding:0 36px 0 12px;border:1px solid var(--veldrand);font-size:17px;font-weight:400;
     background:var(--vlak) var(--pijl) no-repeat right 12px center}
   /* Eigen pijltje (de standaardpijl van de telefoon zat tegen de rand): 12 px van de rand, zoals de tekst links. */
   :root{--pijl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B3CC0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
   html.donker{--pijl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A99CFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
-  .keuzeknop{height:44px;margin-right:10px;padding:0 36px 0 12px;-webkit-appearance:none;appearance:none;white-space:nowrap;cursor:pointer;
+  .keuzeknop{text-align:left;height:44px;margin-right:10px;padding:0 36px 0 12px;-webkit-appearance:none;appearance:none;white-space:nowrap;cursor:pointer;
     background:var(--vlak) var(--pijl) no-repeat right 12px center;
     border:1px solid var(--veldrand);border-radius:var(--r);color:var(--paars);font:inherit;font-size:17px}
   .aantalknoppen button{width:44px;height:44px;border:0;padding:0;border-radius:var(--r);background:var(--knop);color:var(--paars);font-size:22px;
@@ -982,7 +985,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352955-008</div>
   </section>
 </main>
 
@@ -7661,8 +7664,8 @@ function ingredientToevoegen() {
    "3 eieren" of "eieren 3x" = 3 stuks (op de lijst "Lasagne 3 stuks"; hoeveel doosjes kijk je zelf); met een verpakking is
    het wel het aantal ("1 pak lasagnebladen" = 1 pak). Is de naam al een
    artikel of ingrediënt (ergens), dan stopt het daar; zelf: het ingrediënt dat je bewerkt telt daarbij niet mee. */
-function ingredientUitlezen(tekst, zelf) {
-  const bestaat = (naam) => artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x !== zelf && x.sleutel === normNaam(naam)));
+function ingredientUitlezen(tekst) {
+  const bestaat = (naam) => { const k = normNaam(naam); return artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x.sleutel === k)); };
   let u = invoerUitlezen(tekst, bestaat);
   const vooraan = !u.aantal && !u.deel && new RegExp('^' + TAL + '\\s+(\\D.*)$', 'i').exec(u.naam);
   const tal = vooraan && (TELWOORD[vooraan[1].toLowerCase()] || +vooraan[1]);
@@ -7750,12 +7753,8 @@ function ingredientBewerken(r, x) {
   bewerkPaneel({
     titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie,
     aantal: x.aantal, hoeveel: x.hoeveel, verp: x.verp,
-    opslaan: (getypt, extra) => {
-      /* Een hoeveelheid achter de naam ("Bakpoeder 7g") gaat naar aantal en hoeveelheid, zoals bij typen onderin. */
-      const u = ingredientUitlezen(getypt, x);
-      const metHoeveel = u.naam !== getypt;
-      return ingredientWijzigen(r, x, u.naam, metHoeveel ? Object.assign({}, extra, { aantal: u.aantal, hoeveel: u.hoeveel, verp: u.verp }) : extra);
-    },
+    /* Een bewerkscherm: de naam zoals getypt (alleen de invoervelden lezen een hoeveelheid uit). */
+    opslaan: (getypt, extra) => ingredientWijzigen(r, x, getypt, extra),
     verwijder: () => { sluitKeuze(); ingredientUit(r, x); }
   });
 }
@@ -9526,9 +9525,11 @@ function bewerkPaneel(opt) {
 function aantalRij(id, n, opNieuw, label, verp, opVerp) {
   const e = document.createElement('div');
   e.className = 'aantalrij';
-  e.innerHTML = '<span class="vlabel"></span>' + (opVerp ? '<button class="keuzeknop" type="button" aria-haspopup="dialog"></button>' : '') +
+  /* Label, teller, dan rechts de verpakking (even breed als de eenheidknop eronder: --keuzebreed). */
+  e.innerHTML = '<span class="vlabel"></span>' +
     '<span class="aantalknoppen" role="group"><button class="min" type="button" aria-label="Minder">−</button><span class="n" aria-live="polite"></span>' +
-    '<button class="meer" type="button" aria-label="Meer">+</button></span>';
+    '<button class="meer" type="button" aria-label="Meer">+</button></span>' +
+    (opVerp ? '<button class="keuzeknop" type="button" aria-haspopup="dialog"></button>' : '');
   e.id = id;
   e.querySelector('.vlabel').textContent = label || 'Aantal';
   e.querySelector('.vlabel').id = id + 'Label';
@@ -9547,7 +9548,7 @@ function aantalRij(id, n, opNieuw, label, verp, opVerp) {
     /* Alleen bij een keuze het aantal op 1 zetten, niet bij het openen (dan is er niets gewijzigd). */
     const toon = (v, keuze) => {
       gekozen = v || '';
-      k.textContent = gekozen || 'onbekend';
+      k.textContent = gekozen || '?';
       k.setAttribute('aria-label', 'Verpakking: ' + (gekozen || 'onbekend'));
       const zonder = ZONDER_GETAL.has(gekozen);
       e.classList.toggle('zondergetal', zonder);
@@ -10701,8 +10702,9 @@ function gekochtWegHandelingen(o, h) {
 }
 function artikelOpslaan() {
   const o = artikelBewerk.oud;
-  /* De naam precies zoals getypt: hier wordt niets uitgelezen (geen aantal, geen hoeveelheid), zodat er niets
-     verloren gaat en een naam als "Spa blauw 1,5l" kan. Aantal, verpakking en hoeveelheid hebben hier hun eigen velden. */
+  /* De naam precies zoals getypt: in een bewerkscherm wordt niets uitgelezen (geen aantal, geen hoeveelheid; dat doen
+     alleen de invoervelden), zodat er niets verloren gaat en een naam als "Spa blauw 1,5l" kan. Aantal, verpakking en
+     hoeveelheid hebben hier hun eigen velden. */
   const naam = schoonTekst(artikelBewerk.naam);
   if (!naam) { $('artikelNaam').focus(); return; }
   const nn = normNaam(naam); // één keer, niet per element

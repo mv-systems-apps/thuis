@@ -4731,12 +4731,13 @@ const BEGIN = [
     w.eval("handelen([{ actie: 'ingredient', soort: 'recept', id: 'ker09', ingredient: 'van09', naam: 'Vanillesuiker 8g', aantal: '1' }, { actie: 'ingredient', soort: 'recept', id: 'ker09', ingredient: 'gis10', naam: 'Gist 7g', aantal: '1' }])"); await slaap(30);
     const rij = (n) => [...d.querySelectorAll('#ingredienten .item')].find((r) => r.querySelector('.naam > span').textContent === n);
     rij('Vanillesuiker 8g').querySelector('.icoon').click(); await slaap(20);
+    const bn = d.getElementById('bewerkNaam'); bn.value = 'Kaneel 5g'; bn.dispatchEvent(new w.Event('input'));
     d.querySelector('#keuze .knop').click(); await slaap(30);
     rij('Gist 7g').querySelector('.icoon').click(); await slaap(20);
     d.querySelector('#keuze .knop').click(); await slaap(30);
-    controle('recept: "bakpoeder 7g" bij een bestaand ingrediënt zet de hoeveelheid (alleen de naam: niets); in het paneel "Vanillesuiker 8g" → naam Vanillesuiker, 8 g; "Gist 7g" (bestaand artikel) blijft letterlijk',
-      getypt === 'bakpoeder:1:7 g:- 1' && ing('Vanillesuiker') === 'Vanillesuiker:1:8 g:-' && ing('Gist 7g') === 'Gist 7g:1:-:-',
-      [getypt, ing('Vanillesuiker'), ing('Gist 7g')].join(' | '));
+    controle('recept: "bakpoeder 7g" bij een bestaand ingrediënt zet de hoeveelheid (alleen de naam: niets); in het paneel (een bewerkscherm) blijft de naam letterlijk: "Kaneel 5g", "Gist 7g"',
+      getypt === 'bakpoeder:1:7 g:- 1' && ing('Kaneel 5g') === 'Kaneel 5g:1:-:-' && ing('Vanillesuiker 8g') === 'weg' && ing('Gist 7g') === 'Gist 7g:1:-:-',
+      [getypt, ing('Kaneel 5g'), ing('Gist 7g')].join(' | '));
   }
   if (deel('5z66w aantal en hoeveelheid normaal in Artikel bewerken')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -4853,8 +4854,8 @@ const BEGIN = [
     const olie = [...d.querySelectorAll('#ingredienten .item')].find((x) => x.querySelector('.naam > span').textContent === 'olie');
     const el = olie && olie.querySelector('.hoeveel') ? olie.querySelector('.hoeveel').textContent : 'geen';
     controle('recept: "olie 1 el" = olie met hoeveelheid 1 el', el === '1 el', el);
-    controle('verpakking: eigen keuze (geen uitklapmenu): onbekend bovenaan, dan inklapbare koppen Deel, Verpakking (groot en klein naast elkaar) en Groot, elk op alfabet, elk een benoemde groep (schermlezer); over het paneel Ingrediënt, dat terugkomt (ook na het kruisje); gekozen pakje wordt bewaard',
-      voor === 'onbekend' && regels === 'onbekend,[Deel 2],half|heel,[Verpakking 16],bak|bakje,blik|blikje,bos|bosje,doos|doosje,fles|flesje,pak|pakje,pot|potje,zak|zakje,[Groot 2],krat,tray'
+    controle('verpakking: eigen keuze (geen uitklapmenu), knop toont ? als hij onbekend is; onbekend bovenaan, dan inklapbare koppen Deel, Verpakking (groot en klein naast elkaar) en Groot, elk op alfabet, elk een benoemde groep (schermlezer); over het paneel Ingrediënt, dat terugkomt (ook na het kruisje); gekozen pakje wordt bewaard',
+      voor === '?' && regels === 'onbekend,[Deel 2],half|heel,[Verpakking 16],bak|bakje,blik|blikje,bos|bosje,doos|doosje,fles|flesje,pak|pakje,pot|potje,zak|zakje,[Groot 2],krat,tray'
       && dicht === 'onbekend,[Deel 2],half|heel,[Verpakking 16],[Groot 2],krat,tray' && groepen === 'Deel:true,Verpakking:true,Groot:true/true' && ingVerborgen && terug === 'pakje' && actief === 'pakje' && naKruis && verp === 'pakje',
       [voor, regels, dicht, groepen, ingVerborgen, terug, actief, naKruis, verp].join(' | '));
   }
