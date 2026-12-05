@@ -157,7 +157,8 @@ async function start(od, vooraf, gedeeld, adres) {
       w.indexedDB = idb; klokVoorVenster(w);
       w.fetch = (...a) => od.fetch(...a);
       w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder;
-      w.matchMedia = () => ({ matches: true, addEventListener() {} });
+      /* Elke mediavraag klopt; __media bewaart ze met hun luisteraars (donkere modus Systeem: de telefoon wisselt). */
+      w.__media = {}; w.matchMedia = (q) => { const m = { matches: true, l: [], addEventListener(t, f) { m.l.push(f); } }; w.__media[q] = m; return m; };
       w.scrollTo = () => {};
       w.console.error = () => {};
     }
@@ -2334,7 +2335,7 @@ const BEGIN = [
     const kop = dD.querySelector('#winkelsOverzicht .kopbalk');
     controle('winkels: kop "Winkels" met alleen het getal (UI 15)', kop && kop.querySelector('.kopnaam').textContent === 'Winkels' && kop.querySelector('.tal').textContent === '3', kop && kop.textContent);
     /* UI 12: infomelding met een paarse streep links. */
-    controle('infomelding (ongedaan maken): paars verloop, witte tekst, schaduw', /\.melding\.info\{background:linear-gradient\(115deg,var\(--paars\),var\(--violet\)\);color:#FFFFFF;box-shadow:/.test([...dD.querySelectorAll('style')].map((x) => x.textContent).join('')));
+    controle('infomelding (ongedaan maken): paars verloop, witte tekst, schaduw', /\.melding\.info\{background:linear-gradient\(115deg,var\(--paarsv\),var\(--violetv\)\);color:#FFFFFF;box-shadow:/.test([...dD.querySelectorAll('style')].map((x) => x.textContent).join('')));
   }
 
   /* 5z31. Netwerk: naam hooguit eens per week opvragen; aantal backups zonder netwerkvraag. */
@@ -4855,6 +4856,62 @@ const BEGIN = [
       voor === 'onbekend' && regels === 'onbekend,[Deel 2],half|heel,[Verpakking 16],bak|bakje,blik|blikje,bos|bosje,doos|doosje,fles|flesje,pak|pakje,pot|potje,zak|zakje,[Groot 2],krat,tray'
       && dicht === 'onbekend,[Deel 2],half|heel,[Verpakking 16],[Groot 2],krat,tray' && groepen === 'Deel:true,Verpakking:true,Groot:true/true' && ingVerborgen && terug === 'pakje' && actief === 'pakje' && naKruis && verp === 'pakje',
       [voor, regels, dicht, groepen, ingVerborgen, terug, actief, naKruis, verp].join(' | '));
+  }
+  if (deel('5z68 donkere modus: instelling, stand, onthouden en inlezen')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    /* Wat de volgende start zou tonen (onthouden instelling, donkerBijStart): D of L. */
+    const bijStart = () => (w.eval("const n = new Date(); donkerBijStart(localStorage.getItem(DONKER_ONTHOUDEN), n.getHours() * 60 + n.getMinutes(), false)") ? 'D' : 'L');
+    const html = d.documentElement, rij = (id) => !d.getElementById(id).closest('.rij').hidden;
+    const kies = async (id, tekst) => { d.getElementById(id).click(); await slaap(20);
+      [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent.trim() === tekst).click(); await slaap(30); };
+    d.getElementById('tab-instellingen').click(); await slaap(30);
+    const std = [d.getElementById('donkerModus').textContent.trim(), html.classList.contains('donker'), html.classList.contains('klaar'),
+      rij('donkerVan'), rij('donkerTot'), rij('donkerSchuif')].join();
+    d.getElementById('donkerModus').click(); await slaap(20);
+    const keuzes = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()).join(); w.eval('sluitKeuze()'); await slaap(20);
+    await kies('donkerModus', 'Systeem');
+    const sys = w.__media['(prefers-color-scheme: dark)'], sysD = html.classList.contains('donker');
+    sys.matches = false; sys.l.forEach((f) => f()); const sysL = html.classList.contains('donker');
+    sys.matches = true; sys.l.forEach((f) => f()); const systeem = sysD + '/' + sysL + '/' + html.classList.contains('donker');
+    await kies('donkerModus', 'Aan');
+    /* Terug in de app: opnieuw uitgerekend (de timer kan stil gestaan hebben). */
+    html.classList.remove('donker'); d.dispatchEvent(new w.Event('visibilitychange')); await slaap(20);
+    const terug = html.classList.contains('donker');
+    const aan = [html.classList.contains('donker'), JSON.stringify(await w.eval("kvGet('donker')")), bijStart(), w.eval('donkerTimer')].join(' ');
+    /* Tijdstip: donker vanaf het huidige half uur, licht een uur later → nu donker; licht vanaf het huidige half uur → nu licht. */
+    const half = w.eval('const n = new Date(); Math.floor((n.getHours() * 60 + n.getMinutes()) / 30) * 30'), u = (m) => w.eval('uurTekst(' + (m % 1440) + ')');
+    await kies('donkerModus', 'Tijdstip');
+    const tijdRijen = [rij('donkerVan'), rij('donkerTot'), rij('donkerSchuif'), d.getElementById('donkerVan').textContent.trim(), d.getElementById('donkerTot').textContent.trim()].join();
+    d.getElementById('donkerVan').click(); await slaap(20);
+    const vanLijst = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()); w.eval('sluitKeuze()'); await slaap(20);
+    const gelijk = vanLijst.length + '/' + vanLijst.includes('07:00') + '/' + vanLijst.includes('21:00');
+    await kies('donkerVan', u(half)); await kies('donkerTot', u(half + 60));
+    const tijdD = html.classList.contains('donker') + '/' + (w.eval('donkerTimer') > 0) + '/' + bijStart();
+    await kies('donkerVan', u(half + 120)); await kies('donkerTot', u(half));
+    const tijdL = html.classList.contains('donker') + '/' + bijStart();
+    await kies('donkerModus', 'Zon');
+    const zon = [rij('donkerVan'), rij('donkerSchuif'), d.getElementById('donkerSchuif').textContent.trim()].join();
+    d.getElementById('donkerSchuif').click(); await slaap(20);
+    const schuif = [...d.querySelectorAll('#keuze .optie')].map((o) => o.textContent.trim()).join(); w.eval('sluitKeuze()'); await slaap(20);
+    await kies('donkerSchuif', '+30 min');
+    const bewaard = JSON.stringify(await w.eval("kvGet('donker')"));
+    await kies('donkerModus', 'Uit');
+    const uit = html.classList.contains('donker') + '/' + bijStart() + '/' + w.eval('donkerTimer');
+    await w.eval('afmelden(true)'); await slaap(50);
+    const naAfmelden = w.localStorage.getItem('thuis-donker');
+    controle('donkere modus: Uit standaard (licht, pagina zichtbaar), keuzes Uit/Aan/Systeem/Tijdstip/Zon; Systeem volgt de telefoon (ook als die wisselt); Aan → donker, ook na terugkomen in de app, bewaard en onthouden voor de start; '
+      + 'Tijdstip toont Donker vanaf 21:00 en Licht vanaf 07:00 (niet dezelfde tijd te kiezen), nu binnen → donker met timer, nu buiten → licht; Zon toont Verschuiving −60…+60; Uit → licht zonder timer; afmelden wist de onthouden stand',
+      std === 'Uit,false,true,false,false,false' && keuzes === 'Uit,Aan,Systeem,Tijdstip,Zon' && systeem === 'true/false/true' && terug
+      && aan === 'true {"modus":"aan","van":1260,"tot":420,"schuif":0} D 0' && tijdRijen === 'true,true,false,21:00,07:00'
+      && gelijk === '47/false/true' && naAfmelden === null && tijdD === 'true/true/D' && tijdL === 'false/L' && zon === 'false,true,0 min'
+      && schuif === '−60 min,−45 min,−30 min,−15 min,0 min,+15 min,+30 min,+45 min,+60 min' && /"modus":"zon".*"schuif":30/.test(bewaard) && uit === 'false/L/0',
+      [std, keuzes, systeem, terug, aan, tijdRijen, gelijk, naAfmelden, tijdD, tijdL, zon, schuif, bewaard, uit].join(' | '));
+    /* Bij het openen ingelezen: Aan uit de opslag → donker. */
+    const w2 = await start(onedrive(BEGIN), { donker: { modus: 'aan', van: 1260, tot: 420, schuif: 0 } }); await rust(300);
+    const voorTab = w2.document.documentElement.classList.contains('donker');
+    w2.document.getElementById('tab-instellingen').click(); await slaap(30);
+    const ingelezen = voorTab + '/' + w2.document.getElementById('donkerModus').textContent.trim();
+    controle('donkere modus: bij het openen ingelezen (Aan → donker)', ingelezen === 'true/Aan', ingelezen);
   }
   if (deel('5z67g eenheid kiezen en suggesties bij de hoeveelheid')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);

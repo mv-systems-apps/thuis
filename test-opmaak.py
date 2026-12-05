@@ -754,6 +754,53 @@ async def main():
                 check('zonder :has: de :has-regel is weg', n == 1, n)
             await q.evaluate(DATA); await q.wait_for_timeout(100)
             return q
+        # Contrast, licht en donker: alle zichtbare tekst minstens 4,5:1 met zijn achtergrond (grote tekst 3:1; uitgeschakeld telt
+        # niet mee), op Artikelen, Artikel bewerken, Boodschappen, Doen, Instellingen (Weergave) en een keuze.
+        CONTRAST = r"""() => {
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = (m) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+  const achter = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage.includes('gradient')) return [75, 60, 192];
+      const m = rgb(cs.backgroundColor);
+      if (m.length === 3 || (m.length === 4 && m[3] > 0.5)) return m.slice(0, 3);
+    }
+    return rgb(getComputedStyle(document.body).backgroundColor).slice(0, 3);
+  };
+  const fout = new Set();
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.getClientRects().length || el.closest('[hidden],:disabled,[aria-disabled="true"],svg')) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
+    let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < 0.6) continue;
+    const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
+    const v = rgb(cs.color), a = achter(el), l1 = lum(v), l2 = lum(a), c = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const px = parseFloat(cs.fontSize), groot = px >= 24 || (+cs.fontWeight >= 700 && px >= 18.66);
+    if (c < (groot ? 3 : 4.5)) fout.add((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + [...el.classList].join('.')) + ' "' + [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('').slice(0, 20) + '" ' + c.toFixed(2));
+  }
+  return [...fout];
+}"""
+        q3 = await vers(None); contrast = []
+        stappen = [('artikelen', "toonScherm('artikelen')"), ('artikel', "artikelOpenen('a01')"), ('boodschappen', "artikelDicht(); toonScherm('boodschappen')"),
+          ('doen', "toonScherm('doen')"), ('instellingen', "toonScherm('instellingen'); document.getElementById('donkerModus').scrollIntoView({ block: 'center' })"),
+          ('keuze', "document.getElementById('donkerModus').click()"), ('winkels', "sluitKeuze(); toonScherm('winkels')"), ('winkel', "winkelOpenen('pls')"),
+          ('recept', "toonScherm('artikelen'); if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc801', velden: { naam: 'Lasagne' } }, "
+            + "{ actie: 'ingredient', soort: 'recept', id: 'rc801', ingredient: 'ig801', naam: 'Ui', aantal: '1' }]); receptOpenen(recepten[0].id)"),
+          ('melding', "receptDicht(true); melding(M.aanmelden, 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: () => {} }])"),
+          ('logboek', "toonScherm('instellingen'); logboekOpenen()")]
+        for modus in ['licht', 'donker']:
+            await q3.evaluate("(d) => { sluitKeuze(); document.documentElement.classList.toggle('donker', d); }", modus == 'donker')
+            for n, js in stappen:
+                await q3.evaluate("() => { " + js + " }"); await q3.wait_for_timeout(200)
+                contrast += [modus + ' ' + n + ': ' + x for x in await q3.evaluate(CONTRAST)]
+        check('contrast licht en donker: alle zichtbare tekst minstens 4,5:1 (groot 3:1) op elf schermen', not contrast, contrast[:8])
+        # Een lange keuzelijst opent met de gekozen optie in beeld (Donker vanaf 21:00, niet bovenaan bij 00:00).
+        inbeeld = await q3.evaluate("""() => { sluitKeuze(); toonScherm('instellingen'); donkerInst = donkerLezen({ modus: 'tijd', van: 1260, tot: 420 }); tekenDonker();
+          document.getElementById('donkerVan').click(); const o = document.querySelector('#keuze .opties').getBoundingClientRect(),
+          a = document.querySelector('#keuze .optie.actief'), r = a.getBoundingClientRect(); const uit = a.textContent.trim() + '/' + (r.top >= o.top && r.bottom <= o.bottom);
+          sluitKeuze(); donkerInst = donkerLezen(null); donkerBijwerken(); return uit; }""")
+        check('lange keuzelijst: de gekozen optie staat bij het openen in beeld (Donker vanaf 21:00)', inbeeld == '21:00/true', inbeeld)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)

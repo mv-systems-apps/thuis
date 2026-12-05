@@ -4,6 +4,12 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- Donkere modus (Instellingen › Weergave, per telefoon): Uit, Aan, Systeem, Tijdstip of Zon (met verschuiving). Alle
+  kleuren als rollen met een lichte en donkere waarde; contrast in beide standen getest.
+- Review donkere modus: keuzelijsten openen met de gekozen optie in beeld; niet twee keer dezelfde tijd; afmelden wist
+  de onthouden stand; duidelijkere namen van kleurrollen; contrasttest op elf schermen.
+- Tweede review: bij het openen meteen de goede stand (geen sprong na een wisselmoment of een wissel van de telefoon);
+  de kerntest bewaakt dat dezelfde kleur onder een andere naam ook in donker gelijk is.
 - Hoeveelheid: een eenheidknop naast het veld (Lepels, Gewicht, Inhoud, Overig) en suggesties tijdens typen ("2 e" →
   el). Verpakkingskeuze met inklapbare koppen.
 - Review: "2 x 250 g" en "2 pakken" gaan goed bij het kiezen van een eenheid; de teller bewaart één keer (na de keuze);

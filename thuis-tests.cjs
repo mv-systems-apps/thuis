@@ -74,7 +74,10 @@ controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5
 
 /* ---------- opbouw van de pagina ---------- */
 controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
-controle('aanmelding niet in localStorage', () => !/localStorage\.setItem/.test(scripts) || 'localStorage.setItem gevonden');
+controle('aanmelding niet in localStorage: alleen de stand van de donkere modus (licht of donker) staat er', () => {
+  const alle = [...scripts.matchAll(/localStorage\.setItem\(([^,]*),/g)].map((m) => m[1]);
+  return gelijk(alle.join(), 'DONKER_ONTHOUDEN');
+});
 controle('versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
 controle('geen dubbele namen bovenin het script (een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
   const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
@@ -494,6 +497,40 @@ controle('eenheden: de eenheid van het laatste deel, een gekozen eenheid achter 
   const gr = k.eenheidGroepen().map((g) => g.titel + '=' + g.regels.map((r) => r[0]).join(',')).join(' ');
   return gelijk([van, zet, sug].join(' | ') + ' | ' + gr.split(' Overig=')[0],
     'el//teentje//g/l/l/el | 2 el/2 el/1 el/250 g + 2 tl/250 g + snufje + 1 g/2 x 250 kg/2× 250 kg/2 pakken + 1 g/250 kg/½ l/anderhalve l | el:eetlepel///tl:theelepel,teentje:teentje,takje:takje/kg:kilogram/el:eetlepel// | Lepels=tl,el Gewicht=g,ons,pond,kg Inhoud=ml,cl,dl,l');
+});
+controle('donkere modus: zonstijden midden van NL (zomer- en wintertijd; langste en kortste dag binnen 5 minuten van De Bilt)', () => {
+  const k = kern(), t = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const z = [[2026, 6, 21, 120], [2026, 12, 21, 60], [2026, 3, 20, 60]].map(([j, m, d, a]) => k.zonTijden(j, m, d, a));
+  const bij = (x, ref) => Math.abs(x - ref) <= 5;
+  return gelijk(z.map((x) => t(x.op) + '-' + t(x.onder)).join(' ') + ' ' + [bij(z[0].op, 318), bij(z[0].onder, 1324), bij(z[1].op, 527), bij(z[1].onder, 989)].join(),
+    '05:17-22:03 08:45-16:28 06:44-18:50 true,true,true,true');
+});
+controle('donkere modus: aan, uit, systeem, tijdstip (ook over middernacht), zon met verschuiving; volgende wissel; instelling inlezen', () => {
+  const k = kern(), zon = { op: 500, onder: 1000 }, I = (o) => k.donkerLezen(o);
+  const nu = (o, m, sys) => (k.donkerNu(I(o), m, sys, zon) ? 'D' : 'L');
+  const st = [nu({ modus: 'uit' }, 0), nu({ modus: 'aan' }, 720), nu({ modus: 'systeem' }, 720, true), nu({ modus: 'systeem' }, 720, false)].join('');
+  const tijd = [1259, 1260, 0, 419, 420, 720].map((m) => nu({ modus: 'tijd', van: 1260, tot: 420 }, m)).join('')
+    + '/' + [479, 480, 600].map((m) => nu({ modus: 'tijd', van: 480, tot: 600 }, m)).join('') + '/' + nu({ modus: 'tijd', van: 600, tot: 600 }, 600);
+  const z = [499, 500, 999, 1000, 1029, 1030].map((m) => nu({ modus: 'zon', schuif: 30 }, m)).join('');
+  const w = [k.volgendeWissel(I({ modus: 'tijd', van: 1260, tot: 420 }), 1200, zon), k.volgendeWissel(I({ modus: 'tijd', van: 1260, tot: 420 }), 1260, zon),
+    k.volgendeWissel(I({ modus: 'zon', schuif: -15 }), 990, zon), k.volgendeWissel(I({ modus: 'systeem' }), 0, zon)].join();
+  const lees = JSON.stringify([I(null), I({ modus: 'raar', van: 1261, tot: 1440, schuif: 20 }), I({ modus: 'zon', van: 90, tot: 0, schuif: -60 })]);
+  return gelijk([st, tijd, z, w, lees].join(' | '), 'LDDL | LDDDLL/LDL/L | DDLLLD | 60,600,935, | '
+    + '[{"modus":"uit","van":1260,"tot":420,"schuif":0},{"modus":"uit","van":1260,"tot":420,"schuif":0},{"modus":"zon","van":90,"tot":0,"schuif":-60}]');
+});
+controle('donkere modus: geen witte flits en geen sprong (het eerste wat het script doet: de stand uit de onthouden instelling; tot dan onzichtbaar)', () => {
+  const begin = scripts.replace(/\/\*[\s\S]*?\*\//g, '').trimStart().split('\n').filter((r) => r.trim() && !/^'use strict'/.test(r)).slice(0, 6).join('\n');
+  return gelijk([/^const DONKER_ONTHOUDEN = /.test(begin), /if \(donkerBijStart\(localStorage\.getItem\(DONKER_ONTHOUDEN\), .*, sys\)\) document\.documentElement\.classList\.add\('donker'\)/.test(begin),
+    /prefers-color-scheme: dark/.test(begin), /classList\.add\('klaar'\)/.test(begin), html.includes('html:not(.klaar) body{visibility:hidden}')].join(), 'true,true,true,true,true');
+});
+controle('donkere modus bij de start: uit de onthouden instelling (ook na een wisselmoment en bij Systeem); zonder constanten (die bestaan dan nog niet)', () => {
+  const stuk = (n) => { const i = scripts.indexOf('function ' + n + '('); return scripts.slice(i, scripts.indexOf('\n}\n', i) + 3); };
+  const los = new Function(['donkerGrenzen', 'donkerNu', 'donkerBijStart'].map(stuk).join('') + 'return donkerBijStart;')();
+  const zon = { op: 500, onder: 1000 }, T = (i) => JSON.stringify({ i, z: zon });
+  const tijd = T({ modus: 'tijd', van: 1260, tot: 420 });
+  return gelijk([los(tijd, 1300, false), los(tijd, 480, false), los(T({ modus: 'systeem' }), 600, true), los(T({ modus: 'systeem' }), 600, false),
+    los(T({ modus: 'zon', schuif: 0 }), 1100, false), los(T({ modus: 'aan' }), 600, false), los(null, 600, true), los('1', 600, false), los('{kapot', 600, false)].join(),
+    'true,false,true,false,true,true,false,false,false');
 });
 controle('volgorde: wat de ander intussen toevoegde blijft achteraan', () => {
   const k = kern(); const m = lees({ winkels: { w1111: { naam: 'AH', afdelingen: [{ id: 'aaaaa', naam: 'A' }, { id: 'bbbbb', naam: 'B' }, { id: 'ccccc', naam: 'C' }] } } });
@@ -2079,13 +2116,25 @@ controle('keuzeknoppen: alleen keuzeKnop zet "gekozen = kleur, anders zonder ach
   return (k > 0 && !los.length) || los.join(' | ') || 'keuzeKnop ontbreekt';
 });
 controle('code: het hele script is geldige JavaScript (niet alleen de kern)', () => { try { new (require('vm').Script)(scripts); return true; } catch (e) { return e.message; } });
-controle('kleuren: het script heeft geen losse kleurcodes buiten KL; KL en de CSS-variabelen met dezelfde naam zijn gelijk', () => {
+controle('kleuren: het script heeft geen losse kleurcodes buiten KL en KL_DONKER; die en de CSS-variabelen met dezelfde naam zijn gelijk (licht en donker); dezelfde lichte kleur onder een andere naam is ook in donker gelijk', () => {
   const kl = scripts.match(/const KL = Object\.freeze\(\{([\s\S]*?)\}\);/);
   if (!kl) return 'geen KL';
-  const zonder = scripts.replace(kl[0], '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+  const kd = scripts.match(/const KL_DONKER = Object\.freeze\(\{([\s\S]*?)\}\);/);
+  if (!kd) return 'geen KL_DONKER';
+  const zonder = scripts.replace(kl[0], '').replace(kd[0], '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
   const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b/g)].map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7));
-  const css = Object.fromEntries([...html.matchAll(/--([a-z]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toUpperCase()]));
-  const anders = [...kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].filter((m) => css[m[1]] && css[m[1]] !== m[2].toUpperCase()).map((m) => m[1]);
+  const blok = (begin) => { const i = html.indexOf(begin); return html.slice(i, html.indexOf('}', i)); };
+  const vars = (t) => Object.fromEntries([...t.matchAll(/--([a-z]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toUpperCase()]));
+  const verschil = (k, css, pre) => [...k.matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].filter((m) => css[m[1]] && css[m[1]] !== m[2].toUpperCase()).map((m) => pre + m[1]);
+  const anders = verschil(kl[1], vars(blok(':root{--herhaal')), '').concat(verschil(kd[1], vars(blok('html.donker{color-scheme')), 'donker:'));
+  /* Dezelfde lichte kleur onder een andere naam (grijsIcoon en --zwak) krijgt in donker ook dezelfde kleur. Niet de
+     -v-kleuren (--paarsv …) en wit (KL.wit): vlakken met witte tekst en die tekst zelf, die bewust gelijk blijven. */
+  const licht = vars(blok(':root{--herhaal')), donker = vars(blok('html.donker{color-scheme')), naar = new Map();
+  const zet = (bron, h, d) => { const k = h.toUpperCase(); (naar.get(k) || naar.set(k, new Map()).get(k)).set(bron, (d || h).toUpperCase()); };
+  for (const [n, h] of Object.entries(licht)) if (!/v$/.test(n)) zet('--' + n, h, donker[n]);
+  const kdo = Object.fromEntries([...kd[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].map((m) => [m[1], m[2]]));
+  for (const m of kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)) if (m[1] !== 'wit') zet(m[1], m[2], kdo[m[1]]);
+  for (const [h, b] of naar) if (new Set(b.values()).size > 1) anders.push(h + ' → ' + [...b].map(([n, d]) => n + ':' + d).join(' '));
   return !los.length && !anders.length || JSON.stringify({ los, anders });
 });
 controle('tests: geen oude namen (archief, historie) buiten de tests die bewust een oud bestand of oude handeling omzetten', () => { // oude namen (bewust)

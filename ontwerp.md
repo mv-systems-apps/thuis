@@ -820,6 +820,16 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   "Lijsten per" (50 standaard, 100, 150, 200 of 250): hoeveel regels een lange lijst per keer toont (Artikelen, Niet op
   de lijst, kaarten bij zoeken met /, Aankopen en Afgerond, Doen); "Toon meer" toont er zoveel bij. Waar hieronder
   "per 50" staat, is dat deze instelling.
+  "Donkere modus" (per telefoon): Uit (standaard, licht), Aan, Systeem (volgt de donkere stand van de telefoon, ook als
+  die wisselt), Tijdstip (eronder Donker vanaf en Licht vanaf, per half uur; standaard 21:00 en 07:00; mag over
+  middernacht; niet twee keer dezelfde tijd) of Zon (donker na zonsondergang, licht na zonsopgang, voor het midden van Nederland, door de app zelf
+  uitgerekend; eronder Verschuiving −60 t/m +60 min per 15, voor op- en ondergang samen). De app wisselt op het
+  wisselmoment (één timer naar het volgende moment) en bij terugkomen in de app. Geen witte flits en geen sprong bij het
+  openen: de instelling en de zonstijden van de vorige keer staan in localStorage, en als eerste rekent de app daaruit de
+  stand van nu uit (ook na een wisselmoment, en bij Systeem met de stand van de telefoon); tot dan is de pagina onzichtbaar. Donker: dezelfde kleurrollen met donkere waarden (html.donker); vlakken met witte tekst (kop, grote
+  knoppen, gekozen filter) blijven gelijk, kleuren als tekst en iconen worden lichter (KL_DONKER). Alle tekst haalt in
+  beide standen minstens 4,5:1 contrast (opmaaktest, elf schermen). Afmelden wist ook de onthouden stand. Elke keuzelijst
+  opent met de gekozen optie in beeld.
 
 ### 5.8 Synchronisatie (in Instellingen; het wolkje opent Instellingen)
 - Bovenaan de kaart Synchroniseren de toestand: icoon, één woord (Bijgewerkt,
