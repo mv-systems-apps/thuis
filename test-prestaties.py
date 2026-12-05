@@ -39,6 +39,8 @@ MEET = """async () => {
   const vak = document.getElementById('invoerTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
   vak.focus(); m('zoeken "m"', () => typ('m')); m('zoeken "me"', () => typ('me')); m('zoeken "mel"', () => typ('mel'));
+  /* Typen met een hoeveelheid: de naam wordt uitgelezen en er wordt gezocht op "artikel 12" (review 5 dec). */
+  typ('artikel 1'); m('typen met een hoeveelheid "artikel 12 250g"', () => typ('artikel 12 250g')); typ('mel');
   m('zoeken B "/art"', () => typ('/art')); m('zoeken B "/arti"', () => typ('/arti')); typ(''); vak.blur();
   m('één artikel op de lijst (handelen)', () => { handelen(opDeLijst(artikelen.find((a) => !a.op), tijdstipTekst(new Date()))); lay(); });
   toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen();
@@ -50,7 +52,11 @@ MEET = """async () => {
   m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'artikel', id: artikelen[5].id, veld: 'notitie', oud: artikelen[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Boodschappen', () => { boodschappenStand.id = winkels[0].id; toonScherm('boodschappen'); lay(); });
+  /* Na afvinken tekent Boodschappen opnieuw; de regels komen uit het geheugen (review 5 dec). */
+  m('Boodschappen opnieuw tekenen (na afvinken)', () => { tekenBoodschappen(); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
+  /* Een actie afronden: handelen en Doen opnieuw (per 50). */
+  m('actie afronden (Doen)', () => { const a = acties.find((x) => x.open && !x.herhaal); actieAfronden(a); lay(); });
   m('Aankopen openen', () => { toonScherm('boodschappen'); logOpenen('aankoop'); lay(); });
   logSluiten();
   m('Recepten', () => { toonScherm('artikelen'); scherm.filter = 'K'; tekenArtikelen(); lay(); });
@@ -75,6 +81,7 @@ async def main():
              'Artikelen filter R': 300, 'Artikelen filter E': 300, 'Artikelen filter alles': 300, 'zoeken "m"': 300, 'zoeken "mel"': 120,
              'zoeken B "/art"': 300, 'één artikel op de lijst (handelen)': 300, '  tekenAlles() op Op de lijst': 250,
              'tab Boodschappen': 600, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400,
+             'Boodschappen opnieuw tekenen (na afvinken)': 250, 'actie afronden (Doen)': 400, 'typen met een hoeveelheid "artikel 12 250g"': 120,
              'winkel zonder afdelingen: typen "a"': 120, 'winkel zonder afdelingen: typen "ar"': 120, 'winkel zonder afdelingen: typen "art"': 120}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1

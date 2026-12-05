@@ -98,7 +98,7 @@ function kern() {
   /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
   class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
-  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, SCHEMA, voorBewaren, voorTerug, bouwOpDeLijst, bouwVanDeLijst, bouwWeerOpDeLijst, bouwAantal, bouwAfvinken, bouwTerugUitMand, bouwWekelijks, bouwAfronden, bouwTerugAfgerond, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, oudeBezig, tijdstipTekst, artikelLijst, winkelLijst, winkelIndeling, winkelAanbod, winkelTellingen, teKoopIn, afdelingIn, suggestie, koopPatroon, dagLabel, elkeTekst, zoekArtikelen, winkelZoek, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, zetVolgendeWeek, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, tagTelling, zoeker, aankopenOpDag, gekochtOp, bouwLogZet, bouwLogWeg, receptLijst, voorVan, backupCsv, csvCel, lokaalStam, lokaalOpruimen };', ctx);
+  vm.runInContext(m[1] + '\n;this.__k = { FORMAAT, handelingNieuweNamen, naamMetAantal, naamUitlezen, hoeveelTonen, EENHEDEN, EENHEID, PRODUCTDEEL, normNaam, zoekVorm, schoonTekst, schoonNotitie, leegModel, maakId, leesBestand, schrijfBestand, migreren, MIGRATIES, recordSleutel, HANDELINGEN, instelling, INSTELLINGEN, recordUitJson, recordNaarJson, verzameling, DEEL, SCHEMA, voorBewaren, voorTerug, bouwOpDeLijst, bouwVanDeLijst, bouwWeerOpDeLijst, bouwAantal, bouwAfvinken, bouwTerugUitMand, bouwWekelijks, bouwAfronden, bouwTerugGedaan, pasToe, pasAllesToe, vervangIds, opruimen, synchroniseer, backupsWeg, oudeBezig, tijdstipTekst, artikelLijst, winkelLijst, winkelIndeling, winkelAanbod, winkelTellingen, teKoopIn, afdelingIn, suggestie, koopPatroon, dagLabel, elkeTekst, zoekArtikelen, winkelZoek, veiligeLink, linkNaam, linkVanInvoer, linkTekst, periodeGrenzen, verschuif, volgendeKeer, actieGroep, inDoenFilter, zetVolgendeWeek, naarSoort, periodeTekst, weekVan, periodeSoort, herhaalTekst, actieLijst, tagsVan, tagTelling, zoeker, aankopenOpDag, gekochtOp, bouwLogZet, bouwLogWeg, receptLijst, voorVan, backupCsv, csvCel, lokaalStam, lokaalOpruimen };', ctx);
   return ctx.__k;
 }
 const K = kern();
@@ -130,12 +130,12 @@ const VB_CSV = () => { const m = lees(Object.assign({}, VB, {
   recepten: { rec01: { naam: 'Pizza', notitie: '#Italiaans', ingredienten: { ing01: { naam: 'Bloem', aantal: '2', notitie: '150g per persoon' } } } },
   acties: { act01: { naam: 'Schilder bellen', notitie: 'na 17 uur; "dringend"\nanders morgen', datum: '2026-11-24', herhaal: 'week' }, act02: { naam: '=SOM(A1)', notitie: '-5 graden' } },
   aankopen: { k0001: { naam: 'Melk', tijd: '2026-11-14T10:05', winkel: 'plu01' }, k0002: { naam: 'Brood', tijd: '2026-11-15T09:00', winkel: 'weg01', onzeker: '1' } },
-  historie: { h0001: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30' } } })); return m; };
+  afgerond: { h0001: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30' } } })); return m; };
 controle('CSV: BOM, puntkomma\'s, kop en een regel per winkel/afdeling/artikel/recept/ingrediënt/actie/aankoop/gedaan', () => {
   const t = K.backupCsv(VB_CSV()), r = t.slice(1).split('\r\n');
   const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[0]);
   const tel = (s) => soorten.filter((x) => x === s).length;
-  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Winkel'), tel('Afdeling'), tel('Artikel'), tel('Recept'), tel('Ingrediënt'), tel('Aankoop'), tel('Gedaan'), t.endsWith('\r\n')].join('|'),
+  return gelijk([t.charCodeAt(0) === 0xFEFF, r[0], tel('Winkel'), tel('Afdeling'), tel('Artikel'), tel('Recept'), tel('Ingrediënt'), tel('Aankoop'), tel('Afgerond'), t.endsWith('\r\n')].join('|'),
     'true|soort;naam;bij;type;winkel;aantal;notitie;link;datum;status|3|4|5|1|1|2|1|true');
 });
 controle('CSV: namen in plaats van id\'s (winkel › afdeling, recept bij ingrediënt, winkel bij aankoop; verdwenen winkel = ?)', () => {
@@ -182,7 +182,7 @@ controle('ronde: een leeg bestand op OneDrive wordt niet overschreven (B1)', () 
 /* Review 1.3: een deel dat niet klopt (of een instelling) maakt het bestand onleesbaar; één record dat niet klopt wordt
    overgeslagen en ongewijzigd bewaard (kapot). */
 const kapotOf = (r) => (r.ok ? 'kapot' + r.model.kapot.length : r.reden);
-const OPBOUW_DEEL = [['artikelen is een lijst', { artikelen: [] }], ['instelling geen object', { instellingen: { archief: '1m' } }]];
+const OPBOUW_DEEL = [['artikelen is een lijst', { artikelen: [] }], ['instelling geen object', { instellingen: { nietOpLijst: '1m' } }]];
 for (const [naam, delen] of OPBOUW_DEEL) {
   controle('bestand: verkeerde opbouw van een deel wordt niet gelezen (dan schrijft de app niets) — ' + naam, () => gelijk(K.leesBestand(B(delen)).reden, 'onjuiste-opbouw'));
 }
@@ -354,8 +354,8 @@ controle('bouwLogZet: alleen wat veranderde; andere naam of dag bij een aankoop:
   const niets = K.bouwLogZet(m, 'aankoop', 'ak001', { naam: 'Kaas', tijd: '2026-11-21T10:15', winkel: '', onzeker: '' }).length;
   const hs = K.bouwLogZet(m, 'aankoop', 'ak001', { naam: 'Melk', tijd: '2026-11-20T09:00', winkel: '', onzeker: '' });
   hs.forEach((h) => k.pasToe(m, H(h))); const na = uit(k, m);
-  const g = lees({ historie: { hi001: { naam: 'Afval', tijd: '2026-11-21T10:15' } } });
-  const hg = K.bouwLogZet(g, 'historie', 'hi001', { naam: 'Afval buiten', tijd: '2026-11-21T10:15' });
+  const g = lees({ afgerond: { hi001: { naam: 'Afval', tijd: '2026-11-21T10:15' } } });
+  const hg = K.bouwLogZet(g, 'afgerond', 'hi001', { naam: 'Afval buiten', tijd: '2026-11-21T10:15' });
   const t = lees({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-21T10:15'] } }, aankopen: { ak001: { naam: 'Kaas', tijd: '2026-11-21T10:15' } } });
   const ht = K.bouwLogZet(t, 'aankoop', 'ak001', { naam: 'Kaas', tijd: '2026-11-21T17:30', winkel: '', onzeker: '' });
   ht.forEach((h) => k.pasToe(t, H(h)));
@@ -369,7 +369,7 @@ controle('code: "zelfde dag + zelfde naam" alleen in aankopenOpDag (geen eigen f
   const los = [...buiten.matchAll(/aankopen\.values\(\)\)\.(?:some|filter|find)\([^\n]*slice\(0, 10\) === [^\n]*normNaam\(k\.naam\)/g)].map((m) => m[0].slice(0, 80));
   return (k > 0 && !los.length) || los.join(' | ') || 'aankopenOpDag ontbreekt';
 });
-controle('gekocht met tijd: laatste dag (archief) is de dag, zonder tijd', () => gelijk(K.artikelLijst(lees({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-08', '2026-11-21T10:15'], weg: '2026-11-21' } } }))[0].laatst, '2026-11-21'));
+controle('gekocht met tijd: laatste dag (Niet op de lijst) is de dag, zonder tijd', () => gelijk(K.artikelLijst(lees({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-08', '2026-11-21T10:15'], weg: '2026-11-21' } } }))[0].laatst, '2026-11-21'));
 controle('bestand: aankoopdatum met ongeldige tijd: dat artikel wordt overgeslagen (1.3)', () => {
   const r = kern().leesBestand(JSON.stringify({ versie: kern().FORMAAT, artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-21T25'] } } }));
   return gelijk(kapotOf(r), 'kapot1');
@@ -765,7 +765,7 @@ controle('recepten: wekelijks alleen voor twee recepten → eigen deel "?" (0), 
   const b = k.voorVan(m.artikelen.get('mel01'));
   return gelijk(a.opAantal + '|' + vt(a) + '|' + b.opAantal + '|' + vt(b) + '|' + !!m.artikelen.get('mel01').op, '6|4\u00A0Lasagne + 2\u00A0Pannenkoeken|2|Pannenkoeken|true');
 });
-controle('recepten: laatste recept eraf terwijl het alleen daarvoor op de lijst stond → van de lijst; eenmalig naar het archief vanaf vandaag', () => {
+controle('recepten: laatste recept eraf terwijl het alleen daarvoor op de lijst stond → van de lijst; eenmalig naar Niet op de lijst vanaf vandaag', () => {
   const k = kern(); const m = lees(RB);
   k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'bla01', recept: 'las01', naam: 'Lasagne', aantal: '1' }));
   k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'bla01', recept: 'las01', aantal: '', t: '2026-11-22T10:00' }));
@@ -845,7 +845,65 @@ controle('receptnotitie: op de lijst voor een recept → voor met receptnaam en 
 });
 controle('migratie: 1352906-203 → huidig formaat zonder iets te veranderen', () => {
   const r = K.leesBestand(JSON.stringify({ versie: '1352906-203', recepten: { las01: { naam: 'Lasagne', ingredienten: { geh01: { naam: 'Gehakt', aantal: '1' } } } } }));
-  return gelijk(r.ok + '|' + K.FORMAAT + '|' + ingJ(r.model.recepten.get('las01').ingredienten), 'true|1352908-008|[["geh01",{"naam":"Gehakt","aantal":"1"}]]');
+  return gelijk(r.ok + '|' + K.FORMAAT + '|' + ingJ(r.model.recepten.get('las01').ingredienten), 'true|' + K.FORMAAT + '|[["geh01",{"naam":"Gehakt","aantal":"1"}]]');
+});
+controle('aantal in de naam: 2x/x2/×, vooraan of achteraan, en met een verpakking; niet midden in de naam of zonder x', () => {
+  const t = ['2x koek', 'koek 2x', '2 x koek', 'x2 koek', 'koek ×3', '12x eieren', '2 pakken melk', 'melk 6 stuks', '3 blikken tomaten', 'Pampers 4', '7up', 'cola 6x1,5l', '2x', '100x zakjes', 'Bier 0.0']
+    .map((x) => { const r = K.naamMetAantal(x); return r.naam + ':' + r.aantal; }).join('|');
+  return gelijk(t, 'koek:2|koek:2|koek:2|koek:2|koek:3|eieren:12|melk:2|melk 6 stuks:0|tomaten:3|Pampers 4:0|7up:0|cola 6x1,5l:0|2x:0|100x zakjes:0|Bier 0.0:0');
+});
+controle('hoeveelheid in de naam: eenheden omgerekend, vooraan of achteraan, met een aantal in elke volgorde; niet midden in de naam', () => {
+  const t = ['boter 250g', 'boter 250 gr', '1,5 kg aardappels', 'melk 1 liter', '2 ons kaas', '1 pond gehakt', 'cola 33cl', 'room 2 dl', 'olie 0.75l', '2x boter 250g', 'boter 250g 2x', 'boter 2x 250g',
+    'Cola 1,5l zero', 'cola 6x1,5l', '5 gangen menu', '250g', 'suiker 2 el', '1 tl zout', 'olie 2 eetlepels', '4 plakken kaas', 'suiker 1.000 g', '10.000 g zand', 'melk 0.750 l', 'bloem 1.5 kg', '2 teentjes knoflook', 'peterselie 3 takjes', 'peper 1 snufje', 'citroen 2 schijfjes', 'eieren 10 stuks', 'wc-papier 12 rollen', '6 st. eieren']
+    .map((x) => { const r = K.naamUitlezen(x); return r.naam + ':' + r.aantal + ':' + r.deel; }).join('|');
+  return gelijk(t, 'boter:0:250 g|boter:0:250 g|aardappels:0:1500 g|melk:0:1000 ml|kaas:0:200 g|gehakt:0:500 g|cola:0:330 ml|room:0:200 ml|olie:0:750 ml|boter:2:2× 250 g|boter:2:2× 250 g|boter:2:2× 250 g|Cola 1,5l zero:0:|cola 6x1,5l:0:|5 gangen menu:0:|250g:0:|suiker:0:2 el|zout:0:1 tl|olie:0:2 el|kaas:0:4 plak|suiker:0:1000 g|zand:0:10000 g|melk:0:750 ml|bloem:0:1500 g|knoflook:0:2 teen|peterselie:0:3 takje|peper:0:1 snuf|citroen:0:2 schijf|eieren:0:10 stuk|wc-papier:0:12 rol|eieren:0:6 stuk');
+});
+controle('hoeveelheid: breuken (1/2, 1 1/2, ½, 1½), woorden (een, half, halve, anderhalve) en een punt achter de eenheid of eetl./theel.', () => {
+  const t = ['½ kg gehakt', '1/2 l melk', '1 1/2 kg aardappels', '1½ el suiker', 'olie 1 ½ el', 'halve kilo gehakt', 'anderhalve liter melk', 'een half pond kaas', 'anderhalf pond gehakt', 'een liter melk',
+    'boter 250 gr.', '2 eetl. olie', '1 theel. zout', '3/4 l water', 'Halve kip', 'Een ei', 'melk 1/0 l']
+    .map((x) => { const r = K.naamUitlezen(x); return r.naam + ':' + r.deel; }).join('|');
+  return gelijk(t, 'gehakt:500 g|melk:500 ml|aardappels:1500 g|suiker:1,5 el|olie:1,5 el|gehakt:500 g|melk:1500 ml|kaas:250 g|gehakt:750 g|melk:1000 ml|boter:250 g|olie:2 el|zout:1 tl|water:750 ml|Halve kip:|Een ei:|melk 1/0 l:');
+});
+controle('hoeveelheid tonen: opgeteld per soort (g bij g, ml bij ml), vanaf 1000 in kg of l, de delen erachter', () => {
+  const t = ['500 g; 250 g', '500 g', '1500 g', '500 g; 750 g', '2× 250 g', '500 g; 1000 ml', '330 ml; 330 ml; 330 ml', '1000 g; 250 g', '2 el; 1 el', '1 tl; 2 el', '2× 250 g; 250 g', '250 g; 500 g; 250 g', '2 teen; 3 teen', '1 teen', '1 snuf', '4 plak; 250 g', '10 stuk; 6 stuk', '1 rol']
+    .map((x) => { const h = K.hoeveelTonen(x); return h.tekst + (h.delen ? ' (' + h.delen + ')' : ''); }).join('|');
+  return gelijk(t, '750 g (500 + 250)|500 g|1,5 kg|1,25 kg (500 + 750)|500 g (2× 250)|500 g + 1 l|990 ml (3× 330)|1,25 kg (1 kg + 250 g)|3 el (2 + 1)|1 tl + 2 el|750 g (3× 250)|1 kg (2× 250 + 500)|5 teentjes (2 + 3)|1 teentje|1 snufje|250 g + 4 plakken|16 stuks (10 + 6)|1 rol');
+});
+controle('hoeveelheid: erbij van twee telefoons tellen allebei; alleen op de lijst en voor deze keer; van de lijst = weg', () => {
+  const k = kern();
+  const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00' }, kaa01: { naam: 'Kaas', soort: 'regelmatig' } } });
+  const st = [k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '500 g', keer: '2026-11-21T09:00' })).status,
+    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 g', keer: '2026-11-21T09:00' })).status,
+    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '100 g', keer: '2026-11-20T09:00' })).status,
+    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'kaa01', deel: '100 g' })).status,
+    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 kg' })).status];
+  const na = m.artikelen.get('bot01').ophoeveel;
+  k.pasToe(m, H({ actie: 'hoeveelWeg', soort: 'artikel', id: 'bot01', deel: '500 g', keer: '2026-11-21T09:00' }));
+  const weg = m.artikelen.get('bot01').ophoeveel;
+  k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'bot01', veld: 'op', oud: '2026-11-21T09:00', nieuw: '' }));
+  return gelijk([st.join(), na, weg, m.artikelen.get('bot01').ophoeveel].join('|'), 'ok,ok,al,al,vervallen|500 g; 250 g|250 g|');
+});
+controle('namen (1352954-003): een bestand van 008 met historie, instellingen gedaan/historie/archief en actie.gedaan krijgt de nieuwe namen; de bewaartijd van Gedaan vervalt', () => { // oude namen (bewust)
+  const r = K.leesBestand(JSON.stringify({ versie: '1352908-008', instellingen: { gedaan: { bewaren: '7' }, historie: { bewaren: '1m' }, archief: { bewaren: '6m' } }, // oude namen (bewust)
+    acties: { k1111: { naam: 'Huur', klaar: '2026-11-20T10:00', gedaan: 'h1111' } }, historie: { h1111: { naam: 'Huur', tijd: '2026-11-20T10:00' } } })); // oude namen (bewust)
+  if (!r.ok) return r.reden;
+  const d = JSON.parse(K.schrijfBestand(r.model));
+  return gelijk([r.omgezet, d.versie, Object.keys(d).includes('historie'), Object.keys(d.afgerond).join(), d.instellingen.afgerond.bewaren, Object.keys(d.instellingen).sort().join('+'), d.acties.k1111.afgerond, 'gedaan' in d.acties.k1111, // oude namen (bewust)
+    K.instelling(r.model, 'afgerond', 'bewaren'), K.instelling(r.model, 'nietOpLijst', 'bewaren')].join(), 'true,' + K.FORMAAT + ',false,h1111,7,afgerond+nietOpLijst,h1111,false,7,6m');
+});
+controle('namen: handelingen met de oude namen (wachtrij van vóór de update) worden omgezet; nieuwe blijven gelijk', () => {
+  const n = K.handelingNieuweNamen;
+  const uit = [n({ actie: 'historie', soort: 'historie', id: 'h1' }), n({ actie: 'weg', soort: 'historie', id: 'h1' }), n({ actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: '20' }), // oude namen (bewust)
+    n({ actie: 'instelling', naam: 'historie', veld: 'bewaren', nieuw: '6m' }), n({ actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: '6m' }), n({ actie: 'zet', soort: 'actie', id: 'k1', veld: 'gedaan', oud: 'h1', nieuw: '' }), // oude namen (bewust)
+    n({ actie: 'nieuw', soort: 'actie', id: 'k1', velden: { naam: 'x', gedaan: 'h1' } }), n({ actie: 'instelling', naam: 'archief', veld: 'bewaren', nieuw: '1m' })]; // oude namen (bewust)
+  const t = uit.map((h) => [h.actie, h.soort || h.naam || '', h.veld || '', h.velden ? Object.keys(h.velden).join('+') : ''].join(':')).join(' ');
+  const zelfde = (() => { const h = { actie: 'zet', soort: 'artikel', id: 'a', veld: 'aantal' }; return n(h) === h; })();
+  return gelijk(t + ' ' + zelfde + ' ' + K.pasToe(K.leegModel(), { actie: 'instelling', naam: 'historie', veld: 'bewaren', nieuw: '6m', t: '2026-11-21T10:00' }).status, 'afgerond:afgerond:: weg:afgerond:: instelling:afgerond:bewaren: instelling:historie:bewaren: instelling:afgerond:bewaren: zet:actie:afgerond: nieuw:actie::naam+afgerond instelling:nietOpLijst:bewaren: true' + ' ' + K.pasToe(K.leegModel(), { actie: 'instelling', naam: 'historie', veld: 'bewaren', nieuw: '6m', t: '2026-11-21T10:00' }).status); // oude namen (bewust)
+});
+controle('namen: een oude afrond-handeling in de wachtrij komt in het logboek Afgerond terecht', () => {
+  const r = K.synchroniseer(B({}), [H({ actie: 'historie', soort: 'historie', id: 'h2222', naam: 'Lamp', tijd: '2026-11-21T10:00' })], NU); // oude namen (bewust)
+  const d = JSON.parse(r.tekst);
+  return gelijk([r.ok, !!(d.afgerond && d.afgerond.h2222), 'historie' in d].join(), 'true,true,false'); // oude namen (bewust)
 });
 controle('recepten: voor onthoudt het ingrediënt (ing), ook na schrijven en lezen; zonder ing blijft het leeg', () => {
   const k = kern(); const m = lees(RB);
@@ -933,11 +991,11 @@ controle('schema: de regelsleutel verandert bij elk veld, ook plekken, aankoopda
 });
 controle('instellingen: standaard als hij ontbreekt of niet klopt; zet alleen geldige, zetbare velden', () => {
   const k = kern(); const m = k.leegModel();
-  const a = [k.instelling(m, 'historie', 'bewaren'), k.instelling(m, 'archief', 'bewaren'), k.instelling(m, 'aankopen', 'bewaren')];
-  m.instellingen.historie = { bewaren: '9x' };
-  a.push(k.instelling(m, 'historie', 'bewaren'));
+  const a = [k.instelling(m, 'nietOpLijst', 'bewaren'), k.instelling(m, 'aankopen', 'bewaren')];
+  m.instellingen.nietOpLijst = { bewaren: '9x' };
+  a.push(k.instelling(m, 'nietOpLijst', 'bewaren'));
   a.push(k.pasToe(m, H({ actie: 'instelling', naam: 'wekelijks', veld: 'dag', nieuw: 'vr' })).status, k.pasToe(m, H({ actie: 'instelling', naam: 'opruimen', veld: 'tot', nieuw: '2026-11-21' })).status);
-  return gelijk(a.join(), '3m,1j,500,3m,al,vervallen'); // oud wekelijks: stil (R2)
+  return gelijk(a.join(), '1j,500,1j,al,vervallen'); // oud wekelijks: stil (R2)
 });
 controle('formaat: omgezet alleen bij een echte wijziging schrijven; de tekst is wel het nieuwe formaat', () => {
   const k = kern();
@@ -1022,40 +1080,40 @@ controle('acties: ongeldige datum, herhaling of link in een handeling vervalt', 
 });
 
 /* ---------- opruimen ---------- */
-controle('opruimen: archief standaard 1 jaar: na 2 maanden nog bewaard, na 14 maanden weg', () => {
+controle('opruimen: Niet op de lijst standaard 1 jaar: na 2 maanden nog bewaard, na 14 maanden weg', () => {
   const k = kern();
   const m = lees({ artikelen: { kaa01: { naam: 'Kaars', soort: 'eenmalig', weg: '2026-09-01' }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-09-01'] } } });
   k.opruimen(m, NU);
   return gelijk(Array.from(m.artikelen.keys()).join(), 'kaa01');
 });
-controle('opruimen: oude afgeronde actie; archief op 1 maand: weg na 1 maand niet gekocht (ook via "weg"); op de lijst of zonder datum blijft', () => {
+controle('opruimen: een oude afgeronde actie blijft (Gedaan maak je zelf leeg); Niet op de lijst op 1 maand: weg na 1 maand niet gekocht (ook via "weg"); op de lijst of zonder datum blijft', () => {
   const k = kern();
-  const m = lees({ instellingen: { archief: { bewaren: '1m' } }, artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01'] }, lam02: { naam: 'Lampje2', soort: 'eenmalig', op: '2026-11-20T10:00', gekocht: ['2025-10-01'] },
+  const m = lees({ instellingen: { nietOpLijst: { bewaren: '1m' } }, artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01'] }, lam02: { naam: 'Lampje2', soort: 'eenmalig', op: '2026-11-20T10:00', gekocht: ['2025-10-01'] },
       bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-11-01'] }, kaa01: { naam: 'Kaars', soort: 'eenmalig', weg: '2026-09-01' }, tas01: { naam: 'Tas', soort: 'eenmalig' },
       mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2025-01-01'] } },
     acties: { a1111: { naam: 'Pakket', klaar: '2026-01-01' }, a2222: { naam: 'Filter', herhaal: 'maand', klaar: '2026-01-01' } } });
   const n = k.opruimen(m, NU);
   const o = uit(k, m);
-  return gelijk(n + '|' + Object.keys(o.artikelen).sort().join() + '|' + Object.keys(o.acties).join(), '3|bat01,lam02,mel01,tas01|a2222');
+  return gelijk(n + '|' + Object.keys(o.artikelen).sort().join() + '|' + Object.keys(o.acties).join(), '2|bat01,lam02,mel01,tas01|a2222,a1111');
 });
 controle('opruimen: een eenmalig artikel wordt opgeruimd; het recept houdt zijn ingrediënt', () => {
   const k = kern();
-  const m = lees({ instellingen: { archief: { bewaren: '1w' } }, artikelen: { bla01: { naam: 'Lasagnebladen', soort: 'eenmalig', gekocht: ['2025-01-01'] } },
+  const m = lees({ instellingen: { nietOpLijst: { bewaren: '1w' } }, artikelen: { bla01: { naam: 'Lasagnebladen', soort: 'eenmalig', gekocht: ['2025-01-01'] } },
     recepten: { las01: { naam: 'Lasagne', ingredienten: { bla01: { naam: 'Lasagnebladen', aantal: '1' } } } } });
   const n = k.opruimen(m, NU);
   return gelijk(n + '|' + m.artikelen.size + '|' + m.recepten.get('las01').ingredienten.get('bla01').naam, '1|0|Lasagnebladen');
 });
-controle('opruimen: instelling archief bewaren (1 jaar) telt; ongeldige waarde wordt niet gelezen', () => {
+controle('opruimen: instelling Niet op de lijst bewaren (1 jaar) telt; ongeldige waarde wordt niet gelezen', () => {
   const k = kern();
-  const m = lees({ instellingen: { archief: { bewaren: '1j' } }, artikelen: { bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-01-01'] }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01'] } } });
+  const m = lees({ instellingen: { nietOpLijst: { bewaren: '1j' } }, artikelen: { bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-01-01'] }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01'] } } });
   k.opruimen(m, NU);
-  const fout = k.leesBestand(JSON.stringify({ versie: k.FORMAAT, instellingen: { archief: { bewaren: 'toString' } } }));
+  const fout = k.leesBestand(JSON.stringify({ versie: k.FORMAAT, instellingen: { nietOpLijst: { bewaren: 'toString' } } }));
   return gelijk(Object.keys(uit(k, m).artikelen).join() + '|' + fout.ok, 'bat01|false');
 });
 
-controle('opruimen: archief 6 maanden (28): 4 maanden blijft, 7 maanden gaat weg', () => {
+controle('opruimen: Niet op de lijst 6 maanden (28): 4 maanden blijft, 7 maanden gaat weg', () => {
   const k = kern();
-  const m = lees({ instellingen: { archief: { bewaren: '6m' } }, artikelen: { bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-07-20'] }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2026-04-20'] } } });
+  const m = lees({ instellingen: { nietOpLijst: { bewaren: '6m' } }, artikelen: { bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-07-20'] }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2026-04-20'] } } });
   k.opruimen(m, NU);
   return gelijk(Object.keys(uit(k, m).artikelen).join(), 'bat01');
 });
@@ -1072,7 +1130,7 @@ controle('opruimen: niet op de dag van een teruggezette backup (B5)', () => {
   return gelijk(!!JSON.parse(r.tekst).artikelen.lam01 + '|' + !!JSON.parse(morgen.tekst).artikelen.lam01, 'true|false');
 });
 controle('opruimen: niet als de klok van de telefoon ver na de nieuwste datum staat; wel in het logboek (B5)', () => {
-  const bestand = B({ instellingen: { archief: { bewaren: '1m' } }, artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2026-10-01'] }, mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-20'] } } });
+  const bestand = B({ instellingen: { nietOpLijst: { bewaren: '1m' } }, artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2026-10-01'] }, mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-20'] } } });
   const ver = K.synchroniseer(bestand, [], new Date(2027, 5, 1, 10, 0));
   const goed = K.synchroniseer(bestand, [], NU);
   return gelijk(!!JSON.parse(ver.tekst).artikelen.lam01 + '|' + ver.opgelost.some((x) => /lijkt niet te kloppen/.test(x)) + '|' + !!JSON.parse(goed.tekst).artikelen.lam01, 'true|true|false');
@@ -1104,16 +1162,16 @@ controle('aankopen: bewaren instelbaar 0 t/m 1000; ongeldig vervalt of maakt het
     + '|' + kapotOf(K.leesBestand(B({ aankopen: { k1111: { naam: 'Melk', tijd: 'gisteren' } } }))), 'ok,ok,ok,vervallen,vervallen,vervallen,vervallen|true|false|kapot1');
 });
 
-controle('Gedaan bijhouden (instelling gedaan, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {
+controle('Afgerond bijhouden (instelling gedaan, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {
   const k = kern();
-  const regel = (id, tijd) => H({ actie: 'historie', soort: 'historie', id, naam: 'Gras maaien', tijd });
+  const regel = (id, tijd) => H({ actie: 'afgerond', soort: 'afgerond', id, naam: 'Gras maaien', tijd });
   const veel = [];
   for (let i = 0; i < 505; i++) veel.push(regel('h' + String(1000 + i), '2026-11-' + String(10 + (i % 10)) + 'T' + String(10 + (i % 12)) + ':' + String(10 + (i % 50))));
   const r500 = K.synchroniseer(B({}), veel, NU);
-  const twee = K.synchroniseer(B({ instellingen: { gedaan: { bewaren: '2' } } }), [regel('h0001', '2026-11-18T10:00'), regel('h0002', '2026-11-20T10:00'), regel('h0003', '2026-11-19T10:00')], NU);
-  const nul = K.synchroniseer(B({ instellingen: { gedaan: { bewaren: '0' } } }), [regel('h0001', '2026-11-18T10:00')], NU);
-  const st = ['0', '1000', '1001', 'x'].map((v) => k.pasToe(lees({}), H({ actie: 'instelling', naam: 'gedaan', veld: 'bewaren', nieuw: v })).status).join();
-  return gelijk(Object.keys(JSON.parse(r500.tekst).historie).length + '|' + Object.keys(JSON.parse(twee.tekst).historie).sort().join() + '|' + (JSON.parse(nul.tekst).historie === undefined) + '|' + st,
+  const twee = K.synchroniseer(B({ instellingen: { afgerond: { bewaren: '2' } } }), [regel('h0001', '2026-11-18T10:00'), regel('h0002', '2026-11-20T10:00'), regel('h0003', '2026-11-19T10:00')], NU);
+  const nul = K.synchroniseer(B({ instellingen: { afgerond: { bewaren: '0' } } }), [regel('h0001', '2026-11-18T10:00')], NU);
+  const st = ['0', '1000', '1001', 'x'].map((v) => k.pasToe(lees({}), H({ actie: 'instelling', naam: 'afgerond', veld: 'bewaren', nieuw: v })).status).join();
+  return gelijk(Object.keys(JSON.parse(r500.tekst).afgerond).length + '|' + Object.keys(JSON.parse(twee.tekst).afgerond).sort().join() + '|' + (JSON.parse(nul.tekst).afgerond === undefined) + '|' + st,
     '500|h0002,h0003|true|ok,ok,vervallen,vervallen');
 });
 
@@ -1136,12 +1194,12 @@ controle('kapotte winkel (1.3): artikelen houden hun plek (geen rechtzetten); ni
 /* ---------- handeling-bouwers (review 3.1): de lastige regels als kernfuncties ---------- */
 const bouwTest = (delen, fn) => { const k = kern(); const m = lees(delen); const A = (n) => k.artikelLijst(m).find((a) => a.naam === n); return fn(k, m, A); };
 const pas = (k, m, hs) => hs.map((h) => k.pasToe(m, H(h)).status).join();
-controle('3.1 op en van de lijst: eenmalig van de lijst onthoudt de dag; terug uit het archief neemt het hele artikel mee', () => bouwTest(
+controle('3.1 op en van de lijst: eenmalig van de lijst onthoudt de dag; terug uit Niet op de lijst neemt het hele artikel mee', () => bouwTest(
   { artikelen: { kaa01: { naam: 'Kaas', soort: 'eenmalig', op: '2026-11-20T10:00', notitie: 'jong' } } }, (k, m, A) => {
     const van = k.bouwVanDeLijst(A('Kaas'), '2026-11-21');
     const s1 = pas(k, m, van);
     const r1 = uit(k, m).artikelen.kaa01;
-    m.artikelen.delete('kaa01'); // intussen opgeruimd uit het archief
+    m.artikelen.delete('kaa01'); // intussen opgeruimd uit Niet op de lijst
     const kaas = { id: 'kaa01', naam: 'Kaas', letter: 'E' };
     const bewaard = lees({ artikelen: { kaa01: { naam: 'Kaas', soort: 'eenmalig', notitie: 'jong' } } }).artikelen.get('kaa01'); // de kopie op deze telefoon
     const op = k.bouwOpDeLijst(kaas, bewaard, '2026-11-22T09:00');
@@ -1208,96 +1266,96 @@ controle('3.1 wekelijks: alles erop (wat er al op staat terug naar het vaste aan
     return gelijk([erop.eraf, erop.n, na1.bro01.op, na1.mel01.opaantal || '', eraf.eraf, na2.mel01.op || '', na2.bro01.op || '', na3.mel01.op, na3.bro01.op].join('|'),
       'false|1|2026-11-21T10:00||true|||2026-11-20T10:00|2026-11-21T10:00');
   }));
-controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Gedaan alleen met een id', () => bouwTest(
+controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
   { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' }, a2222: { naam: 'Bellen' } } }, (k, m) => {
     const L = k.actieLijst(m);
     const huur = L.find((a) => a.id === 'a1111'), bel = L.find((a) => a.id === 'a2222');
     const h1 = k.bouwAfronden(huur, m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111');
     const h2 = k.bouwAfronden(bel, m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', '');
     return gelijk([h1.map((h) => h.actie + (h.veld ? ':' + h.veld + '=' + h.nieuw : '')).join(), h2.map((h) => h.actie).join()].join('|'),
-      'historie,zet:klaar=2026-02-01T10:00,zet:datum=2026-02-28,zet:maanddag=31|zet');
+      'afgerond,zet:klaar=2026-02-01T10:00,zet:datum=2026-02-28,zet:maanddag=31|zet');
   }));
 /* Stap B (zoals Doen): afgeronde kopie, terugzetten, niet dubbel. */
 const STAP_B = { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand', notitie: 'via bank', link: 'https://bank.example' } } };
-controle('kopie: herhalend afronden → Gedaan en kopie met bij/voor, vóór het doorschuiven', () => bouwTest(STAP_B, (k, m) => {
+controle('kopie: herhalend afronden → Afgerond en kopie met bij/voor, vóór het doorschuiven', () => bouwTest(STAP_B, (k, m) => {
   const huur = k.actieLijst(m)[0];
   const hs = k.bouwAfronden(huur, m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111');
   const kop = hs.find((h) => h.actie === 'nieuw');
   return gelijk([hs.map((h) => h.actie + (h.veld ? ':' + h.veld : '')).join(), JSON.stringify(kop.velden), hs[0].bij + '/' + hs[0].voorKlaar, kop.bij + '/' + kop.voorKlaar].join('|'),
-    'historie,nieuw,zet:klaar,zet:datum,zet:maanddag|{"naam":"Huur","datum":"2026-01-31","klaar":"2026-02-01T10:00","van":"a1111","notitie":"via bank","link":"https://bank.example","gedaan":"h1111"}|a1111/|a1111/');
+    'afgerond,nieuw,zet:klaar,zet:datum,zet:maanddag|{"naam":"Huur","datum":"2026-01-31","klaar":"2026-02-01T10:00","van":"a1111","notitie":"via bank","link":"https://bank.example","afgerond":"h1111"}|a1111/|a1111/');
 }));
 controle('kopie: een gewone actie krijgt geen kopie en geen bij/voor', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
   const hs = k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', 'h2222', 'k2222');
-  return gelijk(hs.map((h) => h.actie + (h.bij ? '+bij' : '')).join(), 'historie,zet');
+  return gelijk(hs.map((h) => h.actie + (h.bij ? '+bij' : '')).join(), 'afgerond,zet');
 }));
 controle('kopie: in het model een afgeronde actie met datum en van, de herhalende geschoven', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   const L = k.actieLijst(m), kop = L.find((a) => a.id === 'k1111'), her = L.find((a) => a.id === 'a1111');
-  return gelijk([kop.open, kop.datum, kop.van, kop.herhaal, her.datum, her.open, m.historie.size].join('|'), 'false|2026-01-31|a1111||2026-02-28|true|1');
+  return gelijk([kop.open, kop.datum, kop.van, kop.herhaal, her.datum, her.open, m.afgerond.size].join('|'), 'false|2026-01-31|a1111||2026-02-28|true|1');
 }));
-controle('niet dubbel: dezelfde keer op twee telefoons afgerond → één regel in Gedaan, één kopie, één keer geschoven', () => bouwTest(STAP_B, (k, m) => {
+controle('niet dubbel: dezelfde keer op twee telefoons afgerond → één regel in Afgerond, één kopie, één keer geschoven', () => bouwTest(STAP_B, (k, m) => {
   const huur = k.actieLijst(m)[0], rec = m.acties.get('a1111');
   const tel1 = k.bouwAfronden(huur, rec, '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111');
   const tel2 = k.bouwAfronden(huur, rec, '2026-02-01T10:05', '2026-02-01', 'h2222', 'k2222');
   pas(k, m, tel1); const r2 = k.pasAllesToe(m, tel2).resultaten;
-  return gelijk([m.historie.size, k.actieLijst(m).filter((a) => a.van).length, m.acties.get('a1111').datum, r2.filter((x) => x.reden === 'al-gedaan').length].join('|'), '1|1|2026-02-28|2');
+  return gelijk([m.afgerond.size, k.actieLijst(m).filter((a) => a.van).length, m.acties.get('a1111').datum, r2.filter((x) => x.reden === 'al-gedaan').length].join('|'), '1|1|2026-02-28|2');
 }));
-controle('niet dubbel: een met de hand verschoven datum telt niet als al gedaan (Gedaan-regel en kopie blijven)', () => bouwTest(STAP_B, (k, m) => {
+controle('niet dubbel: een met de hand verschoven datum telt niet als al gedaan (Afgerond-regel en kopie blijven)', () => bouwTest(STAP_B, (k, m) => {
   const huur = k.actieLijst(m)[0], rec = Object.assign({}, m.acties.get('a1111'));
   const af = k.bouwAfronden(huur, rec, '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111');
   pas(k, m, [{ actie: 'zet', soort: 'actie', id: 'a1111', veld: 'datum', oud: '2026-01-31', nieuw: '2026-02-07' }]); // de ander schuift een week
   const r = k.pasAllesToe(m, af).resultaten;
-  return gelijk([m.historie.size, m.acties.has('k1111'), r.filter((x) => x.reden === 'al-gedaan').length].join('|'), '1|true|0');
+  return gelijk([m.afgerond.size, m.acties.has('k1111'), r.filter((x) => x.reden === 'al-gedaan').length].join('|'), '1|true|0');
 }));
 controle('niet dubbel: handelingen van versie 003 (voor = datum) worden nog begrepen', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, [{ actie: 'zet', soort: 'actie', id: 'a1111', veld: 'datum', oud: '2026-01-31', nieuw: '2026-02-28' }]);
-  const r = k.pasAllesToe(m, [{ actie: 'historie', soort: 'historie', id: 'h9999', naam: 'Huur', tijd: '2026-02-01T10:00', bij: 'a1111', voor: '2026-01-31' }]).resultaten;
-  return gelijk(r[0].reden + '|' + m.historie.size, 'al-gedaan|0');
+  const r = k.pasAllesToe(m, [{ actie: 'afgerond', soort: 'afgerond', id: 'h9999', naam: 'Huur', tijd: '2026-02-01T10:00', bij: 'a1111', voor: '2026-01-31' }]).resultaten;
+  return gelijk(r[0].reden + '|' + m.afgerond.size, 'al-gedaan|0');
 }));
 controle('niet dubbel: de volgende keer afronden telt wel', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   pas(k, m, k.bouwAfronden(k.actieLijst(m).find((a) => a.id === 'a1111'), m.acties.get('a1111'), '2026-03-01T10:00', '2026-03-01', 'h3333', 'k3333'));
-  return gelijk([m.historie.size, k.actieLijst(m).filter((a) => a.van).length, m.acties.get('a1111').datum].join('|'), '2|2|2026-03-31');
+  return gelijk([m.afgerond.size, k.actieLijst(m).filter((a) => a.van).length, m.acties.get('a1111').datum].join('|'), '2|2|2026-03-31');
 }));
-controle('terugtikken op de kopie: herhalende terug naar die keer, kopie en Gedaan-regel weg', () => bouwTest(STAP_B, (k, m) => {
+controle('terugtikken op de kopie: herhalende terug naar die keer, kopie en Afgerond-regel weg', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   const kop = k.actieLijst(m).find((a) => a.id === 'k1111');
-  pas(k, m, k.bouwTerugAfgerond(kop, m.acties.get('k1111'), m.acties.get('a1111'), m.historie));
+  pas(k, m, k.bouwTerugGedaan(kop, m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
   const r = m.acties.get('a1111');
-  return gelijk([r.datum, r.klaar || '', m.acties.has('k1111'), m.historie.size].join('|'), '2026-01-31||false|0');
+  return gelijk([r.datum, r.klaar || '', m.acties.has('k1111'), m.afgerond.size].join('|'), '2026-01-31||false|0');
 }));
 controle('terugtikken op de kopie zet ook de maanddag terug: een maandactie op de 31e blijft op de laatste dag', () => bouwTest({ acties: { a1111: { naam: 'Huur', datum: '2026-11-30', herhaal: 'maand', maanddag: '31' } } }, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-12-04T10:00', '2026-12-04', 'h1111', 'k1111'));
-  pas(k, m, k.bouwTerugAfgerond(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.historie));
+  pas(k, m, k.bouwTerugGedaan(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
   const terug = m.acties.get('a1111');
   const na = [terug.datum, terug.maanddag || ''].join('/');
   pas(k, m, k.bouwAfronden(k.actieLijst(m).find((a) => a.id === 'a1111'), m.acties.get('a1111'), '2026-12-04T10:05', '2026-12-04', 'h2222', 'k2222'));
   return gelijk(na + '|' + m.acties.get('a1111').datum, '2026-11-30/31|2026-12-31');
 }));
-controle('terugtikken op een hernoemde kopie: precies zijn Gedaan-regel weg (gedaan = id)', () => bouwTest(STAP_B, (k, m) => {
+controle('terugtikken op een hernoemde kopie: precies zijn Afgerond-regel weg (gedaan = id)', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   pas(k, m, [{ actie: 'zet', soort: 'actie', id: 'k1111', veld: 'naam', oud: 'Huur', nieuw: 'Huur januari' }]);
-  pas(k, m, k.bouwTerugAfgerond(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.historie));
-  return gelijk([m.historie.size, m.acties.has('k1111'), m.acties.get('a1111').datum].join('|'), '0|false|2026-01-31');
+  pas(k, m, k.bouwTerugGedaan(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
+  return gelijk([m.afgerond.size, m.acties.has('k1111'), m.acties.get('a1111').datum].join('|'), '0|false|2026-01-31');
 }));
-controle('terugtikken op een oude kopie zonder gedaan: Gedaan-regel op naam en tijd', () => bouwTest(STAP_B, (k, m) => {
+controle('terugtikken op een oude kopie zonder gedaan: Afgerond-regel op naam en tijd', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
-  pas(k, m, [{ actie: 'zet', soort: 'actie', id: 'k1111', veld: 'gedaan', oud: 'h1111', nieuw: '' }]);
-  pas(k, m, k.bouwTerugAfgerond(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.historie));
-  return gelijk(String(m.historie.size), '0');
+  pas(k, m, [{ actie: 'zet', soort: 'actie', id: 'k1111', veld: 'afgerond', oud: 'h1111', nieuw: '' }]);
+  pas(k, m, k.bouwTerugGedaan(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
+  return gelijk(String(m.afgerond.size), '0');
 }));
 controle('terugtikken op een oudere kopie (sindsdien opnieuw afgerond): de kopie wordt een gewone open actie', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   pas(k, m, k.bouwAfronden(k.actieLijst(m).find((a) => a.id === 'a1111'), m.acties.get('a1111'), '2026-03-01T10:00', '2026-03-01', 'h3333', 'k3333'));
   const kop = k.actieLijst(m).find((a) => a.id === 'k1111');
-  pas(k, m, k.bouwTerugAfgerond(kop, m.acties.get('k1111'), m.acties.get('a1111'), m.historie));
+  pas(k, m, k.bouwTerugGedaan(kop, m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
   const nu = k.actieLijst(m).find((a) => a.id === 'k1111');
-  return gelijk([nu.open, nu.van, m.acties.get('a1111').datum, m.historie.size].join('|'), 'true||2026-03-31|2');
+  return gelijk([nu.open, nu.van, m.acties.get('a1111').datum, m.afgerond.size].join('|'), 'true||2026-03-31|2');
 }));
-controle('terugtikken op een gewone afgeronde actie: weer open, Gedaan blijft', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
+controle('terugtikken op een gewone afgeronde actie: weer open, Afgerond blijft', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', 'h2222', ''));
-  pas(k, m, k.bouwTerugAfgerond(k.actieLijst(m)[0], m.acties.get('a2222'), null, m.historie));
-  return gelijk([k.actieLijst(m)[0].open, m.historie.size].join('|'), 'true|1');
+  pas(k, m, k.bouwTerugGedaan(k.actieLijst(m)[0], m.acties.get('a2222'), null, m.afgerond));
+  return gelijk([k.actieLijst(m)[0].open, m.afgerond.size].join('|'), 'true|1');
 }));
 controle('kopie telt niet bij de naam: een nieuwe actie met de naam van een kopie wordt niet samengevoegd', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
@@ -1375,13 +1433,13 @@ controle('technische velden: geen botsing, de nieuwste datum wint stil (L2)', ()
   const d = JSON.parse(r.tekst);
   return gelijk(r.resultaten.map((x) => x.status).join() + '|' + d.artikelen.cad01.weg + '|' + d.acties.afv01.klaar, 'al,ok|2026-11-24|2026-11-23T10:00');
 });
-controle('afgeronde acties gaan weg na de ingestelde tijd (standaard 3 maanden); Gedaan (historie) niet op tijd (wel op aantal)', () => {
-  const r = K.synchroniseer(B({ historie: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0002: { naam: 'Bellen', tijd: '2025-07-01T10:00' } },
+controle('afgeronde acties (Gedaan) ruimt de app nooit op, ook niet met de oude instelling; Afgerond niet op tijd (wel op aantal)', () => {
+  const r = K.synchroniseer(B({ afgerond: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0002: { naam: 'Bellen', tijd: '2025-07-01T10:00' } },
     acties: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a2222: { naam: 'Oud', klaar: '2026-07-01T10:00' } } }), [], NU);
-  const kort = K.synchroniseer(B({ instellingen: { historie: { bewaren: '1w' } }, historie: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0003: { naam: 'Fiets', tijd: '2026-11-10T10:00' } },
+  const kort = K.synchroniseer(B({ instellingen: { historie: { bewaren: '1w' } }, afgerond: { h0001: { naam: 'Afval', tijd: '2026-11-20T08:00' }, h0003: { naam: 'Fiets', tijd: '2026-11-10T10:00' } }, // oude namen (bewust)
     acties: { a1111: { naam: 'Pakket', klaar: '2026-11-10T10:00' }, a3333: { naam: 'Nieuw', klaar: '2026-11-20T10:00' }, a4444: { naam: 'Afval', herhaal: 'week', datum: '2026-11-28', klaar: '2026-01-01T10:00' } } }), [], NU);
   const d = JSON.parse(r.tekst), k = JSON.parse(kort.tekst);
-  return gelijk([Object.keys(d.historie).join(), Object.keys(d.acties).join(), Object.keys(k.historie).join(), Object.keys(k.acties).join()].join('|'), 'h0001,h0002|a1111|h0001,h0003|a4444,a3333');
+  return gelijk([Object.keys(d.afgerond).join(), Object.keys(d.acties).join(), Object.keys(k.afgerond).join(), Object.keys(k.acties).join()].join('|'), 'h0001,h0002|a2222,a1111|h0001,h0003|a4444,a3333,a1111');
 });
 controle('namen als constructor en toString: deel bewaard, handeling vervalt netjes (L11)', () => {
   const r = K.leesBestand('{"versie":"' + K.FORMAAT + '","constructor":{"x":1}}');
@@ -1413,7 +1471,7 @@ controle('platte tekst: open "<!--" blijft snel; "<jong>" en "<oud>" blijven sta
   const s = Date.now(); K.schoonTekst('<!--' + 'a'.repeat(130000)); const snel = Date.now() - s < 300;
   return gelijk(snel + '|' + K.schoonTekst('Kaas <jong> of <oud>') + '|' + K.schoonTekst('a <B>b</B> <iframe src=x>c'), 'true|Kaas <jong> of <oud>|a b c');
 });
-controle('archief terug: naam intussen opnieuw gebruikt → dat artikel komt op de lijst (K10)', () => {
+controle('Niet op de lijst terug: naam intussen opnieuw gebruikt → dat artikel komt op de lijst (K10)', () => {
   const r = K.synchroniseer(B({ artikelen: { mel02: { naam: 'Melk', soort: 'eenmalig' } } }), [
     H({ actie: 'terug', soort: 'artikel', id: 'mel01', record: { naam: 'Melk', soort: 'eenmalig', op: '2026-11-21T09:00' } }),
     H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '', nieuw: '2026-11-21T09:00' })], NU);
@@ -1431,12 +1489,12 @@ controle('ronde: wachtrij toepassen op de nieuwste versie, met resultaten', () =
   return gelijk(r.resultaten.map((x) => x.status).join() + '|' + r.gewijzigd, 'ok,ok,vervallen|true');
 });
 controle('oud wekelijks moment (R2): genegeerd, ook als het niet klopt; verdwijnt bij de volgende wijziging; niets meer automatisch', () => {
-  const oud = B({ instellingen: { wekelijks: { auto: 'ja', dag: 7, tijd: '06:00', teruggezet: '2026-11-14T06:00' }, historie: { bewaren: '1m' } },
+  const oud = B({ instellingen: { wekelijks: { auto: 'ja', dag: 7, tijd: '06:00', teruggezet: '2026-11-14T06:00' }, gedaan: { bewaren: '1m' } },
     artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-07'] } } });
   const r0 = K.synchroniseer(oud, [], NU);
   const r1 = K.synchroniseer(oud, [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU);
   const d = JSON.parse(r1.tekst);
-  return gelijk([r0.ok, r0.gewijzigd, 'wekelijks' in d.instellingen, d.instellingen.historie.bewaren, !!d.artikelen.mel01.op].join(), 'true,false,false,1m,false');
+  return gelijk([r0.ok, r0.gewijzigd, 'wekelijks' in d.instellingen, d.instellingen.gedaan.bewaren, !!d.artikelen.mel01.op].join(), 'true,false,false,1m,false');
 });
 controle('ronde (review R F2): zonder eigen wachtrij geen schrijven, ook als de opmaak anders is (geen heen-en-weer tussen twee telefoons); met wachtrij wel', () => gelijk([K.synchroniseer(B(VB), [], NU).gewijzigd, K.synchroniseer(B(VB), [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU).gewijzigd].join(), 'false,true'));
 controle('ronde (review 2.1): meerDanWachtrij alleen als er iets anders veranderde dan de eigen wachtrij (opruimen)', () => {
@@ -1486,11 +1544,11 @@ controle('aankoop met winkel (en vraagteken): bewaard in het bestand; zonder win
   const h = k.vervangIds({ actie: 'aankoop', soort: 'aankoop', id: 'aan03', naam: 'Kaas', tijd: '2026-11-25T09:02', winkel: 'oud01' }, new Map([['oud01', 'nie01']]));
   return gelijk([j.aankopen.aan01.winkel, j.aankopen.aan01.onzeker, String(j.aankopen.aan02.winkel), String(j.aankopen.aan02.onzeker), h.winkel].join('|'), 'pls01|1|undefined|undefined|nie01');
 });
-controle('aankoop of Gedaan wijzigen (logZet): naam, tijd, winkel; andere winkel = zeker; onzeker zelf weg; ongeldig vervalt; Gedaan alleen naam en tijd', () => {
+controle('aankoop of Afgerond wijzigen (logZet): naam, tijd, winkel; andere winkel = zeker; onzeker zelf weg; ongeldig vervalt; Afgerond alleen naam en tijd', () => {
   const k = kern(), m = k.leegModel();
   k.pasToe(m, { actie: 'aankoop', soort: 'aankoop', id: 'aan01', naam: 'Melk', tijd: '2026-11-25T09:00', winkel: 'pls01', onzeker: '1' });
   k.pasToe(m, { actie: 'aankoop', soort: 'aankoop', id: 'aan02', naam: 'Kaas', tijd: '2026-11-25T09:00', winkel: 'pls01', onzeker: '1' });
-  k.pasToe(m, { actie: 'historie', soort: 'historie', id: 'his01', naam: 'Gras maaien', tijd: '2026-11-20T15:00' });
+  k.pasToe(m, { actie: 'afgerond', soort: 'afgerond', id: 'his01', naam: 'Gras maaien', tijd: '2026-11-20T15:00' });
   const r = [
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'aan01', naam: ' Volle  melk ', tijd: '2026-11-24T18:30' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'aan01', winkel: 'ahh01' }).status,
@@ -1498,12 +1556,12 @@ controle('aankoop of Gedaan wijzigen (logZet): naam, tijd, winkel; andere winkel
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'aan02', tijd: '2026-11-24' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'aan02', onzeker: 'ja' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'aan02', naam: 'Kaas' }).status,
-    k.pasToe(m, { actie: 'logZet', soort: 'historie', id: 'his01', naam: 'Gazon maaien', winkel: 'pls01' }).status,
+    k.pasToe(m, { actie: 'logZet', soort: 'afgerond', id: 'his01', naam: 'Gazon maaien', winkel: 'pls01' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'artikel', id: 'aan01', naam: 'x' }).status,
     k.pasToe(m, { actie: 'logZet', soort: 'aankoop', id: 'weg01', naam: 'x' }).status];
   const j = JSON.parse(k.schrijfBestand(m));
   const h = k.vervangIds({ actie: 'logZet', soort: 'aankoop', id: 'aan01', winkel: 'oud01' }, new Map([['oud01', 'nie01']]));
-  return gelijk([r.join(), JSON.stringify(j.aankopen.aan01), JSON.stringify(j.aankopen.aan02), JSON.stringify(j.historie.his01), h.winkel].join(' | '),
+  return gelijk([r.join(), JSON.stringify(j.aankopen.aan01), JSON.stringify(j.aankopen.aan02), JSON.stringify(j.afgerond.his01), h.winkel].join(' | '),
     'ok,ok,ok,vervallen,vervallen,al,ok,vervallen,vervallen | {"naam":"Volle melk","tijd":"2026-11-24T18:30","winkel":"ahh01"} | {"naam":"Kaas","tijd":"2026-11-25T09:00","winkel":"pls01"} | {"naam":"Gazon maaien","tijd":"2026-11-20T15:00"} | nie01');
 });
 controle('actie vastzetten en ster: alleen "1" of leeg, gedeeld in het bestand', () => {
@@ -1686,7 +1744,7 @@ controle('soorten: elke soort uit DEEL heeft een verzameling in het lege model e
 });
 controle('soorten: een nieuwe soort is één regel in DEEL (lege model en verzameling volgen vanzelf)', () => {
   const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
-  const bron = m[1].replace("historie: 'historie' };", "historie: 'historie', proeven: 'proef' };");
+  const bron = m[1].replace("afgerond: 'afgerond' };", "afgerond: 'afgerond', proeven: 'proef' };");
   if (bron === m[1]) return 'DEEL niet gevonden';
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date, JSON, URL });
   vm.runInContext(bron + '\n;this.__p = (() => { const x = leegModel(); return [x.proeven instanceof Map, verzameling(x, "proef") === x.proeven]; })();', ctx);
@@ -1743,6 +1801,30 @@ controle('kleuren: het script heeft geen losse kleurcodes buiten KL; KL en de CS
   const css = Object.fromEntries([...html.matchAll(/--([a-z]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toUpperCase()]));
   const anders = [...kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].filter((m) => css[m[1]] && css[m[1]] !== m[2].toUpperCase()).map((m) => m[1]);
   return !los.length && !anders.length || JSON.stringify({ los, anders });
+});
+controle('tests: geen oude namen (archief, historie) buiten de tests die bewust een oud bestand of oude handeling omzetten', () => { // oude namen (bewust)
+  const fs2 = require('fs'), path2 = require('path');
+  const regels = ['thuis-tests.cjs', 'thuis-dom.cjs', 'mutaties.py'].flatMap((f) => fs2.readFileSync(path2.join(__dirname, f), 'utf8').split('\n'));
+  const fout = regels.filter((l) => /archief|historie/i.test(l) && !/oude namen \(bewust\)|archief\|historie/.test(l));
+  return gelijk(fout.length, 0) === true ? true : fout.slice(0, 3).join(' | ');
+});
+controle('tests: typen + Enter, meldingtekst en een testwinkel via de hulpjes in test-hulp.cjs (niet per testdeel opnieuw)', () => {
+  const fs2 = require('fs'), path2 = require('path');
+  const dom = fs2.readFileSync(path2.join(__dirname, 'thuis-dom.cjs'), 'utf8'), hulp = fs2.readFileSync(path2.join(__dirname, 'test-hulp.cjs'), 'utf8');
+  const enter = (dom.match(/KeyboardEvent\('keydown', \{ key: 'Enter' \}\)/g) || []).length;
+  return gelijk([/async function typEnter/.test(hulp), /function meldingTekst/.test(hulp), /function nieuweWinkel/.test(hulp), enter <= 7].join(), 'true,true,true,true');
+});
+controle('eenheden: één tabel (EENHEDEN); herkennen en tonen zijn daaruit afgeleid, elk woord één keer', () => {
+  const woorden = K.EENHEDEN.flatMap((e) => e.woorden);
+  const uniek = new Set(woorden).size === woorden.length;
+  const afgeleid = Object.keys(K.EENHEID).length === woorden.length && K.EENHEDEN.every((e) => e.woorden.every((w) => K.EENHEID[w][0] === e.basis && K.EENHEID[w][1] === (e.keer || 1)));
+  const tonen = Object.keys(K.PRODUCTDEEL).join() === K.EENHEDEN.filter((e) => e.toon).map((e) => e.basis).join();
+  return gelijk([uniek, afgeleid, tonen].join(), 'true,true,true');
+});
+controle('code: hoeveelheid en invoer op één plek (scheidingsteken alleen in hoeveelDelen, uitlezen van getypte tekst via invoerUitlezen, de regel via hoeveelRegel)', () => {
+  const js = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
+  const tel = (re) => (js.match(re) || []).length;
+  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'/g)].join(), '1,2,1');
 });
 controle('code: geen ongebruikte namen bovenin het script (functies, constanten, variabelen)', () => {
   const zonderCommentaar = scripts.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');

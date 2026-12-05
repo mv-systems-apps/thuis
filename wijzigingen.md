@@ -38,8 +38,33 @@ in git.
 - Doen › Alles: de lijst onder een inklapkop "Acties" met het aantal, zoals de andere groepen.
 - Acties: belangrijk is het rode uitroepteken van Doen in plaats van de ster (veld blijft `ster`); de ster is alleen
   nog favoriet. Naar links vegen toont het oog van Doen in plaats van het blaadje.
-- Knoppen rechtsboven overal 8 px uit elkaar, zoals in Actie bewerken.
 - Terug op Artikelen (niets erboven) vraagt "**Thuis** afsluiten?" met Nee | Ja, zoals Doen.
+- Na 1352954-002: knoppen rechtsboven 4 px uit elkaar (zoals Doen); periodeknoppen alleen gekozen met
+  achtergrond; Aankopen een lichte kop; typen in een afdeling toont ook wat er al ligt (een tik opent het artikel).
+- Namen omgewisseld, zoals Doen: de groep afgeronde acties in Doen heet Gedaan (regel "gedaan …"), het logboek
+  onderaan heet Afgerond; ook in Instellingen en de CSV.
+- Ook in code en bestand de nieuwe namen: bestandsformaat 1352954-003 (deel `afgerond`, instelling `afgerond`, bij een
+  actie het veld `afgerond`), met omzetting van oude bestanden en backups en een overgang voor oude handelingen in de
+  wachtrij. Een oudere app vraagt om bij te werken en schrijft niets.
+- Gedaan ruimt de app niet meer op: de bewaartijd (standaard 3 maanden) is weg; leegmaken doe je zelf.
+- Archief (eenmalige artikelen die niet op de lijst staan) heet Niet op de lijst, ook in Instellingen, code en bestand
+  (instelling `nietOpLijst`, was `archief`).
+- Gedaan leegmaken met een knop in de kop, eerst een vraag (Nee | Ja), daarna Ongedaan maken; naar rechts vegen bij een actie in Gedaan toont een
+  dubbele vink.
+- Aantal in de naam ("koek 2x", "2x koek", "2 pakken melk"): bij invoer het aantal deze keer, bij wijzigen het
+  normale aantal, ook bij toevoegen in een winkel of afdeling; het verdwijnt uit de naam. Staat het al op de lijst,
+  dan telt het aantal erbij op.
+- Hoeveelheid in de naam ("boter 250g", "1,5 kg", "2 ons", "1 liter"): een eigen veld voor deze keer (`ophoeveel`),
+  opgeteld per soort en getoond op een eigen regel onder de naam; delen weghalen in Artikel bewerken. Na afvinken
+  staat hij bij de aankoop in Aankopen. Een hoeveelheid zonder aantal telt als 1×; een bestaande naam met een
+  hoeveelheid erin blijft heel; Artikel bewerken leest niets uit de naam (er raakt niets kwijt) en toont het totaal onder Hoeveelheid; een deel weghalen
+  kan ongedaan; "1.000 g" = 1000 g. Breuken (1/2, ½, 1½), woorden (half, halve, anderhalve, een) en een punt achter de eenheid ("250 gr.",
+  "2 eetl."). Delen van het product (tl, el, teentje, plak, snufje, scheutje, blaadje, takje, stengel, schijf, stuks, rollen) als eigen
+  eenheid, zonder het aantal te verhogen. Tijdens typen zoekt de lijst op de naam zonder aantal en hoeveelheid; de
+  schermlezer noemt de hoeveelheid bij afvinken. Meldingen bij een hoeveelheid in een winkel en bij 20 delen.
+- Doen › Alles per 50 met "Toon meer" (sneller bij veel acties).
+- Boodschappen: regels uit een geheugen (alleen wat veranderde wordt opnieuw gemaakt).
+- Bij het starten wordt de oude keuze `archiefOpen` (per telefoon) eenmalig opgeruimd.
 - Leesvenster in de opzet van Doen: oog links, knoppen 8 px uit elkaar zonder achtergrond, de naam eronder over de
   volle breedte, achtergrond van de app.
 - Weghalen (✕) bij Te koop bij zonder achtergrond.

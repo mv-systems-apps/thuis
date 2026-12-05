@@ -9,7 +9,7 @@
 const FORMAAT = /const FORMAAT = '([^']+)'/.exec(require('fs').readFileSync(process.env.APP || require('path').join(__dirname, 'thuis.html'), 'utf8'))[1];
 
 function regelsNaarJson(tekst) {
-  const d = { versie: FORMAAT, instellingen: {}, winkels: {}, artikelen: {}, recepten: {}, acties: {}, aankopen: {}, historie: {} };
+  const d = { versie: FORMAAT, instellingen: {}, winkels: {}, artikelen: {}, recepten: {}, acties: {}, aankopen: {}, afgerond: {} };
   let n = 0;
   const id = (p) => p + String(++n).padStart(4, '0');
   const winkelId = new Map(), afdId = new Map();
@@ -37,7 +37,7 @@ function regelsNaarJson(tekst) {
       } else if (k === 'gekocht') o.gekocht = v.gekocht.split('|');
       else o[k] = /^[{[]/.test(v[k]) ? JSON.parse(v[k]) : v[k];
     }
-    const deel = { artikel: ['artikelen', 'p'], recept: ['recepten', 'r'], actie: ['acties', 'c'], aankoop: ['aankopen', 'k'], historie: ['historie', 'h'] }[soort];
+    const deel = { artikel: ['artikelen', 'p'], recept: ['recepten', 'r'], actie: ['acties', 'c'], aankoop: ['aankopen', 'k'], afgerond: ['afgerond', 'h'] }[soort];
     if (!deel) throw new Error('test-hulp kent deze soort niet: ' + soort);
     d[deel[0]][id(deel[1])] = o;
   }
@@ -69,15 +69,28 @@ function jsonNaarRegels(tekst) {
     const o = d.aankopen[id];
     uit.push(['aankoop', o.naam].concat(Object.keys(o).filter((k) => k !== 'naam').map((k) => k + '=' + o[k])).join(';'));
   }
-  for (const id of Object.keys(d.historie || {})) {
-    const o = d.historie[id];
-    uit.push(['historie', o.naam].concat(Object.keys(o).filter((k) => k !== 'naam').map((k) => k + '=' + o[k])).join(';'));
+  for (const id of Object.keys(d.afgerond || {})) {
+    const o = d.afgerond[id];
+    uit.push(['afgerond', o.naam].concat(Object.keys(o).filter((k) => k !== 'naam').map((k) => k + '=' + o[k])).join(';'));
   }
   /* Een deel dat hier niet bekend is, valt niet stil weg uit de vergelijking. */
-  const bekend = ['versie', 'instellingen', 'winkels', 'artikelen', 'recepten', 'acties', 'aankopen', 'historie', 'verwerkt'];
+  const bekend = ['versie', 'instellingen', 'winkels', 'artikelen', 'recepten', 'acties', 'aankopen', 'afgerond', 'verwerkt'];
   const onbekend = Object.keys(d).filter((k) => !bekend.includes(k));
   if (onbekend.length) throw new Error('test-hulp kent dit deel niet: ' + onbekend.join(', '));
   return uit.join('\n') + (uit.length ? '\n' : '');
 }
 
-module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT };
+/* Hulpjes voor de DOM-tests (één plek in plaats van per testdeel opnieuw). slaap komt uit de testklok en wordt pas
+   bij gebruik geladen, zodat de kerntests (die alleen het regelformaat gebruiken) de klok niet aanraken. */
+const slaap = (ms) => require('./test-klok.cjs').slaap(ms);
+/* Tekst in een zoekvak typen (input) en op Enter drukken, zoals op de telefoon. */
+async function typEnter(w, vak, tekst) {
+  vak.focus(); vak.value = tekst; vak.dispatchEvent(new w.Event('input')); await slaap(20);
+  vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(40);
+}
+/* De tekst van een melding (op naam uit M), of '' als die er niet is. */
+function meldingTekst(d, id) { const m = d.getElementById(id); return m ? m.textContent : ''; }
+/* Een winkel zonder afdelingen, voor een test die er een nodig heeft. */
+function nieuweWinkel(w, id, naam) { w.eval("handelen([{ actie: 'nieuw', soort: 'winkel', id: '" + id + "', velden: { naam: '" + (naam || 'Testwinkel') + "' } }])"); }
+
+module.exports = { regelsNaarJson, jsonNaarRegels, FORMAAT, typEnter, meldingTekst, nieuweWinkel };

@@ -128,9 +128,14 @@ async def main():
         await pg.click('#winkelsTekst'); await pg.keyboard.type('z'); await pg.wait_for_timeout(400)
         zicht = await pg.evaluate("() => !document.getElementById('tagLijst').hidden && document.querySelectorAll('#tagLijst .tagoptie').length")
         check('eerste letter na scrollen: keuzelijstje blijft staan', gescrold > 100 and bool(zicht), (gescrold, zicht))
-        await pg.mouse.move(195, 300); await pg.mouse.wheel(0, 200); await pg.wait_for_timeout(150)
+        # Naast het lijstje scrollen (in het lijstje zelf scrollt het lijstje; het staat nu ook vol met wat hier al ligt).
+        boven = await pg.evaluate("() => { const l = document.getElementById('tagLijst').getBoundingClientRect(), v = document.getElementById('winkelsTekst').getBoundingClientRect(); return l.top > 120 ? Math.round(l.top) - 40 : Math.round((l.bottom + v.top) / 2); }")
+        await pg.mouse.move(195, boven); await pg.mouse.wheel(0, 200); await pg.wait_for_timeout(150)
+        # Staat het lijstje over bijna de hele lijst (veel wat hier al ligt), dan scrollt de wieltik niets: dan de lijst zelf.
+        await pg.evaluate("() => { const m = document.getElementById('midden'); if (!document.getElementById('tagLijst').hidden && m.scrollTop === 0) m.scrollTop = 200; }"); await pg.wait_for_timeout(150)
         dicht = await pg.evaluate("() => document.getElementById('tagLijst').hidden")
-        check('zelf scrollen sluit het keuzelijstje', dicht, dicht)
+        info = await pg.evaluate("() => { const r = document.getElementById('tagLijst').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), document.querySelectorAll('#tagLijst .tagoptie').length, document.getElementById('midden').scrollTop]; }")
+        check('zelf scrollen sluit het keuzelijstje', dicht, (dicht, boven, info))
         await pg.evaluate("() => { const v = document.getElementById('winkelsTekst'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); afdelingDicht(true); }")
 
         # 4. Afdeling verslepen met aanraken
@@ -305,7 +310,7 @@ async def main():
         check('vegen (rij: touch-action pan-y, geen wachten bij scrollen; geen tekstselectie op elke rij): kort = terug, tikken op een rij met notitie vinkt af, ver naar rechts = afgevinkt, naar links = notitie, schuin = niets; in Boodschappen tabwissel alleen op de tabbalk',
               kort == [mstart, False] and recht == mstart + 1 and tik and links and schuin == [True, True] and nogWinkel and naarDoen and panY == 'pan-y' and sel, [kort, recht, tik, links, schuin, nogWinkel, naarDoen, panY, sel])
 
-        # 13b. Vegen in de andere lijsten (Artikelen, Doen, Gedaan); lang indrukken doet niets
+        # 13b. Vegen in de andere lijsten (Artikelen, Doen, Afgerond); lang indrukken doet niets
         await pg.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'W'; tekenArtikelen(); }"); await pg.wait_for_timeout(200)
         await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'vga01', velden: { naam: 'Veegartikel', soort: 'wekelijks' } }, { actie: 'nieuw', soort: 'artikel', id: 'vga02', velden: { naam: 'Veegleeg', soort: 'wekelijks' } }]); tekenArtikelen(); }"); await pg.wait_for_timeout(100)
         await pg.evaluate("() => { const r = document.querySelector('#lijst .item[data-id=vga01]'); r.id = 'aveeg'; window.__aid = 'vga01'; }")
@@ -337,20 +342,20 @@ async def main():
         await veeg('#dveeg', 200)
         doen_r = await pg.evaluate("() => doen.vertrekt.has('vg001')")
         await pg.wait_for_timeout(1800)
-        # Gedaan: naar links = weg, met Ongedaan maken; die zet hem terug
-        await pg.evaluate("() => { logOpenen('historie'); }"); await pg.wait_for_timeout(300)
-        await pg.evaluate("() => { const r = [...document.querySelectorAll('#historieScherm .aankooprij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
+        # Afgerond: naar links = weg, met Ongedaan maken; die zet hem terug
+        await pg.evaluate("() => { logOpenen('afgerond'); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { const r = [...document.querySelectorAll('#afgerondScherm .aankooprij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
         await veeg('#hveeg', -200)
-        weg = await pg.evaluate("() => !model.historie.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
+        weg = await pg.evaluate("() => !model.afgerond.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
         await pg.evaluate("() => [...document.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
-        terug = await pg.evaluate("() => model.historie.has(window.__hid)")
+        terug = await pg.evaluate("() => model.afgerond.has(window.__hid)")
         await pg.evaluate("() => logSluiten()")
         # recept: naar links op een ingrediënt met een notitie = die notitie
         await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcv01', velden: { naam: 'Veegrecept' } }, { actie: 'ingredient', soort: 'recept', id: 'rcv01', ingredient: 'ivg01', naam: 'Bloem', aantal: '1', notitie: 'Zelfrijzend' }, { actie: 'ingredient', soort: 'recept', id: 'rcv01', ingredient: 'ivg02', naam: 'Suiker', aantal: '1' }]); toonScherm('artikelen'); receptOpenen('rcv01'); }"); await pg.wait_for_timeout(200)
         await pg.evaluate("() => { document.querySelector('#ingredienten .item[data-ing=ivg01]').id = 'iveeg'; }")
         await veeg('#iveeg', -200)
         ing = await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Zelfrijzend/.test(k.textContent) && /Bloem/.test(k.querySelector('h3').textContent); if (k) k.querySelector('.kruis').click(); receptDicht(true); return v; }")
-        check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Gedaan links = weg met Ongedaan maken; recept links = notitie van het ingrediënt; Op de lijst links = teller',
+        check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Afgerond links = weg met Ongedaan maken; recept links = notitie van het ingrediënt; Op de lijst links = teller',
               [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l] == [True] * 11, [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l])
 
         # 14. Kleur van notities
@@ -556,7 +561,7 @@ async def main():
         await q.tap('#artikelScherm .notknop'); await q.wait_for_timeout(50)
         nk3 = await q.evaluate("() => document.activeElement.id + ',' + getComputedStyle(document.querySelector('#artikelScherm .notknop')).visibility")
         check('notitieknoppen zonder achtergrond, alleen zichtbaar met de focus in de notitie (en na een tik erop)', nk1 == 'hidden,rgba(0, 0, 0, 0)' and nk2 == 'visible,rgba(0, 0, 0, 0)' and nk3 == 'artikelNotitie,visible', [nk1, nk2, nk3])
-        # Leesvenster (opzet van Doen): links het oog, rechts de knoppen 8 px uit elkaar zonder achtergrond, de naam eronder.
+        # Leesvenster (opzet van Doen): links het oog, rechts de knoppen 4 px uit elkaar zonder achtergrond, de naam eronder.
         lv = await q.evaluate("""() => { sluitKeuze(); toonScherm('doen'); doen.filter = 'alles'; tekenDoen();
           veegActies(document.querySelector('.actierij[data-id="ac1"]')).links();
           const k = document.getElementById('keuze'), kop = k.querySelector('.kop'), kn = [...kop.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
@@ -565,8 +570,8 @@ async def main():
             !!kop.querySelector('.leesplek svg path[d^="M2 12s3.6"]'), !kop.contains(h) && h.getBoundingClientRect().top >= kop.getBoundingClientRect().bottom - 1,
             getComputedStyle(h).fontSize, getComputedStyle(k.querySelector('.paneel')).backgroundColor];
           sluitKeuze(); return uit.join(); }""")
-        check('leesvenster: oog links, knoppen 8 px uit elkaar zonder achtergrond, naam 20 px eronder, achtergrond van de app', lv == '3,8/8,rgba(0, 0, 0, 0),true,true,20px,rgb(244, 243, 251)', lv)
-        # Knoppen rechtsboven: overal 8 px ertussen, zoals in Actie bewerken.
+        check('leesvenster: oog links, knoppen 4 px uit elkaar zonder achtergrond, naam 20 px eronder, achtergrond van de app', lv == '3,4/4,rgba(0, 0, 0, 0),true,true,20px,rgb(244, 243, 251)', lv)
+        # Knoppen rechtsboven: overal 4 px ertussen, zoals Doen. Periodeknoppen: alleen de gekozen met achtergrond.
         q2 = await c.new_page(); await q2.goto(BASIS + 'thuis.html'); await q2.wait_for_timeout(600); await q2.evaluate(DATA); await q2.wait_for_timeout(100)
         tg = await q2.evaluate("""() => { const t = (sel) => { const kn = [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left);
             return kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).join('/'); };
@@ -576,8 +581,15 @@ async def main():
           toonScherm('artikelen'); receptOpenen([...model.recepten.keys()][0]); uit.recept = t('#receptBlok .wdkop .icoonknop');
           toonScherm('doen'); actieOpenen('ac1'); uit.actie = t('#actieScherm .wdkop .icoonknop'); actieDicht();
           doen.filter = 'alles'; tekenDoen(); veegActies(document.querySelector('.actierij[data-id="ac1"]')).links(); uit.lees = t('#keuze .kop button'); sluitKeuze();
+          toonScherm('boodschappen'); const na = document.querySelector('#winkelLijst .naaraankopen .rij'); uit.aankopen = na ? getComputedStyle(na).backgroundImage + ' ' + getComputedStyle(na).backgroundColor : 'geen';
+          toonScherm('doen'); actieOpenen('ac1'); uit.periode = [...new Set([...document.querySelectorAll('#wanneerSoort button')].filter((x) => x.getAttribute('aria-checked') !== 'true').map((x) => getComputedStyle(x).backgroundColor))].join(); actieDicht();
           return JSON.stringify(uit); }""")
-        check('knoppen rechtsboven overal 8 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster)', tg == '{"bood":"8","winkel":"8","recept":"8","actie":"8/8","lees":"8/8"}', tg)
+        # Artikel bewerken: het totaal van de hoeveelheid links gelijk met de tekst in de blokjes eronder.
+        ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'regelmatig', op: '2026-12-01T10:00', ophoeveel: '500 g; 250 g' } }]);
+          artikelOpenen('ht901'); const t = document.querySelector('#hoeveelVeld .htotaal'), d = document.querySelector('#hoeveelVeld .hoeveeldeel span');
+          const uit = [t.textContent, Math.round(t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft)) - Math.round(d.getBoundingClientRect().left)].join(); artikelDicht(); return uit; }""")
+        check('Artikel bewerken: totaal van de hoeveelheid op een eigen regel, tekst recht boven de tekst in de blokjes', ht == '750 g · 1×,0', ht)
+        check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)
         await c.close()
         check('knoppen in de kop van een scherm, bovenin Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
         check('route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood', kk[2] == 'wic,greep,false', kk)
@@ -694,7 +706,7 @@ async def main():
         check('Instellingen, Standaard tonen: 50 px, naam onder het icoon, alleen het gekozen met achtergrond', ok(fl['s'], '50', 'onder'), fl['s'])
         check('Artikel bewerken: soortknoppen alleen de gekozen met achtergrond, zoals de filters', sk.count('rgba(0, 0, 0, 0)') == 2 and sk.count('aan') == 1, sk)
         check('Winkel?: pijl donker; Volgorde: icoon van Doen, geen achtergrond, aan paars', kl == ['rgb(90, 100, 114)', 'rgba(0, 0, 0, 0)', 6, 'rgb(75, 60, 192)'], kl)
-        check('kopknoppen Actie: 8 px ertussen', len(ta) >= 2 and set(ta) == {8}, ta)
+        check('kopknoppen Actie: 4 px ertussen (zoals Doen)', len(ta) >= 2 and set(ta) == {4}, ta)
         check('bewerkknoppen (Actie, Artikel, vragen) 48 px hoog, zoals de invoerbalk', all(v and set(v) == {48} for v in hoog.values()), hoog)
         await c.close()
         check('smaller venster (390 → 277 px): meteen Mijn naam', uit['390→277'] == 'Mijn naam', uit['390→277'])
