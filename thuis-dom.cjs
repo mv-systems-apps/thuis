@@ -4897,6 +4897,10 @@ const BEGIN = [
     open(); await slaap(20);
     await veeg(null, 30); const kort = !!d.getElementById('keuze') && !d.querySelector('#keuze .paneel').style.transform;
     await veeg(d.querySelector('#keuze .kruis'), 150); const vanKnop = !!d.getElementById('keuze');
+    /* Omhoog: veert een kwart mee, hooguit 16 px, en terug bij loslaten; sluit niet. */
+    const kop = d.querySelector('#keuze .kop'), pn = d.querySelector('#keuze .paneel');
+    P('pointerdown', 100, kop); P('pointermove', 80, kop); const veer1 = pn.style.transform; P('pointermove', -100, kop); const veer2 = pn.style.transform;
+    P('pointerup', -100, kop); await slaap(30); const veer = [veer1, veer2, pn.style.transform, !!d.getElementById('keuze')].join();
     await veeg(null, 150); const lang = !d.getElementById('keuze');
     /* Een paneel met een wijziging: vegen vraagt eerst "Wijzigingen opslaan?" (zoals het kruisje). */
     w.eval("bewerkPaneel({ titel: 'Ingrediënt', naam: 'Ui', opslaan: () => true })"); await slaap(20);
@@ -4904,6 +4908,7 @@ const BEGIN = [
     await veeg(null, 150); const vraag = /Wijzigingen opslaan/.test((d.querySelector('#keuze h3') || {}).textContent || '');
     controle('paneel: omlaag vegen aan de titelbalk sluit (voorbij 80 px), kort vegen veert terug, niet vanaf een knop; met een wijziging eerst "Wijzigingen opslaan?"',
       kort && vanKnop && lang && vraag, [kort, vanKnop, lang, vraag].join());
+    controle('paneel: omhoog vegen veert een klein stukje mee (een kwart, hooguit 16 px) en terug, sluit niet', veer === 'translateY(-5px),translateY(-16px),,true', veer);
   }
   if (deel('5z68 donkere modus: instelling, stand, onthouden en inlezen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -5122,8 +5127,8 @@ const BEGIN = [
   }
   if (deel('5z66l naar links vegen: het oog van Doen')) {
     const w = await start(onedrive(BEGIN));
-    const r = w.eval("[VEEG_ICOON.not.includes('M2 12s3.6-7 10-7'), VEEG_ICOON.not.includes('M9 10h6'), VEEG_ICOON.leeg.includes('M2 12s3.6-7 10-7') && VEEG_ICOON.leeg.includes(KL.lilaGrijs) && !VEEG_ICOON.leeg.includes(KL.paars)].join()");
-    controle('naar links vegen: het oog (geen blaadje); zonder notitie grijs', r === 'true,false,true', r);
+    const r = w.eval("[VEEG_ICOON.not.includes('M2 12s3.6-7 10-7'), VEEG_ICOON.not.includes('M9 10h6'), VEEG_ICOON.leeg === ''].join()");
+    controle('naar links vegen: het oog (geen blaadje), nooit grijs; zonder paneel geen icoon', r === 'true,false,true', r);
   }
   if (deel('5z66k Doen, filter Alles: inklapkop "Acties"')) {
     const w = await start(onedrive(BEGIN)), d = w.document;
@@ -5688,6 +5693,19 @@ const BEGIN = [
     wR.close();
   }
 
+  /* 5z72. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */
+  if (deel('5z72 focusrand alleen bij het toetsenbord')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const h = d.documentElement, toets = (doel, key) => doel.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true }));
+    const st = [h.classList.contains('toets')];
+    toets(d.body, 'Tab'); st.push(h.classList.contains('toets'));
+    d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true })); st.push(h.classList.contains('toets'));
+    toets(d.body, 'ArrowDown'); st.push(h.classList.contains('toets'));
+    d.body.dispatchEvent(new w.Event('pointerdown', { bubbles: true }));
+    toets(d.getElementById('invoerTekst'), 'ArrowLeft'); toets(d.body, 'a'); st.push(h.classList.contains('toets'));
+    controle('focusrand: uit bij start, aan na Tab, uit na aanraken, aan na een pijltje; niet door typen of een pijltje in een veld', st.join() === 'false,true,false,true,false', st.join());
+    w.close();
+  }
   /* 5z71. Naar links vegen op een ingrediënt: altijd het paneel (notitie, recept met aantal, gegevens van het artikel). */
   if (deel('5z71 recepten: vegen op een ingrediënt opent altijd het paneel')) {
     const wR = await receptStart(); const dR = wR.document;

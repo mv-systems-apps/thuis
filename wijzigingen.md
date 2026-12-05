@@ -4,6 +4,11 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- Panelen in donker vallen niet meer weg: sterkere waas, het paneel een tint lichter, een lijn langs de bovenrand en een schaduw.
+- Geen cyaan rand meer om het kruisje als een paneel opent na vegen of lang indrukken; de focusrand alleen bij het
+  toetsenbord. Omhoog vegen aan de titelbalk van een paneel veert een klein stukje mee en terug.
+- Naar links vegen: het oog is altijd paars (het paneel is er altijd); het grijze oog is weg. Een rij zonder artikel of
+  actie toont geen icoon.
 - Naar links vegen (en lang indrukken) op een ingrediënt opent altijd het paneel, zoals bij een artikel: notitie,
   recept met aantal of hoeveelheid, en soort en winkels van het artikel met die naam. Zonder notitie gebeurde er niets.
 - Overgangscode weg (beide telefoons zijn bijgewerkt): handelingen met de oude namen, zonder wereldtijd of met `voor`

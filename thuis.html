@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9S1T4j1pWe5BILUxrA1KaN2w62BweVfPQHrg/pQFMz4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nX7Q0KD86Xy/DOtwv+glYeT/BeWBWKOg6/p5b/uw0Hw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -758,7 +758,8 @@
   /* ---------- van de lijst gehaald (boodschappen) ---------- */
   .weggehaald .item{opacity:.7}
   .rondsvg{flex-shrink:0}
-  button:focus-visible{outline:3px solid #5EE0E8;outline-offset:2px}
+  button:focus-visible{outline:none}
+  html.toets button:focus-visible{outline:3px solid #5EE0E8;outline-offset:2px}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een paarse rand. */
   input:focus,input:focus-visible{outline:none}
@@ -788,6 +789,11 @@
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
   .melding{border-radius:var(--rk)}
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
+  /* Donker: de waas doet op een donker scherm weinig; een sterkere waas, het paneel een tint lichter (ligt erboven, ook de
+     velden erin en het leesvenster), een lijn langs de bovenrand en een schaduw. */
+  html.donker #keuze{background:rgba(0,0,0,.6)}
+  html.donker #keuze .paneel{--vlak:#26243A;border-top:1px solid #4A4580;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+  html.donker #keuze.lees .paneel{background:var(--vlak)}
   .item .nieuw,.wrij .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
   .voortgang .balk,.voortgang .balk div{border-radius:3px}
@@ -1009,7 +1015,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352955-00B</div>
   </section>
 </main>
 
@@ -3785,7 +3791,6 @@ const KL = Object.freeze({
   oker: '#9A5B06',
   roest: '#B0452A',
   actie: '#1F6F43',
-  lilaGrijs: '#A7A2C4',
   nu: '#C2410C',
   later: '#0E6E8C',
 });
@@ -6483,8 +6488,8 @@ const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" vi
   '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>' +
   '<circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
-/* Per kant het icoon onder de rij; zonder notitie hetzelfde icoon grijs. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: VEEG_NOTITIE.replaceAll(KL.paars, KL.lilaGrijs),
+/* Per kant het icoon onder de rij. Het paneel is er altijd; alleen bij een rij zonder artikel of actie (leeg) geen icoon. */
+const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: '',
   weg: PRULLENBAK.replaceAll(KL.prul, KL.wit).replace('width="24" height="24"', 'width="28" height="28"') };
 /* Op de lijst zetten (+) of eraf halen (−): het icoon volgt wat naar rechts vegen doet, net als het rondje. */
 VEEG_ICOON.plus = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7v14M7 14h14" fill="none" stroke="' + KL.wit +
@@ -8405,7 +8410,7 @@ function keuzeTonen(k) {
 }
 /* Het paneel omlaag vegen aan de titelbalk (met het greepje): het volgt je vinger; voorbij VEEG_DICHT px sluit het
    zoals het kruisje (met "Wijzigingen opslaan?" waar dat hoort), anders veert het terug. Niet vanaf een knop in de kop. */
-const VEEG_DICHT = 80;
+const VEEG_DICHT = 80, VEER_MAX = 16;
 function paneelVegen(k) {
   const kop = k.querySelector('.kop'), p = k.querySelector('.paneel');
   if (!kop || !p) return;
@@ -8415,7 +8420,12 @@ function paneelVegen(k) {
     let dy = 0;
     try { kop.setPointerCapture(id); } catch (x) { /* niet nodig */ }
     p.style.transition = 'none';
-    const beweeg = (ev) => { if (ev.pointerId !== id) return; dy = Math.max(0, ev.clientY - y0); p.style.transform = dy ? 'translateY(' + dy + 'px)' : ''; };
+    /* Omhoog heeft geen zin: het paneel veert een klein stukje mee (een kwart, hooguit VEER_MAX) en terug. */
+    const beweeg = (ev) => {
+      if (ev.pointerId !== id) return;
+      const d = ev.clientY - y0, t = d >= 0 ? d : Math.max(-VEER_MAX, d / 4);
+      dy = Math.max(0, d); p.style.transform = t ? 'translateY(' + t + 'px)' : '';
+    };
     const los = (ev) => {
       if (ev.pointerId !== id) return;
       kop.removeEventListener('pointermove', beweeg); kop.removeEventListener('pointerup', los); kop.removeEventListener('pointercancel', los);
@@ -12573,6 +12583,13 @@ async function opslagVastzetten() {
 /* ---------- levenscyclus: verversen, terugkomen, online/offline ----------
    Alle timers en app-brede luisteraars op één plek: één luisteraar voor naar de achtergrond en terug in beeld, die
    per onderdeel een functie aanroept, en de vaste timers. */
+/* De focusrand alleen bij bedienen met het toetsenbord: na aanraken (vegen, lang indrukken) toont Chrome hem anders
+   ook als de app een knop focust (het kruisje van een paneel). */
+const TOETS_NAV = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+document.addEventListener('keydown', (e) => {
+  if (TOETS_NAV.has(e.key) && !e.target.closest('input, textarea')) document.documentElement.classList.add('toets');
+}, true);
+document.addEventListener('pointerdown', () => document.documentElement.classList.remove('toets'), true);
 document.addEventListener('visibilitychange', () => {
   /* Een lang ingedrukte rij die nog een tik inslikt: klaar (beide kanten op). */
   if (rijLang.slik) rijLangSlikKlaar();

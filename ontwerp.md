@@ -469,7 +469,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   (de ingrediënten, op hun notitie) en in een winkel of afdeling (de artikelen die er te koop zijn of liggen),
   steeds met het tagkeuzelijstje.
 - Geen aparte leesstand: een tik opent overal het bewerkscherm; lezen gaat met het paneel onderin via vegen of lang
-  indrukken. Focus in het bewerkscherm: met muis of toetsenbord in het naamveld, op touch op de kop, zodat er geen
+  indrukken. Focusrand (cyaan) alleen na bedienen met het toetsenbord (Tab of een pijltje buiten een veld); aanraken
+  zet hem uit, ook als de app een knop focust (het kruisje van een paneel na vegen). Focus in het bewerkscherm: met muis of toetsenbord in het naamveld, op touch op de kop, zodat er geen
   toetsenbord opspringt.
 - Detailschermen (band onder de titel, notitiepaneel): eerst de notitie, dan de link op een
   eigen regel, dan de tags; ook een ingrediëntnotitie heeft daar zijn tags op een eigen regel. Letter
@@ -495,7 +496,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   laptop (niet vegen) doet de rechtermuisknop wat naar links vegen doet. Vegen telt pas bij een duidelijk horizontale beweging en na een derde van de
   breedte; anders schuift de rij terug. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon
   zelf, zonder op de app te wachten (alle luisteraars passief). De rij schuift mee met eronder paars +
-  vinkje (een actie in Gedaan: een dubbele vink), lichtpaars + het oog van Doen (lezen; grijs zonder notitie) of rood +
+  vinkje (een actie in Gedaan: een dubbele vink), lichtpaars + het oog van Doen (lezen; altijd paars, alleen een rij zonder artikel of actie heeft geen icoon) of rood +
   prullenbak.
 - Tagkeuze: zwevend boven het vak waarin je typt (notitie: 6 px, het toetsenbord zit
   eronder; zoekvak: 9 px, zodat ook de focusrand zichtbaar blijft), even breed, met een
@@ -1168,6 +1169,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 
 - Afgeronde hoeken op één plek in de CSS: knoppen en velden `--r` (6px), kaarten, lijsten en meldingen `--rk`
   (10px), het paneel van onderen 14px boven (met een greepje bovenaan: omlaag vegen aan de titelbalk sluit het paneel voorbij 80 px, zoals het kruisje;
+  omhoog veert het een kwart mee, hooguit 16 px, en terug;
+  in donker een sterkere waas (zwart 60%), het paneel een tint lichter (ook de velden en het leesvenster), een lila lijn langs de bovenrand en een schaduw;
   de titel 21 px in de tekstkleur en een lijn onder de titelbalk; niet hoger dan zonder; invoervelden in de vlakkleur van de app, ook in donker), schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
   (iOS 15.0–15.3) dezelfde vormen via klassen (`metmveld`, `metsub`, `kopAlleen`).
 - Kleuren: in de CSS als variabelen, in het script in één tabel `KL` met dezelfde namen (kerntest).

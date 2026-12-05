@@ -318,6 +318,8 @@ async def main():
         art_r = await pg.evaluate("() => !!artikelOpId.get(window.__aid).op && document.getElementById('artikelScherm').hidden")
         await pg.evaluate("() => { const a = artikelOpId.get(window.__aid); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'notitie', oud: a.notitie, nieuw: 'Veegnotitie' }]); tekenArtikelen(); const r = document.querySelector('#lijst .item[data-id=\"' + a.id + '\"]'); r.id = 'aveeg'; }"); await pg.wait_for_timeout(100)
         await veeg('#aveeg', -200)
+        # Na vegen (aanraken, geen klik) toonde Chrome de focusrand op het kruisje wel; de app laat hem dan weg (zie 'paneel: focusrand').
+        veeg_rand = await pg.evaluate("() => { const k = document.querySelector('#keuze .kruis'); return !k ? 'geen paneel' : document.activeElement === k ? getComputedStyle(k).outlineStyle : 'geen focus'; }")
         art_l = await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Veegnotitie/.test(k.textContent); if (k) k.querySelector('.kruis').click(); return v && document.getElementById('artikelScherm').hidden; }")
         await pg.evaluate("() => { document.querySelector('#lijst .item[data-id=vga02]').id = 'aleeg'; }")
         x, y = await pg.evaluate("() => { const r = document.getElementById('aleeg').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")
@@ -827,7 +829,11 @@ async def main():
             const h3 = getComputedStyle(kop.querySelector('h3'));
             uit.push([getComputedStyle(p, '::before').width, h3.fontSize, h3.color === getComputedStyle(document.body).color, getComputedStyle(kop).boxShadow !== 'none',
               Math.round(kop.getBoundingClientRect().height)].join('|'));
-            sluitKeuze(); artikelDicht();
+            const ks = getComputedStyle(document.getElementById('keuze')), ps = getComputedStyle(p);
+            uit.push([ks.backgroundColor, ps.backgroundColor, ps.borderTopWidth, ps.boxShadow !== 'none'].join('|'));
+            sluitKeuze(); const la = artikelen[0]; notitiePaneel(la, artikelLeesVol(la));
+            uit.push('lees ' + getComputedStyle(document.querySelector('#keuze .paneel')).backgroundColor); sluitKeuze();
+            artikelDicht();
             /* Het naamveld in het paneel Ingrediënt (had geen eigen achtergrond: in donker het grijs van de browser). */
             if (!recepten.some((x) => x.ingredienten.length)) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc802', velden: { naam: 'Soep' } },
               { actie: 'ingredient', soort: 'recept', id: 'rc802', ingredient: 'ig802', naam: 'Ui', aantal: '1' }]);
@@ -835,8 +841,9 @@ async def main():
             uit.push(getComputedStyle(document.getElementById('bewerkNaam')).backgroundColor); sluitKeuze(); receptDicht(true); }
           document.documentElement.classList.remove('donker'); return uit; }""")
         goed = '40px|21px|true|true|62'
-        check('paneel: titelbalk met greepje, grote titel in de tekstkleur en een lijn, niet hoger (licht en donker); velden in de vlakkleur van de app',
-              tb == [goed, 'rgb(255, 255, 255)', goed, 'rgb(30, 29, 41)'], tb)
+        check('paneel: titelbalk met greepje, grote titel in de tekstkleur en een lijn, niet hoger (licht en donker); in donker sterkere waas, lichter paneel (ook de velden), lijn en schaduw',
+              tb == [goed, 'rgba(24, 20, 60, 0.35)|rgb(255, 255, 255)|0px|false', 'lees rgb(244, 243, 251)', 'rgb(255, 255, 255)',
+                     goed, 'rgba(0, 0, 0, 0.6)|rgb(38, 36, 58)|1px|true', 'lees rgb(38, 36, 58)', 'rgb(38, 36, 58)'], tb)
         # De focusrand op het kruisje bij het openen alleen bij het toetsenbord, niet na een tik (zo doet de browser het al; bewaakt).
         await q3.evaluate("() => { sluitKeuze(); toonScherm('instellingen'); document.getElementById('donkerModus').scrollIntoView({ block: 'center' }); }")
         await q3.click('#donkerModus'); await q3.wait_for_timeout(200)
@@ -845,7 +852,12 @@ async def main():
         await q3.keyboard.press('Enter'); await q3.wait_for_timeout(200)
         na_toets = await q3.evaluate("() => { const k = document.querySelector('#keuze .kruis'); return document.activeElement === k && k.matches(':focus-visible'); }")
         await q3.evaluate("() => sluitKeuze()")
-        check('paneel: focusrand op het kruisje alleen bij het toetsenbord (na een tik niet)', [na_tik, na_toets] == [False, True], [na_tik, na_toets])
+        rand = "() => { const k = document.querySelector('#keuze .kruis'); return !k ? 'geen paneel' : document.activeElement === k ? getComputedStyle(k).outlineStyle : 'geen focus'; }"
+        await q3.evaluate("() => { sluitKeuze(); toonScherm('instellingen'); document.getElementById('donkerModus').focus(); }")
+        await q3.keyboard.press('Tab'); await q3.keyboard.press('Shift+Tab'); await q3.keyboard.press('Enter'); await q3.wait_for_timeout(200)
+        na_tab = await q3.evaluate(rand)
+        await q3.evaluate("() => sluitKeuze()")
+        check('paneel: focusrand op het kruisje alleen bij het toetsenbord (na een tik of vegen niet)', [na_tik, na_toets, veeg_rand, na_tab] == [False, True, 'none', 'solid'], [na_tik, na_toets, veeg_rand, na_tab])
         # De kop van een scherm blijft heel in beeld bij scrollen (Artikel bewerken, Winkel, Recept).
         sk = await q3.evaluate("""() => { const uit = []; const m = document.getElementById('midden');
           const meet = (sel) => { m.scrollTop = 0; const k = document.querySelector(sel); m.scrollTop = 10000; const a = m.getBoundingClientRect(), b = k.getBoundingClientRect();
