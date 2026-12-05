@@ -290,6 +290,8 @@ MUTATIES = [
   ('verpakking: groep klapt niet in', '@groepKeuze', "      if (!open) continue;\n", "", 'dom:5z67f'),
   ('verpakking: paneel Ingrediënt komt niet terug', '@groepKeuze', "if (onder && !$('keuze')) { onder.id = 'keuze'; onder.hidden = false;", 'if (false) {', 'dom:5z67f'),
   ('eenheid: herkent geen eenheid', '@eenheidVan', "return e ? eenheidNaam(e) : '';", "return '';"),
+  ('afdelingsicoon: speld in Boodschappen', '@waarKnop', "ICOON_WINKEL(KL.paars) : AFD_ICOON;", "ICOON_WINKEL(KL.paars) : ICOON_WINKEL(KL.paars);", 'dom:basis'),
+  ('afdelingsicoon: speld in de route', '@zonderAfdBlok', "    sp.innerHTML = AFD_ICOON;", "    sp.innerHTML = KRUIS;", 'dom:5z34'),
   ('donker: tijdstip over middernacht', '@donkerNu', 'minuut >= g.donker || minuut < g.licht', 'minuut >= g.donker && minuut < g.licht'),
   ('donker: zon zonder verschuiving', '@donkerGrenzen', "{ donker: zon.onder + inst.schuif, licht: zon.op + inst.schuif }", "{ donker: zon.onder, licht: zon.op }"),
   ('donker: wissel nu in plaats van over een dag', '@volgendeWissel', " || 1440));", "));"),

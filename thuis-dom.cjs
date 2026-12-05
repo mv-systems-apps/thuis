@@ -330,11 +330,12 @@ const BEGIN = [
   controle('winkel: AH gekozen; Bananen in de winkelkaart zonder kop of speld (geen afdelingen); kop gevuld paars',
     d.getElementById('winkelNaam').textContent === 'Albert Heijn' && rijVan('Bananen').closest('.winkelkaart').contains(d.getElementById('winkelKies')) &&
     !rijVan('Bananen').closest('.afd').querySelector('.afdkop') && !rijVan('Bananen').querySelector('.waar'));
-  /* De eerste afdeling komt uit de Winkels-tab; daarna wel "Afdeling?" met de speld. */
+  /* De eerste afdeling komt uit de Winkels-tab; daarna wel "Afdeling?" met het afdelingsicoon. */
   w.eval("handelen([{ actie: 'afdErbij', soort: 'winkel', id: winkels.find((x) => x.naam === 'Albert Heijn').id, afd: { id: nieuweId(), naam: 'Groente & fruit' } }])");
   await slaap(50);
-  controle('winkel met afdelingen: "Afdeling?" in de winkelkaart, als afdeling, met speld',
-    rijVan('Bananen').closest('.afd').querySelector('.afdkop span').textContent === 'Afdeling?' && !rijVan('Bananen').closest('.afd').classList.contains('grijs') && !!rijVan('Bananen').querySelector('.waar'));
+  controle('winkel met afdelingen: "Afdeling?" in de winkelkaart, als afdeling, met het afdelingsicoon (zoals het winkeltje: het icoon van wat je kiest)',
+    rijVan('Bananen').closest('.afd').querySelector('.afdkop span').textContent === 'Afdeling?' && !rijVan('Bananen').closest('.afd').classList.contains('grijs')
+    && !!rijVan('Bananen').querySelector('.waar') && rijVan('Bananen').querySelector('.waar').innerHTML === w.eval('AFD_ICOON'));
   rijVan('Bananen').querySelector('.waar').click();
   k = d.getElementById('keuze');
   controle('keuzelijst afdeling: placeholder Afdeling', k.querySelector('#keuzeZoek').placeholder === 'Afdeling');
@@ -2436,8 +2437,8 @@ const BEGIN = [
     open('Plus'); await slaap(30);
     const afd = () => [...dW.querySelectorAll('#afdelingen .afdrij')].map((r) => r.querySelector('.nm').textContent + r.querySelector('.tal').textContent).join();
     const items = () => [...dW.querySelectorAll('#afdArtikelen .item, #afdelingen .item')].map((r) => r.querySelector('.naam > span').textContent).join();
-    const zonder = () => { const b = dW.getElementById('zonderAfd'); return b ? b.querySelector('.kopnaam').textContent + b.querySelector('.tal').textContent + ':' + [...b.querySelectorAll('.item')].map((r) => r.querySelector('.naam > span').textContent + (r.querySelector('.waar') ? '@' : '')).join() : ''; };
-    controle('"Afdeling?" bovenaan met de artikelen en de speld (zoals Boodschappen), daaronder de route', zonder() === 'Afdeling?1:Stroopwafels@' && dW.getElementById('zonderAfd').nextElementSibling.querySelector('#afdelingen') !== null);
+    const zonder = () => { const b = dW.getElementById('zonderAfd'); return b ? b.querySelector('.kopnaam').textContent + b.querySelector('.tal').textContent + ':' + [...b.querySelectorAll('.item')].map((r) => r.querySelector('.naam > span').textContent + (r.querySelector('.waar') ? (r.querySelector('.waar').innerHTML === wW.eval('AFD_ICOON') ? '@' : '?') : '')).join() : ''; };
+    controle('"Afdeling?" bovenaan met de artikelen en het afdelingsicoon (zoals Boodschappen), daaronder de route', zonder() === 'Afdeling?1:Stroopwafels@' && dW.getElementById('zonderAfd').nextElementSibling.querySelector('#afdelingen') !== null);
     controle('afdelingen in de route als rijen met aantal en pijltje, geen "Afdeling?" in de route, geen knop "alles"', afd() === 'Groente1,Zuivel2,Brood0' && !dW.querySelector('#afdelingen .item') && !dW.querySelector('#afdelingen .greep') &&
       !dW.querySelector('#winkelDetail .alles') && !!dW.querySelector('#afdelingen .afdrij svg') && !dW.querySelector('#afdelingen .afdrij[aria-expanded]'), afd());
     const kop = (n) => [...dW.querySelectorAll('#afdelingen .afdrij')].find((r) => r.querySelector('.nm').textContent === n);
@@ -2592,7 +2593,7 @@ const BEGIN = [
     controle('+ Afdeling: de eerste afdeling; nu de route met Afdeling? bovenaan; invoer blijft "Artikel of afdeling"', afd() === 'Gereedschap0' && zonder() === 'Afdeling?1:Hamer@' && vak.value === '' && vak.placeholder === 'Artikel of afdeling', afd() + ' | ' + zonder());
     dW.querySelector('#zonderAfd .waar').click(); await slaap(20);
     [...dW.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'Gereedschap').click(); await slaap(30);
-    controle('speld: afdeling kiezen in déze winkel; Afdeling? weg, Hamer in Gereedschap', afd() === 'Gereedschap1' && zonder() === '', afd() + ' | ' + zonder());
+    controle('afdelingsicoon: afdeling kiezen in déze winkel; Afdeling? weg, Hamer in Gereedschap', afd() === 'Gereedschap1' && zonder() === '', afd() + ' | ' + zonder());
     dW.querySelector('#winkelDetail .terug').click(); await slaap(30);
     open('Plus'); await slaap(30);
     await typEnter(wW, vak, 'Sla');

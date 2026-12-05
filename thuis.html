@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NM6bl91rClp6PhX7Qc5MyejUEY13WXcbN4uS6oY3QO0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-f7wIvZr+RjZu3kr2ZpBJOdeXDDo9c1MIGcqSyg7X6Z4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -982,7 +982,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352955-007</div>
   </section>
 </main>
 
@@ -6059,9 +6059,6 @@ const RONDJE = {
     '"></circle><path d="M8.8 14.4l3.4 3.4 7-7.6" fill="none" stroke="' + KL.wit +
     '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
 };
-const SPELD = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.paars +
-  '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 ' +
-  '11z"></path><circle cx="12" cy="10" r="2.2"></circle></svg>';
 const MANDJE_WEG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.bruin +
   '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 9.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z">' +
   '</path><path d="M8 10l4-6 4 6"></path><path d="M10 13.5l4 4M14 13.5l-4 4"></path></svg>';
@@ -8580,7 +8577,7 @@ function winkelSecties(lijst, actief) {
 }
 
 /* Winkelicoon bij "Winkel?": kies bij welke winkel het te koop is. Het
-   komt daar onder "Afdeling?" (met de speld) als die winkel afdelingen
+   komt daar onder "Afdeling?" (met het afdelingsicoon) als die winkel afdelingen
    heeft; de afdeling kies je later. */
 /* Huidig is "Winkel?" (niet de winkel die bovenaan gekozen is; dat las als de winkel van het artikel). */
 function bijWinkel(a) {
@@ -8672,12 +8669,13 @@ function winkelRijUitGeheugen(a, soort) {
   wrijGeheugen.set(a.id, { sleutel, rij });
   return rij;
 }
-/* In Boodschappen rechts op de regel: zonder winkel het winkeltje (waar te koop?), zonder afdeling de speld (waar ligt het?). */
+/* In Boodschappen rechts op de regel: zonder winkel het winkeltje (waar te koop?), zonder afdeling het afdelingsicoon
+   (waar ligt het?): het icoon van wat je kiest. */
 function waarKnop(a, soort) {
   const w = document.createElement('button');
   w.type = 'button'; w.className = 'icoonknop ' + (soort === 'zonder' ? 'naarwinkel' : 'waar');
   w.setAttribute('aria-label', soort === 'zonder' ? 'Waar is ' + a.naam + ' te koop?' : 'Waar ligt ' + a.naam + '? Afdeling kiezen');
-  w.innerHTML = soort === 'zonder' ? ICOON_WINKEL(KL.paars) : SPELD;
+  w.innerHTML = soort === 'zonder' ? ICOON_WINKEL(KL.paars) : AFD_ICOON;
   w.addEventListener('click', () => soort === 'zonder' ? bijWinkel(a) : waarLigtDit(a));
   return w;
 }
@@ -9822,7 +9820,7 @@ function sterKnop(ster, w) {
     keuzeBewaren('favorieten');
   });
 }
-/* Bovenaan de route, zoals in Boodschappen: wat hier te koop is zonder afdeling, met de speld om er een te kiezen. */
+/* Bovenaan de route, zoals in Boodschappen: wat hier te koop is zonder afdeling, met het afdelingsicoon om er een te kiezen. */
 function zonderAfdBlok(w, zonder, zoekend) {
   const blok = document.createElement('div'); blok.className = 'blok'; blok.id = 'zonderAfd';
   /* Inklapbaar, standaard open; dicht blijft dicht zolang de app open is (ook in een andere winkel);
@@ -9836,7 +9834,7 @@ function zonderAfdBlok(w, zonder, zoekend) {
     const sp = document.createElement('button');
     sp.type = 'button'; sp.className = 'icoonknop waar';
     sp.setAttribute('aria-label', 'Waar ligt ' + a.naam + '? Afdeling kiezen');
-    sp.innerHTML = SPELD;
+    sp.innerHTML = AFD_ICOON;
     sp.addEventListener('click', () => waarLigtDit(a, w));
     rij.insertBefore(sp, rij.querySelector('.rondje'));
     blok.querySelector('.wkaart').appendChild(el);
@@ -9881,7 +9879,7 @@ function tekenWinkelDetail(w) {
   doel.querySelector('.kopbalk h3').textContent = 'Route';
   doel.querySelector('.kopbalk .tal').textContent = String(w.afdelingen.length);
   const z = zoekVorm($('winkelsTekst').value), past = artikelZoeker($('winkelsTekst').value);
-  /* Bovenaan, zoals in Boodschappen: wat hier te koop is zonder afdeling, met de speld om er een te kiezen. */
+  /* Bovenaan, zoals in Boodschappen: wat hier te koop is zonder afdeling, met het afdelingsicoon om er een te kiezen. */
   const zonder = !z || zoekVorm(AFD_ONBEKEND).indexOf(z) !== -1 ? aanbod.onbekend : aanbod.onbekend.filter(past);
   if (zonder.length && !winkelsStand.volgorde) doel.querySelector('.blok').before(zonderAfdBlok(w, zonder, !!z));
   const zicht = w.afdelingen.filter((a) => !z || zoekVorm(a.naam).indexOf(z) !== -1);

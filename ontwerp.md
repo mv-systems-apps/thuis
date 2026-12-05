@@ -259,7 +259,7 @@ meegerekend). Op de lijst (Artikelen, recept): gevuld paars met een witte min (4
 niet op de lijst: open met een +; het vinkje alleen voor gekocht (Boodschappen, turquoise). Soorticoon en iconen 24 px, lijndikte 2. Een icoonknop is een
 vierkant van 44 px met een lichte tint en zonder rand (licht paars, zoals
 "Waar ligt dit?"). In een inklapkop zijn de knoppen 32 px zonder achtergrond (zoals Doen; alleen aan, zoals Volgorde,
-paars), met een onzichtbaar tikvlak van 44 px. Het winkelicoon in een rij onder "Winkel?" en het speldje onder "Afdeling?" ook zonder
+paars), met een onzichtbaar tikvlak van 44 px. Het winkelicoon in een rij onder "Winkel?" en het afdelingsicoon onder "Afdeling?" ook zonder
 achtergrond. Een lange naam loopt door naar een volgende regel.
 
 ### 5.1 Tabbladen
@@ -283,7 +283,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   dezelfde meescrollende band onder de kop als bij een recept. Afdelingen horen bij deze winkel alleen
   (de route, op volgorde). Gewoon: per afdeling een rij (zwart, niet vet) met het aantal artikelen en
   een pijltje ›. Boven de route, zoals in Boodschappen, het blok "Afdeling?" (met het aantal) als er hier
-  artikelen zonder afdeling liggen: de artikelen zelf, met de speld (Waar ligt dit? in déze winkel)
+  artikelen zonder afdeling liggen: de artikelen zelf, met het afdelingsicoon (Waar ligt dit? in déze winkel)
   vóór het rondje; niet tijdens Volgorde en niet tijdens zoeken (tenzij op "afd…").
   De kop heet "Route", rechts het aantal afdelingen (alleen het getal) en "Volgorde": het zespuntsicoon van Doen,
   zonder achtergrond; aan = hetzelfde icoon wit op paars (geen vinkje). Dan per afdeling het afdelingsicoon vooraan
@@ -604,9 +604,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   ("Standaard openklappen"). Kop overal: naam · getal · knop · pijl;
   "Winkel?" (kaart met een grijze kop en een doorgestreept winkeltje;
   per artikel een winkelicoon dat vraagt bij welke winkel het te koop is,
-  zoeken of toevoegen; het komt daar onder "Afdeling?" met de speld,
+  zoeken of toevoegen; het komt daar onder "Afdeling?" met het afdelingsicoon,
   zonder meteen naar de afdeling te vragen); de gekozen winkel als één kaart
-  (kop gevuld paars, de winkelnaam groot en turquoise (20 px, mag op twee regels), rechts "4", het winkelicoon en de pijl, dan "Afdeling?" met de speld en de afdelingen, elk met rechts het aantal dat er nog te halen is
+  (kop gevuld paars, de winkelnaam groot en turquoise (20 px, mag op twee regels), rechts "4", het winkelicoon en de pijl, dan "Afdeling?" met het afdelingsicoon en de afdelingen, elk met rechts het aantal dat er nog te halen is
   in de route); los en grijs "Elders" (met een winkelicoon dat "Welke winkel?" opent) en "Winkelmand", allebei
   inklapbaar. Alle koppen klappen in en uit (ook de afdelingen, "Afdeling?" en de winkels in de mand).
   De standaard (21): de gekozen winkel open met alle afdelingen, Elders open, de Winkelmand open met alleen
@@ -637,7 +637,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   een zoekvak zonder kopje (placeholder "Winkel", + voegt toe). De laatste keuze
   geldt per telefoon. Winkels beheren gebeurt op het tabblad Winkels.
 - "Afdeling?": wat hier te koop is maar nog geen afdeling heeft, met de
-  icoonknop "Waar ligt dit?" (kaartspeld). Die vraagt naar de
+  icoonknop "Waar ligt dit?" (afdelingsicoon, zoals voor elke afdeling). Die vraagt naar de
   afdelingen van déze winkel (route; zoeken of toevoegen onderaan). Kiezen
   legt vast: te koop hier, in die afdeling; een nieuwe afdeling komt achteraan
   de route.

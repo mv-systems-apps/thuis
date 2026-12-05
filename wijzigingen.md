@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- "Waar ligt dit?" (Boodschappen en Afdeling? in een winkel): het afdelingsicoon in plaats van de speld, zoals het
+  winkeltje bij Winkel?: het icoon van wat je kiest.
 - Donkere modus (Instellingen › Weergave, per telefoon): Uit, Aan, Systeem, Tijdstip of Zon (met verschuiving). Alle
   kleuren als rollen met een lichte en donkere waarde; contrast in beide standen getest.
 - Review donkere modus: keuzelijsten openen met de gekozen optie in beeld; niet twee keer dezelfde tijd; afmelden wist
