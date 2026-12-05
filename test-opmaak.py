@@ -69,7 +69,7 @@ async def main():
         await pg.evaluate("() => { toonScherm('winkels'); winkelOpenen('pls'); winkelsStand.volgorde = true; tekenWinkels(); document.getElementById('midden').scrollTop = 99999; }")
         await pg.wait_for_timeout(100)
         scroll = await pg.evaluate("() => document.getElementById('midden').scrollTop")
-        await pg.click('#afdelingen .arij:last-child .nm'); await pg.wait_for_timeout(100)
+        await pg.click('#afdelingen .sleeprij:last-child .nm'); await pg.wait_for_timeout(100)
         await pg.click('#keuze .prul'); await pg.wait_for_timeout(700)
         r = await pg.evaluate("() => { const m = document.querySelector('.melding'); if (!m) return null; const r = m.getBoundingClientRect(); return [r.top, r.bottom, innerHeight, document.getElementById('midden').scrollTop]; }")
         check('melding: ver gescrold (' + str(scroll) + ' px) en toch helemaal in beeld', scroll > 100 and r is not None and r[0] >= 0 and r[1] <= r[2] and r[3] > 100, r)
@@ -141,9 +141,9 @@ async def main():
         # 4. Afdeling verslepen met aanraken
         await pg.evaluate("() => { winkelsStand.volgorde = true; tekenWinkels(); document.getElementById('midden').scrollTop = 0; }")
         await pg.wait_for_timeout(100)
-        namen = "() => [...document.querySelectorAll('#afdelingen .arij .nm')].slice(0, 3).map((x) => x.textContent).join()"
+        namen = "() => [...document.querySelectorAll('#afdelingen .sleeprij .nm')].slice(0, 3).map((x) => x.textContent).join()"
         n1 = await pg.evaluate(namen)
-        x, y, h = await pg.evaluate("() => { const r = [...document.querySelectorAll('#afdelingen .greep')][2].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, document.querySelector('#afdelingen .arij').getBoundingClientRect().height]; }")
+        x, y, h = await pg.evaluate("() => { const r = [...document.querySelectorAll('#afdelingen .greep')][2].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, document.querySelector('#afdelingen .sleeprij').getBoundingClientRect().height]; }")
         cdp = await ctx.new_cdp_session(pg)
         await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
         for i in range(1, 21):
@@ -167,7 +167,7 @@ async def main():
           const raak = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
           const maat = (as) => { let d = 0; while (d < 40 && raak(as ? mx + d : mx, as ? my : my + d) && raak(as ? mx - d : mx, as ? my : my - d)) d++; return 2 * d; };
           return [e.className, maat(true), maat(false), Math.round(r.width), Math.round(r.height)]; }"""
-        maten = await pg.evaluate("() => [...document.querySelectorAll('#winkelLijst .winkelkies, #winkelLijst .mandleeg')].filter((e) => e.offsetParent).map(" + TIK + ")")
+        maten = await pg.evaluate("() => [...document.querySelectorAll('#winkelLijst .alleskl, #winkelLijst .mandleeg')].filter((e) => e.offsetParent).map(" + TIK + ")")
         check('tikvlakken in Boodschappen minstens 44 px', len(maten) >= 2 and all(m[2] >= 44 and (m[1] >= 44) for m in maten), maten)
 
         # 5b. Tikvlakken elders: Volgorde, ster, potlood, soorticoon; schakelaars over de hele regel
@@ -547,11 +547,11 @@ async def main():
         q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
         kk = await q.evaluate("""() => { const bg = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => getComputedStyle(x).backgroundColor);
           const uit = []; toonScherm('winkels'); winkelOpenen('pls'); uit.push(...bg('#winkelDetail .wdkop .icoonknop'));
-          winkelsStand.volgorde = true; tekenWinkels(); const r = document.querySelector('#afdelingen .arij');
-          const rij = r ? [r.firstElementChild.className, r.lastElementChild.className, !!r.querySelector('.potlood')].join() : 'geen';
+          winkelsStand.volgorde = true; tekenWinkels(); const r = document.querySelector('#afdelingen .sleeprij');
+          const rij = r ? [r.firstElementChild.tagName.toLowerCase(), r.lastElementChild.className, !!r.querySelector('.potlood')].join() : 'geen';
           winkelsStand.volgorde = false; tekenWinkels(); winkelBewerken(winkelOpId.get('pls')); uit.push(...bg('#keuze .kruis')); sluitKeuze(); winkelSluiten();
           toonScherm('artikelen'); artikelOpenen(artikelen[0].id); uit.push(...bg('#artikelScherm .wdkop .icoonknop')); artikelDicht();
-          toonScherm('boodschappen'); uit.push(...bg('#zoekBood, #klapAlles'));
+          toonScherm('boodschappen'); uit.push(...bg('#zoekBood, #winkelKies'));
           toonScherm('doen'); actieOpenen('ac1'); uit.push(...bg('#actieScherm .wdkop .icoonknop')); actieDicht();
           return [[...new Set(uit)].join(), uit.length, rij]; }""")
         await q.evaluate("() => { toonScherm('artikelen'); artikelOpenen(artikelen[0].id); document.getElementById('artikelNaam').focus(); }"); await q.wait_for_timeout(100)
@@ -575,7 +575,7 @@ async def main():
         q2 = await c.new_page(); await q2.goto(BASIS + 'thuis.html'); await q2.wait_for_timeout(600); await q2.evaluate(DATA); await q2.wait_for_timeout(100)
         tg = await q2.evaluate("""() => { const t = (sel) => { const kn = [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left);
             return kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)).join('/'); };
-          const uit = {}; sluitKeuze(); toonScherm('boodschappen'); uit.bood = t('#zoekBood, #klapAlles');
+          const uit = {}; sluitKeuze(); toonScherm('boodschappen'); uit.bood = t('#zoekBood, #winkelKies');
           toonScherm('winkels'); winkelOpenen('pls'); uit.winkel = t('#winkelDetail .wdkop .icoonknop'); winkelSluiten();
           if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc901', velden: { naam: 'Lasagne' } }]);
           toonScherm('artikelen'); receptOpenen([...model.recepten.keys()][0]); uit.recept = t('#receptBlok .wdkop .icoonknop');
@@ -625,9 +625,11 @@ async def main():
         check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)
         await c.close()
         check('knoppen in de kop van een scherm, bovenin Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
-        check('route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood', kk[2] == 'wic,greep,false', kk)
+        check('route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood', kk[2] == 'svg,greep,false', kk)
         ob = await pg.evaluate("() => [...document.querySelectorAll('.onderbalk')].map((b) => getComputedStyle(b).backgroundColor + '|' + getComputedStyle(b).borderTopWidth + '|' + getComputedStyle(b).boxShadow)")
         check('zoek- en invoerbalk onderaan zonder eigen vlak (transparant, geen lijn of schaduw), zoals Doen', len(ob) >= 3 and set(ob) == {'rgba(0, 0, 0, 0)|0px|none'}, ob)
+        gat = await pg.evaluate("() => { toonScherm('artikelen'); const b = document.querySelector('#balk-artikelen .invoerbalk').getBoundingClientRect(), o = b && document.getElementById('balk-artikelen').getBoundingClientRect(), n = document.querySelector('nav').getBoundingClientRect(); return [Math.round(b.top - o.top), Math.round(n.top - b.bottom)]; }")
+        check('zoekbalk: 8 px erboven en 8 px tot de tabregel, zoals Doen', gat == [8, 8], gat)
         px = await pg.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'px001', velden: { naam: 'Proefx', ligt: { pls: '' } } }]); artikelOpenen('px001');
           const k = document.querySelector('#artikelScherm .plekrij .icoonknop'); const r = k ? [getComputedStyle(k).backgroundColor, Math.round(k.getBoundingClientRect().width)] : 'geen'; artikelDicht(); return r; }""")
         check('Te koop bij: ✕ zonder achtergrond, tikvlak 44 px', px == ['rgba(0, 0, 0, 0)', 44], px)
@@ -692,14 +694,27 @@ async def main():
         fv = await q.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'winkel', id: 'wah01', velden: { naam: 'AH' } }, { actie: 'nieuw', soort: 'winkel', id: 'wju01', velden: { naam: 'Jumbo' } }]);
           winkelsStand.favorieten = winkels.slice(0, 3).map((w) => w.id); winkelsStand.open = ''; winkelsStand.afd = ''; winkelsStand.favVolgorde = false; toonScherm('winkels'); tekenWinkels();
           const x0 = Math.round(document.querySelector('#winkelsOverzicht .wkaart .winkelrij svg').getBoundingClientRect().left);
-          winkelsStand.favVolgorde = true; tekenWinkels(); const r = document.querySelector('.favrij');
-          const uit = [x0 === Math.round(r.querySelector('.wic svg').getBoundingClientRect().left), r.firstElementChild.className, r.lastElementChild.className];
+          winkelsStand.favVolgorde = true; tekenWinkels(); const r = document.querySelector('.sleeprij');
+          const uit = [x0 === Math.round(r.querySelector('svg').getBoundingClientRect().left), r.firstElementChild.tagName.toLowerCase(), r.lastElementChild.className];
           winkelsStand.favVolgorde = false; tekenWinkels(); return uit; }""")
-        check('favorieten op volgorde: winkeltje vooraan (zelfde plek als gewoon), greep rechts', fv == [True, 'wic', 'greep'], fv)
+        check('favorieten op volgorde: winkeltje vooraan (zelfde plek als gewoon), greep rechts', fv == [True, 'svg', 'greep'], fv)
+        # Schuiven: dezelfde rij als normaal (hoogte, icoon vanaf links, ruimte tot de naam, link, aantal, notitie), ook bij een winkel
+        # met link en notitie en in de route.
+        zr = await q.evaluate("""() => { handelen([{ actie: 'zet', soort: 'winkel', id: winkels[0].id, veld: 'link', oud: winkels[0].link || '', nieuw: 'https://example.org' },
+            { actie: 'zet', soort: 'winkel', id: winkels[0].id, veld: 'notitie', oud: winkels[0].notitie || '', nieuw: 'Open tot 22 uur' }]); weergave.winkelTal = true;
+          const maat = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((r) => { const ic = r.querySelector('svg').getBoundingClientRect(),
+            nm = r.querySelector('.naamknop, .nm'), t = document.createRange(); t.selectNodeContents(nm); const tr = t.getClientRects()[0], b = r.getBoundingClientRect();
+            return Math.round(b.height) + '/' + Math.round(ic.left - b.left) + '/' + Math.round(tr.left - ic.right) + '/' + Math.round(tr.width) + '/' + r.textContent.replace(/\\s+/g, ''); }).join(' ');
+          winkelsStand.favorieten = winkels.slice(0, 3).map((w) => w.id); winkelsStand.favVolgorde = false; toonScherm('winkels'); tekenWinkels();
+          const fa = maat('#winkelsOverzicht .wsectie:first-child .wkaart > *'); winkelsStand.favVolgorde = true; tekenWinkels();
+          const fb = maat('#winkelsOverzicht .wsectie:first-child .wkaart > *'); winkelsStand.favVolgorde = false; winkelOpenen('pls');
+          const ra = maat('#afdelingen > *'); winkelsStand.volgorde = true; tekenWinkels(); const rb = maat('#afdelingen > *');
+          winkelsStand.volgorde = false; winkelSluiten(); weergave.winkelTal = false; tekenWinkels(); return [fa === fb, ra === rb, fa, fb, ra, rb]; }""")
+        check('schuiven: dezelfde rij als normaal, niets verspringt (favorieten met link, aantal en notitie; route met aantal)', zr[0] and zr[1], zr)
         hv = await q.evaluate("""() => { const h = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => Math.round(x.getBoundingClientRect().height));
           winkelsStand.favVolgorde = false; tekenWinkels(); const a = h('#winkelsOverzicht .wkaart .winkelrij');
-          winkelsStand.favVolgorde = true; tekenWinkels(); const b = h('#winkelsOverzicht .arij'); const k = document.querySelector('.kopbalk .volgorde');
-          const knop = [k.querySelectorAll('circle').length, getComputedStyle(k.querySelector('svg')).fill, document.querySelector('.favrij .greep').querySelectorAll('circle').length];
+          winkelsStand.favVolgorde = true; tekenWinkels(); const b = h('#winkelsOverzicht .sleeprij'); const k = document.querySelector('.kopbalk .volgorde');
+          const knop = [k.querySelectorAll('circle').length, getComputedStyle(k.querySelector('svg')).fill, document.querySelector('.sleeprij .greep').querySelectorAll('circle').length];
           winkelsStand.favVolgorde = false; tekenWinkels(); return [a.join(), b.join(), knop]; }""")
         check('Volgorde: rijen even hoog met en zonder; knop aan = het icoon van Doen (zes puntjes) wit, greep in de rij hetzelfde', hv[0] == hv[1] and hv[2] == [6, 'rgb(255, 255, 255)', 6], hv)
         pr = await q.evaluate("""() => { const m = (p) => [getComputedStyle(p).backgroundColor, getComputedStyle(p).borderTopWidth + ' ' + getComputedStyle(p).borderTopColor, /#B4232A/.test(p.innerHTML)].join('|');
@@ -804,6 +819,40 @@ async def main():
                 await q3.evaluate("() => { " + js + " }"); await q3.wait_for_timeout(200)
                 contrast += [modus + ' ' + n + ': ' + x for x in await q3.evaluate(CONTRAST)]
         check('contrast licht en donker: alle zichtbare tekst minstens 4,5:1 (groot 3:1) op elf schermen', not contrast, contrast[:8])
+        # Titelbalk van een paneel: greepje, grote titel in de tekstkleur, lijn eronder, niet hoger dan voorheen (62 px);
+        # invoervelden in donker de vlakkleur van de app (niet het grijs van de browser).
+        tb = await q3.evaluate("""() => { const uit = []; for (const d of [false, true]) { document.documentElement.classList.toggle('donker', d);
+            sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01'); document.getElementById('artikelHoeveelEenheid').click();
+            const kop = document.querySelector('#keuze .kop'), p = document.querySelector('#keuze .paneel');
+            const h3 = getComputedStyle(kop.querySelector('h3'));
+            uit.push([getComputedStyle(p, '::before').width, h3.fontSize, h3.color === getComputedStyle(document.body).color, getComputedStyle(kop).boxShadow !== 'none',
+              Math.round(kop.getBoundingClientRect().height)].join('|'));
+            sluitKeuze(); artikelDicht();
+            /* Het naamveld in het paneel Ingrediënt (had geen eigen achtergrond: in donker het grijs van de browser). */
+            if (!recepten.some((x) => x.ingredienten.length)) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc802', velden: { naam: 'Soep' } },
+              { actie: 'ingredient', soort: 'recept', id: 'rc802', ingredient: 'ig802', naam: 'Ui', aantal: '1' }]);
+            const rc = recepten.find((x) => x.ingredienten.length); receptOpenen(rc.id); ingredientBewerken(receptOpId.get(rc.id), receptOpId.get(rc.id).ingredienten[0]);
+            uit.push(getComputedStyle(document.getElementById('bewerkNaam')).backgroundColor); sluitKeuze(); receptDicht(true); }
+          document.documentElement.classList.remove('donker'); return uit; }""")
+        goed = '40px|21px|true|true|62'
+        check('paneel: titelbalk met greepje, grote titel in de tekstkleur en een lijn, niet hoger (licht en donker); velden in de vlakkleur van de app',
+              tb == [goed, 'rgb(255, 255, 255)', goed, 'rgb(30, 29, 41)'], tb)
+        # De focusrand op het kruisje bij het openen alleen bij het toetsenbord, niet na een tik (zo doet de browser het al; bewaakt).
+        await q3.evaluate("() => { sluitKeuze(); toonScherm('instellingen'); document.getElementById('donkerModus').scrollIntoView({ block: 'center' }); }")
+        await q3.click('#donkerModus'); await q3.wait_for_timeout(200)
+        na_tik = await q3.evaluate("() => { const k = document.querySelector('#keuze .kruis'); return document.activeElement === k && k.matches(':focus-visible'); }")
+        await q3.evaluate("() => { sluitKeuze(); document.getElementById('donkerModus').focus(); }")
+        await q3.keyboard.press('Enter'); await q3.wait_for_timeout(200)
+        na_toets = await q3.evaluate("() => { const k = document.querySelector('#keuze .kruis'); return document.activeElement === k && k.matches(':focus-visible'); }")
+        await q3.evaluate("() => sluitKeuze()")
+        check('paneel: focusrand op het kruisje alleen bij het toetsenbord (na een tik niet)', [na_tik, na_toets] == [False, True], [na_tik, na_toets])
+        # De kop van een scherm blijft heel in beeld bij scrollen (Artikel bewerken, Winkel, Recept).
+        sk = await q3.evaluate("""() => { const uit = []; const m = document.getElementById('midden');
+          const meet = (sel) => { m.scrollTop = 0; const k = document.querySelector(sel); m.scrollTop = 10000; const a = m.getBoundingClientRect(), b = k.getBoundingClientRect();
+            const r = Math.round(b.top - a.top) + '/' + Math.round(b.height) + '/' + (m.scrollTop > 0); m.scrollTop = 0; return r; };
+          sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01'); uit.push(meet('#artikelScherm .wdkop')); artikelDicht();
+          toonScherm('winkels'); winkelOpenen('pls'); uit.push(meet('#winkelDetail .wdkop')); winkelSluiten(); return uit; }""")
+        check('kop van een scherm blijft heel in beeld bij scrollen (Artikel bewerken, Winkel)', all(x.startswith('0/') and x.endswith('/true') for x in sk), sk)
         # Een lange keuzelijst opent met de gekozen optie in beeld (Donker vanaf 21:00, niet bovenaan bij 00:00).
         inbeeld = await q3.evaluate("""() => { sluitKeuze(); toonScherm('instellingen'); donkerInst = donkerLezen({ modus: 'tijd', van: 1260, tot: 420 }); tekenDonker();
           document.getElementById('donkerVan').click(); const o = document.querySelector('#keuze .opties').getBoundingClientRect(),

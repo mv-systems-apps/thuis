@@ -98,21 +98,12 @@ om met de hand te bewerken.
   wordt bij het lezen genegeerd en nooit geschreven (RFC 8259); hij verdwijnt
   bij de volgende wijziging, net als in de andere apps.
 - `versie`: datum en tijd van de laatste formaatwijziging in hex, zoals het
-  versiestempel (`1352955-003`: een verpakking bij artikel en ingrediënt, en tekst als deel van een hoeveelheid, niets om
-  te zetten, een oudere app kan het niet lezen; daarvoor `1352955-002`: een hoeveelheid bij een ingrediënt en een hoeveelheid normaal bij een artikel, niets om
-  te zetten, een oudere app zou de hoeveelheid van een ingrediënt kwijtraken en schrijft dus niets; daarvoor `1352954-003`:
-  de namen zoals in beeld; daarvoor `1352908-008` = 28-11-2026 00:08: aankoopdatums met tijd en een week als periode bij een
-  actie, niets om te zetten, een oudere app kan het niet lezen; daarvoor `1352906-59D` = 26-11-2026 14:37, een
-  ingrediënt kan een notitie hebben, niets om te zetten; daarvoor `1352906-203` = 26-11-2026 05:15, lijstaantal erbij en recepten met eigen
-  ingrediënten: de omzetting maakt van "artikel-id → aantal" een ingrediënt met dezelfde id, de naam van
-  het artikel en het aantal; daarvoor `1352905-7DA`, recepten, en `1352902-459`). Nieuwer dan de app kent:
-  niets schrijven, melding om bij te werken. Ontbrekend: niet lezen. Ouder: stap
-  voor stap omzetten met de tabel `MIGRATIES` in de kern (ook bij een backup);
-  ontbreekt een stap, dan niet lezen. Regel: een optioneel veld erbij is géén
-  nieuw formaat (onbekende velden blijven bewaard; sinds 1352955-003 ook bij een
-  ingrediënt en een receptregel `voor`). `FORMAAT` gaat alleen omhoog bij een
-  andere opbouw, of bij een nieuw veld dat samenhangt met andere velden, en dan
-  komt er een omzetting bij.
+  versiestempel (`1352955-003`: een verpakking bij artikel en ingrediënt, en tekst als deel van een hoeveelheid).
+  Alleen het huidige formaat wordt gelezen. Nieuwer dan de app kent: niets schrijven, melding om bij te werken.
+  Ouder of ontbrekend: niet lezen ("onbekend formaat"); er is geen omzetting van oudere vormen. Regel: een
+  optioneel veld erbij is géén nieuw formaat (onbekende velden blijven bewaard, ook bij een ingrediënt en een
+  receptregel `voor`). `FORMAAT` gaat alleen omhoog bij een andere opbouw, of bij een nieuw veld dat samenhangt
+  met andere velden; dan komt er een omzetting bij voor het vorige formaat (als overgangscode, §Overgangscode).
 - **Velden: één tabel.** `SCHEMA` in de kern zegt per soort welke velden er zijn,
   hun type (`VELDTYPEN`: lezen, schrijven, vergelijken), of ze met `zet` mogen
   veranderen (met controle) en wat er gebeurt als jullie ze allebei veranderden
@@ -125,9 +116,7 @@ om met de hand te bewerken.
   bewerken (de editor). Velden voor deze keer ook in `DEZE_KEER` (leegmaken,
   bewaren, terugzetten via `bouwDezeKeerTerug`). Herstelrecords altijd via
   `recordNaarJson`/`recordMetWijzigingen`. Alle records zijn plat (ook acties).
-  Na een update met een nieuw formaat blijft de oude kopie op de telefoon (hij wordt bij het
-  lezen omgezet), met het mandje en de keuzes: de lijst staat er meteen, ook offline. Alleen een
-  kopie die de app niet kan lezen gaat weg, en dan ook het mandje en de keuzes. De wachtrij blijft
+  Een kopie op de telefoon die de app niet kan lezen gaat weg, en dan ook het mandje en de keuzes. De wachtrij blijft
   altijd: die wordt alsnog verstuurd en elke handeling gecontroleerd; wat niet meer past, vervalt
   met de gewone melding.
 - **Vaste id's.** Winkels, afdelingen, artikelen en acties hebben een id van
@@ -145,7 +134,7 @@ om met de hand te bewerken.
 
 ```json
 {
-"versie": "1352908-008",
+"versie": "1352955-003",
 "instellingen": {
  "nietOpLijst": {"bewaren":"1m"}
 },
@@ -165,13 +154,13 @@ om met de hand te bewerken.
 
 | deel | velden |
 |---|---|
-| `instellingen` | (een oud `wekelijks`: `dag`, `tijd`, `teruggezet`, `auto` van vóór 1352908 wordt genegeerd en verdwijnt bij de volgende wijziging); `nietOpLijst`: `bewaren` (tot 1352954-003 `Niet op de lijst`) (1w, 1m, 3m, 6m (sinds 1352908), 1j); `aankopen`: `bewaren` ("0" t/m "1000"); `afgerond`: `bewaren` ("0" t/m "1000"); `opruimen`: `tot` (na terugzetten) |
+| `instellingen` | `nietOpLijst`: `bewaren` (1w, 1m, 3m, 6m, 1j); `aankopen`: `bewaren` ("0" t/m "1000"); `afgerond`: `bewaren` ("0" t/m "1000"); `opruimen`: `tot` (na terugzetten) |
 | `winkels` | `naam`; `afdelingen`: lijst van `{id, naam}` in de route |
-| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `opdoor` vervallen (wordt genegeerd en bij de eerste echte wijziging weggelaten); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen, sinds 1352908-008 met tijd: "2026-11-28T10:15"; oude zonder tijd blijven geldig; één per dag); `voor` (recept-id → { `naam`, `aantal`, `ing` (welk ingrediënt) }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `hoeveel` (hoeveelheid normaal, zoals het vaste aantal: delen als bij `ophoeveel`; komt mee op de lijst); `verp` (verpakking, de eenheid van het aantal: pak, pakje, zak, …; leeg = onbekend); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g", of tekst die geen maat is (hooguit 60 tekens, telt niet mee), gescheiden door "; ", hooguit 20; leeg = de hoeveelheid normaal, "-" = deze keer geen; alleen op de lijst, weg als het van de lijst gaat; erbij (vanaf normaal) en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
+| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen met tijd: "2026-11-28T10:15"; één per dag); `voor` (recept-id → { `naam`, `aantal`, `ing` (welk ingrediënt) }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `hoeveel` (hoeveelheid normaal, zoals het vaste aantal: delen als bij `ophoeveel`; komt mee op de lijst); `verp` (verpakking, de eenheid van het aantal: pak, pakje, zak, …; leeg = onbekend); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g", of tekst die geen maat is (hooguit 60 tekens, telt niet mee), gescheiden door "; ", hooguit 20; leeg = de hoeveelheid normaal, "-" = deze keer geen; alleen op de lijst, weg als het van de lijst gaat; erbij (vanaf normaal) en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
 | `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99", `notitie`, `hoeveel` (per stuk, delen als bij een artikel) en `verp` optioneel }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id), `hoeveel` (de hoeveelheid van die keer, zoals `ophoeveel`) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
-| `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). Tot formaat 1352954-003 heette dit deel `historie`, de instelling `gedaan` en bij een actie het veld `gedaan`; de omzetting zet het om |
+| `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). |
 | `verwerkt` | per telefoon (de vaste id, `telId`) de `hid` van de laatste handeling die in het bestand staat (optioneel deel, een oudere app laat het staan). Komt dezelfde wachtrij nog eens (antwoord op een upload kwijt), dan slaat de kern over wat er al in staat (`alVerwerkt`) |
 
 Datums: dag `2026-11-19`, maand `2026-12`, kwartaal `2027-K1`, jaar `2027`;
@@ -259,7 +248,11 @@ meegerekend). Op de lijst (Artikelen, recept): gevuld paars met een witte min (4
 niet op de lijst: open met een +; het vinkje alleen voor gekocht (Boodschappen, turquoise). Soorticoon en iconen 24 px, lijndikte 2. Een icoonknop is een
 vierkant van 44 px met een lichte tint en zonder rand (licht paars, zoals
 "Waar ligt dit?"). In een inklapkop zijn de knoppen 32 px zonder achtergrond (zoals Doen; alleen aan, zoals Volgorde,
-paars), met een onzichtbaar tikvlak van 44 px. Het winkelicoon in een rij onder "Winkel?" en het afdelingsicoon onder "Afdeling?" ook zonder
+paars), met een onzichtbaar tikvlak van 44 px. Alles in- en uitklappen (zoals Doen): in de bovenste kop van elk scherm met
+minstens twee koppen (Artikelen, Recepten, Winkels, Boodschappen, Doen, Aankopen en Afgerond, keuzes zoals Verpakking,
+Eenheid en Welke winkel?), na het aantal: staat alles zoals standaard (zoals het scherm opent), dan klapt een tik alles
+dicht (pijlen naar elkaar toe, "Alles dichtklappen"); anders zet hij de standaard terug ("Standaard openklappen").
+Niet tijdens zoeken (dan staat alles open). Het winkelicoon in een rij onder "Winkel?" en het afdelingsicoon onder "Afdeling?" ook zonder
 achtergrond. Een lange naam loopt door naar een volgende regel.
 
 ### 5.1 Tabbladen
@@ -269,8 +262,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 
 ### 5.2 Winkels (tabblad)
 - Favorieten en Overige, inklapbaar; favorieten per telefoon, in je eigen volgorde (24): in de kop Favorieten
-  (naam · getal · knop · pijl) de volgordeknop zoals bij de route; aan = grepen om te slepen, het winkeltje blijft
-  vooraan en de greep staat rechts (niet tijdens zoeken, pas vanaf twee favorieten). Een nieuwe favoriet komt onderaan; Overige alfabetisch. Dezelfde volgorde
+  (naam · getal · knop · pijl) de volgordeknop zoals bij de route; aan = precies dezelfde rijen (link, aantal,
+  notitie, maten), alleen de greep op de plek van het pijltje om te slepen; niets verspringt (niet tijdens zoeken, pas
+  vanaf twee favorieten; een tik opent dan geen winkel). Een nieuwe favoriet komt onderaan; Overige alfabetisch. Dezelfde volgorde
   in "Waar is … te koop?" (groep Favorieten) en "Welke winkel?" (binnen Nodig, Alternatief en Overige eerst de
   favorieten, dan alfabetisch; geen ster).
   Onder een winkel "3 afdelingen, 8 artikelen" (zonder afdelingen alleen de artikelen;
@@ -286,9 +280,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   artikelen zonder afdeling liggen: de artikelen zelf, met het afdelingsicoon (Waar ligt dit? in déze winkel)
   vóór het rondje; niet tijdens Volgorde en niet tijdens zoeken (tenzij op "afd…").
   De kop heet "Route", rechts het aantal afdelingen (alleen het getal) en "Volgorde": het zespuntsicoon van Doen,
-  zonder achtergrond; aan = hetzelfde icoon wit op paars (geen vinkje). Dan per afdeling het afdelingsicoon vooraan
-  en rechts een greep (hetzelfde icoon) om te verslepen; een tik op de naam opent Afdeling bewerken; de rijen blijven even hoog (56/60 px),
-  niets verspringt. Nog een tik zet het terug. "Afdeling?" bovenaan een winkel is inklapbaar (standaard open; dicht
+  zonder achtergrond; aan = hetzelfde icoon wit op paars (geen vinkje). Dan dezelfde rijen als de route (icoon, naam,
+  aantal), alleen de greep (hetzelfde icoon) op de plek van het pijltje om te verslepen; een tik op de naam opent
+  Afdeling bewerken; niets verspringt (één rij met een sleepvariant, opmaaktest). Nog een tik zet het terug. "Afdeling?" bovenaan een winkel is inklapbaar (standaard open; dicht
   blijft dicht zolang de app open is, ook in een andere winkel; bij zoeken open). Een winkel zonder afdelingen toont
   meteen de artikelen onder "Artikelen". Onderaan altijd "Artikel of afdeling": typen filtert (de route
   en "Afdeling?", of de artikelen), zoekt in de route ook in de artikelen (onder de route het blok
@@ -492,7 +486,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Vegen, in elke lijst met rijen (Boodschappen, Artikelen ook in een winkel, afdeling of recept, Doen,
   Afgerond, Aankopen): naar rechts = het rondje (afvinken, op de lijst / eraf, afronden); naar links = het
   paneel van het artikel of de actie (31: altijd; notitie, link, recepten, grijs soort, aantal en winkels; bij een
-  actie wanneer of "geen datum" en herhalen). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig; de teller via het icoon of het aantal).
+  actie wanneer of "geen datum" en herhalen; bij een ingrediënt de notitie, het recept met aantal of hoeveelheid en,
+  als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig; de teller via het icoon of het aantal).
   In Afgerond en Aankopen naar links = verwijderen (rood, prullenbak) met Ongedaan maken; naar
   rechts daar niets. Lang indrukken (34, ½ s) opent overal waar naar links de notitie
   is hetzelfde paneel, meteen (vinger nog op het scherm); bewegen of scrollen breekt af; het loslaten daarna
@@ -600,15 +595,14 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Per artikel leg je vast in welke winkels het te koop is, en per winkel in
   welke afdeling het daar ligt (`ligt`).
 - Van boven naar beneden: "Boodschappen" met de voortgang van de hele lijst
-  ("1 van 7"; wat in een van de mandjes ligt telt als gehaald) en rechts daarvan een icoonknop (21/22): staat alles
-  op de standaard, dan klapt hij alles dicht ("Alles dichtklappen"); anders zet hij de standaard terug
-  ("Standaard openklappen"). Kop overal: naam · getal · knop · pijl;
+  ("1 van 7"; wat in een van de mandjes ligt telt als gehaald), rechts de loep en het winkelicoon (een andere winkel
+  kiezen, gewone grootte). Alles in- en uitklappen (21/22) staat in de winkelkop. Kop overal: naam · getal · knop · pijl;
   "Winkel?" (kaart met een grijze kop en een doorgestreept winkeltje;
   per artikel een winkelicoon dat vraagt bij welke winkel het te koop is,
   zoeken of toevoegen; het komt daar onder "Afdeling?" met het afdelingsicoon,
   zonder meteen naar de afdeling te vragen); de gekozen winkel als één kaart
-  (kop gevuld paars, de winkelnaam groot en turquoise (20 px, mag op twee regels), rechts "4", het winkelicoon en de pijl, dan "Afdeling?" met het afdelingsicoon en de afdelingen, elk met rechts het aantal dat er nog te halen is
-  in de route); los en grijs "Elders" (met een winkelicoon dat "Welke winkel?" opent) en "Winkelmand", allebei
+  (kop gevuld paars, de winkelnaam groot en turquoise (20 px, mag op twee regels), rechts "4", alles in- en uitklappen en de pijl, dan "Afdeling?" met het afdelingsicoon en de afdelingen, elk met rechts het aantal dat er nog te halen is
+  in de route); los en grijs "Elders" en "Winkelmand", allebei
   inklapbaar. Alle koppen klappen in en uit (ook de afdelingen, "Afdeling?" en de winkels in de mand).
   De standaard (21): de gekozen winkel open met alle afdelingen, Elders open, de Winkelmand open met alleen
   de subkop van de gekozen winkel open (zonder gekozen winkel: alle subkoppen open). Zo zie je alles wat je nog moet
@@ -687,7 +681,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   als de blokken (telefoon: rand tot rand, ongewijzigd).
 - Versturen in Boodschappen (2.2): 8 s na de laatste tik, maar hooguit 25 s na de oudste niet-verstuurde tik (ook als
   jullie allebei steeds tikken); een ander tabblad of de app wegklikken: meteen.
-- Zoeken (26, "heb ik dit al?"): in de voortgangskop (naam · getal · loep · inklapknop) een loep; een tik opent
+- Zoeken (26, "heb ik dit al?"): in de voortgangskop (naam · getal · loep · winkelicoon) een loep; een tik opent
   onderin een zoekvak (zonder +; links loep of terugpijl zoals elders) met het toetsenbord. Typen toont alleen wat past
   (op naam) in "Winkel?", de winkel, Elders en de winkelmand, alles open (koppen klappen dan niet); niet Aankopen; de
   voortgang blijft over alles. Niets: "Niet op de lijst". Stoppen: de loep, de terugknop of een ander tabblad; de
@@ -783,8 +777,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   de lijst en acties, met "Terugzetten" (geen extra bevestiging). Eerst bewaart
   de app de huidige stand als `thuis_voor_terugzetten.json`; daarna een melding
   met "Ongedaan maken". Alleen als er geen wijzigingen klaarstaan, met
-  If-Match. Een backup in een ouder formaat wordt bij het terugzetten omgezet; een onleesbare of
-  nieuwere niet ("Niet terug te zetten").
+  If-Match. Een backup in een ander formaat of een onleesbare wordt niet teruggezet
+  ("Niet terug te zetten").
   Vóór het terugzetten ook de dagbackup van vandaag (als die er nog niet is).
   Zet je meteen nog een backup terug (binnen een uur en zonder wijzigingen
   ertussen), dan blijft `thuis_voor_terugzetten.json` de stand van vóór de
@@ -998,7 +992,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   het tijdstip van de handeling); de andere vervalt met een melding, de bijbehorende aankoopdag ook.
 - Wereldtijd voor "wie was het laatst": elke handeling krijgt `tu` (UTC); `gewijzigd` en het artikelveld `opu`
   ("UTC|op", zet de kern zelf) zijn in wereldtijd. Tijdzone en zomer-/wintertijd maken zo niet uit; getoonde tijden
-  blijven lokaal. Zonder `tu` (oudere app) zoals vroeger met de lokale tijd (overgangscode).
+  blijven lokaal.
 - Verloren antwoord bij uploaden: `verwerkt` in het bestand (§3); geen onterechte botsing, en niets weer op de
   lijst dat de ander er intussen af haalde.
 - Twee vensters: de wachtrij wordt samenvoegend opgeslagen in één transactie (wat al eens opgeslagen was en er
@@ -1033,8 +1027,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Ook met een eerdere meting verdacht als vandaag een maand na of meer dan een dag vóór de servertijd van het
   bestand ligt. Verder is de klok van de telefoon de maat (geen correctie met de OneDrive-tijd).
 ### Wekelijks, mandje, Aankopen en Afgerond
-- Wekelijks terug gaat alleen met de toggle (zie Instellingen); tot 1352908 kon het automatisch op een vaste dag
-  en tijd (de kern kende dat moment); dat is weg, een oud moment in het bestand wordt genegeerd.
+- Wekelijks terug gaat alleen met de toggle (zie Instellingen).
 - Terugtikken uit de mand haalt de aankoopdag van het artikel weg, behalve als er die dag nog een andere aankoop
   van hetzelfde artikel in Aankopen staat (de ander kocht het ook).
 - Mandje: per telefoon, alle winkels samen. Wat weer op de lijst staat of verwijderd is, gaat er
@@ -1043,17 +1036,13 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Afvinken maakt een aankoop (gedeeld, naam, tijd en winkel, niet wie); terugtikken haalt hem weg. Afvinken
   onder "Elders" legt níet vast dat het daar te koop is; de aankoop krijgt wel de
   winkel met een vraagteken (in Aankopen "Plus?"; veld `onzeker`).
-  Aankopen bijhouden: 50, 100, 250 of 500 (standaard); lager dan het huidige aantal vraagt eerst; 0 (uit
-  een oudere versie) = geen aankopen.
+  Aankopen bijhouden: 50, 100, 250 of 500 (standaard); lager dan het huidige aantal vraagt eerst; 0 = geen aankopen.
 - Afgerond (het logboek onder Doen; in de code en het bestand `afgerond`): elke afgeronde actie (ook herhalend), naam en moment. Meteen terugtikken (binnen 1,5 s)
   maakt geen regel; later heropenen haalt hem niet weg. Afgerond bijhouden (blok Bewaren, regel "Afgerond", zoals
   Aankopen): schakelaar en 50/100/250/500 regels (standaard 500; instelling `afgerond`); uit = geen regels meer en,
   na een vraag, alles weg. De groep Gedaan in Doen ruimt de app niet op: rechts in de kop een knop (het archiefdoosje
   van Doen, "Gedaan leegmaken"; eerst de vraag "12 acties uit Gedaan halen?" met "In Afgerond blijven de naam
   en de datum staan.", Nee | Ja; elke keer blijft in Afgerond staan) haalt alle afgeronde acties weg, voor beiden, met Ongedaan maken.
-- 6 maanden (sinds 1352908): een oudere app kent die waarde niet en leest het bestand dan niet (een bekende
-  instelling moet kloppen); hij schrijft dus ook niets, tot hij is bijgewerkt (gaat vanzelf). Veilig, wel even
-  geen sync op die telefoon. Bewust zo: terugvallen op een standaard zou te vroeg kunnen opruimen.
 - Op of van de lijst (1.2) vergelijkt de tijd van jouw tik met de tijd van de ander: elke telefoon met zijn eigen
   klok. Loopt een klok een paar minuten voor, dan wint die zo lang; in dezelfde minuut wint jouw tik. Aanvaardbaar.
 - Een record dat niet te lezen is (1.3) telt mee bij nieuwe id's en een winkel die niet te lezen is blijft bestaan
@@ -1178,7 +1167,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   en de link staat ernaast. Zo zijn ze voor schermlezer en toetsenbord apart te bereiken.
 
 - Afgeronde hoeken op één plek in de CSS: knoppen en velden `--r` (6px), kaarten, lijsten en meldingen `--rk`
-  (10px), het paneel van onderen 14px boven, schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
+  (10px), het paneel van onderen 14px boven (met een greepje bovenaan: omlaag vegen aan de titelbalk sluit het paneel voorbij 80 px, zoals het kruisje;
+  de titel 21 px in de tekstkleur en een lijn onder de titelbalk; niet hoger dan zonder; invoervelden in de vlakkleur van de app, ook in donker), schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
   (iOS 15.0–15.3) dezelfde vormen via klassen (`metmveld`, `metsub`, `kopAlleen`).
 - Kleuren: in de CSS als variabelen, in het script in één tabel `KL` met dezelfde namen (kerntest).
 - "Winkel?" en "Afdeling?" grijs, als kop en als keuze (de klappijl donker); kiezen = zo laten.
@@ -1188,8 +1178,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - `color-scheme: only light`: automatisch donker in de browser kleurt de app niet om.
 - App-icoon met licht afgeronde hoeken; voor Android aparte maskable iconen met rechte hoeken.
 ### Opbouw van de code (uitbreiden)
-- Formaat: `MIGRATIES` zet een ouder bestand (ook een backup) stap voor stap om; een optioneel veld
-  erbij is geen nieuw formaat (§3).
+- Formaat: alleen het huidige wordt gelezen; een optioneel veld erbij is geen nieuw formaat (§3).
 - Velden: één tabel `SCHEMA` (§3); alle records plat.
 - Handelingen: `HANDELINGEN` zegt per soort welke velden een id bevatten (`ids`, `nieuweId`).
 - Kerntests: alles wat de kern bovenin definieert is vanzelf bereikbaar (geen handlijst).
@@ -1241,12 +1230,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS); opzoeken op naam via `artikelOpNaam`/`actieOpNaam`;
   "zelfde dag + naam" alleen in `aankopenOpDag`; keuzeknoppen alleen via `keuzeKnop`; geen datummarkeringen in
   commentaar of hier; het overzicht bovenin het script (koppen en toestand) klopt; elk scherm heet in de code zoals
-  zijn tabblad (`scherm-artikelen`/`tekenArtikelen`, …); overgangscode staat in de opruimlijst hieronder.
+  zijn tabblad (`scherm-artikelen`/`tekenArtikelen`, …); overgangscode staat in de lijst hieronder.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
   een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server traag is), alle iconen uit het manifest in de cache;
   registreren bij `isSecureContext` (https of lokaal). Tests: `test-sw-*.py`, gelijk aan de andere apps.
-- Een omgezet bestand (ouder formaat) wordt pas bij de eerste echte wijziging in het nieuwe formaat geschreven:
-  alleen kijken blokkeert een telefoon met de oudere versie niet.
 - Commentaar in de code legt uit waarom, zonder verwijzingen naar reviewpunten.
 - Release: `release.py klaarzetten` zet in vaste volgorde scripthash, kerntests, stempel (vandaag in hex met het
   volgende nummer van die dag), cacheversie en check_app; commit en push blijven een losse stap; `release.py zip`
@@ -1263,23 +1250,16 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 ### Bewust niet
 - Seconden in de aankooptijd.
 - Een verloren antwoord bij exact gelijktijdig dezelfde wijziging (zeldzaam, één artikel).
-- Eigenaren of "wie" bij artikelen, acties en handelingen: alleen datum en tijd (ook `opdoor` vervallen). De
+- Eigenaren of "wie" bij artikelen, acties en handelingen: alleen datum en tijd . De
   naam van de telefoon staat alleen in het tijdelijke bezig-bestandje.
 - "Gekocht vandaag" in plaats van de winkelmand: de mand wordt niet vanzelf leeg (een deel
   vrijdag, de rest zaterdag), dus "vandaag" past niet; de winkelmand blijft.
 
-### Opruimen rond half januari 2027 (als beide telefoons zijn bijgewerkt)
-Elk stuk overgangscode heeft in het commentaar het kenmerk `overgang <naam>:`; de kerntest houdt deze lijst en de
-code gelijk, en waarschuwt vanaf 15 januari 2027 zolang er nog overgangscode staat.
-- **opdoor**: `opdoor` uit het schema (type `vervallen`) en het type zelf.
-- **gezien**: de oude vorm van "gezien" (een lijst; `gezien.overgang`, `gezienOvergang`).
-- **experiment**: de regel `kvDel('experiment')` bij het starten.
-- **wereldtijd**: de regels voor handelingen zonder wereldtijd (`opMetWereldtijd`, `opWereld`: zonder `tu` de lokale tijd).
-- **verwerkt**: de oude vorm van `verwerkt` (alleen een hid).
-- **voor**: de bescherming tegen dubbel afronden op datum (`voor`), voor handelingen zonder `voorKlaar`.
-- **namen**: `handelingNieuweNamen` (handelingen met de oude namen historie/gedaan/archief) en de aanroepen in
-  `pasToe`, `kvLees` en de twee wachtrij-transacties; `kvDel('archiefOpen')` bij het starten. De omzetting van het bestandsformaat (`oudeNamenOmzetten`) blijft: oude
-  backups moeten leesbaar blijven.
+### Overgangscode
+Een overgang voor een oudere versie (handelingen uit een wachtrij, een oude opslagvorm) krijgt in het commentaar het
+kenmerk `overgang <naam>:` en staat hier met wanneer hij weg kan; de kerntest houdt deze lijst en de code gelijk. Nu
+staat er geen overgangscode, ook niet de omzetting van oude bestandsvormen: een backup van
+vóór de huidige vorm is niet meer terug te zetten ("onbekend formaat").
 
 ### Eén bestand
 De app blijft één bestand `thuis.html`, ook de kern. Een aparte `thuis-kern.js` zou het knippen in de tests en een deel

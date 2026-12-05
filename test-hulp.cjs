@@ -1,7 +1,7 @@
 /* Hulp voor de rooktest (thuis-dom.cjs): een korte regelschrijfwijze met namen
    (soort;naam;veld=waarde) voor testgegevens, omgezet naar en van thuis.json met
    id's. Zo blijven de verwachtingen leesbaar. Alleen voor de tests.
-     instelling;wekelijks;dag=za;tijd=06:00
+     instelling;nietOpLijst;bewaren=1m
      winkel;Albert Heijn;route=Groente & fruit|Zuivel
      artikel;Melk;soort=wekelijks;ligt=Albert Heijn:Zuivel|Plus;op=…;gekocht=a|b
      recept;Pasta;ingredienten={"i0001":{"naam":"Tomaten","aantal":"2"}}

@@ -4,6 +4,20 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- Naar links vegen (en lang indrukken) op een ingrediënt opent altijd het paneel, zoals bij een artikel: notitie,
+  recept met aantal of hoeveelheid, en soort en winkels van het artikel met die naam. Zonder notitie gebeurde er niets.
+- Overgangscode weg (beide telefoons zijn bijgewerkt): handelingen met de oude namen, zonder wereldtijd of met `voor`
+  op datum, de oude vorm van `verwerkt` en van "gezien", `opdoor` en de opruimregels voor oude keuzes. Ook de omzetting
+  van oude bestandsvormen: alleen het huidige formaat wordt gelezen; een oudere backup is niet meer terug te zetten.
+- De kop van een scherm (Artikel, Actie, Winkel, Recept) blijft bij scrollen heel in beeld (stond 14 px te hoog).
+- Panelen: omlaag vegen aan de titelbalk sluit (zoals het kruisje); titelbalk met een greepje, grotere titel in de tekstkleur en een lijn eronder (even hoog als voorheen); velden in
+  panelen in donker de vlakkleur van de app in plaats van het grijs van de browser.
+- Schuiven (favoriete winkels, route): dezelfde rij als normaal, alleen de greep op de plek van het pijltje; link, aantal
+  en notitie blijven, niets verspringt. De aparte sleeprij (favrij) is weg.
+- Donkere modus: rood (prullenbak, te laat, prioriteit hoog) helder rood #FF6B6B in plaats van zalmrood.
+- Alles in- en uitklappen (het icoon van Doen) in de bovenste kop van elk scherm met minstens twee koppen, ook in
+  keuzes; Boodschappen: de knop in de winkelkop, het winkelicoon (andere winkel kiezen) naast de loep, niet meer bij Elders.
+- Zoekbalk onderaan: 8 px erboven en 8 px tot de tabregel, zoals Doen (was 10 en 12).
 - Verpakkingskeuze rechts van de teller, even breed als de eenheidknop eronder; onbekend heet op de knop "?".
 - Uitlezen van aantal en hoeveelheid uit een naam alleen in de invoervelden, nooit in een bewerkscherm (Artikel bewerken,
   paneel Ingrediënt): daar is de naam wat je typt; het hoeveelheidsveld helpt met de eenheid.
