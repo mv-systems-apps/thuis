@@ -359,11 +359,13 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   artikel. Op de lijst en in Boodschappen staat het artikel zelf, met het icoon van zijn soort (via het rondje
   aangemaakt: eenmalig). Icoon, "4×" of de naam opent het paneel Ingrediënt (geen teller op de regel): Naam,
   "Aantal  [verpakking]  − n +" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; weigert niets) en
-  Notitie; de naam wordt niet uitgelezen. Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
+  Notitie; een hoeveelheid achter de naam ("Bakpoeder 7g") gaat bij opslaan naar aantal en hoeveelheid, behalve als
+  de hele naam een bestaand artikel of ander ingrediënt is. Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
   hoeveelheid terug). Typen onderaan leest aantal en hoeveelheid uit de naam zoals bij een artikel ("boter 250g",
   "2 teentjes knoflook"); de hoeveelheid is per stuk: "boter 2x 250g" = 2× met 250 g. Een getal zonder maat is in een
   recept stuks, geen aantal keer kopen: "3 eieren" of "eieren 3x" = turquoise "3 stuks", op de lijst "Lasagne 3 stuks"
-  (hoeveel doosjes kijk je zelf). Is de hele tekst al een artikel of ingrediënt, dan wordt niets uitgelezen. Het rondje zet het artikel met dezelfde naam voor dit recept op de lijst (bestaat het niet,
+  (hoeveel doosjes kijk je zelf). Is de hele tekst al een artikel of ingrediënt, dan wordt niets uitgelezen. Staat het
+  ingrediënt er al in, dan worden aantal en hoeveelheid wat je typte ("bakpoeder 7g"); alleen de naam: het licht op. Het rondje zet het artikel met dezelfde naam voor dit recept op de lijst (bestaat het niet,
   dan eerst als eenmalig artikel aanmaken; het hele artikel gaat mee, zodat het terugkomt als het
   intussen elders is opgeruimd), of haalt dat recept er weer af; niet het hele recept in één
   keer, want wat je in huis hebt, hoef je niet te kopen. Koppeling op naam bij aanvinken; daarna
@@ -563,8 +565,23 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - De verpakking is de eenheid van het aantal (veld `verp` bij artikel en ingrediënt): half, heel (zonder getal: "Brood half"; geen
   teller in Artikel bewerken, het lijstje staat dan rechts; typen "half brood", "een heel brood", "brood half"; niet
   voor een maat: "een half pond kaas" blijft 250 g kaas), pak, pakje, zak, zakje, fles, flesje, blik, blikje, doos,
-  doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend. Kiezen in een keuzelijst naast de teller
-  (Artikel bewerken, paneel Ingrediënt; eerste keuze "onbekend"). Getoond waar nu "2×" staat, altijd (ook bij 1):
+  doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend. Kiezen met een knop naast de teller
+  (Artikel bewerken, paneel Ingrediënt) die een eigen keuze opent (geen uitklapmenu): onbekend bovenaan, dan
+  inklapbare koppen (met aantal; open of dicht blijft zolang de app open is) Deel (half | heel), Verpakking (groot en
+  klein naast elkaar: bak | bakje, …) en Groot (krat, tray), elk op alfabet; een tik kiest en sluit. Over
+  het paneel Ingrediënt: dat wacht verborgen en komt terug. (el, tl, g en ml zijn geen verpakking maar eenheden van de
+  hoeveelheid: "olie 1 el".)
+- Eenheid van de hoeveelheid: naast elk hoeveelheidsveld (paneel Ingrediënt, Artikel bewerken, de teller op de lijst)
+  een knop met de eenheid van het laatste deel ("eenheid" als er geen is). Die opent een keuze in inklapbare koppen
+  Lepels (tl, el), Gewicht (g, ons, pond, kg) en Inhoud (ml, cl, dl, l), van klein naar groot, en Overig op alfabet;
+  kiezen zet de eenheid achter het getal van het laatste deel, ook bij "2 x 250 g" → "2 x 250 kg" (een eenheid die er
+  stond vervalt). Zonder getal, of met een verpakking of ander woord erachter ("2 pakken", "snufje"), blijft dat staan en
+  komt de eenheid erachter als nieuw deel met 1 ("2 pakken + 1 g"). Knop, kiezen en suggesties lezen het getal zoals bij
+  typen ("250 gr.", "½ l", "anderhalve l"). Bij welke kop een eenheid hoort, staat in EENHEDEN.
+  Tijdens typen tonen boven het veld de eenheden die passen bij het begin na een getal ("2 e" → el · eetlepel); een tik
+  maakt het woord af. In de teller bewaart de knop nog niet: pas na de keuze één keer ("500 g"); sluit je de keuze
+  zonder te kiezen, of gaat de keuze niet open (scrollen dat op de knop begon), dan wat je typte. In de verpakkings- en eenheidkeuze is elke kop met zijn opties een benoemde groep
+  (voor een schermlezer). Getoond waar nu "2×" staat, altijd (ook bij 1):
   "Roggebrood 1 pakje", "Melk 2 pakken", ook doorgestreept ("~~1 pakje~~ 2 pakjes"), in Boodschappen, de teller
   ("normaal 2 pakken"), het leespaneel en de winkelmand (wat je kocht: "2×", "1 pak"; niet bij "?×"); zonder
   verpakking zoals altijd ("2×", bij 1 niets). Typen "2 pakken melk" onthoudt pak als het artikel nog geen verpakking
@@ -800,6 +817,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   en "Winkel bij aankoop" (in Aankopen in Boodschappen). Standaard uit, aan; een keuze die je zelf maakte blijft staan.
   "Winkels bij artikel" is vervallen: de winkels van een artikel staan in zijn paneel (vanaf Op de lijst), niet
   onder de naam; bij "Elders" in Boodschappen blijft de grijze winkelregel staan, daar zie je waar je heen moet.
+  "Lijsten per" (50 standaard, 100, 150, 200 of 250): hoeveel regels een lange lijst per keer toont (Artikelen, Niet op
+  de lijst, kaarten bij zoeken met /, Aankopen en Afgerond, Doen); "Toon meer" toont er zoveel bij. Waar hieronder
+  "per 50" staat, is dat deze instelling.
 
 ### 5.8 Synchronisatie (in Instellingen; het wolkje opent Instellingen)
 - Bovenaan de kaart Synchroniseren de toestand: icoon, één woord (Bijgewerkt,

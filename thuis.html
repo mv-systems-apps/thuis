@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-P9dDfDsjj2Bi6t5nJbmTuGG+XDA7/I4WnxO/bJIRi5E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ObUSRb9C77cMMR4ZwDGaYWdGLiclUbnkX8a/7YM0gRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -521,9 +521,17 @@
   .aantalrij .vlabel{flex:1}
   .aantalknoppen{display:flex;align-items:center}
   .aantalrij.zondergetal .aantalknoppen{display:none}
-  .aantalrij.zondergetal .verpkeuze{margin-right:0}
+  .aantalrij.zondergetal .keuzeknop{margin-right:0}
+  .hvrij{display:flex;gap:8px;align-items:stretch}
+  .hvrij input{flex:1;min-width:0}
+  .keuzeknop.eenhknop{margin-right:0;flex:none;height:auto}
+  .teller .keuzeknop.eenhknop{width:auto;height:auto;padding:0 36px 0 12px;border:1px solid var(--veldrand);font-size:17px;font-weight:400;
+    background:#FFFFFF var(--pijl) no-repeat right 12px center}
   /* Eigen pijltje (de standaardpijl van de telefoon zat tegen de rand): 12 px van de rand, zoals de tekst links. */
-  .verpkeuze{height:44px;margin-right:10px;padding:0 36px 0 12px;-webkit-appearance:none;appearance:none;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B3CC0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--veldrand);border-radius:var(--r);color:var(--paars);font:inherit;font-size:17px}
+  :root{--pijl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B3CC0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+  .keuzeknop{height:44px;margin-right:10px;padding:0 36px 0 12px;-webkit-appearance:none;appearance:none;white-space:nowrap;cursor:pointer;
+    background:#FFFFFF var(--pijl) no-repeat right 12px center;
+    border:1px solid var(--veldrand);border-radius:var(--r);color:var(--paars);font:inherit;font-size:17px}
   .aantalknoppen button{width:44px;height:44px;border:0;padding:0;border-radius:var(--r);background:#E9E6F8;color:var(--paars);font-size:22px;font-weight:700}
   .aantalknoppen button:disabled{opacity:.4}
   .aantalknoppen .n{width:44px;text-align:center;font-size:18px;font-weight:700}
@@ -671,6 +679,10 @@
   /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   #keuze .optie.nieuw{color:var(--paars);font-weight:700}
+  #keuze .groeprij{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rij)}
+  #keuze .groeprij .optie{border-top:0}
+  #keuze .groeprij .optie + .optie{border-left:1px solid var(--rij)}
+  #keuze .groeprij .optie + .optie.actief{border-left:5px solid var(--paars)}
   #keuze .optie{width:100%;min-height:56px;border:0;border-top:1px solid var(--rij);background:#FFFFFF;display:flex;align-items:center;gap:10px;
     padding:6px 16px;font-size:20px;color:var(--tekst);text-align:left}
   #keuze .optie .nm{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
@@ -838,6 +850,10 @@
           aria-labelledby="lblSuggesties"></button></div>
         <div class="rij"><span class="label" id="lblAankoopWinkel">Winkel bij aankoop</span><button class="schakel" id="swAankoopWinkel" type="button"
           role="switch" aria-labelledby="lblAankoopWinkel"></button></div>
+        <div class="rij metmveld"><span class="label" id="lijstenPerLabel">Lijsten per</span><button class="mveld" id="lijstenPer" type="button"
+          aria-labelledby="lijstenPerLabel lijstenPer" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
+          d="M6 9l6 6 6-6"></path></svg></button></div>
       </div>
     </div>
     <div class="blok">
@@ -922,7 +938,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352955-005</div>
   </section>
 </main>
 
@@ -1054,7 +1070,8 @@
      statusGetekend (status in beeld).
    Meldingen en lagen: meldingKeer (volgnummer) · laagNummer, lagen, tabLaag, backupLaag, basisLaag (terugknop; basisLaag = Thuis afsluiten?) · deelscherm
      (open deelscherm) · eigenScroll (wanneer je zelf scrolde: sluit het taglijstje).
-   Instellingen: logboekMax, backupTal (aantallen) · lokaal (lokale backup) · lokaalMapH (gekozen map).
+   Instellingen: groepOpen (open groepen in de verpakkingskeuze), perLijst, logboekMax, backupTal (aantallen) · lokaal (lokale backup) ·
+   lokaalMapH (gekozen map).
    Artikelen: scherm (filter, zoeken, teller) · receptStand (recepten) · rijVeeg, rijLang (vegen en lang indrukken) ·
      tagTerug (terug na een tag) · sugGeheugen, rijGeheugen, wrijGeheugen (Boodschappen), kaartGeheugen, relDagen, receptAtMemo (één keer
      uitrekenen) · gezien (wat nieuw is) · artikelBewerk (artikel bewerken).
@@ -1063,7 +1080,7 @@
    Winkels: winkelsStand (open winkel, favorieten, volgorde) · aanbodGeheugen.
    Doen: doen (filter, inklappen) · actieGeheugen · actieBewerk (actie bewerken) · volgendeWeekVanaf (Volgende week
      vanaf; gaat als invoer naar de kern).
-   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · tagLijstPlaats
+   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · tagLijstPlaats, eenheidVeld (lijstje boven een veld)
      (taglijst) · formaatTimer, formaatBreedte (schermbreedte) · pasDoel, pasWacht, pasGevolgd (kort of lang) · veeg
      (vegen tussen tabbladen). */
 /* Alle meldingen: één naam per soort melding, hier bij elkaar zodat twee soorten nooit dezelfde naam
@@ -1165,16 +1182,16 @@ const OOK_LEEG = (f) => (v) => v === '' || f(v);
    herkend worden en, voor een deel van het product, hoe het getoond wordt (enkelvoud, meervoud). Een nieuwe eenheid:
    hier één regel. Gram en ml zijn maten (omgerekend, vanaf 1000 als kg of l getoond). */
 const EENHEDEN = [
-  { basis: 'g', keer: 1, woorden: ['g', 'gr', 'gram', 'grammen'] },
-  { basis: 'g', keer: 1000, woorden: ['kg', 'kilo', 'kilogram'] },
-  { basis: 'g', keer: 100, woorden: ['ons'] },
-  { basis: 'g', keer: 500, woorden: ['pond'] },
-  { basis: 'ml', keer: 1, woorden: ['ml'] },
-  { basis: 'ml', keer: 10, woorden: ['cl'] },
-  { basis: 'ml', keer: 100, woorden: ['dl'] },
-  { basis: 'ml', keer: 1000, woorden: ['l', 'lt', 'ltr', 'liter', 'liters'] },
-  { basis: 'tl', toon: ['tl', 'tl'], woorden: ['tl', 'theel', 'theelepel', 'theelepels'] },
-  { basis: 'el', toon: ['el', 'el'], woorden: ['el', 'eetl', 'eetlepel', 'eetlepels'] },
+  { basis: 'g', keer: 1, groep: 'Gewicht', woorden: ['g', 'gr', 'gram', 'grammen'] },
+  { basis: 'g', keer: 1000, groep: 'Gewicht', woorden: ['kg', 'kilo', 'kilogram'] },
+  { basis: 'g', keer: 100, groep: 'Gewicht', woorden: ['ons'] },
+  { basis: 'g', keer: 500, groep: 'Gewicht', woorden: ['pond'] },
+  { basis: 'ml', keer: 1, groep: 'Inhoud', woorden: ['ml'] },
+  { basis: 'ml', keer: 10, groep: 'Inhoud', woorden: ['cl'] },
+  { basis: 'ml', keer: 100, groep: 'Inhoud', woorden: ['dl'] },
+  { basis: 'ml', keer: 1000, groep: 'Inhoud', woorden: ['l', 'lt', 'ltr', 'liter', 'liters'] },
+  { basis: 'tl', toon: ['tl', 'tl'], groep: 'Lepels', woorden: ['tl', 'theel', 'theelepel', 'theelepels'] },
+  { basis: 'el', toon: ['el', 'el'], groep: 'Lepels', woorden: ['el', 'eetl', 'eetlepel', 'eetlepels'] },
   { basis: 'teen', toon: ['teentje', 'teentjes'], woorden: ['teen', 'tenen', 'teentje', 'teentjes'] },
   { basis: 'plak', toon: ['plak', 'plakken'], woorden: ['plak', 'plakken', 'plakje', 'plakjes'] },
   { basis: 'snuf', toon: ['snufje', 'snufjes'], woorden: ['snuf', 'snufje', 'snufjes'] },
@@ -1185,6 +1202,47 @@ const EENHEDEN = [
   { basis: 'schijf', toon: ['schijf', 'schijven'], woorden: ['schijf', 'schijven', 'schijfje', 'schijfjes'] },
   { basis: 'stuk', toon: ['stuk', 'stuks'], woorden: ['stuk', 'stuks', 'st'] },
   { basis: 'rol', toon: ['rol', 'rollen'], woorden: ['rol', 'rollen', 'rolletje', 'rolletjes'] }];
+/* De naam waarmee een eenheid getoond en gekozen wordt (g, kg, el, teentje …). */
+function eenheidNaam(e) { return e.toon ? e.toon[0] : e.woorden[0]; }
+/* Het laatste deel van een hoeveelheid ontleed met hetzelfde getal als bij typen (GETAL_PATROON: 250, 1,5, ½, 1 1/2,
+   anderhalve, "2 x 250"): { delen (de rest), laatst, getal, woord (wat erachter staat, klein), punt ("250 gr.") }. */
+function laatsteDeel(tekst) {
+  const delen = String(tekst || '').split('+').map((x) => x.trim());
+  const laatst = delen.pop() || '';
+  const m = LAATSTE_DEEL.exec(laatst);
+  return { delen, laatst, getal: m ? m[1] : '', woord: m ? m[3].toLowerCase() : '', punt: m ? m[4] : '' };
+}
+const isEenheid = (w) => EENHEDEN.some((e) => e.woorden.includes(w));
+/* De eenheid van het laatste deel van een hoeveelheid ("250 g + 2 el" → el, "250 gr." → g), of ''. */
+function eenheidVan(tekst) {
+  const d = laatsteDeel(tekst), e = d.getal && EENHEDEN.find((x) => x.woorden.includes(d.woord));
+  return e ? eenheidNaam(e) : '';
+}
+/* Een gekozen eenheid achter het getal van het laatste deel zetten (ook bij "2 x 250": een eenheid die er stond,
+   vervalt). Geen getal, of een verpakking of ander woord erachter ("2 pakken", "snufje"): die blijft, en de eenheid komt
+   erachter als nieuw deel met 1. */
+function eenheidZetten(tekst, naam) {
+  const d = laatsteDeel(tekst);
+  if (d.getal && (!d.woord || isEenheid(d.woord))) return d.delen.concat(d.getal + ' ' + naam).join(' + ');
+  if (d.laatst) d.delen.push(d.laatst);
+  return d.delen.concat('1 ' + naam).join(' + ');
+}
+/* Tijdens typen: na een getal het begin van een eenheid ("2 e") → de eenheden die zo beginnen, met hun langste woord als
+   uitleg in het enkelvoud (el · eetlepel). Een eenheid die er al helemaal staat, of iets zonder getal ervoor: niets. Hooguit vier. */
+function eenheidSuggesties(tekst) {
+  const d = laatsteDeel(tekst), begin = d.woord;
+  if (!d.getal || !begin || d.punt || /\s$/.test(tekst) || isEenheid(begin)) return [];
+  return EENHEDEN.filter((e) => e.woorden.some((w) => w.startsWith(begin))).slice(0, 4)
+    .map((e) => ({ naam: eenheidNaam(e), uitleg: e.woorden.filter((w) => !/s$/.test(w)).reduce((l, w) => (w.length > l.length ? w : l), '') }));
+}
+/* De groepen in de eenheidkeuze (groep in EENHEDEN): Lepels, Gewicht en Inhoud van klein naar groot (keer, anders de
+   volgorde in EENHEDEN), zonder groep: Overig, op alfabet. */
+function eenheidGroepen() {
+  const van = (g) => EENHEDEN.filter((e) => e.groep === g).sort((a, b) => (a.keer || 0) - (b.keer || 0)).map((e) => [eenheidNaam(e)]);
+  return ['Lepels', 'Gewicht', 'Inhoud'].map((titel) => ({ titel, regels: van(titel) })).concat({
+    titel: 'Overig', regels: EENHEDEN.filter((e) => !e.groep).map((e) => [eenheidNaam(e)]).sort((a, b) => SORTEER.compare(a[0], b[0]))
+  });
+}
 /* Verpakkingen: de eenheid van het aantal ("2 pakken", "1 pakje"). Per verpakking hoe hij bewaard wordt (enkelvoud), hoe
    getoond (enkelvoud, meervoud) en de woorden die bij typen herkend worden. Volgorde = het keuzelijstje. */
 const VERPAKKINGEN = [['half', 'half'], ['heel', 'heel'], ['pak', 'pakken'], ['pakje', 'pakjes'], ['zak', 'zakken'], ['zakje', 'zakjes'], ['fles', 'flessen'],
@@ -3239,6 +3297,8 @@ function deelTeltAlsStuk(deel) { const m = DEEL_HOEVEEL.exec(deel); return !!m &
 const GETAL_PATROON = '(\\d{1,2} \\d\\/\\d{1,2}|\\d\\/\\d{1,2}|\\d{0,2} ?[½¼¾]|\\d{1,5}(?:[.,]\\d{1,3})?|een hal(?:f|ve)|anderhal(?:f|ve)|hal(?:f|ve)|' +
   Object.keys(TELWOORD).sort((x, y) => y.length - x.length).join('|') + ')';
 const EENHEID_PATROON = GETAL_PATROON + '\\s*(' + Object.keys(EENHEID).sort((x, y) => y.length - x.length).join('|') + ')\\.?';
+/* Het laatste deel van een hoeveelheidsveld: getal (eventueel "2 x " ervoor), een woord en een punt (laatsteDeel). */
+const LAATSTE_DEEL = new RegExp('^((?:\\d{1,3}\\s*[x×]\\s*)?' + GETAL_PATROON + ')\\s*([a-zë]*)(\\.?)$', 'i');
 const BREUK = { '½': 0.5, '¼': 0.25, '¾': 0.75 };
 function getalWaarde(t) {
   const g = t.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -4065,7 +4125,7 @@ function tabWisselen(vorig, naam) {
   /* Zelf naar een ander tabblad: terug na een tag of naar het zoeken geldt niet meer. */
   tagTerugVergeten();
   scherm.zoekTerug = null;
-  scherm.nietOpLijstMax = PER; scherm.lijstMax = PER; // lange lijsten weer bij 50 (16, 2.4)
+  scherm.nietOpLijstMax = perLijst; scherm.lijstMax = perLijst; // lange lijsten weer bij 50 (16, 2.4)
   artikelDicht();
   actieDicht();
   if (vorig !== naam) nieuwGezien();
@@ -4321,6 +4381,9 @@ async function aanmeldingOpTijd() {
    geeft (hulp). Inlezen, opnieuw opslaan, afmelden en een andere map gebruiken deze
    tabel; een nieuwe keuze per telefoon = één regel hier. */
 const LOGBOEK_KEUZES = [25, 50, 100];
+/* Lange lijsten (per telefoon): hoeveel regels per keer, met "Toon meer (nog n)" eronder. */
+const PER_KEUZES = [50, 100, 150, 200, 250];
+let perLijst = 50;
 let logboekMax = 25;
 /* Volgende week vanaf (Doen, per telefoon): 1 = maandag … 7 = zondag, 0 = n.v.t.; gaat als invoer naar de kern. */
 let volgendeWeekVanaf = 0;
@@ -4359,6 +4422,9 @@ const KEUZES = {
     waarde: () => Object.assign({}, weergave), leeg: () => { Object.assign(weergave, WEERGAVE_STANDAARD); } },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
   logboekRegels: { lees: (v) => { logboekMax = LOGBOEK_KEUZES.indexOf(v) !== -1 ? v : 25; }, waarde: () => logboekMax, leeg: () => { logboekMax = 25; } },
+  /* Lange lijsten per (per telefoon): 50 (standaard) t/m 250; elke lijst begint weer bij het eerste deel. */
+  lijstenPer: { lees: (v) => { perLijst = PER_KEUZES.indexOf(v) !== -1 ? v : 50; lijstenTerug(); }, waarde: () => perLijst,
+    leeg: () => { perLijst = 50; lijstenTerug(); } },
   /* Niet op de lijst open of dicht (per telefoon); de eerste keer open. */
   nietOpLijstOpen: {
     lees: (v) => { scherm.nietOpLijstOpen = v !== false; }, waarde: () => scherm.nietOpLijstOpen, leeg: () => { scherm.nietOpLijstOpen = true; }
@@ -4509,6 +4575,8 @@ function backupTalZetten(n) {
   if ($('backupAantal')) $('backupAantal').textContent = n;
 }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
+/* Alle lange lijsten weer bij het eerste deel (na het kiezen van Lijsten per). */
+function lijstenTerug() { scherm.lijstMax = scherm.nietOpLijstMax = scherm.bMax = logStand.max = doen.max = perLijst; }
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -5957,9 +6025,9 @@ function plusNaam(el, k, naam) {
 
 const scherm = { filter: 'L', nieuwSoort: 'E', zoek: '', weggehaald: new Map(), nietOpLijstOpen: true, teller: '', dicht: {
   lijst: false, weg: false
-}, zoekIn: '', sugOpen: false, bMax: 50, nietOpLijstMax: 50, zoekNaarNietOpLijst: 0, zoekTerug: null,
+}, zoekIn: '', sugOpen: false, bMax: perLijst, nietOpLijstMax: perLijst, zoekNaarNietOpLijst: 0, zoekTerug: null,
   /* Alle, Wekelijks en Regelmatig per 50 (lijstMax); lijstBij = bij welk filter dat aantal hoort. */
-  lijstMax: 50, lijstBij: '' };
+  lijstMax: perLijst, lijstBij: '' };
 /* Recepten op Artikelen: open = het open recept (id), teller = het artikel met de teller open,
    dicht = welke groep dicht is, favorieten per telefoon. */
 const receptStand = { open: '', kopVol: false, laag: null, scroll: 0, dicht: { fav: false, rest: false }, favorieten: [] };
@@ -6275,6 +6343,7 @@ function artikelTeller(a, lijst) {
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
     inp.addEventListener('change', () => hoeveelDezeKeerZetten(a.id, inp.value));
     t.appendChild(hv);
+    hoeveelHulp(inp);
   }
   return t;
 }
@@ -6893,7 +6962,7 @@ function nietOpLijstArtikelen() {
 function tekenNietOpLijst(zoekend) {
   let sec = $('nietOpLijst');
   if (sec) sec.remove();
-  if (zoekend || (scherm.filter !== 'E' && scherm.filter !== '')) { scherm.nietOpLijstMax = PER; return; } // weer 50 als je terugkomt
+  if (zoekend || (scherm.filter !== 'E' && scherm.filter !== '')) { scherm.nietOpLijstMax = perLijst; return; } // weer 50 als je terugkomt
   if (scherm.zoekNaarNietOpLijst) { scherm.nietOpLijstMax = Math.max(scherm.nietOpLijstMax, scherm.zoekNaarNietOpLijst); scherm.zoekNaarNietOpLijst = 0; }
   const arch = nietOpLijstArtikelen();
   if (!arch.length) return;
@@ -6912,7 +6981,9 @@ function tekenNietOpLijst(zoekend) {
     const zicht = arch.slice(0, scherm.nietOpLijstMax);
     for (const a of zicht) frag.appendChild(rijUitGeheugen(a, { nietOpLijst: true, hint: nietOpLijstHint(a) }));
     sec.querySelector('.lijst').appendChild(frag);
-    if (zicht.length < arch.length) sec.appendChild(toonMeerKnop(arch.length - zicht.length, () => { scherm.nietOpLijstMax += PER; tekenNietOpLijst(false); }));
+    if (zicht.length < arch.length) {
+      sec.appendChild(toonMeerKnop(arch.length - zicht.length, () => { scherm.nietOpLijstMax += perLijst; tekenNietOpLijst(false); }));
+    }
   }
   /* Onder "Van de lijst gehaald" (dat hoort direct onder de lijst). */
   ($('weggehaald') || $('lijstBlok')).after(sec);
@@ -6970,10 +7041,10 @@ function artikelRijen(l, lijstNu, zoekend, metB) {
   /* Zoeken ook per 50: een korte zoekterm kan honderden treffers geven. */
   const perVijftig = zoekend || scherm.filter === '' || scherm.filter === 'W' || scherm.filter === 'R';
   const bij = scherm.filter + '|' + (zoekend ? scherm.zoekIn + '|' + schoonTekst(scherm.zoek) : '');
-  if (scherm.lijstBij !== bij) { scherm.lijstBij = bij; scherm.lijstMax = PER; } // andere zoekterm: weer de eerste 50
+  if (scherm.lijstBij !== bij) { scherm.lijstBij = bij; scherm.lijstMax = perLijst; } // andere zoekterm: weer de eerste 50
   if (perVijftig && scherm.oplichten) {
     const i = lijstNu.findIndex((a) => a.id === scherm.oplichten);
-    if (i >= scherm.lijstMax) scherm.lijstMax = Math.ceil((i + 1) / PER) * PER;
+    if (i >= scherm.lijstMax) scherm.lijstMax = Math.ceil((i + 1) / perLijst) * perLijst;
   }
   const toonNu = perVijftig ? lijstNu.slice(0, scherm.lijstMax) : lijstNu;
   if (!lijstNu.length) {
@@ -7005,7 +7076,7 @@ function artikelRijen(l, lijstNu, zoekend, metB) {
   /* Een winkel zonder afdelingen: geen koppen, alleen de artikelen onder de winkelnaam. */
   if (wz && wz.winkel && wz.winkel.afdelingen.length) rijenPerAfdeling(frag, wz.winkel, lijstNu, toonNu, rij);
   else for (const a of toonNu) frag.appendChild(rij(a));
-  if (toonNu.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - toonNu.length, () => { scherm.lijstMax += PER; tekenArtikelen(); }));
+  if (toonNu.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - toonNu.length, () => { scherm.lijstMax += perLijst; tekenArtikelen(); }));
   l.appendChild(frag);
 }
 /* Zoeken op een winkel met afdelingen: per afdeling een kop (met het aantal over alle treffers), in de volgorde van de route. */
@@ -7448,6 +7519,11 @@ function ingredientToevoegen() {
   const u = ingredientUitlezen(v);
   const nn = normNaam(u.naam); // één keer, niet per element
   const er = r.ingredienten.find((x) => x.sleutel === nn);
+  /* Staat het er al in: met een hoeveelheid erachter ("bakpoeder 7g") worden aantal en hoeveelheid wat je typte;
+     alleen de naam: oplichten. */
+  if (er && (u.hoeveel || u.verp || u.aantal > 1)) {
+    ingredientWijzigen(r, er, er.naam, { notitie: er.notitie, aantal: u.aantal, hoeveel: u.hoeveel, verp: u.verp });
+  }
   if (er) { tekenArtikelen(); ingredientOplichten(er.id); return; }
   const a = artikelOpNaam.get(nn);
   ingredientErbij(r, a ? a.naam : u.naam, u.aantal, u.hoeveel, u.verp);
@@ -7456,9 +7532,9 @@ function ingredientToevoegen() {
    = 2× met 250 g (op de lijst 2× 250 g). Een getal zonder maat is in een recept stuks, geen aantal keer kopen:
    "3 eieren" of "eieren 3x" = 3 stuks (op de lijst "Lasagne 3 stuks"; hoeveel doosjes kijk je zelf); met een verpakking is
    het wel het aantal ("1 pak lasagnebladen" = 1 pak). Is de naam al een
-   artikel of ingrediënt (ergens), dan stopt het daar. */
-function ingredientUitlezen(tekst) {
-  const bestaat = (naam) => artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x.sleutel === normNaam(naam)));
+   artikel of ingrediënt (ergens), dan stopt het daar; zelf: het ingrediënt dat je bewerkt telt daarbij niet mee. */
+function ingredientUitlezen(tekst, zelf) {
+  const bestaat = (naam) => artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x !== zelf && x.sleutel === normNaam(naam)));
   let u = invoerUitlezen(tekst, bestaat);
   const vooraan = !u.aantal && !u.deel && new RegExp('^' + TAL + '\\s+(\\D.*)$', 'i').exec(u.naam);
   const tal = vooraan && (TELWOORD[vooraan[1].toLowerCase()] || +vooraan[1]);
@@ -7546,26 +7622,34 @@ function ingredientBewerken(r, x) {
   bewerkPaneel({
     titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie,
     aantal: x.aantal, hoeveel: x.hoeveel, verp: x.verp,
-    opslaan: (nieuw, extra) => {
-      const nn = normNaam(nieuw); // één keer, niet per element
-      const nf = naamFout(nieuw, x.naam, r.ingredienten.some((y) => y.id !== x.id && y.sleutel === nn), 'een ingrediënt');
-      if (nf) return nf;
-      const wijz = Object.assign(nieuw !== x.naam ? { naam: nieuw } : {}, extra.notitie !== x.notitie ? { notitie: extra.notitie } : {},
-        extra.aantal !== x.aantal ? { aantal: String(extra.aantal) } : {}, extra.hoeveel !== x.hoeveel ? { hoeveel: extra.hoeveel } : {},
-        extra.verp !== x.verp ? { verp: extra.verp } : {});
-      if (!Object.keys(wijz).length) return;
-      const hs = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, wat: x.naam }, wijz)];
-      const a = voorAan(r, x);
-      if (a && normNaam(nieuw) !== x.sleutel) {
-        hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
-        hs.push(...voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, extra.aantal));
-      } else if (a && 'aantal' in wijz) hs.push({
-        actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(extra.aantal), ing: x.id
-      });
-      handelen(hs);
+    opslaan: (getypt, extra) => {
+      /* Een hoeveelheid achter de naam ("Bakpoeder 7g") gaat naar aantal en hoeveelheid, zoals bij typen onderin. */
+      const u = ingredientUitlezen(getypt, x);
+      const metHoeveel = u.naam !== getypt;
+      return ingredientWijzigen(r, x, u.naam, metHoeveel ? Object.assign({}, extra, { aantal: u.aantal, hoeveel: u.hoeveel, verp: u.verp }) : extra);
     },
     verwijder: () => { sluitKeuze(); ingredientUit(r, x); }
   });
+}
+/* Een ingrediënt wijzigen (naam, notitie, aantal, hoeveelheid, verpakking); staat het voor dit recept op de lijst, dan
+   volgt de lijst. Geeft een foutmelding of niets. */
+function ingredientWijzigen(r, x, nieuw, extra) {
+  const nn = normNaam(nieuw); // één keer, niet per element
+  const nf = naamFout(nieuw, x.naam, r.ingredienten.some((y) => y.id !== x.id && y.sleutel === nn), 'een ingrediënt');
+  if (nf) return nf;
+  const wijz = Object.assign(nieuw !== x.naam ? { naam: nieuw } : {}, extra.notitie !== x.notitie ? { notitie: extra.notitie } : {},
+    extra.aantal !== x.aantal ? { aantal: String(extra.aantal) } : {}, extra.hoeveel !== x.hoeveel ? { hoeveel: extra.hoeveel } : {},
+    extra.verp !== x.verp ? { verp: extra.verp } : {});
+  if (!Object.keys(wijz).length) return;
+  const hs = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, wat: x.naam }, wijz)];
+  const a = voorAan(r, x);
+  if (a && normNaam(nieuw) !== x.sleutel) {
+    hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
+    hs.push(...voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, extra.aantal));
+  } else if (a && 'aantal' in wijz) hs.push({
+    actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(extra.aantal), ing: x.id
+  });
+  handelen(hs);
 }
 /* Eén luisteraar voor het receptscherm: rondje, of icoon/naam (ingrediënt bewerken). */
 $('receptBlok').addEventListener('click', (e) => {
@@ -7688,8 +7772,8 @@ function naToevoegen(id) {
   tekenArtikelen();
   if (scherm.oplichten) { oplichten($('lijst').querySelector('.item[data-id="' + scherm.oplichten + '"]')); scherm.oplichten = ''; }
 }
-/* Lange lijsten (16): per 50; onderaan "Toon meer (nog n)", een tik toont er 50 bij. */
-const PER = 50;
+/* Lange lijsten (16): per perLijst (per telefoon: 50 standaard, of 100–250); onderaan "Toon meer (nog n)", een tik toont
+   er zoveel bij. */
 function toonMeerKnop(rest, klik) {
   const m = document.createElement('button');
   m.type = 'button'; m.className = 'meerb';
@@ -7743,7 +7827,7 @@ function tekenKaartenB(frag, lijstNu) {
     if (!teller) kaartGeheugen.set(a.id, { sleutel, el });
     frag.appendChild(el);
   }
-  if (zicht.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - zicht.length, () => { scherm.bMax += PER; tekenArtikelen(); }));
+  if (zicht.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - zicht.length, () => { scherm.bMax += perLijst; tekenArtikelen(); }));
 }
 function kaartB(a, rec, aankoop) {
   /* Met de teller open (tik op het icoon of "2×") een fragment: kaart + teller eronder. */
@@ -7801,7 +7885,7 @@ function naarNietOpLijst(id) {
   /* Ver weg in Niet op de lijst (na plek 50): zoveel tonen dat het erbij is (16). */
   const plaats = nietOpLijstArtikelen().findIndex((a) => a.id === id);
   tekenSoortknop();
-  scherm.zoekNaarNietOpLijst = plaats >= 0 ? Math.ceil((plaats + 1) / PER) * PER : PER;
+  scherm.zoekNaarNietOpLijst = plaats >= 0 ? Math.ceil((plaats + 1) / perLijst) * perLijst : perLijst;
   tekenArtikelen();
   /* Net van de lijst gehaald staat het nog onder "Van de lijst gehaald", anders in Niet op de lijst. */
   oplichten($('lijstBlok').parentNode.querySelector('#weggehaald .item[data-id="' + id + '"], #nietOpLijst .item[data-id="' + id + '"]'));
@@ -7814,7 +7898,7 @@ function zoekStand() {
 /* De zoekstand terugzetten zonder te tekenen (dat doet wie het scherm laat zien, één keer). */
 function zoekStandZetten(z) {
   scherm.filter = z.filter; scherm.zoekIn = z.zoekIn || '';
-  $('invoerTekst').value = z.tekst; scherm.zoek = z.tekst; scherm.bMax = z.bMax || PER;
+  $('invoerTekst').value = z.tekst; scherm.zoek = z.tekst; scherm.bMax = z.bMax || perLijst;
   scherm.nieuwSoort = soortVanFilter(); tekenSoortknop(); invoerBijwerken();
   const w = $('invoerTekst').parentNode.querySelector('.wis'); if (w) w.hidden = !z.tekst;
 }
@@ -7919,7 +8003,7 @@ $('invoerTekst').addEventListener('input', () => {
   /* Nieuw zoeken begint in alles; wordt het vak leeg, dan blijf je op het filter dat je tijdens het zoeken koos. */
   const was = normNaam(scherm.zoek) !== '';
   scherm.zoek = $('invoerTekst').value;
-  scherm.bMax = PER; // zoeken B: weer de eerste 50
+  scherm.bMax = perLijst; // zoeken B: weer de eerste 50
   const is = normNaam(scherm.zoek) !== '';
   if (!was && is) scherm.zoekIn = scherm.filter === 'K' ? 'K' : '';
   if (is) naarBoven(); // de treffers vanaf het begin
@@ -8788,7 +8872,7 @@ const LOG = {
   aankoop: { titel: 'Aankopen', doel: 'aankopenScherm', terug: 'Terug naar Boodschappen', leeg: 'Geen aankopen' },
   afgerond: { titel: 'Afgerond', doel: 'afgerondScherm', terug: 'Terug naar Doen', leeg: 'Geen acties afgerond' }
 };
-const logStand = { open: '', laag: null, max: 50, z: '', dagOpen: new Set() };
+const logStand = { open: '', laag: null, max: perLijst, z: '', dagOpen: new Set() };
 function logRij(doel, soort) {
   const verz = verzameling(model, soort);
   /* Aankopen of Afgerond uit (0) en niets bewaard: geen regel. */
@@ -8805,7 +8889,7 @@ function logRij(doel, soort) {
 function aankopenRij(doel) { logRij(doel, 'aankoop'); }
 function logOpenen(soort, doelId) {
   const c = LOG[soort];
-  logStand.open = soort; logStand.max = PER; logStand.z = '';
+  logStand.open = soort; logStand.max = perLijst; logStand.z = '';
   /* Elke dag een inklapkop; bij openen alleen vandaag open (en de dag van de regel waar je naartoe gaat). */
   /* Niets vandaag: de meest recente dag open. */
   const l = opTijd(verzameling(model, soort)), vandaag = datumTekst(new Date());
@@ -8813,7 +8897,7 @@ function logOpenen(soort, doelId) {
   /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is (16). */
   if (doelId) {
     const i = l.findIndex((x) => x.id === doelId);
-    if (i >= 0) { logStand.max = Math.ceil((i + 1) / PER) * PER; logStand.dagOpen.add(l[i].tijd.slice(0, 10)); }
+    if (i >= 0) { logStand.max = Math.ceil((i + 1) / perLijst) * perLijst; logStand.dagOpen.add(l[i].tijd.slice(0, 10)); }
   }
   const doel = $(c.doel);
   deelOpen(doel, 'balk-log');
@@ -8839,7 +8923,7 @@ function tekenLog() {
   if (!lijstEl) return;
   const z = zoekVorm($('logZoek').value);
   /* Per 50 (16); een andere zoekterm begint weer bij 50. */
-  if (z !== logStand.z) { logStand.z = z; logStand.max = PER; }
+  if (z !== logStand.z) { logStand.z = z; logStand.max = perLijst; }
   const verz = verzameling(model, soort);
   /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. Een regel kan gewijzigd
      worden (naam, tijd, winkel, onzeker) en een winkel hernoemd: die tellen mee in de sleutel. */
@@ -8879,7 +8963,7 @@ function tekenLog() {
     getoond++;
     lijst.appendChild(logRegel(x, soort));
   }
-  if (verwerkt < alle.length) frag.appendChild(toonMeerKnop(alle.length - verwerkt, () => { logStand.max += PER; tekenLog(); }));
+  if (verwerkt < alle.length) frag.appendChild(toonMeerKnop(alle.length - verwerkt, () => { logStand.max += perLijst; tekenLog(); }));
   lijstEl.appendChild(frag);
 }
 /* Eén regel in Aankopen of Afgerond: de naam, de hoeveelheid van die keer en bij een aankoop eventueel de winkel. */
@@ -9267,6 +9351,7 @@ function bewerkPaneel(opt) {
   if (opt.aantal) {
     k.querySelector('.aantalplek').replaceWith(aantalRij('bewerkAantal', aantalNu, (n) => { aantalNu = n; }, 'Aantal', verpNu, (v) => { verpNu = v; }));
     k.querySelector('#bewerkHoeveel').value = hoeveelAlsTekst(opt.hoeveel);
+    hoeveelHulp(k.querySelector('#bewerkHoeveel'));
   }
   if (opt.metNotitie) bewerkNotitie(k, opt);
   /* Een fout (dubbele naam, onveilige link): als melding bovenin het paneel; het paneel blijft open. */
@@ -9304,7 +9389,7 @@ function bewerkPaneel(opt) {
 function aantalRij(id, n, opNieuw, label, verp, opVerp) {
   const e = document.createElement('div');
   e.className = 'aantalrij';
-  e.innerHTML = '<span class="vlabel"></span>' + (opVerp ? '<select class="verpkeuze"></select>' : '') +
+  e.innerHTML = '<span class="vlabel"></span>' + (opVerp ? '<button class="keuzeknop" type="button" aria-haspopup="dialog"></button>' : '') +
     '<span class="aantalknoppen" role="group"><button class="min" type="button" aria-label="Minder">−</button><span class="n" aria-live="polite"></span>' +
     '<button class="meer" type="button" aria-label="Meer">+</button></span>';
   e.id = id;
@@ -9316,30 +9401,143 @@ function aantalRij(id, n, opNieuw, label, verp, opVerp) {
   e.querySelector('.min').addEventListener('click', () => { if (n > 1) { zet(n - 1); opNieuw(n); } });
   e.querySelector('.meer').addEventListener('click', () => { if (n < 99) { zet(n + 1); opNieuw(n); } });
   e.zet = zet;
-  /* De verpakking naast de teller (een keuzelijst: onbekend, pak, pakje, …). */
+  /* De verpakking naast de teller: een knop die de eigen keuze opent (verpKeuze: onbekend, bak | bakje, …). */
   if (opVerp) {
-    const k = e.querySelector('.verpkeuze');
+    const k = e.querySelector('.keuzeknop');
     k.id = id + 'Verp';
-    k.setAttribute('aria-label', 'Verpakking');
-    for (const v of [''].concat(VERPAKKINGEN.map((x) => x[0]))) {
-      const o = document.createElement('option');
-      o.value = v;
-      o.textContent = v || 'onbekend';
-      k.appendChild(o);
-    }
-    /* Half of heel: geen getal, dus geen teller (het aantal wordt 1); het lijstje schuift naar rechts. */
+    let gekozen = verp || '';
+    /* Half of heel: geen getal, dus geen teller (het aantal wordt 1); de knop schuift naar rechts. */
     /* Alleen bij een keuze het aantal op 1 zetten, niet bij het openen (dan is er niets gewijzigd). */
-    const getal = (gekozen) => {
-      const zonder = ZONDER_GETAL.has(k.value);
+    const toon = (v, keuze) => {
+      gekozen = v || '';
+      k.textContent = gekozen || 'onbekend';
+      k.setAttribute('aria-label', 'Verpakking: ' + (gekozen || 'onbekend'));
+      const zonder = ZONDER_GETAL.has(gekozen);
       e.classList.toggle('zondergetal', zonder);
-      if (zonder && gekozen && n !== 1) { zet(1); opNieuw(1); }
+      if (zonder && keuze && n !== 1) { zet(1); opNieuw(1); }
     };
-    k.value = verp || '';
-    getal(false);
-    k.addEventListener('change', () => { opVerp(k.value); getal(true); });
-    e.zetVerp = (v) => { k.value = v || ''; getal(false); };
+    toon(gekozen, false);
+    k.addEventListener('click', () => verpKeuze(k, gekozen, (v) => { if (v === gekozen) return; opVerp(v); toon(v, true); }));
+    e.zetVerp = (v) => toon(v, false);
   }
   return e;
+}
+/* De groepen van de verpakkingskeuze, elk op alfabet: Deel (half | heel), Verpakking (groot en klein naast elkaar:
+   bak | bakje), Groot (wat geen kleine heeft: krat, tray). Volgt VERPAKKINGEN. Onbekend staat erboven, zonder kop. */
+function verpGroepen() {
+  const woorden = VERPAKKINGEN.map((x) => x[0]), klein = new Set(woorden.filter((w) => woorden.includes(w.replace(/je$/, '')) && /je$/.test(w)));
+  const deel = woorden.filter((w) => ZONDER_GETAL.has(w));
+  const rest = woorden.filter((w) => !ZONDER_GETAL.has(w) && !klein.has(w)).sort((a, b) => SORTEER.compare(a, b));
+  return [
+    { titel: 'Deel', regels: [deel] },
+    { titel: 'Verpakking', regels: rest.filter((w) => klein.has(w + 'je')).map((w) => [w, w + 'je']) },
+    { titel: 'Groot', regels: rest.filter((w) => !klein.has(w + 'je')).map((w) => [w]) }
+  ];
+}
+/* Welke groepen open staan in de verpakkings- en eenheidkeuze (zolang de app open is; eerst alle). */
+const groepOpen = new Set(['Deel', 'Verpakking', 'Groot', 'Lepels', 'Gewicht', 'Inhoud', 'Overig']);
+/* De verpakking kiezen: onbekend bovenaan, dan de groepen. kies(v) met v = '' (onbekend) of een verpakking. */
+function verpKeuze(knop, huidig, kies) {
+  groepKeuze({ titel: 'Verpakking', knop, huidig, kies, onbekend: true, groepen: verpGroepen() });
+}
+/* De eenheid van de hoeveelheid kiezen (Lepels, Gewicht, Inhoud, Overig). */
+function eenheidKeuze(knop, huidig, kies, opDicht) {
+  groepKeuze({ titel: 'Eenheid', knop, huidig, kies, onbekend: false, groepen: eenheidGroepen(), opDicht });
+}
+/* Een eigen keuze in groepen (geen uitklapmenu): koppen in te klappen (groepOpen), regels van één of twee naast elkaar.
+   Staat er al een paneel (Ingrediënt), dan wacht dat verborgen en komt het terug als je kiest of sluit. */
+function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen, opDicht }) {
+  const onder = $('keuze');
+  if (onder) { onder.id = 'keuzeWacht'; onder.hidden = true; }
+  const k = paneelBasis({ label: titel, binnen: '<div class="opties groeplijst"></div>' });
+  k.querySelector('h3').textContent = titel;
+  k.terugFocus = knop;
+  /* Sluiten zonder te kiezen: opDicht (bv. wat je typte alsnog bewaren). */
+  let gekozen = false;
+  k.naSluiten = () => {
+    if (onder && !$('keuze')) { onder.id = 'keuze'; onder.hidden = false; knop.focus({ preventScroll: true }); }
+    if (!gekozen && opDicht) opDicht();
+  };
+  const lijst = k.querySelector('.groeplijst');
+  const optie = (w) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (w === huidig) b.setAttribute('aria-current', 'true');
+    b.className = 'optie' + (w === huidig ? ' actief' : '') + (w ? '' : ' onbekend');
+    b.textContent = w || 'onbekend';
+    b.addEventListener('click', () => { gekozen = true; sluitKeuze(); kies(w); });
+    return b;
+  };
+  /* Elke groep een benoemde groep (voor een schermlezer: "Verpakking, groep"), met de kop erin. */
+  const teken = () => {
+    lijst.innerHTML = '';
+    if (onbekend) lijst.appendChild(optie(''));
+    for (const g of groepen) {
+      const open = groepOpen.has(g.titel), groep = document.createElement('div');
+      groep.setAttribute('role', 'group'); groep.setAttribute('aria-label', g.titel);
+      groep.appendChild(keuzeUitklapper(g.titel, open, () => { if (open) groepOpen.delete(g.titel); else groepOpen.add(g.titel); teken(); },
+        g.regels.reduce((n, r) => n + r.length, 0)));
+      lijst.appendChild(groep);
+      if (!open) continue;
+      for (const regel of g.regels) {
+        if (regel.length === 1) { groep.appendChild(optie(regel[0])); continue; }
+        const rij = document.createElement('div');
+        rij.className = 'groeprij';
+        for (const w of regel) rij.appendChild(optie(w));
+        groep.appendChild(rij);
+      }
+    }
+  };
+  teken();
+  keuzeTonen(k);
+}
+/* Hulp bij een hoeveelheidsveld: rechts een knop met de eenheid van het laatste deel (kiezen zet hem achter het getal)
+   en tijdens typen boven het veld de eenheden die passen bij wat je begon ("2 e" → 2 el). Na een keuze gaan input en
+   change af, zoals bij typen. */
+function hoeveelHulp(inp) {
+  const rij = document.createElement('div');
+  rij.className = 'hvrij';
+  inp.before(rij); rij.appendChild(inp);
+  const knop = document.createElement('button');
+  knop.type = 'button'; knop.className = 'keuzeknop eenhknop'; knop.id = inp.id + 'Eenheid'; knop.setAttribute('aria-haspopup', 'dialog');
+  rij.appendChild(knop);
+  const toon = () => { const e = eenheidVan(inp.value); knop.textContent = e || 'eenheid'; knop.setAttribute('aria-label', 'Eenheid: ' + (e || 'kiezen')); };
+  /* Een tik op de knop verlaat het veld: dat bewaart nog niet (wacht), pas na de keuze één keer; sluit je zonder te
+     kiezen, dan alsnog wat je typte. Het tegenhouden gebeurt vóór het veld (capture op de rij), dus voor elke luisteraar. */
+  /* Gaat de keuze niet open (scrollen dat op de knop begon, de vinger ernaast weggehaald), dan wordt wat tegengehouden
+     is alsnog bewaard. */
+  let wacht = false, tegen = false, open = false;
+  rij.addEventListener('change', (e) => { if (wacht && e.target === inp) { e.stopPropagation(); tegen = true; } }, true);
+  const klaar = () => { wacht = tegen = open = false; inp.dispatchEvent(new Event('change', { bubbles: true })); };
+  const los = () => setTimeout(() => { if (wacht && !open) { wacht = false; if (tegen) klaar(); } }, 300);
+  const zet = (tekst) => { inp.value = tekst; inp.dispatchEvent(new Event('input')); toon(); klaar(); };
+  knop.addEventListener('pointerdown', () => { wacht = true; });
+  knop.addEventListener('pointerup', los);
+  knop.addEventListener('pointercancel', los);
+  inp.addEventListener('focus', () => { wacht = tegen = false; });
+  knop.addEventListener('click', () => { wacht = open = true; eenheidKeuze(knop, eenheidVan(inp.value), (e) => zet(eenheidZetten(inp.value, e)), klaar); });
+  inp.addEventListener('input', () => { toon(); eenheidLijst(inp, zet); });
+  inp.addEventListener('blur', () => setTimeout(() => { if (eenheidVeld === inp && document.activeElement !== inp) tagLijst.hidden = true; }, 200));
+  toon();
+}
+/* De eenheden die passen bij wat je typt, boven het veld (zoals de tags). Een tik maakt het woord af (2 e → 2 el). */
+function eenheidLijst(inp, zet) {
+  const sug = eenheidSuggesties(inp.value);
+  if (!sug.length) { if (eenheidVeld === inp) tagLijst.hidden = true; return; }
+  tagLijst.innerHTML = '';
+  tagLijst.setAttribute('aria-label', 'Eenheden');
+  for (const x of sug) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
+    b.innerHTML = '<span class="nm"></span><span class="tal"></span>';
+    b.querySelector('.nm').textContent = x.naam;
+    b.querySelector('.tal').textContent = x.uitleg === x.naam ? '' : x.uitleg;
+    b.addEventListener('pointerdown', (e) => e.preventDefault()); // de focus blijft in het veld
+    b.addEventListener('click', () => { tagLijst.hidden = true; zet(inp.value.replace(/[a-zë]+$/i, x.naam)); inp.focus(); });
+    tagLijst.appendChild(b);
+  }
+  tagLijstTonen(inp, true);
+  eenheidVeld = inp;
 }
 /* "Wijzigingen opslaan?" boven een bewerkpaneel: het paneel wacht verborgen.
    Weggooien = beide dicht; Opslaan = opslaan (bij een fout blijft het paneel);
@@ -10140,6 +10338,7 @@ function artikelOpenen(id) {
   hv.value = artikelBewerk.hoeveel;
   hv.addEventListener('input', () => { artikelBewerk.hoeveel = hv.value; });
   hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
+  hoeveelHulp(hv);
   tekenSoorten();
   artikelBijwerken();
   naarBoven();
@@ -10474,7 +10673,7 @@ function tekenTab() {
 /* Groepen: te laat, deze week, later, zonder periode; vroegste eerst. Afvinken:
    het rondje vult zich en de actie blijft 1,5 s grijs staan (terugtikken = niets gebeurd); daarna schuift een
    herhalende actie door naar de volgende keer en gaat een gewone naar "Gedaan". */
-const doen = { gedaanOpen: false, dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: 50, maxBij: '', toon: '' };
+const doen = { gedaanOpen: false, dicht: new Set(), vertrekt: new Map(), filter: 'alles', standaard: 'alles', zoekIn: '', max: perLijst, maxBij: '', toon: '' };
 /* Filters in Doen: icoon en aantal, een eigen kleur per filter (zoals Artikelen), van warm (nu) naar koel (later).
    Nu: kalender met één rij (deze week); Later: kalender met een pijl; Ooit: kalender met een streep (geen periode);
    Herhaal: de herhaalpijlen; Alles: een lijst. */
@@ -10651,7 +10850,7 @@ function tekenDoen() {
   /* Filters: tijdens zoeken is er geen actief (zoeken gaat in alles); een tik zoekt alleen daarin. */
   const actief = z ? doen.zoekIn : doen.filter;
   /* Alles per 50: een ander filter of andere zoekterm begint weer bij 50. */
-  if (doen.maxBij !== actief + '\u0001' + z) { doen.maxBij = actief + '\u0001' + z; doen.max = PER; }
+  if (doen.maxBij !== actief + '\u0001' + z) { doen.maxBij = actief + '\u0001' + z; doen.max = perLijst; }
   tekenDoenFilters(open, vandaag, !!z, actief);
   /* Vastgezet: in elk filter bovenaan in een eigen blok, en dan niet nog eens eronder. Belangrijk: in
      zijn groep bovenaan (stabiel: verder de gewone volgorde). */
@@ -10696,12 +10895,12 @@ function doenAllesBlok(doel, zicht, vandaag, z) {
     for (const a of laat) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'laat'));
     /* Net toegevoegd of opnieuw ingetypt (doen.toon) maar voorbij de grens: zoveel meer tonen dat hij erbij staat. */
     const ix = doen.toon ? rest.findIndex((a) => a.id === doen.toon) : -1;
-    if (ix >= doen.max - laat.length) doen.max = laat.length + Math.ceil((ix + 1) / PER) * PER;
+    if (ix >= doen.max - laat.length) doen.max = laat.length + Math.ceil((ix + 1) / perLijst) * perLijst;
     doen.toon = '';
     const toon = rest.slice(0, Math.max(0, doen.max - laat.length));
     for (const a of toon) lijstEl.appendChild(actieRijUitGeheugen(a, vandaag, 'alles'));
     sec.appendChild(lijstEl);
-    if (toon.length < rest.length) sec.appendChild(toonMeerKnop(rest.length - toon.length, () => { doen.max += PER; tekenDoen(); }));
+    if (toon.length < rest.length) sec.appendChild(toonMeerKnop(rest.length - toon.length, () => { doen.max += perLijst; tekenDoen(); }));
   }
   doel.appendChild(sec);
 }
@@ -10931,7 +11130,10 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
    verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen). */
 /* Hoe de open lijst nu geplaatst wordt (opnieuw bij verschuiven van het scherm). */
 let tagLijstPlaats = null;
+/* Voor welk hoeveelheidsveld het lijstje nu eenheden toont (anders null: tags of niets). */
+let eenheidVeld = null;
 function tagLijstTonen(vak, opVak) {
+  eenheidVeld = null;
   tagLijstPlaats = () => {
     /* Zwevend, even breed als het vak; de paarse rand van het vak (en bij het
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
@@ -11419,6 +11621,7 @@ function tekenInstellingen() {
     b.addEventListener('click', () => { doen.standaard = k; doen.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });
     ds.appendChild(b);
   }
+  tekenLijstenPer();
   tekenLogboekInstelling();
   $('aankopenBewaren').disabled = !gekoppeld; $('afgerondBewaren').disabled = !gekoppeld;
   tekenNietOpLijstInstelling();
@@ -11449,6 +11652,22 @@ function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag) 
       const weg = telWeg(k);
       if (!weg) { zet(); return; }
       bevestigPaneel({ titel: telTekst(weg, een, meer) + (waaruit ? ' uit ' + waaruit : '') + ' verwijderen?', opJa: zet });
+    }
+  });
+}
+/* Lijsten per (per telefoon): hoeveel regels een lange lijst per keer toont. */
+function tekenLijstenPer() {
+  const knop = $('lijstenPer');
+  knop.querySelector('span').textContent = String(perLijst);
+  knop.onclick = () => keuzeLijst({
+    titel: 'Lijsten per',
+    secties: [{ opties: PER_KEUZES.map((k) => ({ id: String(k), naam: String(k), actief: perLijst === k })) }],
+    kies: (id) => {
+      if (perLijst === +id) return;
+      perLijst = +id;
+      lijstenTerug();
+      keuzeBewaren('lijstenPer');
+      tekenInstellingen();
     }
   });
 }

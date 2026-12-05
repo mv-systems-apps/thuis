@@ -589,17 +589,28 @@ async def main():
         ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'regelmatig', op: '2026-12-01T10:00', hoeveel: '250 g' } }]);
           const lijn = (naam, label, plus, veld) => { const n = document.querySelector(naam).getBoundingClientRect(), l = document.querySelector(label).getBoundingClientRect(), p = document.querySelector(plus).getBoundingClientRect(), v = document.querySelector(veld).getBoundingClientRect();
             return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right); };
-          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .meer', '#artikelHoeveel'); artikelDicht();
+          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .meer', '#artikelHoeveelEenheid'); artikelDicht();
           if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc901', velden: { naam: 'Lasagne' } }]);
           const r = recepten[0]; handelen([{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: 'ig901', naam: 'Ui', aantal: '1' }]);
           receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
-          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .meer', '#bewerkHoeveel'); sluitKeuze(); receptDicht(true);
+          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .meer', '#bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
           scherm.filter = 'L'; scherm.teller = 'ht901'; tekenArtikelen();
           const t = document.querySelector('.teller').getBoundingClientRect(), v = document.getElementById('tellerHoeveel').getBoundingClientRect();
           const uit = [a, i, v.right <= t.right - 8 && v.left >= t.left].join(); scherm.teller = ''; tekenArtikelen(); return uit; }""")
-        check('aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met het veld (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0,0/0,true', ht)
+        check('aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met de eenheidknop eronder (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0,0/0,true', ht)
+        # De eenheidknop ziet er overal hetzelfde uit: rand, pijltje, gewone letterdikte en zo hoog als het veld ernaast.
+        eh = await q2.evaluate("""() => { toonScherm('artikelen');
+          const stijl = (id) => { const k = document.getElementById(id), v = document.getElementById(id.replace('Eenheid', '')), c = getComputedStyle(k);
+            return [c.borderTopWidth, c.borderTopStyle, c.backgroundImage.startsWith('url("data:'), c.fontWeight, Math.round(k.getBoundingClientRect().height - v.getBoundingClientRect().height)].join(' '); };
+          artikelOpenen('ht901'); const a = stijl('artikelHoeveelEenheid'); artikelDicht();
+          const r = recepten[0]; receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
+          const i = stijl('bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
+          scherm.filter = 'L'; scherm.teller = 'ht901'; tekenArtikelen(); const t = stijl('tellerHoeveelEenheid'); scherm.teller = ''; tekenArtikelen();
+          return [a, i, t].join(','); }""")
+        check('eenheidknop gelijk in Artikel bewerken, paneel Ingrediënt en de teller: rand, pijltje, gewone letter, zo hoog als het veld',
+              eh == ','.join(['1px solid true 400 0'] * 3), eh)
         hh = await q2.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'hh901', velden: { naam: 'Brood', soort: 'wekelijks', verp: 'half' } }]); artikelOpenen('hh901');
-          const k = document.getElementById('artikelAantalVerp').getBoundingClientRect(), v = document.getElementById('artikelHoeveel').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
+          const k = document.getElementById('artikelAantalVerp').getBoundingClientRect(), v = document.getElementById('artikelHoeveelEenheid').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
           const uit = [Math.round(k.right - v.right), getComputedStyle(document.querySelector('#artikelAantal .aantalknoppen')).display, Math.round(l.height) < 30, getComputedStyle(document.getElementById('artikelAantalVerp')).appearance, getComputedStyle(document.getElementById('artikelAantalVerp')).paddingRight].join(); artikelDicht(); return uit; }""")
         check('half of heel: geen teller, het lijstje rechts gelijk met het veld eronder; label op één regel; eigen pijltje met ruimte tot de rand', hh == '0,none,true,none,36px', hh)
         check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)

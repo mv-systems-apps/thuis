@@ -4,6 +4,18 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- Hoeveelheid: een eenheidknop naast het veld (Lepels, Gewicht, Inhoud, Overig) en suggesties tijdens typen ("2 e" →
+  el). Verpakkingskeuze met inklapbare koppen.
+- Review: "2 x 250 g" en "2 pakken" gaan goed bij het kiezen van een eenheid; de teller bewaart één keer (na de keuze);
+  keuzes met benoemde groepen voor een schermlezer; namen algemener (groep…), groepen van eenheden in EENHEDEN, en een
+  opmaakcheck dat de eenheidknop er overal hetzelfde uitziet.
+- Tweede review: de eenheidknop herkent "250 gr.", "½ l" en "anderhalve l" (hetzelfde getal als bij typen); scrollen
+  vanaf de knop in de teller verliest niet meer wat je typte; knopklasse keuzeknop, het pijltje één keer in de CSS.
+- Verpakking kiezen met een eigen keuze in plaats van het uitklapmenu: onbekend bovenaan, dan inklapbare koppen Deel,
+  Verpakking (groot en klein naast elkaar: bak | bakje) en Groot, elk op alfabet.
+- Instelling "Lijsten per" (Weergave, per telefoon): lange lijsten per 50 (standaard), 100, 150, 200 of 250.
+- Recept: "bakpoeder 7g" bij een ingrediënt dat er al in staat zet nu aantal en hoeveelheid (eerst lichtte het alleen
+  op), en in het paneel Ingrediënt gaat een hoeveelheid achter de naam bij opslaan naar het hoeveelheidsveld.
 - Een ingrediënt heeft een hoeveelheid (uit de naam bij invoer: "boter 250g", "2 teentjes knoflook"; per stuk), getoond
   als turquoise regel. Op de lijst telt hij op bij je eigen hoeveelheid (maal het aantal voor dat recept) en volgt hij
   het recept; de receptregel toont "Lasagne 250 g". De "?×" blijft. Een getal zonder maat is in een recept stuks ("3 eieren"

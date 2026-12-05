@@ -486,6 +486,15 @@ controle('twee vensters: de wachtrijen samen in de volgorde van tikken (geen bot
   const oud = c.wachtrijSamenvoegen([{ hid: 'x' }, { hid: 'y' }], [{ hid: 'z' }], new Set()).map((h) => h.hid).join();
   return gelijk(uit + '|' + oud, 'a1,b1,a2,b2|x,y,z');
 });
+controle('eenheden: de eenheid van het laatste deel, een gekozen eenheid achter het getal, suggesties tijdens typen, groepen', () => {
+  const k = kern();
+  const van = ['250 g + 2 eetlepels', '2', '3 teentjes', 'snufje', '250 gr.', '½ l', 'anderhalve l', '1 1/2 el'].map(k.eenheidVan).join('/');
+  const zet = [['2', 'el'], ['2 g', 'el'], ['', 'el'], ['250 g + 2', 'tl'], ['250 g + snufje', 'g'], ['2 x 250 g', 'kg'], ['2× 250 g', 'kg'], ['2 pakken', 'g'], ['250 gr.', 'kg'], ['½', 'l'], ['anderhalve dl', 'l']].map(([t, e]) => k.eenheidZetten(t, e)).join('/');
+  const sug = ['2 e', '2 el', 'e', '250 g + 1 t', '2 kil', '½ e', '2 e ', '250 gr.'].map((t) => k.eenheidSuggesties(t).map((x) => x.naam + ':' + x.uitleg).join(',')).join('/');
+  const gr = k.eenheidGroepen().map((g) => g.titel + '=' + g.regels.map((r) => r[0]).join(',')).join(' ');
+  return gelijk([van, zet, sug].join(' | ') + ' | ' + gr.split(' Overig=')[0],
+    'el//teentje//g/l/l/el | 2 el/2 el/1 el/250 g + 2 tl/250 g + snufje + 1 g/2 x 250 kg/2× 250 kg/2 pakken + 1 g/250 kg/½ l/anderhalve l | el:eetlepel///tl:theelepel,teentje:teentje,takje:takje/kg:kilogram/el:eetlepel// | Lepels=tl,el Gewicht=g,ons,pond,kg Inhoud=ml,cl,dl,l');
+});
 controle('volgorde: wat de ander intussen toevoegde blijft achteraan', () => {
   const k = kern(); const m = lees({ winkels: { w1111: { naam: 'AH', afdelingen: [{ id: 'aaaaa', naam: 'A' }, { id: 'bbbbb', naam: 'B' }, { id: 'ccccc', naam: 'C' }] } } });
   k.pasToe(m, H({ actie: 'afdErbij', soort: 'winkel', id: 'w1111', afd: { id: 'ddddd', naam: 'D' } }));
@@ -2039,6 +2048,11 @@ controle('opslag: alles via OPSLAG; ONEDRIVE alleen in zijn eigen object (een tw
 controle('geen regel langer dan 160 tekens (behalve de CSP en een data-URI: gegenereerd of gecodeerd)', () => {
   const lang = html.split('\n').map((r, i) => [i + 1, r]).filter(([, r]) => r.length > 160 && !/Content-Security-Policy|url\("data:/.test(r));
   return gelijk(lang.map(([n, r]) => n + ':' + r.length).join(', '), '');
+});
+controle('opmaak: elk data-plaatje (pijltje enz.) staat één keer in de CSS (hergebruik via een variabele)', () => {
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  const dubbel = Object.entries((css.match(/url\("data:[^"]+"\)/g) || []).reduce((t, u) => ((t[u] = (t[u] || 0) + 1), t), {})).filter(([, n]) => n > 1);
+  return gelijk(dubbel.map(([u, n]) => n + '× ' + u.slice(0, 60)).join(', '), '');
 });
 controle('levenscyclus: één luisteraar voor achtergrond/terug in beeld, en alle vaste timers in het blok levenscyclus', () => {
   const blok = scripts.slice(scripts.indexOf('/* ---------- levenscyclus:'), scripts.indexOf('/* ---------- start ---------- */'));
