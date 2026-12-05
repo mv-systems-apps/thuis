@@ -98,7 +98,9 @@ om met de hand te bewerken.
   wordt bij het lezen genegeerd en nooit geschreven (RFC 8259); hij verdwijnt
   bij de volgende wijziging, net als in de andere apps.
 - `versie`: datum en tijd van de laatste formaatwijziging in hex, zoals het
-  versiestempel (`1352908-008` = 28-11-2026 00:08: aankoopdatums met tijd en een week als periode bij een
+  versiestempel (`1352955-002`: een hoeveelheid bij een ingrediënt en een hoeveelheid normaal bij een artikel, niets om
+  te zetten, een oudere app zou de hoeveelheid van een ingrediënt kwijtraken en schrijft dus niets; daarvoor `1352954-003`:
+  de namen zoals in beeld; daarvoor `1352908-008` = 28-11-2026 00:08: aankoopdatums met tijd en een week als periode bij een
   actie, niets om te zetten, een oudere app kan het niet lezen; daarvoor `1352906-59D` = 26-11-2026 14:37, een
   ingrediënt kan een notitie hebben, niets om te zetten; daarvoor `1352906-203` = 26-11-2026 05:15, lijstaantal erbij en recepten met eigen
   ingrediënten: de omzetting maakt van "artikel-id → aantal" een ingrediënt met dezelfde id, de naam van
@@ -157,8 +159,8 @@ om met de hand te bewerken.
 |---|---|
 | `instellingen` | (een oud `wekelijks`: `dag`, `tijd`, `teruggezet`, `auto` van vóór 1352908 wordt genegeerd en verdwijnt bij de volgende wijziging); `nietOpLijst`: `bewaren` (tot 1352954-003 `Niet op de lijst`) (1w, 1m, 3m, 6m (sinds 1352908), 1j); `aankopen`: `bewaren` ("0" t/m "1000"); `afgerond`: `bewaren` ("0" t/m "1000"); `opruimen`: `tot` (na terugzetten) |
 | `winkels` | `naam`; `afdelingen`: lijst van `{id, naam}` in de route |
-| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `opdoor` vervallen (wordt genegeerd en bij de eerste echte wijziging weggelaten); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen, sinds 1352908-008 met tijd: "2026-11-28T10:15"; oude zonder tijd blijven geldig; één per dag); `voor` (recept-id → { `naam`, `aantal` }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g" gescheiden door "; ", hooguit 20; alleen op de lijst, weg als het van de lijst gaat; erbij en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
-| `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99" }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
+| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `opdoor` vervallen (wordt genegeerd en bij de eerste echte wijziging weggelaten); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen, sinds 1352908-008 met tijd: "2026-11-28T10:15"; oude zonder tijd blijven geldig; één per dag); `voor` (recept-id → { `naam`, `aantal` }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `hoeveel` (hoeveelheid normaal, zoals het vaste aantal: delen als bij `ophoeveel`; komt mee op de lijst); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g" gescheiden door "; ", hooguit 20; leeg = de hoeveelheid normaal, "-" = deze keer geen; alleen op de lijst, weg als het van de lijst gaat; erbij (vanaf normaal) en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
+| `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99", `notitie` en `hoeveel` (per stuk, delen als bij een artikel) optioneel }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id), `hoeveel` (de hoeveelheid van die keer, zoals `ophoeveel`) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
 | `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). Tot formaat 1352954-003 heette dit deel `historie`, de instelling `gedaan` en bij een actie het veld `gedaan`; de omzetting zet het om |
@@ -301,7 +303,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   op de lijst; ligt het in de winkelmand, dan gaan + en Enter (net als een tik) naar de mand. Een aantal in de naam
   ("koek 2x", "2x koek", "2 x", "x2", "×2", of met een verpakking: "2 pakken melk", "3 blikken tomaten"; vooraan of
   achteraan, 1–99) is het aantal deze keer (eenmalig: het aantal) en verdwijnt uit de naam; "koek 2x" vindt zo het
-  bestaande Koek. Bij toevoegen in een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale
+  bestaande Koek. In de filters Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en hoeveelheid worden
+  het normale (vervangen, niet opgeteld) en het komt op de lijst met die waarden. Bij toevoegen in een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale
   aantal. In Artikel bewerken wordt niets uitgelezen: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus). Midden in de naam of zonder x of verpakking telt
   het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan telt het aantal erbij op ("koek 2x" en
   daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter 250g" =
@@ -317,10 +320,16 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   hoeveelheid van deze keer, in elke volgorde met een aantal ("2x boter 250g" = 2× 250 g). Getoond op een eigen regel
   onder de naam (heel, ook als hij lang is), boven de eerste regel van de notitie, in Artikelen en in Boodschappen:
   turquoise met een gewichtje, opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en
-  de delen grijs erachter ("750 g (500 + 250)"). In Artikel bewerken: onder het label op een eigen regel het totaal en het aantal ("1,25 kg · 4×", zonder
-  gewichtje, tekst recht boven de tekst in de blokjes), de delen elk met
-  een kruisje (meteen weg, los van Opslaan; het aantal deze keer gaat mee omlaag, niet onder 1; Ongedaan maken zet
-  beide terug).
+  de delen grijs erachter ("750 g (500 + 250)"). Op de lijst telt ook mee: de hoeveelheid normaal (als je deze keer
+  niets anders zette; niet als het alleen voor recepten op de lijst staat) en per recept de hoeveelheid van het
+  ingrediënt maal het aantal voor dat recept.
+- Normaal en deze keer. Artikel bewerken gaat over wat je normaal koopt: onder Naam "Aantal  − n +" (het vaste aantal;
+  eenmalig: het aantal) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan Notitie. Opslaan
+  leest het veld; niet te lezen: melding bovenaan, er wordt niets bewaard. Wat je deze keer koopt, staat op de lijst:
+  de teller (tik op het icoon of "2×") heeft onder het aantal het veld Hoeveelheid met je eigen deel van deze keer
+  ("500 g + 250 g"); bewaren bij Enter of het veld verlaten. Gelijk aan normaal = weer normaal (volgt een wijziging van
+  normaal), leeg terwijl er normaal wel een is = deze keer geen; niet te lezen: melding, er verandert niets. In de
+  teller geen berekening (die staat op de regel erboven).
   Afvinken of van de lijst: weg van het artikel; de regel in Aankopen houdt de hoeveelheid van die keer (`hoeveel`,
   eigen regel onder de naam, ook in de CSV); terug uit de winkelmand of Van de lijst gehaald: terug. In een winkel of afdeling
   telt een hoeveelheid niet (het komt daar niet op de lijst): melding "250 g telt alleen op de lijst.". Hooguit 20
@@ -358,24 +367,32 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Een recept: terug, naam, ster, potlood (naam, notitie, link, verwijderen). Notitie, tags en
   link staan in een witte band onder de kop (over de volle breedte, de tekst op de lijn van de kaarttitels eronder (29 px)) die
   meescrolt; de kop zelf blijft klein en staat vast. Zo blijft het rustig bij veel of lange tags.
-  Een recept is een kladblok met eigen ingrediënten (naam en aantal), los van de artikelen: een
+  Een recept is een kladblok met eigen ingrediënten (naam, aantal, hoeveelheid, notitie), los van de artikelen: een
   artikel verwijderen of opruimen raakt het recept niet, en ingrediënten staan niet in Eenmalig of
-  Niet op de lijst. Daaronder "Ingrediënten", alfabetisch, met het aantal en een eigen icoon (blad, in
-  de receptkleur); geen notitie, link of winkels van een gelijknamig artikel. Op de lijst en in
-  Boodschappen staat het artikel zelf, met het icoon van zijn soort (via het rondje aangemaakt: eenmalig). Icoon of "4×" opent de teller (− n +, minimaal 1; geen
-  prullenbak, net als de teller op de lijst); tik op de naam = naam en notitie wijzigen, of met de
-  prullenbak uit het recept (met Ongedaan maken). Het rondje zet het artikel met dezelfde naam voor dit recept op de lijst (bestaat het niet,
+  Niet op de lijst. Daaronder "Ingrediënten", alfabetisch, met het aantal, de hoeveelheid (turquoise regel onder de naam,
+  zoals op de lijst) en een eigen icoon (blad, in de receptkleur); geen notitie, link of winkels van een gelijknamig
+  artikel. Op de lijst en in Boodschappen staat het artikel zelf, met het icoon van zijn soort (via het rondje
+  aangemaakt: eenmalig). Icoon, "4×" of de naam opent het paneel Ingrediënt (geen teller op de regel): Naam,
+  "Aantal  − n +" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; niet te lezen = fout in het paneel) en
+  Notitie; de naam wordt niet uitgelezen. Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
+  hoeveelheid terug). Typen onderaan leest aantal en hoeveelheid uit de naam zoals bij een artikel ("boter 250g",
+  "2 teentjes knoflook"); de hoeveelheid is per stuk: "boter 2x 250g" = 2× met 250 g. Een getal zonder maat is in een
+  recept stuks, geen aantal keer kopen: "3 eieren" of "eieren 3x" = turquoise "3 stuks", op de lijst "Lasagne 3 stuks"
+  (hoeveel doosjes kijk je zelf). Is de hele tekst al een artikel of ingrediënt, dan wordt niets uitgelezen. Het rondje zet het artikel met dezelfde naam voor dit recept op de lijst (bestaat het niet,
   dan eerst als eenmalig artikel aanmaken; het hele artikel gaat mee, zodat het terugkomt als het
   intussen elders is opgeruimd), of haalt dat recept er weer af; niet het hele recept in één
   keer, want wat je in huis hebt, hoef je niet te kopen. Koppeling op naam bij aanvinken; daarna
-  onthoudt de regel op de lijst welk ingrediënt het was (`voor.ing`), zodat rondje, teller en verwijderen
+  onthoudt de regel op de lijst welk ingrediënt het was (`voor.ing`), zodat rondje, paneel en verwijderen
   hem terugvinden, ook als het artikel intussen hernoemd is. Pas een volgende keer aanvinken zoekt weer op naam. Onderaan "Ingrediënt": typen filtert
   en toont boven de balk namen die nog niet in het recept staan (artikelen en ingrediënten uit andere
   recepten, zodat de namen gelijk blijven) en '+ Ingrediënt: "…"' (alleen een ingrediënt, geen artikel).
+- Hoeveelheden met recepten wel opgeteld (de "?×" blijft): eigen 500 g en Lasagne 250 g = "750 g (500 + 250)" en de
+  regel "Lasagne 250 g"; rondje uit haalt de 250 g eraf. Wijzig je de hoeveelheid in het recept, dan volgt de lijst.
 - Aantallen met recepten: niet opgeteld; een recept is een hint, je bepaalt zelf wat je koopt (de
   standaard is misschien genoeg, je wilt wat extra, of je hebt nog wat liggen). Achter de naam je eigen
   aantal (deze keer; alleen als het meer dan 1 is), onder de notitie per recept een regel met het
-  pannetje ("Lasagne 4×"; het aantal altijd erbij en niet vet: "4 Lasagne" las als vier lasagnes) en,
+  pannetje ("Lasagne 4×"; het aantal altijd erbij en niet vet: "4 Lasagne" las als vier lasagnes; met een hoeveelheid bij
+  het ingrediënt die in plaats van het aantal: "Lasagne 250 g", bij meer "Lasagne 2× 250 g") en,
   als het ingrediënt een notitie heeft, daaronder een regel met het blaadje ("Volle melk…"). Vast
   patroon, elke regel één regel (receptkleur).
 - Recepten en het aantal, voor alle soorten gelijk (eenmalig heeft 1 als standaard): wat telt is of het
@@ -1139,7 +1156,6 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Mutaties zoeken op letterlijke code en moeten bij elke herschrijving mee; een stabielere opzet eerst ontwerpen.
 - De drie panelen met dezelfde opbouw (leesvenster, keuze, logboek) in één functie.
 - Deze ontwerptekst: de uitleg over aantal en hoeveelheid in eigen kopjes.
-- Recepten: aantal en hoeveelheid uit de naam van een ingrediënt (eerst ontwerp en mockup).
 
 ### Google Drive later (voorbereid, niet gebouwd)
 Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het koppelen. Na te gaan:

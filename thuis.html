@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uiW5XH4iLw4Ph8KgPWKdp1c9ufWwuu3LGiS2YgLo7Y4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uWkmNsvc/i+Ui2Y7t1P89T3cic8e/qswDp7YZKoC13g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -343,6 +343,11 @@
   .teller button{width:44px;height:44px;border:0;padding:0;background:#E9E6F8;color:var(--paars);font-size:22px;font-weight:700}
   .teller button:disabled{opacity:.4}
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
+  .teller{flex-wrap:wrap}
+  .tellerhoeveel{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 0 4px}
+  .tellerhoeveel label{font-size:17px;color:var(--grijs)}
+  .tellerhoeveel input{width:100%;min-width:0;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);border-radius:var(--r);padding:0 12px;font-size:18px;background:#FFFFFF;color:var(--tekst);outline:none}
+  .tellerhoeveel input:focus{border-color:var(--paars)}
   .item .tekst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;border:0;background:transparent;padding:0;color:var(--tekst);text-align:left}
   /* Lange namen lopen door op een volgende regel; winkelsymbool en "nieuw" lopen mee. */
   .item .naam{display:block;font-size:20px;line-height:1.25;overflow-wrap:anywhere;padding:4px 0}
@@ -367,10 +372,6 @@
   .hoeveel svg{vertical-align:-3px;margin-right:6px}
   .hoeveel .hdelen{color:var(--grijs)}
   .vlabel{display:block;font-size:17px;font-weight:600;color:var(--paars)}
-  /* Links gelijk met de tekst in de blokjes eronder (rand 1 px + 12 px binnenruimte). */
-  .htotaal{display:block;margin-top:4px;padding-left:13px;font-size:17px;color:var(--turkoois)}
-  .hoeveeldelen{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .hoeveeldeel{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border:1px solid var(--veldrand);border-radius:var(--r);background:#FFFFFF;color:var(--turkoois);font:inherit;font-size:17px}
   .notitie .rregel,#ingredienten .notitie,#receptBlok .kopnotitie .notitie,#receptBlok .receptrij .notitie,#receptBlok .receptrij .heeftlink{color:#8E3A22}
   .rnotities{display:flex;flex-direction:column;margin-top:8px}
   .notitie .link{cursor:pointer;white-space:nowrap}
@@ -473,6 +474,13 @@
   .kopbalk .volgorde[aria-pressed="true"],#wekAlles[aria-pressed="true"]{background:var(--paars)}
   #wekAlles[aria-pressed="true"] svg{stroke:#FFFFFF}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
+  .aantalrij{display:flex;align-items:center;min-height:48px}
+  #keuze .aantalrij{padding:8px 16px 14px}
+  .aantalrij .vlabel{flex:1}
+  .aantalknoppen{display:flex;align-items:center}
+  .aantalknoppen button{width:44px;height:44px;border:0;padding:0;border-radius:var(--r);background:#E9E6F8;color:var(--paars);font-size:22px;font-weight:700}
+  .aantalknoppen button:disabled{opacity:.4}
+  .aantalknoppen .n{width:44px;text-align:center;font-size:18px;font-weight:700}
   #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--paars)}
   #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--paars);padding:0 12px;font-size:20px;outline:none}
   #keuze .naamveld textarea{min-height:48px;border:2px solid var(--paars);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;overflow:hidden;outline:none;color:var(--tekst)}
@@ -651,7 +659,7 @@
   /* Met een muis (laptop): lager, dan 8px ruimte erboven (de focusrand van het veld erboven komt er anders tegenaan). */
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
-  .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.icoonknop,.kopbalk .kopknop,#wekAlles,
+  .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,#wekAlles,
   #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
   #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea{border-radius:var(--r)}
   .invoerbalk,#keuze .zoekbalk,.blader{border-radius:var(--r);overflow:hidden}
@@ -807,7 +815,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352955-002</div>
   </section>
 </main>
 
@@ -998,7 +1006,7 @@ const kernKlok = { nu: () => new Date() };
 /* ---------- kern: formaat en velden (SCHEMA) ---------- */
 /* Formaat: datum en tijd van de laatste formaatwijziging in hex, zoals het
    versiestempel van de app: 1352905-7DA = 20261125, 20:10 (recepten). */
-const FORMAAT = '1352954-003';
+const FORMAAT = '1352955-002';
 const SOORTEN = ['eenmalig', 'wekelijks', 'regelmatig'];
 const MAX_GEKOCHT = 6;
 const SORTEER = new Intl.Collator('nl', { sensitivity: 'base', numeric: true });
@@ -1054,6 +1062,16 @@ const HOEVEEL_MAX = 20;
 /* De delen van een hoeveelheid ("500 g; 250 g" → ["500 g", "250 g"]); leeg = geen. Eén plek voor het scheidingsteken. */
 function hoeveelDelen(v) { return v ? String(v).split('; ') : []; }
 function hoeveelVol(v) { return hoeveelDelen(v).length >= HOEVEEL_MAX; }
+/* Deze keer geen hoeveelheid, terwijl er normaal wel een is. */
+const HOEVEEL_GEEN = '-';
+/* De eigen hoeveelheid deze keer (een record): wat voor deze keer gezet is, anders de hoeveelheid normaal (niet als het
+   alleen voor recepten op de lijst staat: dan telt alleen wat je er deze keer bij typte). */
+function eigenHoeveel(r) { return r.ophoeveel === HOEVEEL_GEEN ? '' : r.ophoeveel || (r.opvoor ? '' : r.hoeveel || ''); }
+/* Elk deel n keer ("250 g" × 2 = "2× 250 g"; "2× 250 g" × 2 = "4× 250 g"); hooguit 99×. */
+function hoeveelMaal(v, n) {
+  if (!v || n <= 1) return v || '';
+  return hoeveelDelen(v).map((d) => { const m = DEEL_HOEVEEL.exec(d); return m ? Math.min(99, (+m[1] || 1) * n) + '× ' + m[2] + ' ' + m[3] : d; }).join('; ');
+}
 function hoeveelGeldig(v) { const d = hoeveelDelen(v); return d.length <= HOEVEEL_MAX && d.every((x) => DEEL_HOEVEEL.test(x)); }
 const SCHEMA = {
   winkel: {
@@ -1097,10 +1115,13 @@ const SCHEMA = {
     /* Lijstaantal: alleen deze keer ("1"–"99"); leeg = het vaste aantal. Gaat weg als het van de lijst gaat.
        Tijdelijk: bij gelijktijdig wijzigen wint stil de laatste (geen melding). */
     opaantal: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => RECEPT_AANTAL.test(v)), samen: 'stil' },
-    /* Hoeveelheid deze keer: delen gescheiden door "; ", elk "250 g", "1500 ml" of "2× 250 g" (gram of ml). Alleen op
-       de lijst; gaat weg als het van de lijst gaat. Erbij en eraf met eigen handelingen (hoeveelErbij, hoeveelWeg), zodat
+    /* Hoeveelheid deze keer: delen gescheiden door "; ", elk "250 g", "1500 ml" of "2× 250 g" (gram of ml); leeg = de
+       hoeveelheid normaal (hoeveel), HOEVEEL_GEEN = deze keer geen. Alleen op de lijst; gaat weg als het van de lijst gaat. Erbij en eraf met eigen handelingen (hoeveelErbij, hoeveelWeg), zodat
        twee telefoons tegelijk iets kunnen toevoegen. */
-    ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG(hoeveelGeldig), samen: 'stil' }
+    ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === HOEVEEL_GEEN || hoeveelGeldig(v)), samen: 'stil' },
+    /* Hoeveelheid normaal (zoals het vaste aantal): wat je elke keer koopt ("250 g"); komt mee op de lijst. Deze keer
+       anders: ophoeveel (leeg = normaal, HOEVEEL_GEEN = deze keer geen). */
+    hoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG(hoeveelGeldig) }
   },
   /* Een recept: een kladblok met eigen ingrediënten (id → { naam, aantal "1"–"99" }), los van de
      artikelen. Aanvinken zet het artikel met dezelfde naam op de lijst (en maakt het zo nodig aan). */
@@ -1285,7 +1306,7 @@ const VELDTYPEN = {
     schrijf: (m) => { if (!m.size) return undefined; const o = {}; for (const [id, x] of m) o[id] = Object.assign({ naam: x.naam, aantal: x.aantal }, x.ing ? { ing: x.ing } : {}); return o; },
     sleutel: (m) => Array.from(m, ([id, x]) => id + ':' + x.naam + ':' + x.aantal + ':' + (x.ing || '')).join(',')
   },
-  /* ingrediënten van een recept: id → { naam, aantal ("1"–"99"), notitie (mag ontbreken) }. */
+  /* ingrediënten van een recept: id → { naam, aantal ("1"–"99"), notitie en hoeveel (mogen ontbreken) }. */
   ingredienten: {
     lees: (v, k, fout) => {
       if (v !== undefined && !isObject(v)) fout('ingredienten is geen object');
@@ -1293,13 +1314,13 @@ const VELDTYPEN = {
       for (const id of Object.keys(v || {})) {
         const x = v[id];
         if (!ID_PATROON.test(id) || !isObject(x) || !isTekst(x.naam) || !schoonTekst(x.naam) || !isTekst(x.aantal) || !RECEPT_AANTAL.test(x.aantal)
-          || (x.notitie !== undefined && !isTekst(x.notitie))) fout('ongeldig ingrediënt in recept');
-        m.set(id, { naam: x.naam, aantal: x.aantal, notitie: x.notitie || '' });
+          || (x.notitie !== undefined && !isTekst(x.notitie)) || (x.hoeveel !== undefined && !(isTekst(x.hoeveel) && hoeveelGeldig(x.hoeveel)))) fout('ongeldig ingrediënt in recept');
+        m.set(id, { naam: x.naam, aantal: x.aantal, notitie: x.notitie || '', hoeveel: x.hoeveel || '' });
       }
       return m;
     },
-    schrijf: (m) => { if (!m.size) return undefined; const o = {}; for (const [id, x] of m) o[id] = Object.assign({ naam: x.naam, aantal: x.aantal }, x.notitie ? { notitie: x.notitie } : {}); return o; },
-    sleutel: (m) => Array.from(m, ([id, x]) => id + ':' + x.naam + ':' + x.aantal + ':' + x.notitie).join(',')
+    schrijf: (m) => { if (!m.size) return undefined; const o = {}; for (const [id, x] of m) o[id] = Object.assign({ naam: x.naam, aantal: x.aantal }, x.notitie ? { notitie: x.notitie } : {}, x.hoeveel ? { hoeveel: x.hoeveel } : {}); return o; },
+    sleutel: (m) => Array.from(m, ([id, x]) => id + ':' + x.naam + ':' + x.aantal + ':' + x.notitie + ':' + x.hoeveel).join(',')
   },
   afdelingen: {
     lees: (v, k, fout) => {
@@ -1385,7 +1406,10 @@ const MIGRATIES = [{ van: '1352902-459', naar: '1352905-7DA', doe: () => {} }, {
      eenmalige artikelen die niet op de lijst staan heet nietOpLijst (was archief). De bewaartijd van
      afgeronde acties (instelling historie) vervalt: Gedaan maak je zelf leeg. Een oudere app kan dit niet lezen en
      schrijft dan niets. */
-  { van: '1352908-008', naar: '1352954-003', doe: oudeNamenOmzetten }];
+  { van: '1352908-008', naar: '1352954-003', doe: oudeNamenOmzetten },
+  /* 003 → 002: een hoeveelheid bij een ingrediënt en een hoeveelheid normaal bij een artikel (niets om te zetten; een
+     oudere app zou de hoeveelheid bij een ingrediënt kwijtraken, dus die schrijft dan niets). */
+  { van: '1352954-003', naar: '1352955-002', doe: () => {} }];
 function oudeNamenOmzetten(data) {
   if (isObject(data.historie) && !('afgerond' in data)) { data.afgerond = data.historie; delete data.historie; }
   if (isObject(data.instellingen)) {
@@ -1522,6 +1546,7 @@ function rechtzetten(model) {
       const e = rec.ingredienten.get(eerst);
       if (+x.aantal > +e.aantal) e.aantal = x.aantal;
       if (!e.notitie && x.notitie) e.notitie = x.notitie;
+      if (!e.hoeveel && x.hoeveel) e.hoeveel = x.hoeveel;
       rec.ingredienten.delete(id); model.rechtgezet++;
     }
   }
@@ -1930,7 +1955,7 @@ function handelAfdWeg(model, h, verz, r) {
   return { status: 'ok' };
 }
 
-/* Een ingrediënt in een recept: erbij (naam en aantal), naam, aantal of notitie wijzigen, of eruit (weg). */
+/* Een ingrediënt in een recept: erbij (naam en aantal), naam, aantal, notitie of hoeveelheid wijzigen, of eruit (weg). */
 function handelIngredient(model, h, verz, r) {
   if (!isTekst(h.ingredient) || !ID_PATROON.test(h.ingredient)) return { status: 'vervallen', reden: 'ongeldig' };
   const nu = r.ingredienten.get(h.ingredient);
@@ -1938,18 +1963,20 @@ function handelIngredient(model, h, verz, r) {
   const naam = h.naam === undefined ? undefined : (isTekst(h.naam) ? schoonTekst(h.naam) : '');
   const aantal = h.aantal;
   const notitie = h.notitie === undefined ? undefined : (isTekst(h.notitie) ? schoonNotitie(h.notitie) : null);
-  if (naam === '' || notitie === null || (aantal !== undefined && (!isTekst(aantal) || !RECEPT_AANTAL.test(aantal)))) return { status: 'vervallen', reden: 'ongeldig' };
+  const hoeveel = h.hoeveel === undefined ? undefined : (isTekst(h.hoeveel) && (h.hoeveel === '' || hoeveelGeldig(h.hoeveel)) ? h.hoeveel : null);
+  if (naam === '' || notitie === null || hoeveel === null || (aantal !== undefined && (!isTekst(aantal) || !RECEPT_AANTAL.test(aantal)))) return { status: 'vervallen', reden: 'ongeldig' };
   if (!nu) {
     /* Wijziging aan een ingrediënt dat er niet meer is (de ander haalde het weg): vervalt. */
     if (naam === undefined || aantal === undefined) return VERVALLEN;
     /* Staat er al een met die naam (tegelijk toegevoegd): samenvoegen; latere handelingen volgen die id. */
     const nn = normNaam(naam);
     for (const [id, x] of r.ingredienten) if (normNaam(x.naam) === nn) return { status: 'samengevoegd', id };
-    r.ingredienten.set(h.ingredient, { naam, aantal, notitie: notitie || '' });
+    r.ingredienten.set(h.ingredient, { naam, aantal, notitie: notitie || '', hoeveel: hoeveel || '' });
     return { status: 'ok' };
   }
-  if ((naam === undefined || naam === nu.naam) && (aantal === undefined || aantal === nu.aantal) && (notitie === undefined || notitie === nu.notitie)) return { status: 'al' };
-  r.ingredienten.set(h.ingredient, { naam: naam === undefined ? nu.naam : naam, aantal: aantal === undefined ? nu.aantal : aantal, notitie: notitie === undefined ? nu.notitie : notitie });
+  if ((naam === undefined || naam === nu.naam) && (aantal === undefined || aantal === nu.aantal) && (notitie === undefined || notitie === nu.notitie) && (hoeveel === undefined || hoeveel === nu.hoeveel)) return { status: 'al' };
+  r.ingredienten.set(h.ingredient, { naam: naam === undefined ? nu.naam : naam, aantal: aantal === undefined ? nu.aantal : aantal, notitie: notitie === undefined ? nu.notitie : notitie,
+    hoeveel: hoeveel === undefined ? nu.hoeveel : hoeveel });
   return { status: 'ok' };
 }
 
@@ -1966,12 +1993,12 @@ function vraagWordt(r) {
   if (!r.opvraag) r.opvraag = String(r.soort === 'eenmalig' ? (+r.aantal || 1) : (+r.opaantal || +r.aantal || 1));
   r.opaantal = '';
 }
-/* Een deel van de hoeveelheid erbij of eraf (alleen op de lijst, voor deze keer). Erbij: achteraan; eraf: het eerste
-   gelijke deel. Zo tellen twee telefoons die tegelijk iets toevoegen allebei mee. */
+/* Een deel van de hoeveelheid erbij of eraf (alleen op de lijst, voor deze keer; vanaf de hoeveelheid normaal als er
+   voor deze keer nog niets is). Erbij: achteraan; eraf: het eerste gelijke deel. Zo tellen twee telefoons die tegelijk iets toevoegen allebei mee. */
 function handelHoeveel(model, h, verz, r) {
   if (!isTekst(h.deel) || !DEEL_HOEVEEL.test(h.deel)) return { status: 'vervallen', reden: 'ongeldig' };
   if (!r.op || (isTekst(h.keer) && h.keer !== r.op)) return { status: 'al' };
-  const delen = hoeveelDelen(r.ophoeveel);
+  const delen = hoeveelDelen(eigenHoeveel(r));
   if (h.actie === 'hoeveelErbij') { if (delen.length >= HOEVEEL_MAX) return { status: 'al' }; delen.push(h.deel); }
   else { const i = delen.indexOf(h.deel); if (i < 0) return { status: 'al' }; delen.splice(i, 1); }
   r.ophoeveel = delen.join('; ');
@@ -2302,9 +2329,10 @@ function naamVorm(naam) {
 function artikelLijst(model) {
   return opNaam(model.artikelen).map((r) => ({
     id: r.id, naam: r.naam, sleutel: naamVorm(r.naam).sleutel, zoek: naamVorm(r.naam).zoek, soort: r.soort, letter: SOORT_LETTER[r.soort], aantal: +r.aantal || 1, notitie: r.notitie, link: veiligeLink(r.link) || '',
+    hoeveelNormaal: r.hoeveel || '',
     plekken: Array.from(r.ligt, ([winkel, afd]) => ({ winkel, afd })),
     op: r.op, weg: r.weg, gekocht: r.gekocht.slice(), laatst: laatsteDag(r), wegtijd: r.wegtijd || '',
-    /* Recepten: voor = [{ recept, naam, aantal, ing, notitie }] (op naam; notitie = die van het ingrediënt);
+    /* Recepten: voor = [{ recept, naam, aantal, ing, notitie, hoeveel }] (op naam; notitie en hoeveel = die van het ingrediënt);
        opAantal = wat er op de lijst staat (het eigen aantal, tenzij alleen voor recepten, plus de recepten). */
     ...voorVan(r, model),
     /* Het record zelf: de sleutel voor het geheugen van de lijstregels (recordSleutel) wordt
@@ -2319,7 +2347,7 @@ function voorVan(r, model) {
     const rec = model && model.recepten.get(recept);
     let ing = rec && x.ing ? rec.ingredienten.get(x.ing) : null;
     if (rec && !ing && !x.ing) { const nn = normNaam(r.naam); for (const y of rec.ingredienten.values()) if (normNaam(y.naam) === nn) { ing = y; break; } }
-    return { recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', notitie: (ing && ing.notitie) || '' };
+    return { recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', notitie: (ing && ing.notitie) || '', hoeveel: (ing && ing.hoeveel) || '' };
   }).sort((a, b) => SORTEER.compare(a.naam, b.naam));
   const vast = +r.aantal || 1;
   /* Eigen deel: wat je deze keer zelf koopt; recepten tellen niet mee (die zijn een hint). 0 = "?" (kijk zelf
@@ -2332,12 +2360,17 @@ function voorVan(r, model) {
      mee. 0 = geen afwijking. */
   /* "?" na een recept erbij of eraf: wat het was, doorgestreept ("~~2×~~ ?×"), ook bij eenmalig. */
   const normaal = r.op && r.opvraag ? +r.opvraag : r.op && r.soort !== 'eenmalig' && eigen > 0 && eigen !== vast ? vast : 0;
-  return { voor, opvoor: !!r.opvoor, opAantal, eigen, normaal };
+  /* Hoeveelheid: eigen deel deze keer plus per recept de hoeveelheid van het ingrediënt maal het aantal voor dat recept.
+     Staat het alleen voor recepten op de lijst, dan telt de hoeveelheid normaal niet (wel wat je er deze keer bij typte).
+     Alleen op de lijst. Volgt het recept (niet bij het artikel bewaard). */
+  const hoeveelEigen = r.op ? eigenHoeveel(r) : '';
+  const hoeveel = r.op ? [hoeveelEigen].concat(voor.map((x) => hoeveelMaal(x.hoeveel, x.aantal))).filter(Boolean).join('; ') : '';
+  return { voor, opvoor: !!r.opvoor, opAantal, eigen, normaal, hoeveelEigen, hoeveel };
 }
-/* Recepten op naam, met hun ingrediënten (naam, aantal, notitie) en een zoekvorm. */
+/* Recepten op naam, met hun ingrediënten (naam, aantal, notitie, hoeveel) en een zoekvorm. */
 function receptLijst(model) {
   return opNaam(model.recepten).map((r) => ({ id: r.id, naam: r.naam, zoek: naamVorm(r.naam).zoek, notitie: r.notitie || '', link: veiligeLink(r.link) || '',
-    ingredienten: Array.from(r.ingredienten, ([id, x]) => ({ id, naam: x.naam, aantal: +x.aantal, notitie: x.notitie || '', sleutel: naamVorm(x.naam).sleutel, zoek: naamVorm(x.naam).zoek }))
+    ingredienten: Array.from(r.ingredienten, ([id, x]) => ({ id, naam: x.naam, aantal: +x.aantal, notitie: x.notitie || '', hoeveel: x.hoeveel || '', sleutel: naamVorm(x.naam).sleutel, zoek: naamVorm(x.naam).zoek }))
       .sort((a, b) => SORTEER.compare(a.naam, b.naam)) }));
 }
 function winkelLijst(model) {
@@ -2875,6 +2908,34 @@ function naamUitlezen(tekst, bestaat) {
   const deel = h ? (a.aantal > 1 ? a.aantal + '× ' : '') + getalTekst(h.waarde) + ' ' + h.basis : '';
   return { naam, aantal: a.aantal, deel };
 }
+/* Een hoeveelheid zoals je hem in een veld typt ("250 g + 2x 250g", "2 teentjes", "½ l") → de delen ("250 g; 2× 250 g");
+   leeg = '' (geen); null als een deel niet te lezen is of het er meer dan HOEVEEL_MAX zijn. Delen gescheiden door + of ;. */
+const DEEL_IN_VELD = new RegExp('^(?:(\\d{1,2})\\s*[x×]\\s*)?' + EENHEID_PATROON + '$', 'i');
+function hoeveelUitTekst(tekst) {
+  const t = schoonTekst(tekst);
+  if (!t) return '';
+  const delen = [];
+  for (const stuk of t.split(/[+;]/)) {
+    const m = DEEL_IN_VELD.exec(schoonTekst(stuk));
+    if (!m) return null;
+    const n = +(m[1] || 1), [basis, keer] = EENHEID[m[3].toLowerCase()];
+    const waarde = Math.round(getalWaarde(m[2]) * keer * 100) / 100;
+    if (!(n >= 1 && n <= 99 && waarde > 0 && waarde < 1000000)) return null;
+    delen.push((n > 1 ? n + '× ' : '') + getalTekst(waarde) + ' ' + basis);
+  }
+  return delen.length <= HOEVEEL_MAX && hoeveelGeldig(delen.join('; ')) ? delen.join('; ') : null;
+}
+/* De delen om in een veld te zetten ("250 g; 2× 1500 ml; 2 teen" → "250 g + 2× 1,5 l + 2 teentjes"); terug te lezen met
+   hoeveelUitTekst. */
+function hoeveelAlsTekst(v) {
+  return hoeveelDelen(v).map((d) => {
+    const m = DEEL_HOEVEEL.exec(d);
+    if (!m) return d;
+    const w = parseFloat(m[2].replace(',', '.')), b = m[3];
+    const maat = PRODUCTDEEL[b] ? getalTekst(w) + ' ' + PRODUCTDEEL[b][w === 1 ? 0 : 1] : w >= 1000 ? getalTekst(w / 1000) + (b === 'g' ? ' kg' : ' l') : getalTekst(w) + ' ' + b;
+    return (m[1] ? m[1] + '× ' : '') + maat;
+  }).join(' + ');
+}
 /* De hoeveelheid om te tonen: { tekst: "750 g" (of "1,25 kg", "1,5 l", "750 g + 1 l"), delen: "500 + 250" (meer
    delen) of "" }. */
 function hoeveelTonen(ophoeveel) {
@@ -2911,6 +2972,13 @@ function bouwAantalDezeKeer(a, n, op) {
   if (a.letter === 'E' || a.soort === 'eenmalig') { const nu = +a.aantal || 1; return n === nu ? [] : [zetA(a.id, 'aantal', nu > 1 ? String(nu) : '', n > 1 ? String(n) : '')]; }
   const raw = (a.rec && a.rec.opaantal) || '', nieuw = n === (+a.aantal || 1) ? '' : String(n);
   return nieuw === raw ? [] : [zetA(a.id, 'opaantal', raw, nieuw, { keer: op })];
+}
+/* De eigen hoeveelheid deze keer zetten (delen, '' = geen): gelijk aan normaal = leeg (volgt normaal), geen terwijl er
+   normaal wel een is = HOEVEEL_GEEN. Alleen op de lijst (keer = op). */
+function bouwHoeveelDezeKeer(a, delen) {
+  const raw = (a.rec && a.rec.ophoeveel) || '', normaal = a.hoeveelNormaal || '';
+  const nieuw = delen === normaal ? '' : delen === '' ? HOEVEEL_GEEN : delen;
+  return !a.op || nieuw === raw ? [] : [zetA(a.id, 'ophoeveel', raw, nieuw, { keer: a.op })];
 }
 const zetA = (id, veld, oud, nieuw, x) => Object.assign({ actie: 'zet', soort: 'artikel', id, veld, oud, nieuw }, x || {});
 /* De recepten van een artikel bewaren als het van de lijst gaat, en ze bij terugzetten weer als "voor". */
@@ -2980,7 +3048,7 @@ function bouwAantal(a, stap, lijst, t) {
 /* Afvinken in de winkel. o: { nu (tijdstip), aankoop (id of '' als Aankopen uit staat), winkel (id of ''), nietBij }.
    Vandaag al gekocht: geen tweede aankoopdag. */
 function bouwAfvinken(a, o) {
-  const hs = (o.aankoop ? [Object.assign({ actie: 'aankoop', soort: 'aankoop', id: o.aankoop, naam: a.naam, tijd: o.nu }, o.winkel ? { winkel: o.winkel } : {}, a.rec && a.rec.ophoeveel ? { hoeveel: a.rec.ophoeveel } : {}, o.nietBij ? { onzeker: '1' } : {})] : [])
+  const hs = (o.aankoop ? [Object.assign({ actie: 'aankoop', soort: 'aankoop', id: o.aankoop, naam: a.naam, tijd: o.nu }, o.winkel ? { winkel: o.winkel } : {}, a.hoeveel ? { hoeveel: hoeveelDelen(a.hoeveel).slice(0, HOEVEEL_MAX).join('; ') } : {}, o.nietBij ? { onzeker: '1' } : {})] : [])
     .concat([zetA(a.id, 'op', a.op, '')]);
   if (!a.gekocht.some((d) => d.slice(0, 10) === o.nu.slice(0, 10))) hs.push({ actie: 'gekocht', soort: 'artikel', id: a.id, datum: o.nu });
   return hs;
@@ -3130,13 +3198,14 @@ function backupCsv(model) {
       return w.naam + (af ? ' › ' + af.naam : '');
     }).filter(Boolean).sort((x, y) => x.localeCompare(y, 'nl'));
     const gekocht = (a.gekocht || []).slice().sort();
-    const status = a.op ? (a.opvoor === '1' ? 'op de lijst (voor recepten)' : 'op de lijst') : a.weg ? 'van de lijst ' + csvDatum(a.weg) : '';
+    const status = [a.op ? (a.opvoor === '1' ? 'op de lijst (voor recepten)' : 'op de lijst') : a.weg ? 'van de lijst ' + csvDatum(a.weg) : '',
+      a.hoeveel ? 'normaal ' + hoeveelTonen(a.hoeveel).tekst : ''].filter(Boolean).join(', ');
     rij({ soort: 'Artikel', naam: a.naam, type: a.soort, winkel: plekken.join(' | '), aantal: a.opaantal || a.aantal, notitie: a.notitie, link: a.link,
       datum: gekocht.length ? csvDatum(gekocht[gekocht.length - 1]) : '', status });
   }
   for (const r of [...model.recepten.values()].sort(opNaam)) {
     rij({ soort: 'Recept', naam: r.naam, notitie: r.notitie, link: r.link });
-    for (const ing of [...r.ingredienten.values()].sort(opNaam)) rij({ soort: 'Ingrediënt', naam: ing.naam, bij: r.naam, aantal: ing.aantal, notitie: ing.notitie });
+    for (const ing of [...r.ingredienten.values()].sort(opNaam)) rij({ soort: 'Ingrediënt', naam: ing.naam, bij: r.naam, aantal: ing.aantal, notitie: ing.notitie, status: ing.hoeveel ? hoeveelTonen(ing.hoeveel).tekst : '' });
   }
   /* Acties op datum (begin van de periode), zonder datum achteraan. */
   const begin = (a) => periodeSoort(a.datum || '') ? periodeGrenzen(a.datum).begin : '9';
@@ -5235,7 +5304,7 @@ const scherm = { filter: 'L', nieuwSoort: 'E', zoek: '', weggehaald: new Map(), 
   lijstMax: 50, lijstBij: '' };
 /* Recepten op Artikelen: open = het open recept (id), teller = het artikel met de teller open,
    dicht = welke groep dicht is, favorieten per telefoon. */
-const receptStand = { open: '', teller: '', kopVol: false, laag: null, scroll: 0, dicht: { fav: false, rest: false }, favorieten: [] };
+const receptStand = { open: '', kopVol: false, laag: null, scroll: 0, dicht: { fav: false, rest: false }, favorieten: [] };
 /* Eén inklapbare kop voor de hele app: titel, rechts het aantal en het pijltje (open
    wijst omlaag). o: { klasse, naamKlasse?, titel, tal, open, klik, knop?, pijlKlasse?, sleutel? (data-klap: de focus
    blijft na opnieuw tekenen op deze kop) }.
@@ -5303,9 +5372,9 @@ function zoekZonderHoeveelheid(z) {
 function artikelBestaat(naam) { return artikelOpNaam.has(normNaam(naam)); }
 /* Getypte tekst (invoer, winkel, Artikel bewerken) → { naam, aantal, deel }. Is de hele tekst al een artikel
    ("Cola 1,5l"), dan niets uitlezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan stopt het daar. */
-function invoerUitlezen(tekst) {
+function invoerUitlezen(tekst, bestaat = artikelBestaat) {
   const t = schoonTekst(tekst);
-  return artikelBestaat(t) ? { naam: t, aantal: 0, deel: '' } : naamUitlezen(t, artikelBestaat);
+  return bestaat(t) ? { naam: t, aantal: 0, deel: '' } : naamUitlezen(t, bestaat);
 }
 function receptModus() { return normNaam(scherm.zoek) ? scherm.zoekIn === 'K' && !zoekB() : scherm.filter === 'K'; }
 /* Zoeken B (14): "/" vooraan in Artikelen = alleen artikelen, elk als kaart met alles erom. */
@@ -5448,7 +5517,7 @@ function artikelRij(a, opties) {
      Een link zelf staat nooit in een lijst (wel het ↗-teken achter de naam); tags niet op Op de lijst (wel in de andere filters). */
   const rec = lijst && a.voor.length;
   /* Op de lijst: de hoeveelheid van deze keer ("750 g", met de delen grijs erachter). */
-  const hoeveel = a.op ? hoeveelTonen(a.rec.ophoeveel) : null;
+  const hoeveel = a.op ? hoeveelTonen(a.hoeveel) : null;
   /* Op het scherm Op de lijst (ook Van de lijst gehaald) geen tags: die staan bij de bron
      (de filters Eenmalig, Wekelijks, Regelmatig en het artikel zelf). Het ↗-teken wel, zoals overal. */
   const lijstScherm = (lijst && !opties.bron) || !!opties.weg;
@@ -5509,8 +5578,29 @@ function artikelRij(a, opties) {
   if (was) t.querySelector('.n').setAttribute('aria-label', 'Was ' + was + '; tik om zo te houden');
   t.querySelector('.min').disabled = zelf <= 1;
   t.querySelector('.meer').disabled = zelf >= 99;
+  /* Op de lijst ook de hoeveelheid van deze keer (je eigen deel; de recepten staan op de regel). Bewaren bij Enter of
+     verlaten; niet te lezen: een melding en het veld blijft zoals je het typte. */
+  if (alsLijst && a.op) {
+    const hv = document.createElement('div');
+    hv.className = 'tellerhoeveel';
+    hv.innerHTML = '<label></label><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">';
+    const inp = hv.querySelector('input');
+    inp.id = 'tellerHoeveel'; hv.firstChild.htmlFor = inp.id; hv.firstChild.textContent = 'Hoeveelheid';
+    inp.value = hoeveelAlsTekst(a.hoeveelEigen);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    inp.addEventListener('change', () => hoeveelDezeKeerZetten(a.id, inp.value));
+    t.appendChild(hv);
+  }
   frag.appendChild(t);
   return frag;
+}
+function hoeveelDezeKeerZetten(id, tekst) {
+  const a = artikelOpId.get(id), delen = hoeveelUitTekst(tekst);
+  if (!a) return;
+  if (delen === null) { sluitMelding(M.hoeveel, HOEVEEL_FOUT, 'fout'); return; }
+  meldingWeg(M.hoeveel);
+  const hs = bouwHoeveelDezeKeer(a, delen); // kern
+  if (hs.length) handelen(hs);
 }
 
 /* "Opent buiten de app": pijl uit een vierkantje, rechte hoeken zoals de andere iconen. */
@@ -5747,8 +5837,15 @@ function receptRegelsVol(a, doel) {
     if (x.notitie) nregel(doel, BLAD_KLEIN(), notitieRegel({ notitie: x.notitie }), 'recept');
   }
 }
-/* "Lasagne 4×": het aantal van dit artikel voor het recept, altijd erbij (niet "4 Lasagne", dat leest als vier lasagnes). */
-const receptAantal = (x) => x.naam + '\u00A0' + x.aantal + '×';
+/* "Lasagne 4×": het aantal van dit artikel voor het recept, altijd erbij (niet "4 Lasagne", dat leest als vier lasagnes).
+   Met een hoeveelheid bij het ingrediënt die in plaats van het aantal: "Lasagne 250 g", en "Lasagne 2× 250 g" bij meer. */
+const receptAantal = (x) => x.naam + '\u00A0' + receptHoeveel(x, true);
+/* Het aantal of de hoeveelheid van een ingrediënt achter de receptnaam; zonder hoeveelheid "4×" (1× alleen als altijd). */
+function receptHoeveel(x, altijd) {
+  const h = x.hoeveel && hoeveelTonen(x.hoeveel);
+  if (h) return (x.aantal > 1 ? x.aantal + '× ' : '') + h.tekst.replace(/ /g, '\u00A0');
+  return x.aantal > 1 || altijd ? x.aantal + '×' : '';
+}
 /* De hele notitie in een paneel (naar links vegen; op de laptop de rechtermuisknop). inhoud: iets anders dan de
    notitie van een artikel (bij een actie: actieVol). */
 function notitiePaneel(a, inhoud) {
@@ -6248,6 +6345,7 @@ function tellerKlik(e, stand, teken, doel) {
   const tel = e.target.closest('.teller');
   if (tel) {
     const b = e.target.closest('button');
+    if (e.target.closest('.tellerhoeveel')) return true; // het veld hoeveelheid: typen, niet sluiten
     if (b) aantalZetten(tel.dataset.id, b.classList.contains('meer') ? 1 : -1, tel.dataset.lijst === '1');
     /* Ergens anders op de regel: de teller dicht, net als een tweede tik op het icoon.
        Het getal tussen de knoppen niet: net naast - of + mis tikken sluit hem dan niet. */
@@ -6498,37 +6596,25 @@ function tekenRecept(r) {
   receptKeuze(r);
 }
 /* Een ingrediënt als rij (eigen functie, los van artikelRij): blad-icoon, de naam uit het recept, het
-   aantal, en het rondje: aan als het artikel dat ervoor op de lijst staat (voorAan) dit recept heeft.
-   Icoon of "2×" opent de teller (− n + en prullenbak: uit het recept). */
+   aantal, de hoeveelheid (turquoise regel) en het rondje: aan als het artikel dat ervoor op de lijst staat (voorAan) dit
+   recept heeft. Icoon, "2×" of de naam opent het paneel Ingrediënt (naam, aantal, hoeveelheid, notitie). */
 function ingredientRij(r, x) {
   const aan = !!voorAan(r, x);
-  const tellerOpen = receptStand.teller === x.id;
   const rij = document.createElement('div');
   rij.className = 'item';
   rij.dataset.ing = x.id;
   rij.dataset.recept = r.id;
-  rij.innerHTML = '<button class="icoon" type="button" aria-expanded="' + tellerOpen + '">' + svgIcoon(PADEN.I, KLEUR.K, 28) + '</button>' +
+  rij.innerHTML = '<button class="icoon" type="button">' + svgIcoon(PADEN.I, KLEUR.K, 28) + '</button>' +
     '<div class="tekst"><button class="tekstknop" type="button"><span class="naam"><span></span>' + (x.aantal > 1 ? '<span class="aantal"></span>' : '') + '</span></button></div>' +
     '<button class="rondje" type="button" aria-pressed="' + aan + '">' + (aan ? RONDJE.aan : RONDJE.plus) + '</button>';
   rij.querySelector('.naam > span').textContent = x.naam;
   if (x.aantal > 1) rij.querySelector('.aantal').textContent = x.aantal + '×';
+  const hv = x.hoeveel ? hoeveelTonen(x.hoeveel) : null;
+  if (hv) rij.querySelector('.tekstknop').after(hoeveelRegel(hv));
   if (x.notitie) rij.querySelector('.tekst').appendChild(notitieRegel({ notitie: x.notitie }));
-  rij.querySelector('.icoon').setAttribute('aria-label', 'Ingrediënt, aantal ' + x.aantal + '; aantal wijzigen');
+  rij.querySelector('.icoon').setAttribute('aria-label', 'Ingrediënt ' + x.naam + ' bewerken');
   rij.querySelector('.rondje').setAttribute('aria-label', aan ? x.naam + ' staat voor ' + r.naam + ' op de lijst; eraf halen' : x.naam + ' voor ' + r.naam + ' op de lijst zetten');
-  if (!tellerOpen) return rij;
-  const frag = document.createDocumentFragment();
-  frag.appendChild(rij);
-  const t = document.createElement('div');
-  t.className = 'teller';
-  t.dataset.ing = x.id;
-  t.dataset.recept = r.id;
-  t.innerHTML = '<span>Aantal</span><button class="min" type="button" aria-label="Minder">−</button><span class="n"></span><button class="meer" type="button" aria-label="Meer">+</button>';
-  /* Geen prullenbak (zoals de teller op de lijst): uit het recept halen kan in het paneel achter de naam. */
-  t.querySelector('.n').textContent = x.aantal;
-  t.querySelector('.min').disabled = x.aantal <= 1;
-  t.querySelector('.meer').disabled = x.aantal >= 99;
-  frag.appendChild(t);
-  return frag;
+  return rij;
 }
 /* Boven de balk: namen om toe te voegen (artikelen en ingrediënten uit andere recepten, zodat de namen
    gelijk blijven) die nog niet in dit recept staan, en '+ [blad] …'. */
@@ -6562,9 +6648,9 @@ function receptKeuze(r) {
   tagLijstTonen(vak, false);
 }
 /* Een ingrediënt erbij (aantal 1). */
-function ingredientErbij(r, naam) {
+function ingredientErbij(r, naam, aantal, hoeveel) {
   const ing = nieuweId();
-  handelen([{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: ing, naam, aantal: '1', wat: naam }]);
+  handelen([Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: ing, naam, aantal: String(aantal || 1), wat: naam }, hoeveel ? { hoeveel } : {})]);
   ingredientOplichten(ing);
 }
 /* Erbij of stond er al: de regel komt in beeld en licht op, net als in Boodschappen en Doen. */
@@ -6576,7 +6662,8 @@ function invoerLeeg() {
   invoerBijwerken();
 }
 /* + of Enter in een recept: een ingrediënt erbij met de getypte naam (bestaat er een artikel met die
-   naam, dan precies die schrijfwijze). Staat het er al in: niets. */
+   naam, dan precies die schrijfwijze). Aantal en hoeveelheid uit de naam, zoals bij een artikel ("boter 250g", "eieren 3x",
+   "2 teentjes knoflook"); is de hele tekst al een artikel of ingrediënt, dan niets uitlezen. Staat het er al in: niets. */
 function ingredientToevoegen() {
   const r = receptOpId.get(receptStand.open);
   const v = schoonTekst($('invoerTekst').value);
@@ -6584,11 +6671,24 @@ function ingredientToevoegen() {
   if (!v) { $('invoerTekst').focus(); return; }
   if (v[0] === '#') { $('invoerTekst').blur(); return; } // @ is in een recept gewone tekst
   invoerLeeg();
-  const nn = normNaam(v); // één keer, niet per element
+  const u = ingredientUitlezen(v);
+  const nn = normNaam(u.naam); // één keer, niet per element
   const er = r.ingredienten.find((x) => x.sleutel === nn);
   if (er) { tekenArtikelen(); ingredientOplichten(er.id); return; }
   const a = artikelOpNaam.get(nn);
-  ingredientErbij(r, a ? a.naam : v);
+  ingredientErbij(r, a ? a.naam : u.naam, u.aantal, u.hoeveel);
+}
+/* Getypte tekst in een recept → { naam, aantal, hoeveel }. Bij een ingrediënt is de hoeveelheid per stuk: "boter 2x 250g"
+   = 2× met 250 g (op de lijst 2× 250 g). Een getal zonder maat is in een recept stuks, geen aantal keer kopen:
+   "3 eieren" of "eieren 3x" = 3 stuks (op de lijst "Lasagne 3 stuks"; hoeveel doosjes kijk je zelf). Is de naam al een
+   artikel of ingrediënt (ergens), dan stopt het daar. */
+function ingredientUitlezen(tekst) {
+  const bestaat = (naam) => artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x.sleutel === normNaam(naam)));
+  let u = invoerUitlezen(tekst, bestaat);
+  const vooraan = !u.aantal && !u.deel && /^(\d{1,2})\s+(\D.*)$/.exec(u.naam);
+  if (vooraan && +vooraan[1] >= 1) u = { naam: schoonTekst(vooraan[2]), aantal: +vooraan[1], deel: '' };
+  if (u.aantal && !u.deel) return { naam: u.naam, aantal: 1, hoeveel: u.aantal + ' stuk' };
+  return { naam: u.naam, aantal: u.aantal || 1, hoeveel: u.deel.replace(/^\d+× /, '') };
 }
 /* Nieuw recept (of het bestaande met die naam) en meteen openen. */
 function receptMaken(naam) {
@@ -6603,7 +6703,7 @@ function receptMaken(naam) {
 function receptOpenen(id) {
   tagTerugVergeten();
   receptStand.scroll = $('midden').scrollTop;
-  receptStand.open = id; receptStand.teller = ''; receptStand.kopVol = false;
+  receptStand.open = id; receptStand.kopVol = false;
   scherm.filter = 'K';
   invoerLeeg();
   receptStand.laag = laagOpen(() => { receptStand.laag = null; receptDicht(true); return true; });
@@ -6611,7 +6711,7 @@ function receptOpenen(id) {
   naarBoven();
 }
 function receptDicht(tekenen) {
-  receptStand.open = ''; receptStand.teller = ''; receptStand.kopVol = false;
+  receptStand.open = ''; receptStand.kopVol = false;
   if (receptStand.laag) { laagDicht(receptStand.laag); receptStand.laag = null; }
   invoerLeeg();
   if (!tekenen) { scherm.zoekTerug = null; return; }
@@ -6644,21 +6744,11 @@ function ingredientRondje(r, x) {
   if (a) handelen([{ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' }]);
   else handelen(voorHandelingen(r, x, x.aantal));
 }
-/* De teller in een recept: het aantal van het ingrediënt; staat het al voor dit recept op de lijst, dan telt de lijst mee. */
-function ingredientAantalZetten(r, x, stap) {
-  const nieuw = Math.max(1, Math.min(99, x.aantal + stap));
-  if (nieuw === x.aantal) return;
-  const hs = [{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, aantal: String(nieuw), wat: x.naam }];
-  const a = voorAan(r, x);
-  if (a) hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(nieuw), ing: x.id });
-  handelen(hs);
-}
-/* Uit het recept (prullenbak in de teller), met Ongedaan maken. */
+/* Uit het recept (prullenbak in het paneel), met Ongedaan maken (ook notitie en hoeveelheid terug). */
 function ingredientUit(r, x) {
   const a = voorAan(r, x);
-  receptStand.teller = '';
   const hs = [{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, weg: true }];
-  const terug = [{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, naam: x.naam, aantal: String(x.aantal) }];
+  const terug = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, naam: x.naam, aantal: String(x.aantal) }, x.notitie ? { notitie: x.notitie } : {}, x.hoeveel ? { hoeveel: x.hoeveel } : {})];
   if (a) {
     const op = a.voor.find((v) => v.recept === r.id);
     hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
@@ -6667,30 +6757,32 @@ function ingredientUit(r, x) {
   handelen(hs);
   ongedaanMelding([{ vet: x.naam }, ' uit ', { vet: r.naam }, ' gehaald.'], terug);
 }
-/* Tik op de naam: de naam van het ingrediënt wijzigen (of het weghalen). Stond het voor dit recept op
-   de lijst, dan verhuist dat naar het artikel met de nieuwe naam. */
+/* Tik op icoon, aantal of naam: naam, aantal, hoeveelheid en notitie van het ingrediënt (of het weghalen). De naam
+   wordt niet uitgelezen (er raakt niets kwijt). Stond het voor dit recept op de lijst, dan telt een nieuw aantal daar
+   mee, en verhuist het bij een nieuwe naam naar het artikel met die naam; de hoeveelheid volgt de lijst vanzelf. */
 function ingredientBewerken(r, x) {
   bewerkPaneel({
     titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie,
+    aantal: x.aantal, hoeveel: x.hoeveel,
     opslaan: (nieuw, extra) => {
       const nn = normNaam(nieuw); // één keer, niet per element
       const nf = naamFout(nieuw, x.naam, r.ingredienten.some((y) => y.id !== x.id && y.sleutel === nn), 'een ingrediënt');
       if (nf) return nf;
-      const notitie = extra.notitie !== x.notitie ? { notitie: extra.notitie } : {};
-      if (nieuw === x.naam && !('notitie' in notitie)) return;
-      const hs = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, wat: x.naam }, nieuw !== x.naam ? { naam: nieuw } : {}, notitie)];
+      const wijz = Object.assign(nieuw !== x.naam ? { naam: nieuw } : {}, extra.notitie !== x.notitie ? { notitie: extra.notitie } : {},
+        extra.aantal !== x.aantal ? { aantal: String(extra.aantal) } : {}, extra.hoeveel !== x.hoeveel ? { hoeveel: extra.hoeveel } : {});
+      if (!Object.keys(wijz).length) return;
+      const hs = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, wat: x.naam }, wijz)];
       const a = voorAan(r, x);
       if (a && normNaam(nieuw) !== x.sleutel) {
-        const op = a.voor.find((v) => v.recept === r.id);
         hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
-        hs.push(...voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, op.aantal));
-      }
+        hs.push(...voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, extra.aantal));
+      } else if (a && 'aantal' in wijz) hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(extra.aantal), ing: x.id });
       handelen(hs);
     },
     verwijder: () => { sluitKeuze(); ingredientUit(r, x); }
   });
 }
-/* Eén luisteraar voor het receptscherm: teller, rondje, naam (ingrediënt bewerken). */
+/* Eén luisteraar voor het receptscherm: rondje, of icoon/naam (ingrediënt bewerken). */
 $('receptBlok').addEventListener('click', (e) => {
   { const vol = kopKlik(e); if (vol !== null) { receptStand.kopVol = vol; return; } }
   /* Zoeken in Recepten: een subkop opent het recept; een ingrediënt hoort bij zijn eigen recept (data-recept). */
@@ -6699,22 +6791,12 @@ $('receptBlok').addEventListener('click', (e) => {
   const bij = e.target.closest('[data-recept]');
   const r = receptOpId.get(receptStand.open) || (bij && receptOpId.get(bij.dataset.recept));
   if (!r) return;
-  const ing = (id) => r.ingredienten.find((y) => y.id === id);
-  const tel = e.target.closest('.teller');
-  if (tel) {
-    const b = e.target.closest('button');
-    const x = ing(tel.dataset.ing);
-    if (b && x) ingredientAantalZetten(r, x, b.classList.contains('meer') ? 1 : -1);
-    else if (!e.target.closest('.n')) { receptStand.teller = ''; tekenArtikelen(); }
-    return;
-  }
   const rij = e.target.closest('.item');
   if (!rij) return;
-  const x = ing(rij.dataset.ing);
+  const x = r.ingredienten.find((y) => y.id === rij.dataset.ing);
   if (!x) return;
-  if (e.target.closest('.icoon') || e.target.closest('.aantal')) { receptStand.teller = receptStand.teller === x.id ? '' : x.id; tekenArtikelen(); return; }
   if (e.target.closest('.rondje')) { ingredientRondje(r, x); return; }
-  if (e.target.closest('.tekst')) ingredientBewerken(r, x);
+  if (e.target.closest('.icoon') || e.target.closest('.tekst')) ingredientBewerken(r, x);
 });
 /* Het rondje laat het vak niet los, zodat het toetsenbord open blijft. */
 for (const ev of ['pointerdown', 'mousedown']) $('receptBlok').addEventListener(ev, (e) => { if (document.activeElement === $('invoerTekst') && e.target.closest('.rondje')) e.preventDefault(); });
@@ -6754,8 +6836,11 @@ function toevoegen() {
   if (naam[0] === '#' || naam[0] === '@' || naam[0] === '/') { $('invoerTekst').blur(); return; }
   /* "koek 2x" / "2x koek": het artikel koek, met 2 als aantal deze keer (stond het er al op: erbij opgeteld);
      "boter 250g": 250 g erbij in de hoeveelheid van deze keer, en 1 erbij in het aantal (een hoeveelheid zonder
-     aantal is 1×). Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat het artikel: niets uitlezen. */
+     aantal is 1×). Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat het artikel: niets uitlezen.
+     In Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en hoeveelheid worden het normale (vervangen), en
+     het komt op de lijst met die waarden. */
   const metAantal = invoerUitlezen(naam);
+  const normaalVak = scherm.filter === 'W' || scherm.filter === 'R';
   naam = metAantal.naam;
   const erbij = metAantal.aantal || (deelTeltAlsStuk(metAantal.deel) ? 1 : 0);
   const nn = normNaam(naam); // één keer, niet per element
@@ -6764,18 +6849,24 @@ function toevoegen() {
   const id = bestaand ? bestaand.id : nieuweId();
   /* Ligt het in de winkelmand (deze telefoon): daarheen, zoals een tik op het gevonden artikel. */
   if (bestaand && !bestaand.op && boodschappenStand.mandje.has(bestaand.id)) { naarMand(bestaand.id); return; }
-  if (bestaand) {
+  if (bestaand && normaalVak) {
+    const hs = bestaand.op ? [] : opDeLijst(bestaand, t), n = metAantal.aantal;
+    if (n && n !== bestaand.aantal) hs.push(zetA(id, 'aantal', bestaand.aantal > 1 ? String(bestaand.aantal) : '', n > 1 ? String(n) : ''));
+    if (metAantal.deel && metAantal.deel !== bestaand.hoeveelNormaal) hs.push(zetA(id, 'hoeveel', bestaand.hoeveelNormaal, metAantal.deel));
+    if (hs.length) handelen(hs);
+  } else if (bestaand) {
     const op = bestaand.op || t;
     const hs = bestaand.op ? [] : opDeLijst(bestaand, t);
     if (erbij) hs.push(...bouwAantalDezeKeer(bestaand, Math.min(99, erbij + (bestaand.op ? aantalDezeKeer(bestaand) : 0)), op));
     if (metAantal.deel) {
-      if (bestaand.op && hoeveelVol(bestaand.rec.ophoeveel)) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
+      if (bestaand.op && hoeveelVol(eigenHoeveel(bestaand.rec))) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
       else hs.push({ actie: 'hoeveelErbij', soort: 'artikel', id, deel: metAantal.deel, keer: op });
     }
     if (hs.length) handelen(hs);
   } else {
     const soort = LETTER_SOORT[scherm.nieuwSoort], n = metAantal.aantal;
-    const extra = Object.assign(n > 1 ? (soort === 'eenmalig' ? { aantal: String(n) } : { opaantal: String(n) }) : {}, metAantal.deel ? { ophoeveel: metAantal.deel } : {});
+    const extra = normaalVak ? Object.assign(n > 1 ? { aantal: String(n) } : {}, metAantal.deel ? { hoeveel: metAantal.deel } : {})
+      : Object.assign(n > 1 ? (soort === 'eenmalig' ? { aantal: String(n) } : { opaantal: String(n) }) : {}, metAantal.deel ? { ophoeveel: metAantal.deel } : {});
     handelen([{ actie: 'nieuw', soort: 'artikel', id, velden: Object.assign({ naam, soort, op: t }, extra) }]);
   }
   scherm.oplichten = id;
@@ -6829,7 +6920,7 @@ function tekenKaartenB(frag, lijstNu) {
   const dag = datumTekst(new Date());
   for (const a of zicht) {
     const rec = inRecepten.get(a.sleutel) || [], k = laatsteAankoop.get(a.sleutel), teller = scherm.teller === a.id;
-    const sleutel = [recordSleutel('artikel', a.rec), isNieuw(a), boodschappenStand.mandje.has(a.id), rec.map(({ r, x }) => r.id + ':' + r.naam + ':' + x.id + ':' + x.aantal).join(','),
+    const sleutel = [recordSleutel('artikel', a.rec), isNieuw(a), boodschappenStand.mandje.has(a.id), rec.map(({ r, x }) => r.id + ':' + r.naam + ':' + x.id + ':' + x.aantal + ':' + x.hoeveel).join(','),
       k ? k.id + k.tijd : '', a.plekken.map((p) => { const w = winkelOpId.get(p.winkel), afd = w && w.afdelingen.find((x) => x.id === p.afd); return (w ? w.naam : '') + '>' + (afd ? afd.naam : ''); }).join(','), dag, teller].join('\u0001');
     const g = !teller && kaartGeheugen.get(a.id);
     if (g && g.sleutel === sleutel) { frag.appendChild(g.el); continue; }
@@ -6861,7 +6952,7 @@ function kaartB(a, rec, aankoop) {
     const tekstW = plekken.map((p) => { const w = winkelOpId.get(p.winkel), afd = w.afdelingen.find((x) => x.id === p.afd); return w.naam + (afd ? ' › ' + afd.naam : ''); }).join(' · ');
     regel('winkel', tekstW, () => naarWinkel(plekken[0].winkel, plekken[0].afd, a.id));
   } else regel('winkel', 'overal te koop');
-  if (rec.length) regel('recept', rec.map(({ r, x }) => r.naam + (x.aantal > 1 ? ' ' + x.aantal + '×' : '')).join(' · '), () => naarRecept(rec[0].r.id, rec[0].x.id), 'rec');
+  if (rec.length) regel('recept', rec.map(({ r, x }) => (r.naam + ' ' + receptHoeveel(x)).trim()).join(' · '), () => naarRecept(rec[0].r.id, rec[0].x.id), 'rec');
   /* Laatst gekocht: het recentste van het artikel en de gedeelde aankopen, met de tijd als die er is (sinds 15);
      vandaag/gisteren met de tijd ("vandaag 14:30"). Tikbaar alleen als Aankopen een regel van die dag heeft. */
   let g = a.gekocht.length ? a.gekocht.reduce((x, y) => (y > x ? y : x)) : '';
@@ -7507,7 +7598,7 @@ function winkelRij(a, soort) {
   const normaal = a.op ? a.normaal : 0;
   if (normaal) { const s = document.createElement('s'); s.className = 'normaal'; normaalVullen(s, normaal); b.querySelector('.nm').appendChild(s); }
   if (tal > 1 || normaal || (a.op && !tal)) { const n = document.createElement('span'); n.className = 'aantal' + (tal ? '' : ' onbekend'); n.textContent = (tal || '?') + '×'; b.querySelector('.nm').appendChild(n); }
-  const hvLees = !gedaan && a.op && a.rec ? hoeveelTonen(a.rec.ophoeveel) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
+  const hvLees = !gedaan && a.op ? hoeveelTonen(a.hoeveel) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
   b.querySelector('.vinkrond').setAttribute('aria-label', (tal > 1 ? tal + '× ' : '') + (gedaan ? a.naam + ', in de winkelmand; terugzetten' : a.naam + (hvLees ? ', ' + hvLees.tekst + ',' : '') + ' afvinken'));
   if (!gedaan && isNieuw(a)) {
     const n = document.createElement('span'); n.className = 'nieuw'; n.textContent = 'nieuw';
@@ -7531,7 +7622,7 @@ function winkelRij(a, soort) {
     b.querySelector('.nm').appendChild(s);
   }
   /* De hoeveelheid van deze keer: een eigen regel onder de naam (heel), boven de notitie. */
-  const hv = !gedaan && a.op && a.rec ? hoeveelTonen(a.rec.ophoeveel) : null;
+  const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveel) : null;
   if (hv) b.querySelector('.nm').appendChild(hoeveelRegel(hv));
   if (!gedaan && (a.notitie || a.link || (a.op && a.voor.length))) {
     /* Zonder tags en link (ruimte); per recept een regel; de hele notitie met naar links vegen. */
@@ -8144,6 +8235,7 @@ function bewerkPaneel(opt) {
   k.innerHTML = '<div class="paneel"><div class="kop"><h3></h3><button class="kruis" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="paneelmeldingen"></div>' +
     '<div class="naamveld"><label for="bewerkNaam">Naam</label><input id="bewerkNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+    (opt.aantal ? '<div class="naamveld aantalplek"></div><div class="naamveld"><label for="bewerkHoeveel">Hoeveelheid</label><input id="bewerkHoeveel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' : '') +
     (opt.metNotitie ? '<div class="naamveld"><label for="bewerkNotitie">Notitie</label><textarea id="bewerkNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea></div>' +
       (opt.geenLink ? '' : '<div class="naamveld"><label for="bewerkLink">Link</label><input id="bewerkLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>') : '') +
     '<div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK + '</button><button class="knop" type="button">Opslaan</button></div></div>';
@@ -8151,6 +8243,12 @@ function bewerkPaneel(opt) {
   k.querySelector('.prul').setAttribute('aria-label', opt.wegLabel);
   const inp = k.querySelector('#bewerkNaam');
   inp.value = opt.naam;
+  /* Aantal (− n +) en hoeveelheid (een ingrediënt): het aantal telt hier, opslaan bewaart het. */
+  let aantalNu = opt.aantal || 0;
+  if (opt.aantal) {
+    k.querySelector('.aantalplek').replaceWith(aantalRij('bewerkAantal', aantalNu, (n) => { aantalNu = n; }));
+    k.querySelector('#bewerkHoeveel').value = hoeveelAlsTekst(opt.hoeveel);
+  }
   if (opt.metNotitie) {
     const nt = k.querySelector('#bewerkNotitie');
     nt.value = opt.notitie || ''; if (!opt.geenLink) k.querySelector('#bewerkLink').value = linkTekst(opt.link); tagKeuze(nt, alleNotities, true);
@@ -8163,7 +8261,8 @@ function bewerkPaneel(opt) {
   /* Een fout (dubbele naam, onveilige link): als melding bovenin het paneel; het paneel blijft open. */
   const fout = (tekst) => foutMelding(tekst, k);
   /* Opgeschoond vergelijken: een lege regel (notitieknoppen) of spaties zijn geen wijziging. */
-  const stand = () => [schoonTekst(inp.value), opt.metNotitie ? schoonNotitie(k.querySelector('#bewerkNotitie').value) : '', opt.metNotitie && !opt.geenLink ? k.querySelector('#bewerkLink').value.trim() : ''].join('\u0001');
+  const stand = () => [schoonTekst(inp.value), opt.metNotitie ? schoonNotitie(k.querySelector('#bewerkNotitie').value) : '', opt.metNotitie && !opt.geenLink ? k.querySelector('#bewerkLink').value.trim() : '',
+    aantalNu, opt.aantal ? schoonTekst(k.querySelector('#bewerkHoeveel').value) : ''].join('\u0001');
   const begin = stand();
   const opslaan = () => {
     const v = schoonTekst(inp.value);
@@ -8176,6 +8275,11 @@ function bewerkPaneel(opt) {
       if (link === null) { fout(LINK_FOUT); return; }
       extra = { notitie: schoonNotitie(k.querySelector('#bewerkNotitie').value) };
       if (!opt.geenLink) extra.link = link;
+      if (opt.aantal) {
+        const hv = hoeveelUitTekst(k.querySelector('#bewerkHoeveel').value);
+        if (hv === null) { fout(HOEVEEL_FOUT); return; }
+        extra.aantal = aantalNu; extra.hoeveel = hv;
+      }
     } else if (v === opt.naam) { sluitKeuze(); return; }
     const probleem = opt.opslaan(v, extra);
     if (probleem) { fout(probleem); return; }
@@ -8191,6 +8295,23 @@ function bewerkPaneel(opt) {
   k.addEventListener('click', (e) => { if (e.target === k) dicht(); });
   keuzeTonen(k);
 }
+/* Een regel "Aantal  − n +" (1–99), voor het paneel Ingrediënt en Artikel bewerken. opNieuw(n) bij elke stap. */
+function aantalRij(id, n, opNieuw, label) {
+  const e = document.createElement('div');
+  e.className = 'aantalrij';
+  e.innerHTML = '<span class="vlabel"></span><span class="aantalknoppen" role="group"><button class="min" type="button" aria-label="Minder">−</button><span class="n" aria-live="polite"></span><button class="meer" type="button" aria-label="Meer">+</button></span>';
+  e.id = id;
+  e.querySelector('.vlabel').textContent = label || 'Aantal';
+  e.querySelector('.vlabel').id = id + 'Label';
+  e.querySelector('.aantalknoppen').setAttribute('aria-labelledby', id + 'Label');
+  const zet = (m) => { n = m; e.querySelector('.n').textContent = n; e.querySelector('.min').disabled = n <= 1; e.querySelector('.meer').disabled = n >= 99; };
+  zet(n);
+  e.querySelector('.min').addEventListener('click', () => { if (n > 1) { zet(n - 1); opNieuw(n); } });
+  e.querySelector('.meer').addEventListener('click', () => { if (n < 99) { zet(n + 1); opNieuw(n); } });
+  e.zet = zet;
+  return e;
+}
+const HOEVEEL_FOUT = 'Hoeveelheid niet te lezen (bv. 250 g + 1 l).';
 /* "Wijzigingen opslaan?" boven een bewerkpaneel: het paneel wacht verborgen.
    Weggooien = beide dicht; Opslaan = opslaan (bij een fout blijft het paneel);
    kruisje of terug = verder bewerken. */
@@ -8825,12 +8946,13 @@ for (const ev of ['pointerdown', 'mousedown']) $('winkelsPlus').addEventListener
 /* ---------- artikel bewerken ---------- */
 /* Een kladversie: pas bij Opslaan worden het handelingen. Nieuwe winkels en
    afdelingen die je hier maakt, bestaan meteen (ook als je daarna weggooit). */
-const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', plekken: new Map() };
+const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', aantal: 1, hoeveel: '', plekken: new Map() };
 function bwGewijzigd() {
   const o = artikelBewerk.oud;
   if (!o) return false;
   /* Alleen winkels die nog bestaan (verwijdert de ander er een, dan is dat geen wijziging van jou). */
   const oudPlek = o.plekken.filter((p) => winkelOpId.has(p.winkel));
+  if (artikelBewerk.aantal !== o.aantal || schoonTekst(artikelBewerk.hoeveel) !== hoeveelAlsTekst(o.hoeveelNormaal)) return true;
   if (schoonTekst(artikelBewerk.naam) !== o.naam || schoonNotitie(artikelBewerk.notitie) !== o.notitie || artikelBewerk.link.trim() !== linkTekst(o.link) || artikelBewerk.soort !== o.letter || artikelBewerk.plekken.size !== oudPlek.length) return true;
   if (artikelBewerk.gekochtWeg && artikelBewerk.gekochtWeg.size) return true;
   return oudPlek.some((p) => artikelBewerk.plekken.get(p.winkel) !== p.afd);
@@ -8847,7 +8969,7 @@ function bewerkFocus(doel, naamId) {
 function artikelOpenen(id) {
   const a = artikelOpId.get(id);
   if (!a) return;
-  Object.assign(artikelBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false });
+  Object.assign(artikelBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, aantal: a.aantal, hoeveel: hoeveelAlsTekst(a.hoeveelNormaal), plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false });
   artikelBewerk.laag = laagOpen(() => {
     if (!artikelBewerk.id) return true;
     /* Terugknop met wijzigingen: blijven staan en vragen. */
@@ -8859,7 +8981,8 @@ function artikelOpenen(id) {
   doel.innerHTML = '<div class="wdkop"><span class="kopicoon" id="artikelKopIcoon"></span><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" aria-label="Sluiten">' + KRUIS + '</button></div>' +
     '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    '<div class="veld" id="hoeveelVeld" hidden><span class="vlabel" id="hoeveelLabel">Hoeveelheid</span><span class="htotaal"></span><div class="hoeveeldelen" role="group" aria-labelledby="hoeveelLabel"></div></div>' +
+    '<div class="veld" id="artikelAantalPlek"></div>' +
+    '<div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><input id="artikelHoeveel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter"></textarea><div class="rnotities" id="artikelRnot" hidden></div></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Te koop bij</h3><span class="tal" id="plekTal"></span></div><div class="wkaart" id="plekken"></div></div>' +
     '<div class="veld"><label for="artikelLink">Link</label><input id="artikelLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
@@ -8886,7 +9009,12 @@ function artikelOpenen(id) {
   link.addEventListener('input', () => { artikelBewerk.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
   $('artikelDicht').addEventListener('click', artikelSluitKnop);
-  tekenHoeveelVeld(id);
+  /* Wat je normaal koopt: het vaste aantal (eenmalig: het aantal) en de hoeveelheid. Deze keer anders: op de lijst. */
+  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', artikelBewerk.aantal, (n) => { artikelBewerk.aantal = n; }));
+  const hv = $('artikelHoeveel');
+  hv.value = artikelBewerk.hoeveel;
+  hv.addEventListener('input', () => { artikelBewerk.hoeveel = hv.value; });
+  hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
   tekenSoorten();
   artikelBijwerken();
   naarBoven();
@@ -8922,11 +9050,12 @@ function artikelBijwerken() {
   if (a && artikelBewerk.oud && artikelBewerk.oud.id !== a.id) {
     const oudePlekken = new Map(artikelBewerk.oud.plekken.map((p) => [p.winkel, p.afd]));
     const plekkenGelijk = artikelBewerk.plekken.size === oudePlekken.size && Array.from(artikelBewerk.plekken).every(([w, d]) => oudePlekken.get(w) === d);
-    herbasis(artikelBewerk, artikelBewerk.oud, a, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter']]);
+    herbasis(artikelBewerk, artikelBewerk.oud, a, [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter'], ['aantal', 'aantal'], ['hoeveel', 'hoeveelNormaal', hoeveelAlsTekst]]);
     if (plekkenGelijk) artikelBewerk.plekken = new Map(a.plekken.map((p) => [p.winkel, p.afd]));
     if ($('artikelNaam')) { $('artikelNaam').value = artikelBewerk.naam; }
     if ($('artikelNotitie')) { $('artikelNotitie').value = artikelBewerk.notitie; }
     if ($('artikelLink')) { $('artikelLink').value = artikelBewerk.link; }
+    if ($('artikelHoeveel')) { $('artikelHoeveel').value = artikelBewerk.hoeveel; $('artikelAantal').zet(artikelBewerk.aantal); }
     /* Samengevoegd met een ander artikel (andere id) en daardoor een andere soort: knoppen en kopicoon mee. */
     if ($('artikelScherm').querySelector('.soorten')) tekenSoorten();
   }
@@ -9054,38 +9183,6 @@ function artikelAfdeling(winkelId) {
   });
 }
 
-/* Artikel bewerken: de delen van de hoeveelheid van deze keer, elk met een kruisje; een tik haalt dat deel meteen weg
-   (los van Opslaan, zoals de punaise bij een actie). */
-function tekenHoeveelVeld(id) {
-  const veld = $('hoeveelVeld');
-  if (!veld) return;
-  const r = model.artikelen.get(id), delen = r && r.op ? hoeveelDelen(r.ophoeveel) : [];
-  veld.hidden = !delen.length;
-  /* Onder het label, op een eigen regel: het totaal en het aantal deze keer ("1,25 kg · 4×"), zoals in de lijst. */
-  const a = artikelOpId.get(id), hv = delen.length ? hoeveelTonen(r.ophoeveel) : null;
-  const tot = veld.querySelector('.htotaal');
-  /* Zonder gewichtje (het label zegt het al), zodat de tekst recht boven de tekst in de blokjes staat. */
-  tot.textContent = hv ? hv.tekst + (a ? ' · ' + aantalDezeKeer(a) + '×' : '') : '';
-  const doel = veld.querySelector('.hoeveeldelen');
-  doel.innerHTML = '';
-  for (const d of delen) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'hoeveeldeel';
-    b.innerHTML = '<span></span>' + KRUIS.replace('width="24" height="24"', 'width="18" height="18"');
-    b.firstChild.textContent = hoeveelTonen(d).tekst + (/×/.test(d) ? ' (' + hoeveelTonen(d).delen + ')' : '');
-    b.setAttribute('aria-label', b.firstChild.textContent + ' weghalen');
-    /* Een tik: dat deel meteen weg (los van Opslaan) en het aantal deze keer mee omlaag (niet onder 1), met Ongedaan
-       maken (deel en aantal terug). */
-    b.addEventListener('click', () => {
-      const a = artikelOpId.get(id), n = deelTeltAlsStuk(d) || DEEL_HOEVEEL.exec(d)[1] ? +(DEEL_HOEVEEL.exec(d)[1] || 1) : 0;
-      const nuN = a ? aantalDezeKeer(a) : 1, aantal = a ? bouwAantalDezeKeer(a, Math.max(1, nuN - n), r.op) : [];
-      const terug = [{ actie: 'hoeveelErbij', soort: 'artikel', id, deel: d, keer: r.op }, ...aantal.map((h) => Object.assign({}, h, { oud: h.nieuw, nieuw: h.oud }))];
-      handelen([{ actie: 'hoeveelWeg', soort: 'artikel', id, deel: d, keer: r.op }, ...aantal]).then(() => tekenHoeveelVeld(id));
-      ongedaanMelding(hoeveelTonen(d).tekst + ' weggehaald.', () => handelen(terug).then(() => tekenHoeveelVeld(id)));
-    });
-    doel.appendChild(b);
-  }
-}
 /* Opslaan: alleen wat anders is, met de oude waarde erbij (voor botsingen). */
 function artikelOpslaan() {
   const o = artikelBewerk.oud;
@@ -9099,8 +9196,12 @@ function artikelOpslaan() {
   if (nf) { foutMelding(nf); return; }
   const link = linkVanInvoer(artikelBewerk.link);
   if (link === null) { foutMelding(LINK_FOUT); return; }
+  const hoeveel = hoeveelUitTekst(artikelBewerk.hoeveel);
+  if (hoeveel === null) { foutMelding(HOEVEEL_FOUT); return; }
   foutWeg();
   const h = [];
+  if (artikelBewerk.aantal !== o.aantal) h.push(zetA(o.id, 'aantal', o.aantal > 1 ? String(o.aantal) : '', artikelBewerk.aantal > 1 ? String(artikelBewerk.aantal) : ''));
+  if (hoeveel !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hoeveel));
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   if (link !== o.link) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'link', oud: o.link, nieuw: link });
   const notitie = schoonNotitie(artikelBewerk.notitie);

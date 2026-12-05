@@ -3,6 +3,20 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
+- Een ingrediënt heeft een hoeveelheid (uit de naam bij invoer: "boter 250g", "2 teentjes knoflook"; per stuk), getoond
+  als turquoise regel. Op de lijst telt hij op bij je eigen hoeveelheid (maal het aantal voor dat recept) en volgt hij
+  het recept; de receptregel toont "Lasagne 250 g". De "?×" blijft. Een getal zonder maat is in een recept stuks ("3 eieren"
+  = 3 stuks, niet 3 keer kopen).
+- Paneel Ingrediënt: Naam, Aantal (− n +, op één regel), Hoeveelheid en Notitie; icoon of "3×" opent het paneel (de
+  teller in het recept is weg).
+- Artikel bewerken = wat je normaal koopt: Aantal (− n +) en een veld Hoeveelheid normaal (nieuw veld `hoeveel`); de
+  blokjes met ✕ zijn weg. Deze keer wijzig je op de lijst: de teller heeft een veld Hoeveelheid.
+- Typen in Wekelijks of Regelmatig ("eieren 1x", "poedersuiker 250g") zet het normale aantal en de normale hoeveelheid
+  (en zet het op de lijst); op Op de lijst blijft het voor deze keer.
+- Bestandsformaat 1352955-002 (hoeveelheid bij een ingrediënt); een oudere app vraagt om bij te werken.
+- CSV: hoeveelheid normaal en die van een ingrediënt in de kolom status.
+
 ## 4 december 2026: review op technische schuld en onderhoudbaarheid
 - Een kopie van een herhalende actie krijgt `maanddag` en `gedaan`; terugtikken haalt precies zijn Gedaan-regel weg
   en zet de maanddag terug. Bescherming tegen dubbel afronden op `voorKlaar` in plaats van de datum.
