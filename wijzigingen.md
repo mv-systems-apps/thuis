@@ -15,6 +15,39 @@ in git.
 - Typen in Wekelijks of Regelmatig ("eieren 1x", "poedersuiker 250g") zet het normale aantal en de normale hoeveelheid
   (en zet het op de lijst); op Op de lijst blijft het voor deze keer.
 - Bestandsformaat 1352955-002 (hoeveelheid bij een ingrediënt); een oudere app vraagt om bij te werken.
+- Na 1352955-002: verpakking als eenheid van het aantal ("1 pakje", "2 pakken"; keuze naast de teller, onthouden bij typen,
+  ook in recepten); telwoorden een t/m tien en twaalf; het veld Hoeveelheid weigert niets meer (verpakking = aantal, wat
+  het niet kent blijft als tekst staan); in een winkel wordt een hoeveelheid stil de normale. Bestandsformaat 1352955-003.
+- Artikel bewerken bij wekelijks en regelmatig: "Normaal" (aantal) en "Hoeveelheid normaal".
+- Half en heel als verpakking zonder getal: "half brood" = Brood half.
+- Review technische schuld: op "?×" verandert een getypt aantal niets (ook niet stil); zoekkaart volgt verpakking en
+  recept; half en heel altijd aantal 1 (openen vraagt niets meer); een los "-" is niets en alleen de notitie wijzigen
+  stuurt geen hoeveelheid mee; "drie eieren" in een recept = 3 stuks; bij twee verpakkingen in het veld wordt de eerste
+  het aantal; de winkelmand toont wat je kocht ("2×", "1 pak"); onbekende velden bij ingrediënt en receptregel blijven
+  bewaard; dubbele ingrediënten nemen aantal en verpakking samen; CSV met kolommen hoeveel en deze keer. Intern: één
+  plek voor verpakking onthouden, deze-keer-velden, aantalweergave en aantal zetten; hoeveelTotaal.
+- Review werking: terugzetten (weekknop, Van de lijst gehaald, winkelmand) geeft ook de hoeveelheid van deze keer terug
+  (één functie bouwDezeKeerTerug); Terugzetten na verwijderen door de ander zet het hele record terug met jouw
+  wijzigingen (artikel: aantal, verpakking, hoeveelheid; actie: vast, belangrijk, maanddag; winkel: de plekken);
+  terugtikken van een herhalende actie in Gedaan zet de vorige keer terug (kopie onthoudt voorklaar); allebei hetzelfde
+  artikel aangemaakt: wat de eerste leeg liet, vult de tweede aan; tegelijk afgevinkt: één aankoop; "2 eieren" = 2× als
+  Eieren bestaat.
+- Onderhoud: synchroniseren in stukken, met de besluiten (na ophalen, na de ronde) als losse geteste functies; tekenen van Artikelen, Boodschappen en de
+  artikelregel in kleinere functies; tests vinden hun functies zelf.
+- Mutaties verankerd aan hun functie (een kort stuk dat daarin precies één keer staat); `mutaties.py --controleer` kijkt in
+  een seconde of ze allemaal nog aangrijpen.
+- Taglijst: alleen "#" toonde de tags heel even (het scherm verschoof vanzelf en dat sloot het lijstje); nu sluit het
+  alleen als je zelf scrolt.
+- Review synchroniseren: de dagbackup ruimt oude backups pas na het schrijven op en wacht na een mislukte poging een uur
+  (geen extra upload per ronde); terugzetten wacht op het slot tussen vensters; elke botsing een eigen melding die
+  blijft; mislukt het opslaan na een ronde, dan blijft een tik uit een ander venster bewaard.
+- Review onderhoud: levenscyclus op één plek; synchronisatietoestand in drie delen naar levensduur; alle functies
+  hooguit 50 regels; één opbouw voor alle panelen; in ontwerp.md aantal, hoeveelheid en verpakking in eigen kopjes (§5.3a).
+- Tweede review synchroniseren: Ongedaan maken na verwijderen vult het artikel aan dat intussen dezelfde naam kreeg
+  (notitie, aantal, verpakking, winkels); tegelijk hetzelfde ingrediënt toegevoegd neemt het grootste aantal en vult
+  notitie en hoeveelheid aan; twee vensters op één telefoon: in de volgorde van tikken en geen botsing met jezelf.
+- Tweede review onderhoud: "wie is er bezig" via OPSLAG; geen regel langer dan 160 tekens; mutaties ongevoelig voor
+  waar een regel is afgebroken; elk deel van de schermtests slaagt los (test-delen-los.py).
 - CSV: hoeveelheid normaal en die van een ingrediënt in de kolom status.
 
 ## 4 december 2026: review op technische schuld en onderhoudbaarheid

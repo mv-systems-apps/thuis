@@ -37,7 +37,7 @@ scripts; de app gebruikt het systeemlettertype.
   De handeling wordt meteen lokaal toegepast en na 1 à 2 seconden rust gebundeld
   verstuurd.
 - `navigator.locks` voorkomt dat twee vensters (de PWA en een browsertab)
-  tegelijk de wachtrij versturen.
+  tegelijk de wachtrij versturen; terugzetten wacht op hetzelfde slot.
 - Bij elke opslag van kopie of wachtrij verandert een klein kenmerk (`stand`).
   Komt een venster in beeld en is de stand anders, dan leest het kopie en
   wachtrij opnieuw: zo schrijft het geen oude wachtrij over die van het andere
@@ -98,7 +98,8 @@ om met de hand te bewerken.
   wordt bij het lezen genegeerd en nooit geschreven (RFC 8259); hij verdwijnt
   bij de volgende wijziging, net als in de andere apps.
 - `versie`: datum en tijd van de laatste formaatwijziging in hex, zoals het
-  versiestempel (`1352955-002`: een hoeveelheid bij een ingrediënt en een hoeveelheid normaal bij een artikel, niets om
+  versiestempel (`1352955-003`: een verpakking bij artikel en ingrediënt, en tekst als deel van een hoeveelheid, niets om
+  te zetten, een oudere app kan het niet lezen; daarvoor `1352955-002`: een hoeveelheid bij een ingrediënt en een hoeveelheid normaal bij een artikel, niets om
   te zetten, een oudere app zou de hoeveelheid van een ingrediënt kwijtraken en schrijft dus niets; daarvoor `1352954-003`:
   de namen zoals in beeld; daarvoor `1352908-008` = 28-11-2026 00:08: aankoopdatums met tijd en een week als periode bij een
   actie, niets om te zetten, een oudere app kan het niet lezen; daarvoor `1352906-59D` = 26-11-2026 14:37, een
@@ -108,15 +109,22 @@ om met de hand te bewerken.
   niets schrijven, melding om bij te werken. Ontbrekend: niet lezen. Ouder: stap
   voor stap omzetten met de tabel `MIGRATIES` in de kern (ook bij een backup);
   ontbreekt een stap, dan niet lezen. Regel: een optioneel veld erbij is géén
-  nieuw formaat (onbekende velden blijven bewaard). `FORMAAT` gaat alleen omhoog
-  bij een andere opbouw, en dan komt er een omzetting bij.
+  nieuw formaat (onbekende velden blijven bewaard; sinds 1352955-003 ook bij een
+  ingrediënt en een receptregel `voor`). `FORMAAT` gaat alleen omhoog bij een
+  andere opbouw, of bij een nieuw veld dat samenhangt met andere velden, en dan
+  komt er een omzetting bij.
 - **Velden: één tabel.** `SCHEMA` in de kern zegt per soort welke velden er zijn,
   hun type (`VELDTYPEN`: lezen, schrijven, vergelijken), of ze met `zet` mogen
   veranderen (met controle) en wat er gebeurt als jullie ze allebei veranderden
   (`samen`: melden, lijst, nieuwste, stil). Lezen, schrijven, `zet` en het geheugen
-  van de lijstregels (`recordSleutel`) volgen die tabel. Een nieuw veld: één regel
-  in `SCHEMA`; daarna alleen nog tonen (artikelLijst/actieLijst, de regel) en
-  bewerken (de editor). Alle records zijn plat (ook acties: geen apart bakje).
+  van de lijstregels (`recordSleutel`) volgen die tabel. Regels die bij één veld
+  horen staan ook daar: `voorwaarde` (mag de zet nu), `naZet` (wat er mee verandert),
+  `bijGelijk` (de waarde stond er al) en `rechtzet` (een combinatie die niet kan,
+  bij lezen; volgorde in `ARTIKEL_RECHTZET`). Een nieuw veld: één regel in `SCHEMA`
+  (met zijn regels); daarna alleen nog tonen (artikelLijst/actieLijst, de regel) en
+  bewerken (de editor). Velden voor deze keer ook in `DEZE_KEER` (leegmaken,
+  bewaren, terugzetten via `bouwDezeKeerTerug`). Herstelrecords altijd via
+  `recordNaarJson`/`recordMetWijzigingen`. Alle records zijn plat (ook acties).
   Na een update met een nieuw formaat blijft de oude kopie op de telefoon (hij wordt bij het
   lezen omgezet), met het mandje en de keuzes: de lijst staat er meteen, ook offline. Alleen een
   kopie die de app niet kan lezen gaat weg, en dan ook het mandje en de keuzes. De wachtrij blijft
@@ -159,8 +167,8 @@ om met de hand te bewerken.
 |---|---|
 | `instellingen` | (een oud `wekelijks`: `dag`, `tijd`, `teruggezet`, `auto` van vóór 1352908 wordt genegeerd en verdwijnt bij de volgende wijziging); `nietOpLijst`: `bewaren` (tot 1352954-003 `Niet op de lijst`) (1w, 1m, 3m, 6m (sinds 1352908), 1j); `aankopen`: `bewaren` ("0" t/m "1000"); `afgerond`: `bewaren` ("0" t/m "1000"); `opruimen`: `tot` (na terugzetten) |
 | `winkels` | `naam`; `afdelingen`: lijst van `{id, naam}` in de route |
-| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `opdoor` vervallen (wordt genegeerd en bij de eerste echte wijziging weggelaten); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen, sinds 1352908-008 met tijd: "2026-11-28T10:15"; oude zonder tijd blijven geldig; één per dag); `voor` (recept-id → { `naam`, `aantal` }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `hoeveel` (hoeveelheid normaal, zoals het vaste aantal: delen als bij `ophoeveel`; komt mee op de lijst); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g" gescheiden door "; ", hooguit 20; leeg = de hoeveelheid normaal, "-" = deze keer geen; alleen op de lijst, weg als het van de lijst gaat; erbij (vanaf normaal) en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
-| `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99", `notitie` en `hoeveel` (per stuk, delen als bij een artikel) optioneel }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
+| `artikelen` | `naam`; `soort` (eenmalig, wekelijks, regelmatig); `aantal` ("2" t/m "99"; zonder = 1, blijft staan na het kopen); `notitie` (vrije tekst, mag meer regels hebben (\n), blijft staan); `link` (alleen https, zonder naam of wachtwoord, met een echte domeinnaam; getoond als het domein met ↗); `ligt` (winkel-id → afdeling-id; `""` = te koop daar, afdeling onbekend; geen `ligt` = nog nergens vastgelegd, staat in elke winkel bovenaan); `op` (sinds wanneer op de lijst); `opdoor` vervallen (wordt genegeerd en bij de eerste echte wijziging weggelaten); `weg` (dag dat een eenmalig artikel van de lijst ging, voor wat nooit gekocht is); `gekocht` (laatste zes aankoopdagen, sinds 1352908-008 met tijd: "2026-11-28T10:15"; oude zonder tijd blijven geldig; één per dag); `voor` (recept-id → { `naam`, `aantal`, `ing` (welk ingrediënt) }: waarvoor het extra op de lijst staat; de receptregel toont de huidige naam van het recept; de naam wordt onthouden (bij verwijderen de laatste), zodat de receptregel klopt als het recept weg is; van de lijst of afgevinkt = leeg); `opvoor` ("1" = staat alleen voor recepten op de lijst, het eigen aantal telt dan niet); `wegtijd` (tijdstip dat een eenmalig artikel van de lijst ging, door kopen of weghalen; alleen voor de volgorde van Niet op de lijst, niet getoond; zet de kern zelf); `opvraag` ("1" = eenmalig, zelf op de lijst, maar de recepten veranderden: het aantal is "?"; van de lijst = leeg; een oudere app laat het staan); `opaantal` (lijstaantal "1" t/m "99", alleen deze keer; leeg = het vaste aantal; van de lijst = leeg); `hoeveel` (hoeveelheid normaal, zoals het vaste aantal: delen als bij `ophoeveel`; komt mee op de lijst); `verp` (verpakking, de eenheid van het aantal: pak, pakje, zak, …; leeg = onbekend); `ophoeveel` (hoeveelheid deze keer: delen "250 g", "1500 ml" of "2× 250 g", of tekst die geen maat is (hooguit 60 tekens, telt niet mee), gescheiden door "; ", hooguit 20; leeg = de hoeveelheid normaal, "-" = deze keer geen; alleen op de lijst, weg als het van de lijst gaat; erbij (vanaf normaal) en eraf met de handelingen `hoeveelErbij`/`hoeveelWeg`) |
+| `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99", `notitie`, `hoeveel` (per stuk, delen als bij een artikel) en `verp` optioneel }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id), `hoeveel` (de hoeveelheid van die keer, zoals `ophoeveel`) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
 | `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). Tot formaat 1352954-003 heette dit deel `historie`, de instelling `gedaan` en bij een actie het veld `gedaan`; de omzetting zet het om |
@@ -201,17 +209,27 @@ van artikelen: opruimen raakt hun ingrediënten niet.
     afgevinkt en opnieuw op de lijst gezet, dan vervalt een te laat binnenkomend lijstaantal stil.
   - recepten: een ingrediënt erbij, wijzigen of eruit (handeling `ingredient`); de laatste wint. Twee
     ingrediënten met dezelfde naam in één recept (tegelijk toegevoegd) worden bij lezen samengevoegd
-    (grootste aantal); tegelijk toegevoegd wordt al bij toepassen samengevoegd.
+    (grootste aantal, met de verpakking van dat ingrediënt); tegelijk toegevoegd wordt al bij toepassen samengevoegd,
+    met dezelfde regel (grootste aantal met zijn verpakking; een lege notitie of hoeveelheid vult aan).
+  - tegelijk afgevinkt (allebei in de winkel): één aankoop; de aankoop onthoudt voor welke keer op de lijst hij was
+    (`artikel`, `keer`), en is die keer al voorbij, dan vervalt de tweede stil.
+  - een herhalende actie terugtikken uit Gedaan zet de vorige keer terug (de kopie onthoudt `voorklaar`), zodat
+    afronden door de ander daarna gewoon telt.
+  - twee vensters op dezelfde telefoon (of laptop): hun wachtrijen gaan samen in de volgorde van tikken (`tik`, ms), en
+    een wijziging die uitgaat van dezelfde oude waarde als een eerdere uit dezelfde ronde is geen botsing: de laatste
+    tik wint stil.
 - **Iets wat niet meer bestaat:** de handeling vervalt, met een melding. Een
   verwijderd artikel komt dus niet ongemerkt terug. Een naam die al bestaat
   (hernoemen) vervalt ook.
 - **Twee keer hetzelfde aangemaakt** (jullie voegen offline allebei "Melk"
-  toe, of dezelfde afdeling): de tweede gaat op in de eerste. De telefoon die
+  toe, of dezelfde afdeling): de tweede gaat op in de eerste; wat de eerste leeg liet (verpakking, hoeveelheid,
+  notitie, link, aantal deze keer …) vult de tweede aan, wat beide invulden blijft van de eerste. De telefoon die
   dat merkt, zet in zijn wachtrij, mandje, favorieten en gekozen winkel de
   nieuwe id om naar de bestaande.
 - **Verwijderen** gebeurt meteen, via de wachtrij. "Ongedaan maken" (6 s, met een aftellend balkje in de knop; zolang
   de melding staat) zet het terug met dezelfde id, inclusief de plekken van de
-  artikelen.
+  artikelen. Is de naam van een artikel intussen weer in gebruik (de ander maakte het opnieuw), dan gaat het
+  teruggezette daarin op en vult het aan wat het nieuwe leeg liet, ook de winkels die het nog niet had.
   De melding valt op: paars verloop met witte tekst, een witte knop en een lichte schaduw
   (dezelfde kleuren als de winkelkop).
 - **Volgorde van afdelingen:** wat de ander intussen toevoegde, komt achteraan;
@@ -300,43 +318,10 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Invoervak "Zoeken of toevoegen" (placeholder "Artikel"). Links een
   vergrootglas (de soort van een nieuw artikel volgt het filter; dezelfde lichte achtergrond als bij Winkels
   en Doen); rechts een +. Typen zoekt in alle artikelen ("Gevonden"). Een + op een bestaand artikel zet dat
-  op de lijst; ligt het in de winkelmand, dan gaan + en Enter (net als een tik) naar de mand. Een aantal in de naam
-  ("koek 2x", "2x koek", "2 x", "x2", "×2", of met een verpakking: "2 pakken melk", "3 blikken tomaten"; vooraan of
-  achteraan, 1–99) is het aantal deze keer (eenmalig: het aantal) en verdwijnt uit de naam; "koek 2x" vindt zo het
-  bestaande Koek. In de filters Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en hoeveelheid worden
-  het normale (vervangen, niet opgeteld) en het komt op de lijst met die waarden. Bij toevoegen in een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale
-  aantal. In Artikel bewerken wordt niets uitgelezen: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus). Midden in de naam of zonder x of verpakking telt
-  het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan telt het aantal erbij op ("koek 2x" en
-  daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter 250g" =
-  boter 3×, 750 g (3× 250); gelijke delen samen getoond). Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat
-  het artikel en wordt er niets uitgelezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan is dat
-  het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid. Een punt met
-  precies drie cijfers is een duizendtal ("1.000 g"); "1.5 kg" is 1,5 kg. Een hoeveelheid vooraan of achteraan (getal met komma of punt, een breuk 1/2, 1 1/2, ½ of 1½, of een woord: een,
-  half, halve, een halve, anderhalf, anderhalve; dan de eenheid, eventueel met een punt erachter: g, gr, gram, kg, kilo, ons
-  (100 g), pond (500 g), ml, cl, dl, l, lt, liter; en delen van het product in hun eigen eenheid: tl/theelepel, el/eetlepel, teentje, plak/plakje, snufje,
-  scheutje, blaadje, takje, stengel, schijf/schijfje, stuk/stuks/st, rol/rollen ("eieren 10 stuks" = één doos
-  met de regel 10 stuks); die tellen alleen bij dezelfde eenheid op ("2 teentjes" en "3
-  teentjes" = 5 teentjes) en verhogen het aantal niet, een maat (g, ml) zonder aantal wel met 1); "boter 250g", "1,5 kg aardappels", "2 ons kaas") gaat erbij in de
-  hoeveelheid van deze keer, in elke volgorde met een aantal ("2x boter 250g" = 2× 250 g). Getoond op een eigen regel
-  onder de naam (heel, ook als hij lang is), boven de eerste regel van de notitie, in Artikelen en in Boodschappen:
-  turquoise met een gewichtje, opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en
-  de delen grijs erachter ("750 g (500 + 250)"). Op de lijst telt ook mee: de hoeveelheid normaal (als je deze keer
-  niets anders zette; niet als het alleen voor recepten op de lijst staat) en per recept de hoeveelheid van het
-  ingrediënt maal het aantal voor dat recept.
-- Normaal en deze keer. Artikel bewerken gaat over wat je normaal koopt: onder Naam "Aantal  − n +" (het vaste aantal;
-  eenmalig: het aantal) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan Notitie. Opslaan
-  leest het veld; niet te lezen: melding bovenaan, er wordt niets bewaard. Wat je deze keer koopt, staat op de lijst:
-  de teller (tik op het icoon of "2×") heeft onder het aantal het veld Hoeveelheid met je eigen deel van deze keer
-  ("500 g + 250 g"); bewaren bij Enter of het veld verlaten. Gelijk aan normaal = weer normaal (volgt een wijziging van
-  normaal), leeg terwijl er normaal wel een is = deze keer geen; niet te lezen: melding, er verandert niets. In de
-  teller geen berekening (die staat op de regel erboven).
-  Afvinken of van de lijst: weg van het artikel; de regel in Aankopen houdt de hoeveelheid van die keer (`hoeveel`,
-  eigen regel onder de naam, ook in de CSV); terug uit de winkelmand of Van de lijst gehaald: terug. In een winkel of afdeling
-  telt een hoeveelheid niet (het komt daar niet op de lijst): melding "250 g telt alleen op de lijst.". Hooguit 20
-  delen; een 21e geeft de melding "Maximaal 20 delen.". Staat er een
-  zoekteken vooraan (Artikelen: /, # en @; in een recept, Doen, Winkels: #), dan is + grijs en uit. Gevonden
-  artikelen tonen grijs "in de winkelmand" (deze telefoon) of "gekocht vandaag"
-  (gedeelde aankopen, alle soorten), anders bij Niet op de lijst "gekocht …"/"van de lijst …".
+  op de lijst; ligt het in de winkelmand, dan gaan + en Enter (net als een tik) naar de mand. Aantal, hoeveelheid en verpakking
+  (typen, bewerken, normaal en deze keer): zie 5.3a. Staat er een zoekteken vooraan (Artikelen: /, # en @; in een
+  recept, Doen, Winkels: #), dan is + grijs en uit. Gevonden artikelen tonen grijs "in de winkelmand" (deze telefoon)
+  of "gekocht vandaag" (gedeelde aankopen, alle soorten), anders bij Niet op de lijst "gekocht …"/"van de lijst …".
 - Tijdens het typen verdwijnen de onderbalken, zodat er ruimte is voor de
   resultaten. De treffers staan bovenaan (onder de filters), ook als het er weinig zijn.
 - Filterknoppen (icoon + aantal): Op de lijst, Eenmalig, Wekelijks,
@@ -373,7 +358,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   zoals op de lijst) en een eigen icoon (blad, in de receptkleur); geen notitie, link of winkels van een gelijknamig
   artikel. Op de lijst en in Boodschappen staat het artikel zelf, met het icoon van zijn soort (via het rondje
   aangemaakt: eenmalig). Icoon, "4×" of de naam opent het paneel Ingrediënt (geen teller op de regel): Naam,
-  "Aantal  − n +" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; niet te lezen = fout in het paneel) en
+  "Aantal  [verpakking]  − n +" (op één regel), Hoeveelheid (veld, zoals in Artikel bewerken; weigert niets) en
   Notitie; de naam wordt niet uitgelezen. Met de prullenbak uit het recept (met Ongedaan maken, ook notitie en
   hoeveelheid terug). Typen onderaan leest aantal en hoeveelheid uit de naam zoals bij een artikel ("boter 250g",
   "2 teentjes knoflook"); de hoeveelheid is per stuk: "boter 2x 250g" = 2× met 250 g. Een getal zonder maat is in een
@@ -530,6 +515,69 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   (het bestand houdt niet bij wie wat deed).
 - Geen knop "Naar de winkel": de winkel is een eigen tabblad.
 
+### 5.3a Aantal, hoeveelheid en verpakking
+#### Typen
+- Uitgangspunt bij typen: je typt gedachteloos wat je wilt en de app regelt de rest; snapt hij iets niet, dan blijft
+  het staan zoals getypt (in het invoervak: de naam met aantal 1, zonder hoeveelheid). Nergens een foutmelding bij
+  typen.
+- Een aantal in de naam ("koek 2x", "2x koek", "2 x", "x2", "×2", of met een verpakking: "2 pakken melk", "3 blikken
+  tomaten"; vooraan of achteraan, 1–99) is het aantal deze keer (eenmalig: het aantal) en verdwijnt uit de naam; "koek
+  2x" vindt zo het bestaande Koek. In de filters Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en
+  hoeveelheid worden het normale (vervangen, niet opgeteld) en het komt op de lijst met die waarden. Bij toevoegen in
+  een winkel of afdeling (daar komt het niet op de lijst) wordt het het normale aantal. In Artikel bewerken wordt
+  niets uitgelezen: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus). Midden in de naam of zonder x of
+  verpakking telt het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan telt het aantal erbij op
+  ("koek 2x" en daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter
+  250g" = boter 3×, 750 g (3× 250); gelijke delen samen getoond). Bestaat de hele getypte naam al ("Cola 1,5l"), dan
+  is dat het artikel en wordt er niets uitgelezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan is
+  dat het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid.
+- Een los getal of telwoord vooraan ("2 eieren", "twee bananen") is het aantal als de rest al een artikel is; anders
+  hoort het bij de naam ("4 seizoenen thee").
+- Een hoeveelheid vooraan of achteraan (getal met komma of punt, een breuk 1/2, 1 1/2, ½ of 1½, of een woord: een,
+  half, halve, een halve, anderhalf, anderhalve; dan de eenheid, eventueel met een punt erachter: g, gr, gram, kg,
+  kilo, ons (100 g), pond (500 g), ml, cl, dl, l, lt, liter; en delen van het product in hun eigen eenheid:
+  tl/theelepel, el/eetlepel, teentje, plak/plakje, snufje, scheutje, blaadje, takje, stengel, schijf/schijfje,
+  stuk/stuks/st, rol/rollen ("eieren 10 stuks" = één doos met de regel 10 stuks); die tellen alleen bij dezelfde
+  eenheid op ("2 teentjes" en "3 teentjes" = 5 teentjes) en verhogen het aantal niet, een maat (g, ml) zonder aantal
+  wel met 1); "boter 250g", "1,5 kg aardappels", "2 ons kaas") gaat erbij in de hoeveelheid van deze keer, in elke
+  volgorde met een aantal ("2x boter 250g" = 2× 250 g). Getoond op een eigen regel onder de naam (heel, ook als hij
+  lang is), boven de eerste regel van de notitie, in Artikelen en in Boodschappen: turquoise met een gewichtje,
+  opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en de delen grijs erachter ("750
+  g (500 + 250)"). Op de lijst telt ook mee: de hoeveelheid normaal (als je deze keer niets anders zette; niet als het
+  alleen voor recepten op de lijst staat) en per recept de hoeveelheid van het ingrediënt maal het aantal voor dat
+  recept. Een punt met precies drie cijfers is een duizendtal ("1.000 g"); "1.5 kg" is 1,5 kg.
+
+#### Normaal en deze keer
+- Artikel bewerken gaat over wat je normaal koopt: onder Naam "Aantal  [verpakking]  − n +" (het vaste aantal;
+  eenmalig: het aantal; bij wekelijks en regelmatig heten de velden "Normaal" en "Hoeveelheid normaal", zodat je ziet
+  dat het niet voor deze keer is) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan
+  Notitie. Het veld weigert niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
+  de app niet als maat kent ("een beetje", "naar smaak") blijft als tekst staan, wordt zo getoond en telt niet mee in
+  de som ("250 g + een beetje"). Wat je deze keer koopt, staat op de lijst: de teller (tik op het icoon of "2×") heeft
+  onder het aantal het veld Hoeveelheid met je eigen deel van deze keer ("500 g + 250 g"); bewaren bij Enter of het
+  veld verlaten. Gelijk aan normaal = weer normaal (volgt een wijziging van normaal), leeg terwijl er normaal wel een
+  is = deze keer geen; een verpakking erin = het aantal van deze keer (en de verpakking als het artikel er nog geen
+  heeft). In de teller geen berekening (die staat op de regel erboven).
+
+#### Verpakking
+- De verpakking is de eenheid van het aantal (veld `verp` bij artikel en ingrediënt): half, heel (zonder getal: "Brood half"; geen
+  teller in Artikel bewerken, het lijstje staat dan rechts; typen "half brood", "een heel brood", "brood half"; niet
+  voor een maat: "een half pond kaas" blijft 250 g kaas), pak, pakje, zak, zakje, fles, flesje, blik, blikje, doos,
+  doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend. Kiezen in een keuzelijst naast de teller
+  (Artikel bewerken, paneel Ingrediënt; eerste keuze "onbekend"). Getoond waar nu "2×" staat, altijd (ook bij 1):
+  "Roggebrood 1 pakje", "Melk 2 pakken", ook doorgestreept ("~~1 pakje~~ 2 pakjes"), in Boodschappen, de teller
+  ("normaal 2 pakken"), het leespaneel en de winkelmand (wat je kocht: "2×", "1 pak"; niet bij "?×"); zonder
+  verpakking zoals altijd ("2×", bij 1 niets). Typen "2 pakken melk" onthoudt pak als het artikel nog geen verpakking
+  heeft (anders blijft die). In een recept: "1 pak lasagnebladen" = 1 pak (geen stuks); het rondje maakt een nieuw
+  artikel met die verpakking; de receptregel "Lasagne 1 pak", met een hoeveelheid "Lasagne 2 pakjes van 250 g".
+  Telwoorden een t/m tien en twaalf werken als getal ("drie l melk", "twee pakken melk").
+
+#### Na afvinken, in een winkel, grenzen
+- Afvinken of van de lijst: weg van het artikel; de regel in Aankopen houdt de hoeveelheid van die keer (`hoeveel`,
+  eigen regel onder de naam, ook in de CSV); terug uit de winkelmand of Van de lijst gehaald: terug. In een winkel of
+  afdeling (het komt daar niet op de lijst) wordt een hoeveelheid stil de normale, net als het aantal. Hooguit 20
+  delen; een 21e geeft de melding "Maximaal 20 delen.".
+
 ### 5.4 Boodschappen (tabblad; in de code scherm-boodschappen)
 - Per artikel leg je vast in welke winkels het te koop is, en per winkel in
   welke afdeling het daar ligt (`ligt`).
@@ -609,7 +657,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   open, "alles dichtklappen" dicht; de winkel kies je dan met het winkelicoon. "0 van 3" staat links onder de titel.
 - Lokale backup (Instellingen, per telefoon): schakelaar in de kop, standaard uit (kaart dan ingeklapt, geen
   herinnering). "Backup downloaden" maakt thuis_lokaal_JJJJMMDD_HHMM.json (het hele bestand zoals op deze telefoon) en
-  .csv (één bestand, kolommen soort;naam;bij;type;winkel;aantal;notitie;link;datum;status, namen in plaats van id's,
+  .csv (één bestand, kolommen soort;naam;bij;type;winkel;aantal;hoeveel;deze keer;notitie;link;datum;status — aantal en
+  hoeveel: normaal bij een artikel (met verpakking), per stuk bij een ingrediënt, die keer bij een aankoop; deze keer: wat er
+  nu op de lijst anders is — namen in plaats van id's,
   UTF-8 met BOM, formules onschadelijk). Standaard naar Downloads; "Andere map kiezen…" vraagt pas dan toestemming en
   onthoudt de map. In een eigen map ruimt de app op (alleen thuis_lokaal_…): deze maand 2 per periode, daarvoor 2 per
   maand, ouder dan Bewaren (1, 3, 6, 12 maanden; standaard 12) weg. Herinneren (nooit, week (standaard), 2 weken, maand):
@@ -791,7 +841,8 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 - Het pijltje in de zoekbalk werkt verder als het kruisje: koos je tijdens het zoeken een filter
   (bijvoorbeeld Recepten), dan blijf je daarop.
 - In elk zoekvak: `#` toont de tags met aantal boven de balk; verder typen
-  filtert, tikken kiest. Met `#` zoekt het vak alleen op tags in de notitie
+  filtert, tikken kiest. Het lijstje sluit als je zelf scrolt (vinger, muiswiel), niet als het scherm vanzelf
+  verschuift (de lijst eronder wordt korter door wat je typt). Met `#` zoekt het vak alleen op tags in de notitie
   (begint met); zonder `#` op de naam. Een `#` in een naam mag, maar telt niet als tag.
 - Met `#` vooraan doet + niets (een tag is geen naam).
 - In een notitie (artikel, winkel, actie): `#` typen toont direct onder het vak
@@ -851,8 +902,10 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   schrijven die dag, gemaakt met `conflictBehavior=fail`, zodat maar één
   telefoon hem maakt.
 - Bewaren: de laatste 14 dagen plus de eerste van elke maand van de laatste 12
-  maanden. De app ruimt op na het maken van de dagbackup (hooguit één keer per
-  dag) en verwijdert alleen bestanden met precies die naam. De termijnen komen
+  maanden. De app ruimt op nadat er een dagbackup bij kwam, pas na het schrijven van thuis.json (zo zit er tussen
+  lezen en schrijven zo min mogelijk tijd; hooguit één keer per dag) en verwijdert alleen bestanden met precies die
+  naam. Mislukt de dagbackup (bv. OneDrive vol), dan een uur niet opnieuw: anders kost elke schrijfronde een extra
+  upload van het hele bestand. De termijnen komen
   later als instelling.
 - Terugzetten (Instellingen): lijst met backups, per backup de datum en de grootte (kB); een tik
   toont de inhoud (aantal winkels, artikelen, op de lijst, acties) met "Terugzetten"; vóór het
@@ -899,7 +952,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 
 - Een onleesbaar of nieuwer bestand wordt niet elke ronde opnieuw gedownload (zelfde eTag); Nu synchroniseren wel.
   Een download korter dan opgegeven is een netwerkfout, niet "beschadigd".
-- Meerdere botsingen in één ronde: een melding per botsing, en in het logboek.
+- Botsingen: een eigen melding per botsing (record en veld), die blijft tot je hem sluit, ook als een volgende ronde
+  weer een botsing geeft; dezelfde botsing vervangt zijn eigen melding. Ook in het logboek.
 - Graph 401: één keer een nieuw toegangstoken en opnieuw proberen. Foutcodes in gewone woorden met het nummer
   erachter (507 vol, 429 even wachten, 423 in gebruik, 5xx niet bereikbaar); bij 429/503 met Retry-After niet
   eerder opnieuw (hooguit 10 minuten).
@@ -1107,11 +1161,24 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   erbij is geen nieuw formaat (§3).
 - Velden: één tabel `SCHEMA` (§3); alle records plat.
 - Handelingen: `HANDELINGEN` zegt per soort welke velden een id bevatten (`ids`, `nieuweId`).
-- Handeling-bouwers in de kern: `bouwOpDeLijst`, `bouwVanDeLijst`, `bouwWeerOpDeLijst`, `bouwAantal`,
+- Kerntests: alles wat de kern bovenin definieert is vanzelf bereikbaar (geen handlijst).
+- Handeling-bouwers in de kern: `bouwOpDeLijst`, `bouwVanDeLijst`, `bouwWeerOpDeLijst`, `bouwDezeKeerTerug`, `bouwAantal`,
   `bouwAfvinken`, `bouwTerugUitMand`, `bouwWekelijks`, `bouwAfronden`, `bouwTerugAfgerond`, `bouwLogZet`,
   `bouwLogWeg` (en `voorBewaren`/`voorTerug`): puur, met
   kerntests en mutaties; de UI kiest wanneer en doet het lokale (mandje, Van de lijst gehaald, Ongedaan maken).
-- Klok van de kern op één plek (`kernKlok`); verder krijgt de kern de tijd mee.
+- Klok van de kern op één plek (`kernKlok`); verder krijgt de kern de tijd mee, en instellingen per telefoon (Volgende
+  week vanaf) als invoer.
+- Lengte: geen functie langer dan 50 regels en geen regel langer dan 160 tekens (kerntests; behalve de CSP en een
+  data-URI); een groot scherm is een korte functie die kleine aanroept.
+- Opslag: alles wat de gedeelde map raakt via `OPSLAG` (ook "wie is er bezig"); `ONEDRIVE` komt alleen in zijn eigen
+  object voor (kerntest), zodat een tweede dienst alleen `OPSLAG` hoeft te vervangen.
+- Panelen: één opbouw (`paneelBasis`: kop met titel en kruisje, sluiten met een tik ernaast) voor leesvenster,
+  keuzelijst, bewerkpaneel en backup.
+- Levenscyclus: één luisteraar voor naar de achtergrond en terug in beeld (`naarAchtergrond`, `terugInBeeld`) en alle
+  vaste timers in het blok levenscyclus (kerntest).
+- Synchroniseren: de toestand in drie delen naar levensduur: `sync` (de rondes), `syncSessie` (eenmalig zolang de app
+  open is), `syncKeuze` (wat je koos en wat geldt tot het volgende geval). De besluiten na ophalen en na de ronde
+  zijn losse kernfuncties (`besluitNaOphalen`, `besluitNaRonde`).
 - Toestand: alle globale variabelen en toestandsobjecten staan in een overzicht bovenin het script, per onderdeel
   (`artikelBewerk`, `actieBewerk`, `boodschappenStand`, `boodschappenZoek`, `winkelsStand`, `receptStand`,
   `deelscherm`, …).
@@ -1135,7 +1202,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Tests: schermtests in benoemde delen (`DEEL=…`) met een testklok (`test-klok.cjs`): timers en Date van de
   vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±35 s; `KLOK=echt` wacht echt). Alle
   testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`).
-  `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet rood worden.
+  `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet rood worden. Elke mutatie
+  noemt haar functie en een kort stuk dat daarin precies één keer staat (witruimte mag anders zijn: een regel op een
+  andere plek afgebroken); `--controleer` kijkt alleen of ze aangrijpen. `test-delen-los.py` draait elk deel van de
+  schermtests los: een deel mag niet leunen op wat ervoor draait.
 - Bewakers in de kerntests: het hele script is geldige JavaScript; geen ongebruikte of dubbele namen; meldingen
   alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS); opzoeken op naam via `artikelOpNaam`/`actieOpNaam`;
   "zelfde dag + naam" alleen in `aankopenOpDag`; keuzeknoppen alleen via `keuzeKnop`; geen datummarkeringen in
@@ -1150,12 +1220,6 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Release: `release.py klaarzetten` zet in vaste volgorde scripthash, kerntests, stempel (vandaag in hex met het
   volgende nummer van die dag), cacheversie en check_app; commit en push blijven een losse stap; `release.py zip`
   maakt daarna de zip uit wat gepusht is. Eén werkkopie, met git op de stand van GitHub.
-
-### Onderhoud later (bij de volgende wijziging op die plek)
-- Lange functies opsplitsen: tekenArtikelen, syncRonde, nieuweKopie, tekenBoodschappen, artikelRij.
-- Mutaties zoeken op letterlijke code en moeten bij elke herschrijving mee; een stabielere opzet eerst ontwerpen.
-- De drie panelen met dezelfde opbouw (leesvenster, keuze, logboek) in één functie.
-- Deze ontwerptekst: de uitleg over aantal en hoeveelheid in eigen kopjes.
 
 ### Google Drive later (voorbereid, niet gebouwd)
 Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het koppelen. Na te gaan:

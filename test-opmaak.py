@@ -598,6 +598,10 @@ async def main():
           const t = document.querySelector('.teller').getBoundingClientRect(), v = document.getElementById('tellerHoeveel').getBoundingClientRect();
           const uit = [a, i, v.right <= t.right - 8 && v.left >= t.left].join(); scherm.teller = ''; tekenArtikelen(); return uit; }""")
         check('aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met het veld (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0,0/0,true', ht)
+        hh = await q2.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'hh901', velden: { naam: 'Brood', soort: 'wekelijks', verp: 'half' } }]); artikelOpenen('hh901');
+          const k = document.getElementById('artikelAantalVerp').getBoundingClientRect(), v = document.getElementById('artikelHoeveel').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
+          const uit = [Math.round(k.right - v.right), getComputedStyle(document.querySelector('#artikelAantal .aantalknoppen')).display, Math.round(l.height) < 30, getComputedStyle(document.getElementById('artikelAantalVerp')).appearance, getComputedStyle(document.getElementById('artikelAantalVerp')).paddingRight].join(); artikelDicht(); return uit; }""")
+        check('half of heel: geen teller, het lijstje rechts gelijk met het veld eronder; label op één regel; eigen pijltje met ruimte tot de rand', hh == '0,none,true,none,36px', hh)
         check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)
         await c.close()
         check('knoppen in de kop van een scherm, bovenin Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
