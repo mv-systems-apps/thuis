@@ -74,6 +74,10 @@ scripts; de app gebruikt het systeemlettertype.
   lezen, de wachtrij opnieuw toepassen en opnieuw schrijven.
 - **Verversen:** op het tabblad Boodschappen elke 30 s, elders elke 3 minuten, en bij
   openen of terugkeren uit de achtergrond (niet als de app minder dan 15 s weg was). Alleen als de app in beeld is.
+  Net gesynct (een geslaagde ronde minder dan 30 s geleden, niets in de wachtrij, geen fout): de vaste ronde, weer
+  online en terugkomen slaan over; een eigen wijziging gaat altijd meteen, de winkel houdt zijn 30 s.
+  In de winkel geeft de lijst van de map (wie is er bezig) ook de eTag van thuis.json: gelijk, niets te versturen en
+  dezelfde dag, dan telt die lijst als ronde (één verzoek per 30 s); anders de gewone ronde.
 - **Netwerkgrenzen:** 10 s per verzoek, zoals in de andere apps.
 - **De service worker** laat verzoeken naar Microsoft (andere origin) ongemoeid.
 
@@ -713,7 +717,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   velden vast en ster, "1"; de veldnaam blijft voor oudere apps): een
   vastgezette actie staat in elk filter bovenaan in het inklapbare blok Vastgezet (en dan niet nog eens eronder), met
   rechts in de regel een punaise; een belangrijke actie staat in zijn groep bovenaan (in Alles: na te laat), met
-  rechts het rode uitroepteken van Doen (uit: paars). De ster is alleen favoriet (winkels, recepten). Aan/uit met
+  rechts het rode uitroepteken van Doen (uit: paars); punaise en uitroepteken staan onder elkaar, de punaise boven. De ster is alleen favoriet (winkels, recepten). Aan/uit met
   de punaise en het uitroepteken in de kop van het leesvenster en van het bewerkscherm, vóór
   het kruisje: meteen, zonder Opslaan (niet bij een afgeronde actie). Tijdens
   zoeken is geen filter actief; een tik zoekt alleen daarin.

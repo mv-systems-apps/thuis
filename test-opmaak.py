@@ -871,6 +871,33 @@ async def main():
           a = document.querySelector('#keuze .optie.actief'), r = a.getBoundingClientRect(); const uit = a.textContent.trim() + '/' + (r.top >= o.top && r.bottom <= o.bottom);
           sluitKeuze(); donkerInst = donkerLezen(null); donkerBijwerken(); return uit; }""")
         check('lange keuzelijst: de gekozen optie staat bij het openen in beeld (Donker vanaf 21:00)', inbeeld == '21:00/true', inbeeld)
+        # Kop Favorieten (Winkels): aantal, alles inklappen, volgorde en pijl met even veel zichtbare ruimte ertussen (licht en donker).
+        from PIL import Image
+        async def inkt(sel):
+            r = await q3.evaluate("(s) => { const k = document.querySelector(s), t = k.querySelector('.tal').getBoundingClientRect(), b = k.getBoundingClientRect(); "
+              "return [t.left, b.top, b.right - t.left, b.height]; }", sel)
+            await q3.screenshot(path='/tmp/opmaak-kop.png', clip={'x': r[0], 'y': r[1] + 4, 'width': r[2], 'height': r[3] - 8})
+            im = Image.open('/tmp/opmaak-kop.png').convert('RGB'); bg = im.getpixel((im.width - 2, 1)); runs = []
+            for x in range(im.width - 1):
+                if any(sum(abs(u - v) for u, v in zip(im.getpixel((x, y)), bg)) > 120 for y in range(im.height)):
+                    if runs and x - runs[-1][1] <= 5: runs[-1][1] = x
+                    else: runs.append([x, x])
+            return [b[0] - a[1] - 1 for a, b in zip(runs, runs[1:])]
+        await q3.evaluate("""() => { sluitKeuze(); toonScherm('winkels'); handelen(['Plus', 'Jumbo', 'Lidl'].map((n, i) => ({ actie: 'nieuw', soort: 'winkel', id: 'wkf0' + i, velden: { naam: n } })));
+          winkelsStand.favorieten = ['wkf00', 'wkf01', 'wkf02']; tekenWinkels(); }""")
+        tussen = []
+        for d in [False, True]:
+            await q3.evaluate("(d) => document.documentElement.classList.toggle('donker', d)", d); await q3.wait_for_timeout(150)
+            tussen.append(await inkt('#winkelsOverzicht .kopbalk.klapbaar'))
+        await q3.evaluate("() => document.documentElement.classList.remove('donker')")
+        check('kop Favorieten: aantal, alles inklappen, volgorde en pijl even ver uit elkaar (19-23 px, licht en donker)',
+              all(len(t) == 3 and all(19 <= x <= 23 for x in t) for t in tussen), tussen)
+        # Doen: punaise en uitroepteken rechts in een actieregel onder elkaar, de punaise boven, allebei 20 px.
+        pu = await q3.evaluate("""() => { sluitKeuze(); toonScherm('doen');
+          handelen([{ actie: 'nieuw', soort: 'actie', id: 'acp01', velden: { naam: 'Vast en belangrijk', vast: '1', ster: '1' } }]); tekenDoen();
+          const [p, u] = document.querySelector('.actierij[data-id="acp01"] .rijmerk').children, a = p.getBoundingClientRect(), b = u.getBoundingClientRect();
+          return [!p.querySelector('circle') && !!u.querySelector('circle'), Math.round(a.width), Math.round(b.width), a.bottom <= b.top, Math.round(a.left + a.width / 2 - b.left - b.width / 2)]; }""")
+        check('Doen: punaise en uitroepteken onder elkaar, punaise boven, 20 px, recht boven elkaar', pu == [True, 20, 20, True, 0], pu)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)

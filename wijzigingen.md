@@ -3,6 +3,14 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 6 december 2026: minder verkeer, kop Favorieten, punaise en uitroepteken onder elkaar
+- Winkels, kop Favorieten: aantal, alles inklappen, volgorde en pijl staan zichtbaar even ver uit elkaar (21 px).
+- Minder verkeer: binnen 30 s na een geslaagde ronde (niets in de wachtrij, geen fout) geen nieuwe ronde bij de vaste
+  ronde, weer online of terugkomen (overgenomen uit Doen).
+- In de winkel één verzoek per 30 s in plaats van twee als er niets verandert: de lijst van de map geeft ook de eTag
+  van thuis.json.
+- Doen: in een actieregel staan punaise en uitroepteken onder elkaar (punaise boven, 20 px), zoals in Doen.
+
 ## 6 december 2026: opstarten in donker en opruimen na de reviews
 - Geen licht scherm meer bij opstarten in donker: een klein script in de kop zet de stand vóór de eerste tekening, en
   het opstartscherm van Android is het blauw van de kopbalk in plaats van lichtlila.

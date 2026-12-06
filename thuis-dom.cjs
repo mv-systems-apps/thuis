@@ -125,7 +125,7 @@ function onedrive(begintekst) {
       }
     }
     if (/^\/drives\/D\/items\/MAP(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'thuis', folder: {} });
-    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: [...od.mappen].map((n) => ({ id: 'map-' + n, name: n, size: 0 })).concat(Object.keys(od.bestanden).filter((n) => !n.includes('/')).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g))) });
+    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: [...od.mappen].map((n) => ({ id: 'map-' + n, name: n, size: 0 })).concat(Object.keys(od.bestanden).filter((n) => !n.includes('/')).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, eTag: od.bestanden[n].eTag, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g))) });
     m = /^\/drives\/D\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
       const naam = naamVanId(m[1]);
@@ -5802,8 +5802,42 @@ const BEGIN = [
     const v0 = od.verzoeken.length;
     w.eval('verborgenSinds = Date.now() - 5000; terugInBeeld()'); await rust(500); const kort = od.verzoeken.length - v0;
     const v1 = od.verzoeken.length;
-    w.eval('verborgenSinds = Date.now() - 20000; terugInBeeld()'); await rust(500); const lang = od.verzoeken.length - v1;
+    w.eval('sync.laatst -= 31000; verborgenSinds = Date.now() - 20000; terugInBeeld()'); await rust(500); const lang = od.verzoeken.length - v1;
     controle('terug in de app binnen 15 s: geen verzoeken; na langer wel (kenmerken, bezig)', kort === 0 && lang >= 2, kort + '/' + lang);
+    w.close();
+  }
+  /* 5z98. Net gesynct: binnen 30 s na een geslaagde ronde, zonder wachtrij of fout, geen nieuwe ronde bij de vaste ronde, weer
+     online of terugkomen; met iets in de wachtrij of na 30 s wel. */
+  if (deel('5z98 sync: net gesynct, geen nieuwe ronde binnen 30 s')) {
+    const od = onedrive(BEGIN), w = await start(od); await rust(400);
+    const rondes = () => od.verzoeken.filter((x) => /^GET .*thuis\.json\?\$select=id,eTag/.test(x)).length;
+    /* De vaste ronde (elke 3 minuten); in een versie zonder vasteRonde wat de klok toen deed. */
+    w.eval("if (typeof vasteRonde !== 'function') window.vasteRonde = () => { dagNagaan(); planSync(0); }");
+    const na = async (js) => { const r0 = rondes(); w.eval(js); await rust(600); return rondes() - r0; };
+    const vast = await na('vasteRonde()');
+    const online = await na("window.dispatchEvent(new Event('online'))");
+    const terug = await na('verborgenSinds = Date.now() - 20000; terugInBeeld()');
+    const oud = await na('sync.laatst -= 31000; vasteRonde()');
+    const metWacht = await na("handelen([{ actie: 'nieuw', soort: 'winkel', id: 'nsw01', velden: { naam: 'Markt' } }]); sync.laatst = Date.now(); vasteRonde()");
+    controle('net gesynct: vaste ronde, weer online en terugkomen na 20 s halen niets; na 30 s of met een wijziging wel', [vast, online, terug, oud > 0, metWacht > 0].join() === '0,0,0,true,true', [vast, online, terug, oud, metWacht].join());
+    w.close();
+  }
+  /* 5z99. In de winkel: de lijst van de map (bezig) geeft ook de eTag van thuis.json; gelijk en niets klaar = geen aparte
+     controle van thuis.json. Veranderd (de ander vinkte af): wel de gewone ronde. */
+  if (deel('5z99 sync: in de winkel één verzoek per 30 s als er niets verandert')) {
+    const od = onedrive(BEGIN), w = await start(od); await rust(400);
+    w.eval("boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await rust(800);
+    /* In een versie zonder winkelVerversen: wat de klok van de winkel toen deed. */
+    w.eval("if (typeof winkelVerversen !== 'function') window.winkelVerversen = () => { bezigHierKijken(true); if (winkelOpen()) planSync(0); }");
+    const tel = (re) => od.verzoeken.filter((x) => re.test(x)).length;
+    const kijk = () => tel(/^GET .*thuis\.json\?\$select=id,eTag/), lijst = () => tel(/^GET .*MAP\/children/);
+    const ronde = async () => { const k0 = kijk(), l0 = lijst(), t0 = w.eval('sync.laatst'); w.eval('sync.laatst -= 31000; winkelVerversen()'); await rust(800);
+      return [kijk() - k0, lijst() - l0, w.eval('sync.laatst') > t0 - 31000]; };
+    const gelijk = await ronde();
+    const jj = JSON.parse(od.bestanden['thuis.json'].tekst); jj.artikelen.wvr01 = { naam: 'Van de ander', soort: 'eenmalig' }; od.zet('thuis.json', JSON.stringify(jj));
+    const veranderd = await ronde();
+    controle('winkel: niets veranderd = alleen de lijst van de map (en "bijgewerkt" loopt mee); veranderd = ook de gewone ronde',
+      JSON.stringify([gelijk, veranderd]) === JSON.stringify([[0, 1, true], [1, 1, true]]), JSON.stringify([gelijk, veranderd]));
     w.close();
   }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */

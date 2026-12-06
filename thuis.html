@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-gLp0kzDbblm4t4dTBLBsFDiZ7GF0QtUf9/89S9i8ItE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-Yyba+MjdB/C6SEoS1uorsNnLabgNIsvXofTDKgJnoDw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -557,6 +557,10 @@ try {
     content:'';position:absolute;inset:-6px}
   /* In de kop (flex): iets over de rand, zoals Volgorde. #wekAlles staat los (absoluut) en midden in de kop: geen marge. */
   .kopbalk .kopknop{margin:0;position:relative;z-index:1}
+  /* De iconen hebben verschillend veel lucht in hun vak: zo staan aantal, alles inklappen, volgorde en pijl zichtbaar even ver uit elkaar. */
+  .kopbalk .tal + .alleskl{margin-left:2px}
+  .kopbalk .alleskl + .volgorde{margin-left:-10px}
+  .kopbalk .volgorde + .klappijl{margin-left:3px}
   .kopbalk .kopknop[hidden]{display:none}
   .kopbalk .volgorde{margin-right:-8px} /* aan: wit icoon op paars */
   .kopbalk .volgorde[aria-pressed="true"] svg{fill:#FFFFFF}
@@ -706,9 +710,9 @@ try {
   .notitievol .rtekst,.rnotities .rtekst,.notitievol .rtekst .notitie,.rnotities .rtekst .notitie{color:var(--notitie)}
   .notitievol .grijs{color:var(--grijs)}
   .wdkop .icoonknop+.icoonknop{margin-left:-2px} /* 4 px tussen de knoppen rechtsboven, op elk scherm (zoals Doen) */
-  /* Punaise en uitroepteken rechts in een actieregel; in de kop van het leesvenster kleine knoppen. */
-  .actierij .rijmerk{display:flex;gap:6px;align-items:center;flex-shrink:0;align-self:center}
-  .actierij .rijmerk svg{display:block}
+  /* Punaise en uitroepteken rechts in een actieregel, onder elkaar (20 px, zoals Doen); in de kop van het leesvenster kleine knoppen. */
+  .actierij .rijmerk{display:flex;flex-direction:column;gap:2px;align-items:center;flex-shrink:0;align-self:center}
+  .actierij .rijmerk svg{display:block;width:20px;height:20px}
   #keuze .kop .icoonknop.klein{width:44px;height:44px;margin-right:-4px} /* 4 px, zoals rechtsboven op elk scherm */
   /* Het leesvenster (opzet van Doen): bovenaan links het oog, rechts de knoppen (4 px ertussen, zoals rechtsboven op
      elk scherm, zonder achtergrond); daaronder de naam over de volle breedte; de achtergrond van de app. */
@@ -1029,7 +1033,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-002</div>
   </section>
 </main>
 
@@ -4578,6 +4582,9 @@ async function bezigKijken(soort) {
     }
     if (gen !== bezig.gen) return;
     if (ander !== bezig.ander[soort]) { bezig.ander[soort] = ander; tekenBezig(soort); }
+    /* De eTag van thuis.json uit dezelfde lijst: in de winkel scheelt dat een aparte controle (winkelVerversen). */
+    const eigen = kopie && kopie.fileId ? items.find((i) => i.id === kopie.fileId) : null;
+    return eigen ? eigen.eTag : '';
   } catch (e) { /* niet erg: volgende keer */ }
 }
 function tekenBezig(soort) {
@@ -5377,12 +5384,14 @@ const ONEDRIVE = {
     const res = await graph(this.pad.opNaam(map, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
     return res.ok;
   },
-  /* De bestanden in de map, of in een submap ervan (sub; bestaat die nog niet: geen): [{ id, naam, grootte }]. */
+  /* De bestanden in de map, of in een submap ervan (sub; bestaat die nog niet: geen): [{ id, naam, grootte, gewijzigd, eTag }]. */
   async lijst(map, sub) {
-    const res = await graph((sub ? this.pad.opNaam(map, sub) + ':' : this.pad.map(map)) + '/children?$select=id,name,size,lastModifiedDateTime&$top=999');
+    const res = await graph((sub ? this.pad.opNaam(map, sub) + ':' : this.pad.map(map)) + '/children?$select=id,name,size,lastModifiedDateTime,eTag&$top=999');
     if (sub && res.status === 404) return [];
     if (!res.ok) throw new Error(codeTekst(res.status));
-    return ((await res.json()).value || []).map((i) => ({ id: i.id, naam: i.name, grootte: i.size || 0, gewijzigd: i.lastModifiedDateTime || '' }));
+    return ((await res.json()).value || []).map((i) => ({
+      id: i.id, naam: i.name, grootte: i.size || 0, gewijzigd: i.lastModifiedDateTime || '', eTag: i.eTag || ''
+    }));
   },
   async inhoud(map, id) {
     const res = await graph(this.pad.item(map, id));
@@ -10916,7 +10925,7 @@ function actieRij(a, vandaag, groep) {
   } else if (a.datum) knop.appendChild(actieWanneer(a, vandaag, groep));
   /* Geen link in de lijst (wel in de actie zelf). */
   if (a.notitie) tekst.appendChild(notitieRegel({ notitie: a.notitie }));
-  /* Rechts in de regel: de punaise (vastgezet) en het uitroepteken (belangrijk). */
+  /* Rechts in de regel: de punaise (vastgezet) met het uitroepteken (belangrijk) eronder, zoals in Doen. */
   if (a.open && (a.vast || a.ster)) {
     /* Voor de schermlezer: ", vastgezet" / ", belangrijk" bij de naam. */
     const sr = document.createElement('span'); sr.className = 'vh'; sr.textContent = (a.vast ? ', vastgezet' : '') + (a.ster ? ', belangrijk' : '');
@@ -12693,25 +12702,40 @@ function terugInBeeld() {
     if (!opnieuw && !navigator.onLine && model && kopie) { bouwModel(); tekenAlles(); }
     /* Online, maar een nieuwe dag: eerst zelf uitrekenen. */
     else if (!opnieuw) dagNagaan();
-    planSync(300, true); // terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde
+    if (!netGesynct()) planSync(300, true); // terug in de app: meteen, ook tijdens de wachttijd na een mislukte ronde
   });
 }
-/* Verversen: elke paar minuten zolang de app in beeld is, en bij terugkomen of weer online. */
-setInterval(() => { if (!document.hidden) { dagNagaan(); planSync(0); } }, VERVERS_GEWOON);
+/* Verversen: elke paar minuten zolang de app in beeld is, en bij terugkomen of weer online. Pas net een geslaagde ronde
+   (30 s) en niets klaar of fout: geen nieuwe; een eigen wijziging gaat altijd meteen. Niet in de winkel (elke 30 s). */
+const NET_GESYNCT = 30 * 1000;
+function netGesynct() {
+  return !!(sync.laatst && Date.now() - sync.laatst < NET_GESYNCT && !wachtrij.length && !sync.mislukt && !sync.fout && !sync.offline && !sync.aanmelden);
+}
+function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }
+setInterval(vasteRonde, VERVERS_GEWOON);
 /* Een nieuwe versie zoeken zolang de app in beeld is. */
 setInterval(() => { if (!document.hidden) appUpdateZoeken(); }, SW_UPDATE_INTERVAL);
-window.addEventListener('online', () => planSync(300, true)); // weer verbinding: meteen, niet de wachttijd na een mislukte ronde
+window.addEventListener('online', () => { if (!netGesynct()) planSync(300, true); }); // weer verbinding: meteen, niet de wachttijd na een fout
 window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
 /* Donkere modus Systeem: de telefoon wisselt. */
 if (SYSTEEM_DONKER) SYSTEEM_DONKER.addEventListener('change', donkerBijwerken);
 /* In de winkel vaker verversen (wat de ander afvinkt, zie je snel). */
 /* Niet als er net getikt is: dan loopt de bundeltijd nog. */
-setInterval(() => {
-  if (!document.hidden) bezigHierKijken(true);
+/* De lijst van de map (wie is er bezig) geeft ook de eTag van thuis.json: gelijk aan de kopie, niets te versturen en
+   dezelfde dag (wat de ronde zelf zou overslaan), dan telt hij als ronde. Anders, of zonder eTag: de gewone ronde. */
+async function winkelVerversen() {
   schermAanBijwerken(); // na 30 minuten zonder aanraken: het scherm mag weer uit
-  if (winkelOpen() && !document.hidden &&
-    !(wachtrij.length && Date.now() - laatsteTik < SYNC_WINKEL.ms && Date.now() - eersteWacht < SYNC_WINKEL_MAX)) planSync(0);
-}, VERVERS_WINKEL);
+  if (document.hidden) return;
+  if (!winkelOpen()) { bezigHierKijken(true); return; }
+  const eTag = await bezigKijken('b');
+  if (!winkelOpen() || document.hidden) return;
+  if (wachtrij.length && Date.now() - laatsteTik < SYNC_WINKEL.ms && Date.now() - eersteWacht < SYNC_WINKEL_MAX) return;
+  if (eTag && sync.overslaan === rondeSleutel(eTag) && !sync.bezig && !sync.fout && !verstuurbaar(wachtrij)) {
+    sync.laatst = Date.now(); sync.mislukt = 0; sync.offline = false; tekenWolk(); return;
+  }
+  planSync(0);
+}
+setInterval(winkelVerversen, VERVERS_WINKEL);
 
 /* ---------- start ---------- */
 (async () => {
