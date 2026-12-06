@@ -9,6 +9,8 @@ const { klokVoorVenster } = require('./test-klok.cjs'); // vaste testdatum (TEST
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+/* Of een inklapkop open is: aria-expanded van zijn pijltje (een subkop in de winkelmand is zelf de knop). */
+const klapStand = (k) => k && (k.querySelector('.klappijl') || k).getAttribute('aria-expanded');
 
 const APP = process.env.APP || path.join(__dirname, 'thuis.html');
 const html = fs.readFileSync(APP, 'utf8');
@@ -125,7 +127,7 @@ function onedrive(begintekst) {
       }
     }
     if (/^\/drives\/D\/items\/MAP(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'thuis', folder: {} });
-    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: [...od.mappen].map((n) => ({ id: 'map-' + n, name: n, size: 0 })).concat(Object.keys(od.bestanden).filter((n) => !n.includes('/')).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, eTag: od.bestanden[n].eTag, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g))) });
+    if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: [...od.mappen].map((n) => ({ id: 'map-' + n, name: n, size: 0 })).concat(Object.keys(od.bestanden).filter((n) => !n.includes('/')).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, eTag: od.lijstZonderETag ? undefined : od.bestanden[n].eTag, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g))) });
     m = /^\/drives\/D\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
       const naam = naamVanId(m[1]);
@@ -310,10 +312,10 @@ const BEGIN = [
   controle('van de lijst: meteen onder "Van de lijst gehaald"', !inLijst && !!weg && weg.textContent.includes('pesto'), 'inLijst=' + inLijst + ' weg=' + (weg && weg.textContent));
   weg.querySelector('.kopbalk').click();
   const weg2 = w.document.getElementById('weggehaald');
-  controle('van de lijst: kop inklapbaar (pijl, aantal blijft)', weg2.querySelector('.kopbalk').getAttribute('aria-expanded') === 'false' && !weg2.querySelector('.lijst') && /^\d+$/.test(weg2.querySelector('.kopbalk .tal').textContent), weg2.innerHTML.slice(0, 300));
+  controle('van de lijst: kop inklapbaar (pijl, aantal blijft)', klapStand(weg2.querySelector('.kopbalk')) === 'false' && !weg2.querySelector('.lijst') && /^\d+$/.test(weg2.querySelector('.kopbalk .tal').textContent), weg2.innerHTML.slice(0, 300));
   weg2.querySelector('.kopbalk').click();
   w.document.getElementById('lijstKop').click();
-  controle('op de lijst: kop inklapbaar', w.document.getElementById('lijst').hidden && w.document.getElementById('lijstKop').getAttribute('aria-expanded') === 'false' && !!w.document.getElementById('weggehaald'));
+  controle('op de lijst: kop inklapbaar', w.document.getElementById('lijst').hidden && klapStand(w.document.getElementById('lijstKop')) === 'false' && !!w.document.getElementById('weggehaald'));
   w.document.getElementById('lijstKop').click();
   rondjeVan('pesto').click();
   const wegNa = w.document.getElementById('weggehaald');
@@ -392,7 +394,7 @@ const BEGIN = [
   const eldersKop = [...d.querySelectorAll('#winkelLijst .afdkop')].find((x) => x.firstChild && x.firstChild.textContent === 'Elders');
   controle('winkel: in de Lidl staat Bananen onder "Elders", rechts "1"', !!eldersKop && eldersKop.querySelector('span').textContent === 'Elders' && eldersKop.querySelector('.tal').textContent === '1', eldersKop && eldersKop.textContent);
   /* 22: Elders staat in de standaardstand open. */
-  controle('winkel: Elders staat standaard open (22), zonder winkelicoon', !!eldersKop && eldersKop.getAttribute('aria-expanded') === 'true' && !eldersKop.querySelector('.icoonknop'));
+  controle('winkel: Elders staat standaard open (22), zonder winkelicoon', !!eldersKop && klapStand(eldersKop) === 'true' && !eldersKop.querySelector('.icoonknop'));
   const bananenElders = [...d.querySelectorAll('#winkelLijst .afd.grijs .wrij')].find((r) => r.querySelector('.nm').firstChild.textContent === 'Bananen');
   controle('winkel: onder de naam in grijs waar het wel te koop is', !!bananenElders && bananenElders.querySelector('.nm .winkels').textContent === 'Albert Heijn', bananenElders && bananenElders.textContent);
   if (eldersKop) { eldersKop.click(); await slaap(20); }
@@ -418,13 +420,13 @@ const BEGIN = [
   const mandjeKop = [...d.querySelectorAll('#winkelLijst .afdkop')].find((h) => h.firstChild.textContent === 'Winkelmand');
   const mandje = mandjeKop ? mandjeKop.firstChild.textContent + ' | ' + mandjeKop.querySelector('.tal').textContent : '';
   controle('winkel: na 1,5 s in het mandje', mandje === 'Winkelmand | 1', mandje);
-  controle('mandje: standaard open (22), met de subkop van deze winkel open, pijltje rechts', !!mandjeKop && !!mandjeKop.parentNode.querySelector('.wrij') && mandjeKop.querySelector('.mandpijl').getAttribute('aria-expanded') === 'true');
+  controle('mandje: standaard open (22), met de subkop van deze winkel open, pijltje rechts', !!mandjeKop && !!mandjeKop.parentNode.querySelector('.wrij') && mandjeKop.querySelector('.klappijl').getAttribute('aria-expanded') === 'true');
   mandjeKop.querySelector('span').click(); await slaap(20);
   const mk1 = [...d.querySelectorAll('#winkelLijst .afdkop')].find((h) => h.firstChild.textContent === 'Winkelmand');
-  controle('mandje: tik op de kop klapt dicht', !mk1.parentNode.querySelector('.wrij') && mk1.querySelector('.mandpijl').getAttribute('aria-expanded') === 'false');
+  controle('mandje: tik op de kop klapt dicht', !mk1.parentNode.querySelector('.wrij') && mk1.querySelector('.klappijl').getAttribute('aria-expanded') === 'false');
   mk1.querySelector('span').click(); await slaap(20);
   const mk2 = [...d.querySelectorAll('#winkelLijst .afdkop')].find((h) => h.firstChild.textContent === 'Winkelmand');
-  controle('mandje: nog een tik klapt weer open', !!mk2.parentNode.querySelector('.wrij') && mk2.querySelector('.mandpijl').getAttribute('aria-expanded') === 'true');
+  controle('mandje: nog een tik klapt weer open', !!mk2.parentNode.querySelector('.wrij') && mk2.querySelector('.klappijl').getAttribute('aria-expanded') === 'true');
   controle('winkel: teller "1 van n"', /^1 van \d+$/.test(d.getElementById('winkelTeller').textContent), d.getElementById('winkelTeller').textContent);
   await rust(2500);
   const vandaag = new Date(); const dstr = vandaag.getFullYear() + '-' + String(vandaag.getMonth() + 1).padStart(2, '0') + '-' + String(vandaag.getDate()).padStart(2, '0');
@@ -454,7 +456,7 @@ const BEGIN = [
   await slaap(50);
   d.getElementById('winkelKies').click();
   k = d.getElementById('keuze');
-  const koppen = [...k.querySelectorAll('.uitklapper')].map((u) => u.querySelector('span').textContent + ':' + u.getAttribute('aria-expanded')).join();
+  const koppen = [...k.querySelectorAll('.uitklapper')].map((u) => u.querySelector('span').textContent + ':' + klapStand(u)).join();
   controle('winkelkeuze: zonder iets nodigs heet de groep "Te koop bij" en staat open', /Te koop bij:true|Nodig:true/.test(koppen) && !/Alternatief/.test(koppen) || /Nodig:true,Alternatief:false/.test(koppen), koppen);
   k.querySelector('.kruis').click();
   controle('terug in de AH: mandje met 1 artikel', [...d.querySelectorAll('#winkelLijst .afdkop')].some((h) => h.firstChild.textContent === 'Winkelmand' && h.querySelector('.tal').textContent === '1'));
@@ -691,7 +693,10 @@ const BEGIN = [
     controle('artikel op Op de lijst: tik op de naam opent meteen het bewerkscherm (31), invoer weg, Opslaan-balk in beeld',
       open() && d5.getElementById('artikelNaam').value === 'Melk' && d5.getElementById('balk-artikelen').hidden && !d5.getElementById('balk-artikel').hidden && d5.getElementById('lijst').offsetParent !== undefined);
     controle('artikel: soort Wekelijks gekozen', d5.querySelector('.soorten [aria-checked="true"]').textContent === 'Wekelijks');
-    controle('artikel: te koop bij, onbekende afdeling als "Afdeling?", rechts "2"', plekTekst() === 'Albert HeijnZuivel|PlusAfdeling?' && d5.getElementById('plekTal').textContent === '2', plekTekst());
+    const plusRij = () => [...d5.querySelectorAll('#plekken .plekrij')].find((r) => /Plus/.test(r.textContent));
+    controle('artikel: te koop bij, onbekende afdeling: rechts het afdelingicoon voor het pijltje ("Afdeling?" voor de schermlezer), rechts "2"',
+      plekTekst() === 'Albert HeijnZuivel|PlusAfdeling?' && d5.getElementById('plekTal').textContent === '2' && !!plusRij().querySelector('.afdic svg')
+      && plusRij().querySelector('.afdic').nextElementSibling.tagName.toLowerCase() === 'svg' && plusRij().querySelector('.nm .vh').textContent === 'Afdeling?', plekTekst());
     controle('artikel op de lijst: blok "Gekocht" niet getoond (niet relevant op de lijst)', d5.getElementById('gekochtRegel').closest('.blok').hidden);
     { const id = w5.eval("artikelen.find((a) => a.naam === 'Melk').id"); const op = w5.eval("artikelen.find((a) => a.naam === 'Melk').op");
       d5.getElementById('artikelDicht').click(); await slaap(20);
@@ -1725,6 +1730,8 @@ const BEGIN = [
     odV2.serverNu = undefined;
     const wV2 = await start(odV2); await rust(2500);
     controle('lang niet gebruikt: na één peiling geen klokmelding; wekelijks niet meer vanzelf terug', !wV2.document.getElementById('m-klok') && !/^artikel;Melk;[^\n]*op=/m.test(R(odV2.bestanden['thuis.json'].tekst)), R(odV2.bestanden['thuis.json'].tekst));
+    controle('peilen met het eigen klokbestandje: thuis.json niet opnieuw geschreven (geen upload, de ander downloadt niets)',
+      !odV2.verzoeken.some((v) => /^PUT .*thuis\.json/.test(v)) && odV2.verzoeken.some((v) => /^PUT .*thuis_klok_/.test(v)), odV2.verzoeken.filter((v) => /^PUT/.test(v)).join(' | '));
     wV2.close();
   }
 
@@ -2039,7 +2046,7 @@ const BEGIN = [
     dT.getElementById('tab-boodschappen').click(); await slaap(30);
     dT.querySelector('#winkelLijst .naarwinkel').click(); await slaap(20);
     const kz = dT.getElementById('keuze');
-    const koppen = [...kz.querySelectorAll('.uitklapper')].map((u) => u.firstChild.textContent + (u.classList.contains('vast') ? '(vast)' : '') + (u.getAttribute('aria-expanded') === 'false' ? '(dicht)' : '')).join();
+    const koppen = [...kz.querySelectorAll('.uitklapper')].map((u) => u.firstChild.textContent + (u.classList.contains('vast') ? '(vast)' : '') + (klapStand(u) === 'false' ? '(dicht)' : '')).join();
     controle('bij welke winkel: Huidig (vast), Favorieten (inklapbaar, open), Overige winkels (dicht)', koppen === 'Huidig(vast),Favorieten,Overige winkels(dicht)' && [...kz.querySelectorAll('.optie .nm')].map((x) => x.firstChild.textContent).join() === 'Winkel?,Jumbo', koppen + ' ' + [...kz.querySelectorAll('.optie .nm')].map((x) => x.firstChild.textContent).join());
     const links = kz.querySelector('.zoeklinks');
     const zk = kz.querySelector('#keuzeZoek');
@@ -2730,7 +2737,7 @@ const BEGIN = [
     const lijst = dM.getElementById('winkelLijst');
     [...lijst.querySelectorAll('.wrij .vink')].find((b) => b.textContent.includes('Melk')).click(); await rust(1800);
     const elders = () => [...lijst.querySelectorAll('.afdkop')].find((x) => x.firstChild && x.firstChild.textContent === 'Elders');
-    const stand = () => [!!elders() && elders().getAttribute('aria-expanded') === 'true', !!lijst.querySelector('.mandpijl[aria-expanded="true"]')].join();
+    const stand = () => [!!elders() && klapStand(elders()) === 'true', !!lijst.querySelector('[data-klap="mand"] .klappijl[aria-expanded="true"]')].join();
     controle('na afvinken: Elders en Winkelmand open (standaard, 22)', stand() === 'true,true', stand());
     dM.getElementById('winkelKies').click(); await slaap(20);
     controle('winkelicoon bovenaan naast de loep (gewone grootte): opent "Welke winkel?", klapt niet; Elders heeft er geen eigen meer',
@@ -2738,7 +2745,7 @@ const BEGIN = [
       && dM.getElementById('winkelKies').parentNode === dM.getElementById('zoekBood').parentNode && !elders().querySelector('.icoonknop'), stand());
     dM.querySelector('#keuze .kruis').click(); await slaap(20);
     elders().click(); await slaap(20);
-    lijst.querySelector('.mandpijl').closest('.afdkop').querySelector('span').click(); await slaap(20);
+    lijst.querySelector('[data-klap="mand"] .klappijl').closest('.afdkop').querySelector('span').click(); await slaap(20);
     controle('allebei dicht na een tik', stand() === 'false,false', stand());
     dM.getElementById('tab-artikelen').click(); await slaap(20); dM.getElementById('tab-boodschappen').click(); await slaap(30);
     controle('ander tabblad en terug: nog dicht', stand() === 'false,false', stand());
@@ -2766,13 +2773,13 @@ const BEGIN = [
     /* In de AH ook iets afvinken: twee winkels in het mandje. */
     [...lijst.querySelectorAll('.wrij .vink')].find((b) => b.textContent.includes('Kaas')).click(); await rust(1800);
     wM.eval("winkelStandaard(); tekenBoodschappen()"); await slaap(20);
-    const mw = () => [...lijst.querySelector('.mandpijl').closest('.afd').querySelectorAll('.subkop, .wrij')].map((r) => r.classList.contains('subkop') ? '[' + r.querySelector('.nm').textContent + ']' : r.querySelector('.nm').firstChild.textContent).join();
-    controle('twee winkels: subkop per winkel (19); eerst deze winkel (AH, open), dan Plus (dicht, 21); kop telt alles', mw() === '[AH],Kaas,[Plus]' && lijst.querySelector('.mandpijl').closest('.afdkop').querySelector('.tal').textContent === '2', mw());
+    const mw = () => [...lijst.querySelector('[data-klap="mand"] .klappijl').closest('.afd').querySelectorAll('.subkop, .wrij')].map((r) => r.classList.contains('subkop') ? '[' + r.querySelector('.nm').textContent + ']' : r.querySelector('.nm').firstChild.textContent).join();
+    controle('twee winkels: subkop per winkel (19); eerst deze winkel (AH, open), dan Plus (dicht, 21); kop telt alles', mw() === '[AH],Kaas,[Plus]' && lijst.querySelector('[data-klap="mand"] .klappijl').closest('.afdkop').querySelector('.tal').textContent === '2', mw());
     [...lijst.querySelectorAll('.subkop.klap')].find((k) => /Plus/.test(k.textContent)).click(); await slaap(20);
     controle('21: subkop Plus in de mand klapt open', mw() === '[AH],Kaas,[Plus],Melk', mw());
     controle('één knop leegmaken, op de hoofdkop', lijst.querySelectorAll('.mandleeg').length === 1);
     lijst.querySelector('.mandleeg').click(); await slaap(30);
-    controle('leegmaken: het hele mandje', wM.eval('boodschappenStand.mandje.size') === 0 && !lijst.querySelector('.mandpijl'));
+    controle('leegmaken: het hele mandje', wM.eval('boodschappenStand.mandje.size') === 0 && !lijst.querySelector('[data-klap="mand"] .klappijl'));
     const mm = [...dM.querySelectorAll('.melding')].find((m) => /Winkelmand leeggemaakt/.test(m.textContent));
     mm.querySelector('button').click(); await slaap(30);
     controle('ongedaan: allebei terug', wM.eval('boodschappenStand.mandje.size') === 2);
@@ -2943,7 +2950,7 @@ const BEGIN = [
     const { filters, sug, rec, vak, rijR, regels, melk, keuze, rijL, rijW, geh, wrij, balk, melkRij, tel, mk, wm, lamp, sto, prei, kaas } = receptHulp(wR);
     /* Filters, Suggesties, receptenlijst, receptscherm, rondjes, teller, keuzelijst, prullenbak, favoriet */
     controle('filters: Op de lijst, Eenmalig, Wekelijks, Regelmatig, Recepten (geen Suggesties meer)', filters() === 'Op de lijst,Eenmalig,Wekelijks,Regelmatig,Recepten', filters());
-    controle('Suggesties: kop onder Op de lijst, standaard dicht', !!sug() && sug().previousElementSibling.id === 'lijstBlok' && sug().querySelector('.kopbalk').getAttribute('aria-expanded') === 'false' && !sug().querySelector('.item'));
+    controle('Suggesties: kop onder Op de lijst, standaard dicht', !!sug() && sug().previousElementSibling.id === 'lijstBlok' && klapStand(sug().querySelector('.kopbalk')) === 'false' && !sug().querySelector('.item'));
     sug().querySelector('.kopbalk').click(); await slaap(20);
     controle('Suggesties open: Koffie met de suggestie, rondje zet op de lijst', !!sug().querySelector('.item') && naamVanRij(sug().querySelector('.item')) === 'Koffie' && !!sug().querySelector('.item .hint'));
     [...dR.querySelectorAll('#filters .filter')][4].click(); await slaap(20);
@@ -3544,10 +3551,10 @@ const BEGIN = [
     const L = dK.getElementById('winkelLijst');
     const zonder = () => L.querySelector('.winkelkaart.zonder'), kaart = () => L.querySelector('.winkelkaart:not(.zonder)');
     const rijen = (k) => k ? k.querySelectorAll('.wrij').length : -1;
-    controle('zonder winkel: "Winkel kiezen" met aantal (2) en een pijl, open; "Winkel?" open met pijl', dK.getElementById('winkelNaam').textContent === 'Winkel kiezen' && dK.getElementById('winkelHier').textContent === '2' && !dK.getElementById('winkelPijl').hidden && rijen(kaart()) === 2 && rijen(zonder()) === 1 && zonder().querySelector('.kaartpijl').getAttribute('aria-expanded') === 'true', [dK.getElementById('winkelHier').textContent, rijen(kaart()), rijen(zonder())].join());
+    controle('zonder winkel: "Winkel kiezen" met aantal (2) en een pijl, open; "Winkel?" open met pijl', dK.getElementById('winkelNaam').textContent === 'Winkel kiezen' && dK.getElementById('winkelHier').textContent === '2' && !dK.getElementById('winkelPijl').hidden && rijen(kaart()) === 2 && rijen(zonder()) === 1 && klapStand(zonder().querySelector('.winkelkop')) === 'true', [dK.getElementById('winkelHier').textContent, rijen(kaart()), rijen(zonder())].join());
     zonder().querySelector('h3').click(); await slaap(20);
     controle('tik op "Winkel?": dicht, aantal blijft, knop wordt "Standaard openklappen"', rijen(zonder()) === 0 && zonder().querySelector('.tal').textContent === '1' && dK.getElementById('klapAlles').getAttribute('aria-label') === 'Standaard openklappen');
-    zonder().querySelector('.kaartpijl').click(); await slaap(20);
+    zonder().querySelector('.winkelkop .klappijl').click(); await slaap(20);
     controle('tik op de pijl: weer open (één keer gewisseld)', rijen(zonder()) === 1);
     dK.getElementById('winkelNaam').click(); await slaap(20);
     controle('tik op "Winkel kiezen": de kaart klapt dicht (geen keuzescherm), aantal blijft', rijen(kaart()) === 0 && !dK.getElementById('keuze') && dK.getElementById('winkelHier').textContent === '2');
@@ -5171,12 +5178,12 @@ const BEGIN = [
     w.eval("handelen([{ actie: 'nieuw', soort: 'actie', id: 'aq001', velden: { naam: 'Lamp vervangen' } }, { actie: 'nieuw', soort: 'actie', id: 'aq002', velden: { naam: 'Band plakken' } }])");
     w.eval("toonScherm('doen'); doen.filter = 'alles'; tekenDoen()"); await slaap(20);
     const kop = () => d.querySelector('#doenLijst .kopbalk'), rijen = () => d.querySelectorAll('#doenLijst .actierij').length;
-    const s1 = [kop().textContent.replace(/\s+/g, ' ').trim(), kop().getAttribute('aria-expanded'), rijen()].join();
+    const s1 = [kop().textContent.replace(/\s+/g, ' ').trim(), klapStand(kop()), rijen()].join();
     kop().click(); await slaap(20);
-    const s2 = [kop().getAttribute('aria-expanded'), rijen()].join();
-    w.eval("tekenDoen()"); const s3 = [kop().getAttribute('aria-expanded'), rijen()].join();
+    const s2 = [klapStand(kop()), rijen()].join();
+    w.eval("tekenDoen()"); const s3 = [klapStand(kop()), rijen()].join();
     const zk = d.getElementById('doenTekst'); zk.value = 'lamp'; zk.dispatchEvent(new w.Event('input')); await slaap(20);
-    const s4 = [kop().getAttribute('aria-expanded'), rijen()].join(); zk.value = ''; zk.dispatchEvent(new w.Event('input'));
+    const s4 = [klapStand(kop()), rijen()].join(); zk.value = ''; zk.dispatchEvent(new w.Event('input'));
     controle('Doen, Alles: kop "Acties" met het aantal; dicht blijft dicht; tijdens zoeken open', s1 === 'Acties2,true,2' && s2 === 'false,0' && s3 === 'false,0' && s4 === 'true,1', [s1, s2, s3, s4].join(' | '));
   }
   if (deel('5z66i app: meldingen blijven staan, alleen Ongedaan maken gaat vanzelf weg')) {
@@ -5341,11 +5348,11 @@ const BEGIN = [
     wK.eval("kiesWinkel('" + plus + "')");
     dK.getElementById('tab-boodschappen').click(); await slaap(30);
     const lijst = dK.getElementById('winkelLijst'), kl = dK.getElementById('klapAlles');
-    const afdKop = (n) => [...lijst.querySelectorAll('button.afdkop')].find((b) => b.querySelector('span').textContent === n);
-    controle('afdelingkop is een knop met aria-expanded en een naam met getal', !!afdKop('Zuivel') && afdKop('Zuivel').getAttribute('aria-expanded') === 'true' && afdKop('Zuivel').getAttribute('aria-label') === 'Zuivel, 1');
-    afdKop('Zuivel').focus(); afdKop('Zuivel').click(); await slaap(20);
+    const afdKop = (n) => [...lijst.querySelectorAll('.afdkop.klapkop')].find((b) => b.querySelector('span').textContent === n);
+    controle('afdelingkop: pijltje is een knop met aria-expanded, een naam met getal', !!afdKop('Zuivel') && afdKop('Zuivel').querySelector('.klappijl').tagName === 'BUTTON' && klapStand(afdKop('Zuivel')) === 'true' && afdKop('Zuivel').getAttribute('aria-label') === 'Zuivel, 1');
+    afdKop('Zuivel').querySelector('.klappijl').focus(); afdKop('Zuivel').querySelector('.klappijl').click(); await slaap(20);
     controle('afdeling dicht: Melk niet meer te zien, Brood wel', !/Melk/.test(lijst.textContent.replace(/Zuivel/g, '')) || ![...lijst.querySelectorAll('.wrij')].some((r) => /Melk/.test(r.textContent)), [...lijst.querySelectorAll('.wrij')].map((r) => r.textContent).join('|'));
-    controle('focus blijft op de afdelingkop na het tekenen', dK.activeElement === afdKop('Zuivel'), dK.activeElement && dK.activeElement.outerHTML.slice(0, 60));
+    controle('focus blijft op het pijltje van de afdelingkop na het tekenen', dK.activeElement === afdKop('Zuivel').querySelector('.klappijl'), dK.activeElement && dK.activeElement.outerHTML.slice(0, 60));
     controle('knop: niet de standaard', kl.getAttribute('aria-label') === 'Standaard openklappen');
     /* Afdeling leeg (Melk weg van de lijst): de dichte stand telt niet meer mee */
     wK.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'op', oud: a.op, nieuw: '' }]); })()"); await rust(300);
@@ -5811,8 +5818,6 @@ const BEGIN = [
   if (deel('5z98 sync: net gesynct, geen nieuwe ronde binnen 30 s')) {
     const od = onedrive(BEGIN), w = await start(od); await rust(400);
     const rondes = () => od.verzoeken.filter((x) => /^GET .*thuis\.json\?\$select=id,eTag/.test(x)).length;
-    /* De vaste ronde (elke 3 minuten); in een versie zonder vasteRonde wat de klok toen deed. */
-    w.eval("if (typeof vasteRonde !== 'function') window.vasteRonde = () => { dagNagaan(); planSync(0); }");
     const na = async (js) => { const r0 = rondes(); w.eval(js); await rust(600); return rondes() - r0; };
     const vast = await na('vasteRonde()');
     const online = await na("window.dispatchEvent(new Event('online'))");
@@ -5827,8 +5832,6 @@ const BEGIN = [
   if (deel('5z99 sync: in de winkel één verzoek per 30 s als er niets verandert')) {
     const od = onedrive(BEGIN), w = await start(od); await rust(400);
     w.eval("boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await rust(800);
-    /* In een versie zonder winkelVerversen: wat de klok van de winkel toen deed. */
-    w.eval("if (typeof winkelVerversen !== 'function') window.winkelVerversen = () => { bezigHierKijken(true); if (winkelOpen()) planSync(0); }");
     const tel = (re) => od.verzoeken.filter((x) => re.test(x)).length;
     const kijk = () => tel(/^GET .*thuis\.json\?\$select=id,eTag/), lijst = () => tel(/^GET .*MAP\/children/);
     const ronde = async () => { const k0 = kijk(), l0 = lijst(), t0 = w.eval('sync.laatst'); w.eval('sync.laatst -= 31000; winkelVerversen()'); await rust(800);
@@ -5838,6 +5841,52 @@ const BEGIN = [
     const veranderd = await ronde();
     controle('winkel: niets veranderd = alleen de lijst van de map (en "bijgewerkt" loopt mee); veranderd = ook de gewone ronde',
       JSON.stringify([gelijk, veranderd]) === JSON.stringify([[0, 1, true], [1, 1, true]]), JSON.stringify([gelijk, veranderd]));
+    const log = async () => JSON.stringify(await w.eval("kvGet('logboek')") || []);
+    const zonder0 = /geen eTag/.test(await log());
+    od.lijstZonderETag = true;
+    const zonder = await ronde();
+    controle('winkel: geeft de echte maplijst geen eTag, dan de gewone ronde en één regel in het logboek', !zonder0 && zonder[0] === 1 && /maplijst geeft geen eTag/.test(await log()), zonder0 + ' ' + JSON.stringify(zonder) + ' ' + await log());
+    w.close();
+  }
+  /* 5z9a. thuis.json verdwenen (melding staat er): de vaste ronde, de winkel en weer online zoeken niet opnieuw; terugkomen
+     en Nu synchroniseren wel (de ander kan hem teruggezet hebben). */
+  if (deel('5z9a sync: verdwenen bestand niet elke ronde opnieuw zoeken')) {
+    const od = onedrive(BEGIN), w = await start(od), d = w.document; await rust(400);
+    const bewaard = od.bestanden['thuis.json']; delete od.bestanden['thuis.json'];
+    w.eval('sync.laatst = 0; planSync(0, true)'); await rust(800);
+    const zoek = () => od.verzoeken.filter((x) => /^GET .*thuis\.json/.test(x)).length;
+    const na = async (js) => { const z0 = zoek(); w.eval(js); await rust(800); return zoek() - z0; };
+    const melding = !!d.getElementById('m-weg');
+    const vast = await na('vasteRonde()');
+    w.eval("boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await rust(300);
+    const winkel = await na('winkelVerversen()');
+    const online = await na("window.dispatchEvent(new Event('online'))");
+    od.bestanden['thuis.json'] = bewaard;
+    const terug = await na('verborgenSinds = Date.now() - 20000; terugInBeeld()');
+    const daarna = await na('sync.laatst -= 31000; vasteRonde()');
+    controle('verdwenen bestand: melding; vaste ronde, winkel en weer online zoeken niet; terugkomen wel (vindt hem terug), daarna weer gewoon',
+      [melding, vast, winkel, online, terug > 0, !d.getElementById('m-weg'), daarna > 0].join() === 'true,0,0,0,true,true,true',
+      [melding, vast, winkel, online, terug, !d.getElementById('m-weg'), daarna].join());
+    w.close();
+  }
+  /* 5z9b. Eén vorm voor elke inklapkop: een vlak (klapkop) met het pijltje als enige eigen knop voor het inklappen; geen
+     kop die zelf een knop is. Ook met alles in- en uitklappen erin (knopInKop vervangt geen kop meer). */
+  if (deel('5z9b app: elke inklapkop dezelfde vorm (vlak met pijltje als knop)')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(400);
+    const fout = [];
+    const kijk = (scherm) => {
+      for (const k of d.querySelectorAll('button.kopbalk, button.afdkop, button.uitklapper')) fout.push(scherm + ': knop ' + k.className);
+      for (const k of d.querySelectorAll('.klapkop')) if (k.querySelectorAll(':scope > .klappijl').length !== 1 || k.tagName !== 'DIV') fout.push(scherm + ': ' + k.className);
+    };
+    w.eval("toonScherm('artikelen')"); await slaap(30); kijk('artikelen');
+    w.eval("boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await slaap(30); kijk('boodschappen');
+    w.eval("toonScherm('doen')"); await slaap(30); kijk('doen');
+    w.eval("toonScherm('instellingen'); logboekOpenen()"); await slaap(30); kijk('logboek');
+    w.eval("sluitKeuze(); toonScherm('artikelen'); groepKeuze({ titel: 'Verpakking', knop: document.body, huidig: '', kies: () => {}, onbekend: true, groepen: verpGroepen() })"); await slaap(30); kijk('verpakking');
+    const tel = d.querySelectorAll('.klapkop').length;
+    const k = d.querySelector('#keuze .uitklapper.klapkop'), voor = k ? klapStand(k) : 'geen'; if (k) { k.querySelector('span').click(); await slaap(20); }
+    const na = k ? klapStand(d.querySelector('#keuze .uitklapper.klapkop')) : 'geen';
+    controle('elke inklapkop: een vlak met één pijltje als knop, nergens een kop die zelf een knop is; tik op het vlak klapt', !fout.length && tel > 0 && voor !== na, fout.slice(0, 5).join(' | ') + ' ' + voor + '/' + na);
     w.close();
   }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */

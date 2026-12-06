@@ -734,7 +734,7 @@ async def main():
           return k.map((b) => b.getAttribute('aria-checked') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
         nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.inBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
           const n = document.querySelector('#scherm-' + sch + ' .nieuw'); uit.push(n ? getComputedStyle(n).backgroundColor : 'geen'); } return uit; }""")
-        check('label nieuw: lichte teal achtergrond, ook in de winkel (rijen .wrij)', nw == ['rgb(221, 241, 242)', 'rgb(221, 241, 242)'], nw)
+        check('nieuw: het stipje in de nieuw-kleur, ook in de winkel (rijen .wrij)', nw == ['rgb(10, 101, 112)', 'rgb(10, 101, 112)'], nw)
         mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.inBeeld.clear(); tekenArtikelen();
           const n = document.querySelector('#scherm-artikelen .item .naam .nieuw'); if (!n) return 'geen';
           const tekst = n.parentNode.firstChild, st = getComputedStyle(n.parentNode), r = document.createRange(); r.selectNodeContents(tekst);
@@ -798,7 +798,7 @@ async def main():
   for (const el of document.querySelectorAll('body *')) {
     if (!el.getClientRects().length || el.closest('[hidden],:disabled,[aria-disabled="true"],svg')) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
-    const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || parseFloat(cs.fontSize) === 0) continue; // 0: alleen voor de schermlezer (nieuw)
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < 0.6) continue;
     const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
     const v = rgb(cs.color), a = achter(el), l1 = lum(v), l2 = lum(a), c = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
@@ -898,6 +898,24 @@ async def main():
           const [p, u] = document.querySelector('.actierij[data-id="acp01"] .rijmerk').children, a = p.getBoundingClientRect(), b = u.getBoundingClientRect();
           return [!p.querySelector('circle') && !!u.querySelector('circle'), Math.round(a.width), Math.round(b.width), a.bottom <= b.top, Math.round(a.left + a.width / 2 - b.left - b.width / 2)]; }""")
         check('Doen: punaise en uitroepteken onder elkaar, punaise boven, 20 px, recht boven elkaar', pu == [True, 20, 20, True, 0], pu)
+        # Nieuw (van de ander op de lijst gezet): een rond stipje van 10 px in de nieuw-kleur, op Artikelen en Boodschappen.
+        ni = await q3.evaluate("""() => { sluitKeuze(); scherm.filter = 'L'; toonScherm('artikelen'); gezien.klaar.clear(); tekenArtikelen();
+          const m = (el) => { if (!el) return 'geen'; const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+            return [Math.round(r.width), Math.round(r.height), cs.borderRadius === '50%', cs.backgroundColor === getComputedStyle(document.documentElement).getPropertyValue('--nieuw').trim() || cs.backgroundColor].join(); };
+          const a = m(document.querySelector('#lijst .item .nieuw'));
+          boodschappenStand.id = 'pls'; toonScherm('boodschappen'); gezien.klaar.clear(); tekenBoodschappen();
+          return [a, m(document.querySelector('.wrij .nieuw'))]; }""")
+        check('nieuw: een rond stipje van 10 px (Artikelen en Boodschappen), geen label met tekst', all(x.startswith('10,10,true,') for x in ni), ni)
+        # Prullenbak in donker: hetzelfde rood als Doen (#F07167), rand en icoon.
+        pr = await q3.evaluate("""() => { document.documentElement.classList.add('donker'); sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01');
+          const b = document.getElementById('artikelWeg'), u = [getComputedStyle(b).borderTopColor, getComputedStyle(b.querySelector('svg path, svg polyline, svg line') || b.querySelector('svg')).stroke];
+          artikelDicht(); document.documentElement.classList.remove('donker'); return u; }""")
+        check('prullenbak in donker: rood als Doen (#F07167), rand en icoon', pr == ['rgb(240, 113, 103)', 'rgb(240, 113, 103)'], pr)
+        # Het vergrootglas links in de invoerbalk: hetzelfde vlak als het invoerveld (licht en donker), geen eigen kleur.
+        vg = await q3.evaluate("""() => { const uit = []; for (const d of [false, true]) { document.documentElement.classList.toggle('donker', d); sluitKeuze(); toonScherm('doen');
+            const b = document.querySelector('#balk-doen .invoerbalk'); uit.push(getComputedStyle(b.querySelector('.linksknop')).backgroundColor === getComputedStyle(b).backgroundColor); }
+          document.documentElement.classList.remove('donker'); return uit; }""")
+        check('invoerbalk: het vlak van het vergrootglas zoals het invoerveld (licht en donker)', vg == [True, True], vg)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)

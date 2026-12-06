@@ -2012,7 +2012,7 @@ controle('synchroniseren: toestand in drie delen naar levensduur (sync, syncSess
   const veld = (naam) => { const m = new RegExp('^const ' + naam + ' = \\{([^}]*)\\};', 'm').exec(scripts); return m ? m[1].split(',').map((x) => x.split(':')[0].trim()).sort() : []; };
   const s = veld('sync'), se = veld('syncSessie'), k = veld('syncKeuze');
   const dubbel = s.concat(se, k).filter((x, i, a) => a.indexOf(x) !== i);
-  return gelijk([se.join(), k.join(), dubbel.length, s.includes('gepeild') || s.includes('opnieuwOk')].join('|'), 'gepeild,persistGevraagd|leegGekozen,opnieuwOk,vanTelefoonBewaard|0|false');
+  return gelijk([se.join(), k.join(), dubbel.length, s.includes('gepeild') || s.includes('opnieuwOk')].join('|'), 'gepeild,persistGevraagd,serverDag|leegGekozen,opnieuwOk,vanTelefoonBewaard|0|false');
 });
 controle('panelen: één opbouw (paneelBasis) voor leesvenster, keuze, bewerken en backup', () => {
   const i = scripts.indexOf('function paneelBasis('), j = scripts.indexOf('\n}\n', i);

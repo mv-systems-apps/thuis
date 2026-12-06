@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-Yyba+MjdB/C6SEoS1uorsNnLabgNIsvXofTDKgJnoDw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-C71WF0cztkKtB8RdfBF3+hW95rReitbE/3BPxrvDJXg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -28,7 +28,7 @@ try {
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
     /* Vlakken en tekst per rol (donker: html.donker). De -v-kleuren zijn vlakken met witte tekst erop: die blijven gelijk. */
     --vlak:#FFFFFF; --knop:#E9E6F8; --kopvlak:#ECEAF8; --gekozenvlak:#F1EFFB; --nieuwrijvlak:#F4F2FC; --dofvlak:#FAFAFD; --uitvlak:#C9CDD5;
-    --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --rec:#B0452A; --nieuw:#0A6570; --nieuwvlak:#DDF1F2;
+    --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --rec:#B0452A; --nieuw:#0A6570;
     --bezig:#0B6E75; --balk:#DCD7F3; --oplicht:#DCD6F7; --prulrand:#B4232A;
     --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32; --oranjev:#C2410C; --wegv:#B4232A;
     /* Op de paarse kop en vlakken (gelijk in donker): zachte tekst, de winkelnaam, cyaan (focusrand, voortgang), de
@@ -43,8 +43,8 @@ try {
     --tekst:#ECEBF5; --zacht:#C9C7DA; --grijs:#A3A1B5; --lijn:#34324A; --rij:#2A2840; --achter:#14131C;
     --oranje-bg:#3A2A12; --oranje:#FFC27A; --rood:#FF6B6B; /* helder rood: leest ook in donker als rood */
     --vlak:#1E1D29; --knop:#2E2A52; --kopvlak:#2A2840; --gekozenvlak:#24223A; --nieuwrijvlak:#22202F; --dofvlak:#1A1924; --uitvlak:#4A4D58;
-    --zwak:#9EA6B4; --dof:#7A8090; --warm:#FFAA66; --notitie:#FF9F80; --rec:#FF9F80; --nieuw:#7FE0E8; --nieuwvlak:#163A3E;
-    --bezig:#5CC9D4; --balk:#38345E; --oplicht:#38345E; --prulrand:#FF6B6B;
+    --zwak:#9EA6B4; --dof:#7A8090; --warm:#FFAA66; --notitie:#FF9F80; --rec:#FF9F80; --nieuw:#7FE0E8;
+    --bezig:#5CC9D4; --balk:#38345E; --oplicht:#38345E; --prulrand:#F07167;
     /* Alleen donker: het paneel een tint lichter dan de vlakken, met een lijn langs de bovenrand. */
     --paneelvlak:#26243A; --paneelrand:#4A4580;
   }
@@ -136,7 +136,7 @@ try {
     font-size:17px;font-weight:600}
   .plekrij{display:flex;align-items:center;gap:6px;padding-right:8px;background:var(--vlak)}
   .plekrij .winkelrij{flex:1;min-width:0;padding-right:4px}
-  .plekrij .sub.leeg2{color:var(--zwak)}
+  .plekrij .afdic{display:flex;flex-shrink:0;margin-left:auto;margin-right:8px}
   /* Weghalen (✕) bij Te koop bij: alleen het icoon, rustiger. */
   .plekrij .icoonknop{background:transparent}
   .toevoegrij{width:100%;min-height:52px;border:0;background:var(--vlak);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--paars);
@@ -341,7 +341,7 @@ try {
   .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:var(--vlak);border:2px solid var(--paars);
     box-shadow:0 4px 14px rgba(75,60,192,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
-  .terugknop{background:var(--achter)}
+  .terugknop{background:var(--vlak)} /* het vergrootglas: zelfde vlak als het invoerveld */
   .linksknop{width:52px;flex-shrink:0;border:0;border-right:1px solid var(--lijn);display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:1px;padding:0}
   .plusknop.uit{background:var(--uitvlak) !important;cursor:default}
@@ -382,22 +382,12 @@ try {
   .kopbalk h2,.kopbalk h3,.kopbalk .kopnaam{flex:1;min-width:0;margin:0;font-size:18px;font-weight:700;color:var(--paars)}
   .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs)}
   .kopbalk svg{flex-shrink:0}
-  #lijstPijl{display:flex}
-  #lijstBlok{position:relative}
-  /* Een knop naast de kopknop van de lijst (die zelf een knop is): zwevend, rechts vóór het
-     pijltje (kopbalk-padding 14 + pijltje 20 + tussenruimte 8); het pijltje schuift een
-     knopbreedte op. Volgorde overal: naam · getal · knop · pijl (het getal varieert in lengte; zo blijven de knoppen op
-     hun plek). */
-  #wekAlles{position:absolute;top:calc((41px - 32px) / 2);right:calc(14px + 20px + 8px);z-index:1;margin:0}
-  #wekAlles[hidden]{display:none}
-  #lijstKop.metknop #lijstPijl{margin-left:calc(32px + 8px)}
-  /* Alles in- en uitklappen: ook zwevend, vóór #wekAlles als die er staat (naam · getal · alles · wekelijks · pijl). */
-  #lijstKlap{position:absolute;top:calc((41px - 32px) / 2);right:calc(14px + 20px + 8px)}
-  #lijstKop.metknop ~ #lijstKlap{right:calc(14px + 20px + 8px + 32px + 8px)}
-  #lijstKop.metklap #lijstPijl{margin-left:calc(32px + 8px)}
-  #lijstKop.metklap.metknop #lijstPijl{margin-left:calc(2 * (32px + 8px))}
-  #lijstPijl:empty{display:none}
-  button.kopbalk{cursor:pointer}
+  /* Op de lijst: naam · getal · alles in- en uitklappen · alle wekelijkse · pijl, gewoon in de kop (een vlak). */
+  #wekAlles[hidden],#lijstKlap[hidden],#lijstPijl[hidden]{display:none}
+  #lijstKop .klappijl{margin-left:-4px} /* de knoppen 42 px van de rand, zoals altijd */
+  #lijstKop .tal + #lijstKlap{margin-left:1px}
+  #lijstKop #lijstKlap:not([hidden]) ~ .klappijl{margin-left:-5px}
+  .klapkop{cursor:pointer}
   .blok{display:flex;flex-direction:column}
   .item.nietoplijst .tekst,.item.nietoplijst .icoon{opacity:.7}
   .kopregel h2{margin:0;font-size:18px}
@@ -464,7 +454,7 @@ try {
   .kopnotitie{margin:0 -14px 14px;padding:8px 16px 12px 29px;background:var(--vlak);border-bottom:1px solid var(--lijn)}
   #winkelDetail .kopnotitie{margin-top:-12px;margin-bottom:2px}
   .kopnotitie .notitie{display:block;font-size:17px;line-height:1.3;color:var(--paars);overflow-wrap:anywhere}
-  .item .naam .nieuw{margin-left:6px;white-space:nowrap;vertical-align:2px}
+  .item .naam .nieuw{margin-left:8px;vertical-align:2px}
   .item .hint{font-size:17px;color:var(--grijs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pas{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pasblok{display:inline-block;max-width:100%;vertical-align:top}
@@ -485,7 +475,9 @@ try {
   .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--vlak);font:inherit;font-size:18px;
     color:var(--paars);
     font-weight:600}
-  .item .nieuw,.wrij .nieuw{padding:1px 7px;background:var(--nieuwvlak);color:var(--nieuw);font-size:17px;font-weight:600;flex-shrink:0}
+  /* Nieuw (de ander zette het op de lijst): een stipje; het woord blijft voor de schermlezer. */
+  .item .nieuw,.wrij .nieuw{display:inline-block;width:10px;height:10px;padding:0;border-radius:50%;background:var(--nieuw);font-size:0;
+    overflow:hidden;flex-shrink:0}
   .rondje{width:44px;height:44px;flex-shrink:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
   .lijst .leeg{padding:16px 14px;text-align:left;font-size:18px;color:var(--grijs)}
   /* Tijdens het typen de onderbalk weg: dan is er ruimte voor de zoekresultaten. */
@@ -671,8 +663,11 @@ try {
     z-index:1}
   .afdkop.klapbaar{cursor:pointer}
   /* Subkop per winkel in de winkelmand: zoals de afdelingen in een winkel (zwart, open = paars). */
-  .afdkop .mandpijl,.kopbalk .klappijl{width:28px;height:44px;flex-shrink:0;border:0;padding:0;margin:-6px -4px -6px 0;
-    background:transparent;display:flex;align-items:center;justify-content:center}
+  /* Het pijltje van elke inklapkop (klapPijl): een eigen knop, 44 px hoog met negatieve marge. */
+  .klappijl{width:28px;height:44px;flex-shrink:0;border:0;padding:0;margin:-6px -4px -6px 0;
+    background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  /* Direct na het aantal: het pijltje 8 px van het getal (de winkelkop heeft zijn eigen maat). */
+  .kopbalk .tal + .klappijl,.afdkop .tal + .klappijl,.uitklapper .tal + .klappijl{margin-left:-4px}
   .afdkop .icoonknop.mandleeg svg{stroke:var(--turkoois)}
   /* ---------- keuzelijst van onderen ---------- */
   #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(24,20,60,.35)}
@@ -758,10 +753,7 @@ try {
   #keuze .uitklapper{width:100%;min-height:46px;border:0;border-top:1px solid var(--lijn);background:var(--knop);display:flex;align-items:center;gap:8px;
     padding:0 16px;font-size:18px;font-weight:700;color:var(--paars);text-align:left}
   #keuze .uitklapper span{flex:1}
-  /* Met alles in- en uitklappen erin (knopInKop): een vlak met het pijltje als eigen knop. */
-  #keuze .uitklapper.klapbaar{cursor:pointer}
-  #keuze .uitklpijl{width:28px;height:44px;flex-shrink:0;border:0;padding:0;margin:-6px -4px -6px 0;background:transparent;display:flex;
-    align-items:center;justify-content:center;cursor:pointer}
+  #keuze .uitklapper.klapkop{cursor:pointer}
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
   #keuze .zoekbalk{display:flex;height:48px;border:2px solid var(--paars);background:var(--vlak)}
@@ -808,7 +800,6 @@ try {
   html.donker #keuze{background:rgba(0,0,0,.6)}
   html.donker #keuze .paneel{--vlak:var(--paneelvlak);border-top:1px solid var(--paneelrand);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
   html.donker #keuze.lees .paneel{background:var(--vlak)}
-  .item .nieuw,.wrij .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
   .voortgang .balk,.voortgang .balk div{border-radius:3px}
   :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd,#tagLijst,.invoerbalk,#keuze .zoekbalk,.blader,#keuze .paneel) button:focus-visible{outline-offset:-3px}
@@ -857,10 +848,10 @@ try {
   <section class="scherm" id="scherm-artikelen" aria-labelledby="tab-artikelen">
     <div class="filters" id="filters" role="group" aria-label="Welke lijst"></div>
     <div class="blok" id="lijstBlok">
-      <button class="kopbalk" type="button" id="lijstKop" aria-expanded="true"><span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal"
-        id="lijstAantal"></span><span id="lijstPijl"></span></button>
-      <button class="kopknop" type="button" id="wekAlles" hidden aria-label="Alle wekelijkse op de lijst" aria-pressed="false"></button>
-      <button class="alleskl" type="button" id="lijstKlap" hidden></button>
+      <div class="kopbalk klapkop" id="lijstKop"><span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal" id="lijstAantal"></span>
+        <button class="alleskl" type="button" id="lijstKlap" hidden></button><button class="kopknop" type="button" id="wekAlles" hidden
+        aria-label="Alle wekelijkse op de lijst" aria-pressed="false"></button><button class="klappijl" type="button" id="lijstPijl"
+        aria-expanded="true" aria-label="Op de lijst dichtklappen"></button></div>
       <div class="lijst" id="lijst"></div>
     </div>
     <div id="receptBlok" hidden></div>
@@ -1033,7 +1024,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-003</div>
   </section>
 </main>
 
@@ -3801,7 +3792,7 @@ const KL = Object.freeze({
    Dezelfde namen als de CSS-variabelen hebben dezelfde waarde als in html.donker (kerntest). Iconen krijgen die kleur via
    één stijlblok (op hun stroke- en fill-waarde; een rond vlak met wit erop houdt zijn vulling), tekst via --kl-naam. */
 const KL_DONKER = Object.freeze({
-  paars: '#A99CFF', grijs: '#A3A1B5', grijsIcoon: '#9EA6B4', waarschuw: '#FFAA66', turkoois: '#5CC9D4', prul: '#FF6B6B', herhaal: '#7BCB7F',
+  paars: '#A99CFF', grijs: '#A3A1B5', grijsIcoon: '#9EA6B4', waarschuw: '#FFAA66', turkoois: '#5CC9D4', prul: '#F07167', herhaal: '#7BCB7F',
   turkooisDonker: '#5CC9D4', bruin: '#FFC27A', prioHoog: '#FF6B6B', eenmalig: '#E08AF5', kobalt: '#8FA8FF', oker: '#FFC266',
   roest: '#FF9F80', actie: '#6FD39A', nu: '#FF9A5C', later: '#6CC4E0'
 });
@@ -4519,7 +4510,8 @@ const LOKAAL_BEWAAR = [1, 3, 6, 12];
    klokverschil), geeft de regel. Een klein verzoek per keer, geen download. Niet verwijderen (geen prullenbak vol,
    geen meldingen "bestand toegevoegd"), behalve de eigen bestandjes bij een andere naam of afmelden. */
 const bezig = {
-  naam: '', id: '', verschil: null, verschilT: 0, ander: { b: '', a: '' }, laatst: { b: 0, a: 0 }, klok: { b: 0, a: 0 }, gen: 0, gekeken: { b: 0, a: 0 }
+  naam: '', id: '', verschil: null, verschilT: 0, ander: { b: '', a: '' }, laatst: { b: 0, a: 0 }, klok: { b: 0, a: 0 }, gen: 0, gekeken: { b: 0, a: 0 },
+  zonderETag: false // al gemeld dat de maplijst geen eTag geeft
 };
 const BEZIG_ELK = 60 * 1000, BEZIG_VERS = 2 * 60 * 1000;
 const BEZIG_VOOR = { b: 'thuis_bezig_', a: 'thuis_bezigdoen_' };
@@ -4584,6 +4576,8 @@ async function bezigKijken(soort) {
     if (ander !== bezig.ander[soort]) { bezig.ander[soort] = ander; tekenBezig(soort); }
     /* De eTag van thuis.json uit dezelfde lijst: in de winkel scheelt dat een aparte controle (winkelVerversen). */
     const eigen = kopie && kopie.fileId ? items.find((i) => i.id === kopie.fileId) : null;
+    /* Geeft OneDrive de eTag niet in de lijst, dan werkt die besparing niet (dan twee verzoeken): één keer in het logboek. */
+    if (eigen && !eigen.eTag && !bezig.zonderETag) { bezig.zonderETag = true; logboek(['De maplijst geeft geen eTag; in de winkel twee verzoeken per keer.']); }
     return eigen ? eigen.eTag : '';
   } catch (e) { /* niet erg: volgende keer */ }
 }
@@ -4668,7 +4662,7 @@ async function afmelden(toch) {
   for (const k of ALLE_SLEUTELS) if (!eigen(KEUZES, k)) await kvDel(k);
   await keuzesWissen(false);
   try { localStorage.removeItem(DONKER_ONTHOUDEN); } catch (e) { /* geen localStorage: niets te wissen */ }
-  kopie = null; wachtrij = []; terugWacht = null; meldingWeg(M.terugklaar); meldingWeg(M.terugwacht);
+  lijstLeeg();
   bouwModel(); tekenAlles();
   meldingWeg(M.aanmelden);
   await toonStatus();
@@ -4700,7 +4694,7 @@ async function mapKoppelen(toch) {
     if (vorigeMap) {
       for (const k of ['kopie', 'wachtrij', 'backupDag', 'terugWacht']) await kvDel(k);
       await keuzesWissen(true);
-      kopie = null; wachtrij = []; terugWacht = null; meldingWeg(M.terugklaar); meldingWeg(M.terugwacht);
+      lijstLeeg();
     } else { await kvDel('kopie'); await kvDel('backupDag'); kopie = null; }
     bouwModel();
     tekenAlles();
@@ -5033,14 +5027,15 @@ let gekoppeld = false;
    de lopende ronde (bezig; opnieuw: er kwam tijdens de ronde een verzoek bij) en de uitkomst van de laatste ronde, die
    elke ronde opnieuw zet: laatst (wanneer gelukt), fout, offline, aanmelden, geenToegang, leesFout (al gelogd),
    mislukt en mislukOp (op elkaar volgende mislukte rondes, voor de wachttijd), overslaan (niets veranderd sinds),
-   nieuwer (wachtende wijzigingen voor een nieuwere versie, al gemeld). */
+   weg (thuis.json verdwenen: niet steeds zoeken), nieuwer (wachtende wijzigingen voor een nieuwere versie, al gemeld). */
 const sync = {
-  wachtTot: 0, overslaan: '', bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false, geenToegang: false, leesFout: '',
-    nieuwer: 0, mislukt: 0, mislukOp: 0, klokTot: 0, klokDirect: false
+  wachtTot: 0, overslaan: '', weg: false, bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false,
+    geenToegang: false, leesFout: '', nieuwer: 0, mislukt: 0, mislukOp: 0, klokTot: 0, klokDirect: false
 };
-/* syncSessie: één keer zolang de app open is: gepeild (de klok één keer gemeten met een schrijfactie),
+/* syncSessie: één keer zolang de app open is: gepeild (de klok één keer gemeten met het klokbestandje; serverDag: de dag
+   volgens de server toen),
    persistGevraagd (offline één keer om vaste opslag gevraagd). */
-const syncSessie = { gepeild: false, persistGevraagd: false };
+const syncSessie = { gepeild: false, serverDag: '', persistGevraagd: false };
 /* syncKeuze: wat jij koos en wat geldt tot het volgende geval: opnieuwOk (bij welk opnieuw aangemaakt bestand je al
    koos), vanTelefoonBewaard (voor welk bestand de eigen lijst al bewaard is), leegGekozen (net Leeg beginnen gekozen:
    bij de volgende ronde meteen een leeg bestand maken, eenmalig). */
@@ -5272,8 +5267,10 @@ function scheefVan(item) {
   const s = item && item.gewijzigd ? Date.parse(item.gewijzigd) : NaN;
   return isNaN(s) ? null : Date.now() - s;
 }
+/* serverDag: de laatste wijziging van het bestand, of (later) de dag volgens de server bij het peilen. */
 function klokInfo(item) {
-  return { serverDag: item ? serverDag(item) : (kopie && kopie.serverDag) || '', scheef: kopie && typeof kopie.scheef === 'number' ? kopie.scheef : null };
+  const dag = item ? serverDag(item) : (kopie && kopie.serverDag) || '', gepeild = syncSessie.serverDag || '';
+  return { serverDag: gepeild > dag ? gepeild : dag, scheef: kopie && typeof kopie.scheef === 'number' ? kopie.scheef : null };
 }
 /* De dag van de laatste wijziging volgens de opslag (servertijd), in lokale tijd. */
 function serverDag(item) {
@@ -5577,10 +5574,10 @@ function leegBeginnenVraag() {
     opJa: async () => {
       /* Niet midden in een sync (die zou de kopie daarna terugzetten): even wachten. */
       if (sync.bezig) sluitMelding(M.leeg, 'Even wachten: synchroniseren is bezig…');
-      for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
+      await rondeAfwachten();
       meldingWeg(M.leeg);
       if (sync.bezig) { sluitMelding(M.leeg, 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; } // na 10 s
-      kopie = null; wachtrij = []; terugWacht = null; meldingWeg(M.terugklaar); meldingWeg(M.terugwacht);
+      lijstLeeg();
       await kvDel('kopie'); await kvDel('wachtrij'); await kvDel('terugWacht');
       bouwModel(); tekenAlles();
       syncKeuze.leegGekozen = true; meldingWeg(M.weg); planSync(0);
@@ -5698,7 +5695,7 @@ async function syncRonde() {
   const map = await rondeMap();
   if (!map) return;
   const vorigeFout = sync.fout;
-  sync.bezig = true; sync.fout = ''; sync.offline = false; tekenWolk();
+  sync.bezig = true; sync.fout = ''; sync.offline = false; sync.weg = false; tekenWolk();
   /* Eerst de wachtrij uit de opslag bijwerken als een ander venster intussen iets opsloeg: anders
      verstuurt dit venster wat het andere al verstuurde nog eens (en kan het zo een wijziging van de ander terugdraaien). */
   await wachtrijUitOpslag();
@@ -5754,7 +5751,10 @@ async function rondePoging(map, st) {
   if (besluit === 'verplaatst') { verplaatstMelden(map); return 'stop'; }
   meldingWeg(M.verplaatst);
   /* Verdwenen: opnieuw aanmaken; lukt dat niet, niet blijven proberen tot er iets verandert (melding staat er). */
-  if (besluit === 'maken') { if (!(await bestandMaken(map))) { sync.fout = BESTAND + ' staat niet meer in de map'; return 'stop'; } return 'verder'; }
+  if (besluit === 'maken') {
+    if (!(await bestandMaken(map))) { sync.fout = BESTAND + ' staat niet meer in de map'; sync.weg = true; return 'stop'; }
+    return 'verder';
+  }
   meldingWeg(M.weg);
   /* Het bestand is opnieuw aangemaakt (andere id): niet stil overnemen. Heeft deze telefoon een eigen lijst, dan die
      eerst bewaren en vragen; tot je kiest, schrijft en neemt de app niets over. */
@@ -5781,12 +5781,17 @@ async function rondeVerwerken(map, opgehaald, klaar, st) {
   meldingWeg(M.bestand); sync.leesFout = '';
   if (ronde.klokVerdacht) sluitMelding(M.klok, 'De datum van deze telefoon lijkt niet te kloppen. Opruimen wacht tot hij klopt.');
   else meldingWeg(M.klok);
-  /* Verdacht (bv. na lang niet gebruiken): één keer hetzelfde bestand terugschrijven om de servertijd te
-     meten, ook als er iets te schrijven is (veilig: zelfde inhoud); daarna opnieuw, dan meestal niet meer verdacht. */
+  /* Verdacht (bv. na lang niet gebruiken): één keer de servertijd meten met het eigen klokbestandje (leeg; niet heel
+     thuis.json opnieuw schrijven: dat is een upload en de ander downloadt hem dan weer); daarna opnieuw, dan meestal
+     niet meer verdacht. */
   if (naRonde === 'peilen') {
     syncSessie.gepeild = true;
-    const pr = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, remoteTekst);
-    if (pr.item) { kopie = nieuweKopie(remoteTekst, pr.item); await bewaar('kopie', kopie); }
+    bezigIdNodig();
+    const pr = await bezigSchrijven(map, 'thuis_klok_' + bezig.id + '.json', false);
+    if (pr.ok && bezig.verschil !== null) {
+      syncSessie.serverDag = datumTekst(new Date(Date.now() + bezig.verschil));
+      kopie = nieuweKopie(remoteTekst, opgehaald.item, -bezig.verschil); await bewaar('kopie', kopie);
+    }
     return 'verder';
   }
   if (naRonde === 'gelijk') {
@@ -6110,15 +6115,13 @@ const scherm = { filter: 'L', nieuwSoort: 'E', zoek: '', weggehaald: new Map(), 
 /* Recepten op Artikelen: open = het open recept (id), teller = het artikel met de teller open,
    dicht = welke groep dicht is, favorieten per telefoon. */
 const receptStand = { open: '', kopVol: false, laag: null, scroll: 0, dicht: { fav: false, rest: false }, favorieten: [] };
-/* Eén inklapbare kop voor de hele app: titel, rechts het aantal en het pijltje (open
-   wijst omlaag). o: { klasse, naamKlasse?, titel, tal, open, klik, knop?, pijlKlasse?, sleutel? (data-klap: de focus
-   blijft na opnieuw tekenen op deze kop) }.
-   Zonder knop is de hele kop één knop. Met een knop erin (leegmaken, winkel kiezen) is de
-   kop een vlak dat bij een tik opent en sluit, behalve op die knop; het pijltje is dan een
-   eigen knop, voor het toetsenbord en de schermlezer. */
+/* Eén inklapbare kop voor de hele app: een vlak met de titel, het aantal, eventueel een knop (leegmaken, volgorde) en
+   rechts het pijltje als eigen knop (open wijst omlaag; voor het toetsenbord en de schermlezer). Een tik op het vlak
+   opent en sluit, behalve op een andere knop. o: { klasse, naamKlasse?, titel, tal, open, klik, knop?, sleutel? (data-klap:
+   de focus blijft na opnieuw tekenen op deze kop) }. Met een knop erin heet de kop ook klapbaar (opmaak). */
 function klapbareKop(o) {
-  const kop = document.createElement(o.knop ? 'div' : 'button');
-  kop.className = o.klasse;
+  const kop = document.createElement('div');
+  kop.className = o.klasse + ' klapkop' + (o.knop ? ' klapbaar' : '');
   if (o.sleutel) kop.dataset.klap = o.sleutel;
   const naam = document.createElement('span');
   if (o.naamKlasse) naam.className = o.naamKlasse;
@@ -6127,18 +6130,14 @@ function klapbareKop(o) {
   tal.className = 'tal';
   tal.textContent = o.tal;
   kop.append(naam, tal);
-  if (o.knop) {
-    kop.classList.add('klapbaar');
-    kop.append(o.knop, klapPijl(o.pijlKlasse || 'klappijl', o.titel, o.open));
-    kop.addEventListener('click', (e) => { if (!o.knop.contains(e.target)) o.klik(); });
-  } else {
-    kop.type = 'button';
-    kop.setAttribute('aria-expanded', String(o.open));
-    kop.insertAdjacentHTML('beforeend', KLAPPIJL(o.open));
-    kop.addEventListener('click', o.klik);
-    KOP_KLIK.set(kop, o.klik);
-  }
+  if (o.knop) kop.append(o.knop);
+  kop.append(klapPijl(o.titel, o.open));
+  klapKlik(kop, o.klik);
   return kop;
+}
+/* Een tik op de kop klapt in of uit, ook op het pijltje; niet op een andere knop erin (die doet zijn eigen ding). */
+function klapKlik(kop, klik) {
+  kop.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.classList.contains('klappijl')) klik(e); });
 }
 /* Het icoon van alles in- en uitklappen (allesKlapKnop): pijlen naar elkaar toe = alles dicht, uit elkaar = standaard. */
 const KLAP_IN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + KL.paars +
@@ -6162,29 +6161,15 @@ function allesKlapKnop(koppen, na, alles, b) {
 function allesKlappen(koppen, na, alles) {
   if (koppen.length >= 2) knopInKop(koppen[0].kop, allesKlapKnop(koppen, na, alles));
 }
-/* Een knop in een inklapkop, na het aantal (vóór de andere knoppen en het pijltje). Is de kop zelf een knop, dan wordt
-   hij een vlak met een eigen pijltjesknop, zoals klapbareKop met een knop erin (KOP_KLIK: wat een tik op de kop doet). */
-const KOP_KLIK = new WeakMap();
-function knopInKop(kop, knop) {
-  if (kop.tagName !== 'BUTTON') { kop.querySelector('.tal').after(knop); return; }
-  const klik = KOP_KLIK.get(kop), open = kop.getAttribute('aria-expanded') === 'true', div = document.createElement('div');
-  div.className = kop.className + ' klapbaar'; div.style.cssText = kop.style.cssText; Object.assign(div.dataset, kop.dataset);
+/* Een knop in een inklapkop, na het aantal (vóór de andere knoppen en het pijltje). */
+function knopInKop(kop, knop) { kop.classList.add('klapbaar'); kop.querySelector('.tal').after(knop); }
+/* Het pijltje van een inklapkop, als eigen knop; icoon: een ander pijltje (de keuzelijsten: naar rechts, open gedraaid). */
+function klapPijl(wat, open, icoon) {
   const pijl = document.createElement('button');
-  pijl.type = 'button'; pijl.className = kop.classList.contains('uitklapper') ? 'uitklpijl' : 'klappijl';
-  pijl.setAttribute('aria-expanded', String(open));
-  pijl.setAttribute('aria-label', kop.querySelector('span').textContent + ' ' + (open ? 'dichtklappen' : 'openklappen'));
-  pijl.appendChild(kop.lastElementChild);
-  div.append(...kop.childNodes, knop, pijl);
-  div.addEventListener('click', (e) => { if (!knop.contains(e.target)) klik(e); });
-  kop.replaceWith(div);
-}
-/* Het pijltje als knop (bij een kop met een knop erin). */
-function klapPijl(klasse, wat, open) {
-  const pijl = document.createElement('button');
-  pijl.type = 'button'; pijl.className = klasse;
+  pijl.type = 'button'; pijl.className = 'klappijl';
   pijl.setAttribute('aria-expanded', String(open));
   pijl.setAttribute('aria-label', wat + ' ' + (open ? 'dichtklappen' : 'openklappen'));
-  pijl.innerHTML = KLAPPIJL(open);
+  pijl.innerHTML = icoon || KLAPPIJL(open);
   return pijl;
 }
 /* Een kopbalk (Artikelen, Winkels, Doen). Dicht: een lijn eronder (lijn: false = niet). */
@@ -7170,7 +7155,6 @@ function artikelenKlap(zoekend) {
   if ($('suggesties')) k.push({ dicht: !scherm.sugOpen, std: true, zet: (d) => { scherm.sugOpen = !d; } });
   const toon = !zoekend && k.length >= 2;
   $('lijstKlap').hidden = !toon;
-  $('lijstKop').classList.toggle('metklap', toon);
   if (toon) allesKlapKnop(k, tekenArtikelen, null, $('lijstKlap'));
 }
 /* De artikelen in de lijst: per 50, per afdeling bij zoeken op een winkel, als kaarten bij zoeken met /. */
@@ -7259,9 +7243,10 @@ function tekenLijstKop(zoekend, titel, onder) {
   $('lijstAantal').textContent = onder;
   /* Inklappen per kop; zoekresultaten staan altijd open. */
   const open = zoekend || !scherm.dicht.lijst;
-  $('lijstKop').setAttribute('aria-expanded', String(open));
+  const pijl = $('lijstPijl');
+  pijl.hidden = zoekend; pijl.setAttribute('aria-expanded', String(open)); pijl.innerHTML = KLAPPIJL(open);
+  pijl.setAttribute('aria-label', $('lijstTitel').textContent + ' ' + (open ? 'dichtklappen' : 'openklappen'));
   $('lijstKop').style.borderBottom = open ? '' : '1px solid var(--lijn)';
-  $('lijstPijl').innerHTML = zoekend ? '' : KLAPPIJL(open);
   /* In de kop van Wekelijks de toggle: alle wekelijkse op de lijst (met het vaste aantal), of (staan ze er
      allemaal op) alle eraf. Er gebeurt niets meer automatisch. */
   const wek = !zoekend && scherm.filter === 'W' ? artikelen.filter((a) => a.letter === 'W') : [];
@@ -7271,7 +7256,6 @@ function tekenLijstKop(zoekend, titel, onder) {
     $('wekAlles').setAttribute('aria-pressed', String(wekAan)); $('wekAlles').innerHTML = WEK_IC[wekAan];
     $('wekAlles').setAttribute('aria-label', wekAan ? 'Alle wekelijkse van de lijst' : 'Alle wekelijkse op de lijst');
   }
-  $('lijstKop').classList.toggle('metknop', wek.length > 0);
   return open;
 }
 
@@ -7373,7 +7357,7 @@ $('lijst').addEventListener('click', lijstKlik);
 for (const ev of ['pointerdown', 'mousedown']) $('lijst').addEventListener(ev, (e) => {
   if (document.activeElement === $('invoerTekst') && e.target.closest('.rondje')) e.preventDefault();
 });
-$('lijstKop').addEventListener('click', () => { if (normNaam(scherm.zoek)) return; scherm.dicht.lijst = !scherm.dicht.lijst; tekenArtikelen(); });
+klapKlik($('lijstKop'), () => { if (normNaam(scherm.zoek)) return; scherm.dicht.lijst = !scherm.dicht.lijst; tekenArtikelen(); });
 /* De wekelijkse toggle, met Ongedaan maken. Aan: wat er niet op staat erop, en wat er al op staat terug naar
    het vaste aantal (geen lijstaantal, geen "?", niet meer alleen voor recepten). Staan ze er allemaal op: alle eraf. */
 /* Zolang er een zoekteken vooraan staat, maakt + niets: grijs en uit. Per vak welke tekens zoeken. */
@@ -8259,17 +8243,16 @@ function keuzeOptie(o, kies) {
 }
 /* Zonder wissel: een vaste kop (zelfde uiterlijk, geen pijl, niet in te klappen). */
 function keuzeUitklapper(titel, open, wissel, tal) {
-  const kb = document.createElement(wissel ? 'button' : 'div');
-  kb.className = 'uitklapper' + (wissel ? '' : ' vast');
-  kb.innerHTML = '<span></span><span class="tal"></span>' + (wissel ? PIJL_RECHTS : '');
+  const kb = document.createElement('div');
+  kb.className = 'uitklapper' + (wissel ? ' klapkop' : ' vast');
+  kb.innerHTML = '<span></span><span class="tal"></span>';
   kb.querySelector('span').textContent = titel;
   kb.querySelector('.tal').textContent = tal || '';
   if (wissel) {
-    kb.type = 'button';
-    kb.setAttribute('aria-expanded', String(open));
-    kb.querySelector('svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
-    kb.addEventListener('click', wissel);
-    KOP_KLIK.set(kb, wissel);
+    const pijl = klapPijl(titel, open, PIJL_RECHTS);
+    pijl.querySelector('svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
+    kb.appendChild(pijl);
+    klapKlik(kb, wissel);
   }
   return kb;
 }
@@ -8841,7 +8824,7 @@ function mandjeSectie(doel, inMandje) {
       if (bzZoekt()) return;
       boodschappenStand.mandjeOpen = !boodschappenStand.mandjeOpen;
       tekenBoodschappen();
-    }, knop: leeg, pijlKlasse: 'mandpijl' }));
+    }, knop: leeg }));
   if (!bzZoekt() && !boodschappenStand.mandjeOpen) return;
   /* Per winkel een subkop (19, zoals de afdelingen bij een winkel): eerst de winkel waar je bent, dan de andere
      alfabetisch; per winkel de artikelen alfabetisch. Onder Elders afgevinkt: gewoon bij de winkel waar je was. */
@@ -8956,7 +8939,7 @@ function zonderKaart(doel, zonder, soortVan) {
   const kop = kaart.firstChild;
   kop.querySelector('h3').textContent = 'Winkel?';
   kop.querySelector('.tal').textContent = String(zonder.length);
-  kop.appendChild(klapPijl('kaartpijl', 'Winkel?', zOpen));
+  kop.appendChild(klapPijl('Winkel?', zOpen));
   kop.addEventListener('click', () => { if (bzZoekt()) return; boodschappenStand.zonderOpen = !boodschappenStand.zonderOpen; tekenBoodschappen(); });
   if (zOpen) { const sec = winkelSectie(kaart); for (const a of zonder) sec.appendChild(winkelRijUitGeheugen(a, soortVan(a) || 'zonder')); }
   doel.appendChild(kaart);
@@ -10562,9 +10545,14 @@ function plekRij(w) {
     '<div class="winkelrij"><span class="nm"></span></div>') +
     '<button class="icoonknop" type="button">' + KRUIS + '</button>';
   r.querySelector('.nm').textContent = w.naam;
+  /* Een afdeling: eronder; nog geen: rechts het afdelingicoon, voor het pijltje (het woord voor de schermlezer). */
   if (metAfd) {
-    const s = document.createElement('span'); s.className = 'sub' + (afd ? '' : ' leeg2'); s.textContent = afd ? afd.naam : AFD_ONBEKEND;
+    const s = document.createElement('span'); s.className = afd ? 'sub' : 'vh'; s.textContent = afd ? afd.naam : AFD_ONBEKEND;
     r.querySelector('.nm').appendChild(s);
+    if (!afd) {
+      const k = r.querySelector('.winkelrij'), ic = document.createElement('span');
+      ic.className = 'afdic'; ic.innerHTML = AFD_ICOON; k.insertBefore(ic, k.lastElementChild);
+    }
   }
   r.querySelector('.icoonknop').setAttribute('aria-label', w.naam + ' weghalen');
   if (metAfd) r.querySelector('.winkelrij').addEventListener('click', () => artikelAfdeling(w.id));
@@ -12075,9 +12063,13 @@ function lokaalTerugVragen(naam, gewijzigd, tekst) {
   bevestigPaneel({ titel: 'Backup terugzetten?', tekst: label + ' · ' + tel + '. De huidige lijst wordt eerst bewaard.', ja: 'Terugzetten',
     opJa: async () => { if (await terugzetten(tekst, true)) teruggezetMelding(label); } });
 }
+/* Een lopende ronde laten afmaken: hooguit 10 s (daarna kijkt de aanroeper zelf naar sync.bezig). */
+async function rondeAfwachten() { for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100)); }
+/* De lijst van deze telefoon in het geheugen leeg (kopie, wachtrij, wachtende backup en hun meldingen); opslag wist de aanroeper. */
+function lijstLeeg() { kopie = null; wachtrij = []; terugWacht = null; meldingWeg(M.terugklaar); meldingWeg(M.terugwacht); }
 async function terugOffline(tekst, label) {
   /* Niet midden in een ronde: die zou daarna nog wijzigingen versturen die hier vervallen. Even wachten. */
-  for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
+  await rondeAfwachten();
   if (sync.bezig) { sluitMelding(M.terug, 'Synchroniseren is nog bezig; probeer het zo opnieuw.'); return; }
   if (wachtrij.length) {
     logboek(['Offline teruggezet (backup van ' + label + '): ' + telTekst(wachtrij.length, 'wijziging', 'wijzigingen') + ' die nog niet verstuurd ' +
@@ -12441,7 +12433,7 @@ function teruggezetMelding(label, sinds) {
     const nogEens = () => teruggezetMelding(label, later);
     /* Een lopende ronde eerst laten afmaken (hooguit 10 s), anders weigert terugzetten. */
     if (sync.bezig) sluitMelding(M.terug, 'Even wachten: synchroniseren is bezig…', 'info');
-    for (let i = 0; i < 100 && sync.bezig; i++) await new Promise((k) => setTimeout(k, 100));
+    await rondeAfwachten();
     if (!sync.bezig) meldingWeg(M.terug);
     const voor = wachtrij;
     try {
@@ -12711,11 +12703,13 @@ const NET_GESYNCT = 30 * 1000;
 function netGesynct() {
   return !!(sync.laatst && Date.now() - sync.laatst < NET_GESYNCT && !wachtrij.length && !sync.mislukt && !sync.fout && !sync.offline && !sync.aanmelden);
 }
-function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct()) planSync(0); } }
+/* Verdwenen thuis.json (de melding staat er): niet elke ronde opnieuw zoeken; terugkomen, Nu synchroniseren en een eigen
+   wijziging wel. */
+function vasteRonde() { if (!document.hidden) { dagNagaan(); if (!netGesynct() && !sync.weg) planSync(0); } }
 setInterval(vasteRonde, VERVERS_GEWOON);
 /* Een nieuwe versie zoeken zolang de app in beeld is. */
 setInterval(() => { if (!document.hidden) appUpdateZoeken(); }, SW_UPDATE_INTERVAL);
-window.addEventListener('online', () => { if (!netGesynct()) planSync(300, true); }); // weer verbinding: meteen, niet de wachttijd na een fout
+window.addEventListener('online', () => { if (!netGesynct() && !sync.weg) planSync(300, true); }); // weer verbinding: meteen, niet de wachttijd na een fout
 window.addEventListener('offline', () => { sync.offline = true; tekenWolk(); });
 /* Donkere modus Systeem: de telefoon wisselt. */
 if (SYSTEEM_DONKER) SYSTEEM_DONKER.addEventListener('change', donkerBijwerken);
@@ -12733,7 +12727,7 @@ async function winkelVerversen() {
   if (eTag && sync.overslaan === rondeSleutel(eTag) && !sync.bezig && !sync.fout && !verstuurbaar(wachtrij)) {
     sync.laatst = Date.now(); sync.mislukt = 0; sync.offline = false; tekenWolk(); return;
   }
-  planSync(0);
+  if (!sync.weg) planSync(0);
 }
 setInterval(winkelVerversen, VERVERS_WINKEL);
 

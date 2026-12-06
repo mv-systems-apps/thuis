@@ -968,7 +968,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   overslaan, niet in de app, en ongewijzigd terugschrijven (niets gaat verloren); melding "1 regel in thuis.json
   klopt niet en wordt overgeslagen (blijft wel in het bestand)" en de details in het logboek. Een heel deel of een
   instelling die niet klopt, maakt het bestand nog steeds onleesbaar (zie hierboven).
-- Bestand weg: "Terugzetten vanaf deze telefoon" (de kopie wordt het nieuwe bestand) of "Leeg beginnen"
+- Bestand weg: niet elke ronde opnieuw zoeken (niet bij de vaste ronde, in de winkel of bij weer online); wel bij openen,
+  terugkomen, Nu synchroniseren en een eigen wijziging. "Terugzetten vanaf deze telefoon" (de kopie wordt het nieuwe bestand) of "Leeg beginnen"
   na bevestiging (wist ook de wachtrij; daarna niet nog eens vragen). Niet gevonden op id: eerst op naam zoeken.
   Opnieuw aangemaakt (andere id) terwijl de telefoon een eigen lijst heeft: die eerst bewaren als
   `thuis_van_deze_telefoon.json`, dan vragen "Mijn lijst terugzetten" of "Nieuwe lijst gebruiken"; tot de keuze
@@ -1032,7 +1033,9 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   telefoonklok (`kopie.scheef`). Meer dan een dag voor of achter = verdacht: wijzigingen worden
   opgeslagen, maar geen opruimen, geen dagbackup en geen terugzetten (melding).
 - Nog niets gemeten: verdacht als de telefoon meer dan een maand na de laatste wijziging van het bestand
-  staat; dan schrijft de app één keer hetzelfde bestand terug om te meten. Backups worden nooit
+  staat; dan meet de app één keer met het eigen klokbestandje (thuis_klok_<telefoon-id>.json, leeg), niet door
+  thuis.json opnieuw te schrijven (een upload, en de ander downloadt hem weer); de dag volgens de server telt dan als
+  laatste wijziging. Backups worden nooit
   opgeruimd als vandaag meer dan een maand na de nieuwste andere backup ligt.
 - Nieuwe dag (na middernacht, of 's ochtends weer geopend): opnieuw
   uitrekenen en tekenen, ook als het bestand niet veranderde (`dagNagaan`).
@@ -1229,6 +1232,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Editors: gedeelde `naamFout`, `linkVanInvoer`, `foutMelding`; de editors zelf blijven apart.
 - Schermbouwstenen: `bevestigPaneel`, `klapbareKop` (elke kop die open en dicht gaat: kopbalken,
   afdelingen, Elders en Winkelmand; met of zonder knop erin), `sluitMelding`;
+  elke inklapkop heeft één vorm: een vlak (`klapkop`; een tik klapt) met het pijltje als eigen knop (`klapPijl`,
+  `klappijl`), ook de keuzelijsten en Op de lijst; een knop erbij komt gewoon in de kop (`knopInKop`);
   alle iconen in één blok.
 - Deelschermen (artikel- en actie-editor, Aankopen, Afgerond, Backups, Logboek): `deelOpen(el, balk)`
   en `deelDicht()`. Ze openen in één laag (`#deel`) boven het tabblad waar je bent; dat tabblad blijft
@@ -1310,7 +1315,7 @@ koppen in volgorde (kerntest), en elk scherm heet in de code zoals zijn tabblad 
   vernieuwtoken op de telefoon ongeldig; de app kan daarna niet meer bij OneDrive. Afmelden in de app wist alleen de
   aanmelding op de telefoon, niet die bij Microsoft (bewust: geen extra omleiding).
 
-## 8. Bewuste afwijkingen van conventies.md (op te nemen in §4)
+## 8. Bewuste afwijkingen van conventies.md
 
 - Gegevens gaan naar de eigen OneDrive: netwerk en aanmelden.
 - De app voegt wijzigingen van twee personen samen (events doet dat bewust
@@ -1325,9 +1330,8 @@ koppen in volgorde (kerntest), en elk scherm heet in de code zoals zijn tabblad 
 - Meldingen met Ongedaan maken verdwijnen na 6 s vanzelf (met aftelbalkje en een
   vinkje om meteen te sluiten); alle andere meldingen blijven tot je ze wegtikt.
 
-Ook: aanvullen in `maak_zips.py`, `README.md` en `nieuwe-chat.txt`, en
-controleren of `check_app.py` de app herkent. Token, wachtrij, de
-laatste winkel en de koppeling met de map horen in de reset.
+Opslag en de meldingen met Ongedaan maken staan ook in conventies.md §4. De reset wist ook token, wachtrij, de laatste
+winkel en de koppeling met de map.
 
 ## 9. Performance
 
