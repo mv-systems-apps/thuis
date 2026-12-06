@@ -1,4 +1,5 @@
 {
+  "id": "/thuis/thuis.html",
   "name": "Thuis",
   "short_name": "Thuis",
   "description": "Boodschappen en acties voor thuis",
@@ -6,7 +7,7 @@
   "start_url": "./thuis.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F4F3FB",
+  "background_color": "#1D3FAF",
   "theme_color": "#1D3FAF",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

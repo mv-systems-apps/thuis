@@ -2,13 +2,24 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nX7Q0KD86Xy/DOtwv+glYeT/BeWBWKOg6/p5b/uw0Hw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-gLp0kzDbblm4t4dTBLBsFDiZ7GF0QtUf9/89S9i8ItE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
 <meta name="color-scheme" content="only light">
 <title>thuis</title>
 <link rel="manifest" href="manifest.json">
+<script>
+/* Donkere modus vóór de eerste tekening (geen lichte flits terwijl het grote script nog laadt): uit de onthouden instelling
+   en zonstijden (donkerBijwerken), met dezelfde uitkomst als donkerNu in de kern (kerntest). Het grote script rekent hem
+   daarna opnieuw uit. */
+try {
+  const o = JSON.parse(localStorage.getItem('thuis-donker')), i = o && o.i, z = o && o.z, n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+  const g = i && z ? (i.modus === 'tijd' ? [i.van, i.tot] : i.modus === 'zon' ? [z.onder + i.schuif, z.op + i.schuif] : null) : null;
+  if (i && z && (i.modus === 'aan' || (i.modus === 'systeem' && matchMedia('(prefers-color-scheme: dark)').matches) ||
+    (g && g[0] !== g[1] && (g[1] < g[0] ? m >= g[0] || m < g[1] : m >= g[0] && m < g[1])))) document.documentElement.classList.add('donker');
+} catch (e) { /* licht */ }
+</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{--herhaal:#2F7D32;
@@ -19,7 +30,10 @@
     --vlak:#FFFFFF; --knop:#E9E6F8; --kopvlak:#ECEAF8; --gekozenvlak:#F1EFFB; --nieuwrijvlak:#F4F2FC; --dofvlak:#FAFAFD; --uitvlak:#C9CDD5;
     --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --rec:#B0452A; --nieuw:#0A6570; --nieuwvlak:#DDF1F2;
     --bezig:#0B6E75; --balk:#DCD7F3; --oplicht:#DCD6F7; --prulrand:#B4232A;
-    --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32;
+    --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32; --oranjev:#C2410C; --wegv:#B4232A;
+    /* Op de paarse kop en vlakken (gelijk in donker): zachte tekst, de winkelnaam, cyaan (focusrand, voortgang), de
+       afteller; en de waarschuwknop in een melding. */
+    --kopzacht:#E4E0FF; --kopwinkel:#7FE9F0; --cyaan:#5EE0E8; --aftel:#9A93C9; --warnvlak:#E0A458; --warntekst:#2A1A02;
     /* Verpakkings- en eenheidknop: de langste tekst (scheutje, 8 tekens) plus pijltje; in tekens, groeit mee met de letters. */
     --keuzebreed:calc(8ch + 50px);
   }
@@ -31,6 +45,8 @@
     --vlak:#1E1D29; --knop:#2E2A52; --kopvlak:#2A2840; --gekozenvlak:#24223A; --nieuwrijvlak:#22202F; --dofvlak:#1A1924; --uitvlak:#4A4D58;
     --zwak:#9EA6B4; --dof:#7A8090; --warm:#FFAA66; --notitie:#FF9F80; --rec:#FF9F80; --nieuw:#7FE0E8; --nieuwvlak:#163A3E;
     --bezig:#5CC9D4; --balk:#38345E; --oplicht:#38345E; --prulrand:#FF6B6B;
+    /* Alleen donker: het paneel een tint lichter dan de vlakken, met een lijn langs de bovenrand. */
+    --paneelvlak:#26243A; --paneelrand:#4A4580;
   }
   *{box-sizing:border-box}
   /* Onzichtbaar tot het script de donkere modus gezet heeft (geen witte flits). */
@@ -53,7 +69,7 @@
   header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
          background:linear-gradient(115deg,var(--kobaltv) 0%,var(--paarsv) 60%,var(--violetv) 100%)}
   .merk{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
-  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:#E4E0FF;font-size:17px}
+  #wolk{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;background:transparent;color:var(--kopzacht);font-size:17px}
   #wolk svg{flex-shrink:0}
   /* scrollbar-gutter: op een laptop blijft de ruimte voor de scrollbalk vrij, zodat het beeld niet verspringt
      als de balk verschijnt (op een telefoon zweeft de balk, daar verandert niets). */
@@ -190,10 +206,9 @@
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:17px;
     font-weight:400}
   .blader{display:flex;align-items:center;height:52px;background:var(--vlak);border:1px solid var(--lijn)}
-  .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+  .blader button{width:52px;height:50px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
   .blader span{flex:1;text-align:center;font-size:20px;font-weight:600}
   .blader .pas,.blader label{min-width:0}
-  .blader button{flex-shrink:0}
   /* Bij een dag: een tik op de datum opent de kalender van de telefoon (onzichtbaar datumvak eroverheen). */
   .blader label{flex:1;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;
     color:var(--paars);text-decoration:underline;text-decoration-color:var(--veldrand);text-underline-offset:4px}
@@ -231,7 +246,7 @@
   .knop{min-height:52px;border:0;padding:0 16px;font-size:18px;font-weight:600;color:#FFFFFF;background:linear-gradient(135deg,var(--paarsv),var(--violetv))}
   .knop.tweede{background:var(--vlak);color:var(--paars);border:2px solid var(--paars)}
   .knop.rood{background:var(--vlak);color:var(--rood);border:2px solid var(--rood)}
-  .knop.oranje{background:#C2410C;color:#FFFFFF}
+  .knop.oranje{background:var(--oranjev);color:#FFFFFF}
   #keuze .paneeltekst.waarschuw{margin:4px 16px 6px;padding:10px 12px;border-radius:var(--r);background:var(--oranje-bg);color:var(--oranje)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
@@ -260,7 +275,7 @@
     background:linear-gradient(135deg,var(--paarsv),var(--violetv))}
   /* Systeemknoppen (in meldingen) omrand, zoals Afmelden, zodat ze zich onderscheiden
      van de gewone, gevulde knoppen. Sluiten en Annuleren grijs omrand. */
-  .melding .knop{background:var(--vlak);color:var(--paars);border:2px solid var(--paars)}
+  .melding .knop{background:var(--vlak);color:var(--paars);border:2px solid var(--paars);position:relative;overflow:hidden}
   /* Zoeken op winkel: een kop per afdeling in de lijst, zoals de groepskoppen elders. */
   /* Subkop binnen een blok (zoeken in een winkel: de afdeling onder "Artikelen"): klein en grijs op wit. */
   .subkop{display:flex;align-items:center;min-height:34px;padding:8px 16px 2px;background:var(--vlak);color:var(--grijs);font-size:17px;font-weight:600;
@@ -276,7 +291,7 @@
   /* Zoeken op winkel: kop zoals de winkelkaart op Boodschappen, afdelingen eronder zoals daar. */
   #lijstKop.winkelzoek{background:linear-gradient(115deg,var(--paarsv),var(--violetv))}
   #lijstKop.winkelzoek .kopnaam{color:#FFFFFF}
-  #lijstKop.winkelzoek .tal{color:#E4E0FF}
+  #lijstKop.winkelzoek .tal{color:var(--kopzacht)}
   .zoekgroep .kopnaam{flex:1;font-size:18px;font-weight:700}
   .zoekgroep .tal{font-size:17px;color:var(--grijs)}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
@@ -292,13 +307,12 @@
   .melding.info .knop{border-color:#FFFFFF}
   .melding.info .knoppen .knop.vinkknop{background:rgba(255,255,255,.18);border:2px solid #FFFFFF}
   /* Nieuwe versie: bovenaan, in oranje, met een gevulde oranje knop (zoals events). */
-  .melding .knop{position:relative;overflow:hidden}
-  .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#9A93C9;transform-origin:left;animation:aftellen linear forwards}
+  .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--aftel);transform-origin:left;animation:aftellen linear forwards}
   @keyframes aftellen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media (prefers-reduced-motion:reduce){.aftel{animation-timing-function:steps(6)}}
-  .melding .knop.warn{background:#E0A458;color:#2A1A02;border-color:#E0A458}
+  .melding .knop.warn{background:var(--warnvlak);color:var(--warntekst);border-color:var(--warnvlak)}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid #E0A458}
+  .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--warnvlak)}
   /* Tabbalk 44 px, iconen 24 px, zoals Doen. */
   nav{flex-shrink:0;height:44px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--vlak);border-top:1px solid var(--lijn);
       padding-bottom:env(safe-area-inset-bottom);
@@ -340,7 +354,7 @@
     justify-content:center;gap:2px;line-height:1.1;padding:0 4px}
   .filter .n{font-weight:400}
   .kopregel{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 0}
-  /* 22: naam · getal · knop (zoals elke kop). */
+  /* Naam · getal · knop (zoals elke kop). */
   /* "0 van 3" links onder de titel, binnen de hoogte van de knoppen (was rechts naast de titel). */
   .koptekst{flex:1;min-width:0;display:flex;flex-direction:column;align-self:center}
   #winkelTeller{font-size:17px;color:var(--grijs);line-height:1.2}
@@ -397,12 +411,11 @@
   .item .aantal,.wrij .aantal{margin-left:8px;font-size:18px;color:var(--paars);font-weight:700;white-space:nowrap}
   .item .aantal.onbekend,.wrij .aantal.onbekend{color:var(--warm)}
   .wrij.gedaan .aantal{color:inherit}
-  .teller{display:flex;align-items:center;gap:0;padding:6px 14px 8px 58px;background:var(--gekozenvlak);border-bottom:1px solid var(--rij)}
+  .teller{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:6px 14px 8px 58px;background:var(--gekozenvlak);border-bottom:1px solid var(--rij)}
   .teller > span:first-child{flex:1;font-size:17px;color:var(--grijs)}
   .teller button{width:44px;height:44px;border:0;padding:0;background:var(--knop);color:var(--paars);font-size:22px;font-weight:700}
   .teller button:disabled{opacity:.4}
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
-  .teller{flex-wrap:wrap}
   .tellerhoeveel{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 0 4px}
   .tellerhoeveel label{font-size:17px;color:var(--grijs)}
   .tellerhoeveel input{width:100%;min-width:0;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);border-radius:var(--r);padding:0 12px;
@@ -494,7 +507,7 @@
   .winkelrij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
   .winkelrij .sub{display:block;font-size:17px;color:var(--grijs)}
   /* De kop van een scherm (Artikel, Actie, Winkel, Recept) blijft heel in beeld bij scrollen (sticky, top 0). */
-  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;
+  .wdkop{position:sticky;top:0;z-index:2;margin:-14px -14px 0;min-height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;
     background:var(--vlak);
     border-bottom:1px solid var(--lijn)}
   #winkelDetail,#backupScherm:not([hidden]){display:flex;flex-direction:column;gap:12px}
@@ -513,7 +526,6 @@
   .wdkop.vol{height:auto;min-height:60px;padding-top:6px;padding-bottom:6px}
   .wdkop.vol h2.kort,.wdkop.vol h2.metsub .nm{display:block;-webkit-line-clamp:unset}
   .wdkop.vol h2.metsub .sub{white-space:normal}
-  .wdkop{min-height:60px;height:auto}
   /* Breed scherm: de witte kop en de notitieband even breed als de blokken eronder (zodra er ruimte naast de inhoud is); op de telefoon van rand tot rand. */
   @media (min-width:656px){.wdkop,.kopnotitie{margin-left:0;margin-right:0}}
   .wdkop .terug{width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
@@ -522,10 +534,9 @@
   .sleeprij{position:relative}
   div.lijstrij.sleeprij{cursor:default}
   .sleeprij .greep{margin:-12px} /* tikvlak 44 px, in de rij zo breed als het pijltje (20 px) */
-  .sleeprij.sleept{z-index:3;background:var(--gekozenvlak);box-shadow:0 6px 16px rgba(24,20,60,.18)}
+  .sleeprij.sleept{z-index:3;background:var(--gekozenvlak);box-shadow:0 6px 16px rgba(24,20,60,.18);-webkit-user-select:none;user-select:none}
   .greep{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;
     user-select:none;-webkit-touch-callout:none}
-  .sleeprij.sleept{-webkit-user-select:none;user-select:none}
   .leegregel{padding:16px 14px;font-size:18px;color:var(--grijs)}
   /* Afdeling in een winkel: de naam lijnt uit met de iconen van de artikelen eronder. */
   .afdrij{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:4px 18px 4px 18px;border:0;border-top:1px solid var(--rij);
@@ -591,7 +602,7 @@
   /* Onder de balk 12 px, net als tussen de kaarten. */
   .voortgang{display:flex;flex-direction:column;gap:8px;margin-bottom:-4px}
   .voortgang .balk{height:6px;background:var(--balk)}
-  .voortgang .balk div{height:6px;width:0;background:linear-gradient(90deg,#5EE0E8,var(--violetv))}
+  .voortgang .balk div{height:6px;width:0;background:linear-gradient(90deg,var(--cyaan),var(--violetv))}
   /* De winkel waar je bent: kop gevuld paars (zoals de balk bovenin); "Zonder
      winkel": grijze kop met een doorgestreept winkeltje. */
   .winkelkaart{background:var(--vlak);border:1px solid var(--lijn)}
@@ -599,9 +610,9 @@
   /* De hoofdgroepen in Boodschappen (de winkel, Elders, Winkelmand): even hoog, paars verloop met witte letters; de
      afdelingen eronder lichtpaars. Aankopen een lichte kop, zoals Afgerond in Doen. */
   .winkelkaart > .winkelkop,#winkelLijst .afd.grijs > .afdkop.klapbaar{background:linear-gradient(115deg,var(--paarsv),var(--violetv))}
-  .winkelkaart > .winkelkop .winkelnaam{color:#7FE9F0}
+  .winkelkaart > .winkelkop .winkelnaam{color:var(--kopwinkel)}
   #winkelLijst .afd.grijs > .afdkop.klapbaar > span:first-child{color:#FFFFFF}
-  .winkelkaart > .winkelkop .tal,#winkelLijst .afd.grijs > .afdkop.klapbaar .tal{color:#E4E0FF}
+  .winkelkaart > .winkelkop .tal,#winkelLijst .afd.grijs > .afdkop.klapbaar .tal{color:var(--kopzacht)}
   .winkelkaart > .winkelkop svg,#winkelLijst .afd.grijs > .afdkop.klapbaar svg{stroke:#FFFFFF}
   /* Knoppen in een inklapkop: alleen het icoon, geen achtergrond (rustiger); alleen aan (Volgorde, Wekelijks) paars. */
   #winkelLijst .afdkop .icoonknop.mandleeg{background-color:transparent}
@@ -667,9 +678,15 @@
   #keuze .paneeltekst{margin:0;padding:4px 16px 6px;font-size:18px;color:var(--tekst)}
   #keuze .paneelmeldingen{padding:0 16px 10px}
   #keuze .paneelmeldingen:empty{display:none}
-  #keuze .paneel{background:var(--vlak);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-  #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px}
+  /* De titelbalk van een paneel: een greepje bovenaan (zoals een uitschuifpaneel), een grote donkere titel en een lijn
+     eronder. Niet hoger dan zonder: het greepje staat in de bovenmarge, de lijn is een schaduw van 1 px. Omlaag vegen
+     aan de kop sluit (paneelVegen). */
+  #keuze .paneel{position:relative;background:var(--vlak);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);
+    transition:transform .15s ease-out}
+  #keuze .paneel::before{content:'';position:absolute;top:4px;left:calc(50% - 20px);width:40px;height:5px;border-radius:3px;background:var(--veldrand)}
+  #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px;box-shadow:0 1px 0 var(--lijn);position:relative;touch-action:none}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--paars)}
+  #keuze .kop h3{font-size:21px;color:var(--tekst)}
   /* Een titel met namen erin: de namen vet, de rest gewoon. */
   #keuze h3.delen{font-weight:400}
   #keuze h3.delen b{font-weight:700}
@@ -678,13 +695,6 @@
   .wdkop .icoonknop{background:transparent}
   #keuze .opties{flex:1;min-height:120px;overflow-y:auto}
   #keuze .kop .schakel{margin:0 12px 0 8px}
-  /* De titelbalk van een paneel: een greepje bovenaan (zoals een uitschuifpaneel), een grote donkere titel en een lijn
-     eronder. Niet hoger dan zonder: het greepje staat in de bovenmarge, de lijn is een schaduw van 1 px. */
-  #keuze .paneel{position:relative}
-  #keuze .paneel::before{content:'';position:absolute;top:4px;left:calc(50% - 20px);width:40px;height:5px;border-radius:3px;background:var(--veldrand)}
-  #keuze .kop{box-shadow:0 1px 0 var(--lijn);position:relative;touch-action:none} /* omlaag vegen sluit (paneelVegen) */
-  #keuze .paneel{transition:transform .15s ease-out}
-  #keuze .kop h3{font-size:21px;color:var(--tekst)}
   #keuze .optie:disabled{color:var(--dof);cursor:default}
   #keuze .optie.actief:disabled{color:var(--dof)}
   /* Hele notitie (het paneel na naar links vegen): eigen notitie en die uit recepten, elk met een icoon ervoor. */
@@ -709,19 +719,19 @@
   #keuze.lees h3.leesnaam{flex:none;margin:0;padding:5px 16px 0;font-size:20px;line-height:1.3;color:var(--tekst);font-weight:700;overflow-wrap:anywhere}
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen paars met een vinkje, links-vegen lichtpaars met het notitie-icoon
-     (zonder notitie grijs), in Afgerond en Aankopen rood met de prullenbak. */
+     (altijd paars; een rij zonder artikel of actie: geen icoon), in Afgerond en Aankopen rood met de prullenbak. */
   .wrij,.item,.actierij,.aankooprij{touch-action:pan-y}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--vlak)}
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
-  .vegen>.vonder.r,.vegen>.vonder.opn{background:#4B3CC0;justify-content:flex-start}
+  .vegen>.vonder.r,.vegen>.vonder.opn{background:var(--paarsv);justify-content:flex-start}
   .vegen>.vonder.not,.vegen>.vonder.leeg{background:var(--knop);justify-content:flex-end}
-  .vegen>.vonder.weg{background:#B4232A;justify-content:flex-end}
+  .vegen>.vonder.weg{background:var(--wegv);justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Geen tekstselectie of menu bij vegen of een lange aanraking, ook op een rij zonder notitie (iOS). */
   .wrij .vink{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  /* Lang indrukken (34): geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
+  /* Lang indrukken: geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   #keuze .optie.nieuw{color:var(--paars);font-weight:700}
   #keuze .groeprij{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rij)}
@@ -759,7 +769,7 @@
   .weggehaald .item{opacity:.7}
   .rondsvg{flex-shrink:0}
   button:focus-visible{outline:none}
-  html.toets button:focus-visible{outline:3px solid #5EE0E8;outline-offset:2px}
+  html.toets button:focus-visible{outline:3px solid var(--cyaan);outline-offset:2px}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een paarse rand. */
   input:focus,input:focus-visible{outline:none}
@@ -792,7 +802,7 @@
   /* Donker: de waas doet op een donker scherm weinig; een sterkere waas, het paneel een tint lichter (ligt erboven, ook de
      velden erin en het leesvenster), een lijn langs de bovenrand en een schaduw. */
   html.donker #keuze{background:rgba(0,0,0,.6)}
-  html.donker #keuze .paneel{--vlak:#26243A;border-top:1px solid #4A4580;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+  html.donker #keuze .paneel{--vlak:var(--paneelvlak);border-top:1px solid var(--paneelrand);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
   html.donker #keuze.lees .paneel{background:var(--vlak)}
   .item .nieuw,.wrij .nieuw{border-radius:4px}
   .schakel{border-radius:16px}.schakel::after{border-radius:50%}
@@ -911,6 +921,10 @@
           aria-labelledby="lblSuggesties"></button></div>
         <div class="rij"><span class="label" id="lblAankoopWinkel">Winkel bij aankoop</span><button class="schakel" id="swAankoopWinkel" type="button"
           role="switch" aria-labelledby="lblAankoopWinkel"></button></div>
+        <div class="rij"><span class="label" id="lblSchermAan">Scherm aan in de winkel</span><button class="schakel" id="swSchermAan" type="button"
+          role="switch" aria-labelledby="lblSchermAan"></button></div>
+        <div class="rij"><span class="label" id="lblTrillen">Trillen bij afvinken</span><button class="schakel" id="swTrillen" type="button"
+          role="switch" aria-labelledby="lblTrillen"></button></div>
         <div class="rij metmveld"><span class="label" id="lijstenPerLabel">Lijsten per</span><button class="mveld" id="lijstenPer" type="button"
           aria-labelledby="lijstenPerLabel lijstenPer" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
           stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
@@ -1015,7 +1029,7 @@
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352955-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-001</div>
   </section>
 </main>
 
@@ -1119,14 +1133,8 @@
 
 <script>
 'use strict';
-/* Donkere modus: meteen de goede stand, voor de eerste tekening (geen witte flits en geen sprong na een wisselmoment of
-   als de telefoon intussen wisselde), uit de instelling en de zonstijden van de vorige keer (donkerBijStart); donkerBijwerken
-   rekent hem daarna opnieuw uit. Tot hier is de pagina onzichtbaar (html:not(.klaar)). */
+/* De donkere modus staat al goed (het kleine script in de kop); tot hier is de pagina onzichtbaar (html:not(.klaar)). */
 const DONKER_ONTHOUDEN = 'thuis-donker';
-try {
-  const nu = new Date(), sys = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  if (donkerBijStart(localStorage.getItem(DONKER_ONTHOUDEN), nu.getHours() * 60 + nu.getMinutes(), sys)) document.documentElement.classList.add('donker');
-} catch (e) { /* licht */ }
 document.documentElement.classList.add('klaar');
 /* thuis — boodschappen en acties voor twee personen, via een gedeelde
    OneDrive-map (ontwerp.md). Opbouw van dit script, van boven naar beneden; elk deel begint met een kop
@@ -1157,7 +1165,8 @@ document.documentElement.classList.add('klaar');
    Meldingen en lagen: meldingKeer (volgnummer) · laagNummer, lagen, tabLaag, backupLaag, basisLaag (terugknop; basisLaag = Thuis afsluiten?) · deelscherm
      (open deelscherm) · eigenScroll (wanneer je zelf scrolde: sluit het taglijstje).
    Instellingen: groepOpen (open groepen in de verpakkingskeuze), perLijst, logboekMax, backupTal (aantallen) · lokaal (lokale backup) ·
-   lokaalMapH (gekozen map) · donkerInst, donkerTimer (donkere modus).
+   lokaalMapH (gekozen map) · donkerInst, donkerTimer (donkere modus) · laatsteTab (tabblad bij weggaan) · schermAan (scherm aan in de
+   winkel).
    Artikelen: scherm (filter, zoeken, teller) · receptStand (recepten) · rijVeeg, rijLang (vegen en lang indrukken) ·
      tagTerug (terug na een tag) · sugGeheugen, rijGeheugen, wrijGeheugen (Boodschappen), kaartGeheugen, relDagen, receptAtMemo (één keer
      uitrekenen) · gezien (wat nieuw is) · artikelBewerk (artikel bewerken).
@@ -1375,6 +1384,8 @@ function hoeveelGeldig(v) { const d = hoeveelDelen(v); return d.length <= HOEVEE
 function vrijDeel(x) {
   return typeof x === 'string' && x !== '' && x !== HOEVEEL_GEEN && x.length <= 60 && x === x.replace(/\s+/g, ' ').trim() && x.indexOf(';') === -1;
 }
+/* De velden per soort. Een veld dat hier niet staat, blijft bij lezen en schrijven bewaard (extra): een veld van een
+   nieuwere versie gaat zo niet verloren. */
 const SCHEMA = {
   winkel: {
     afdelingen: { type: 'afdelingen' },
@@ -1403,13 +1414,11 @@ const SCHEMA = {
       bijGelijk: (r, h, nieuw) => { if (nieuw !== '' && r.opvoor) { r.opvoor = ''; return true; } return false; } },
     /* opu: wanneer het op de lijst kwam in wereldtijd (UTC), met erachter de op-waarde waar het bij hoort
        ("2026-11-29T06:33|2026-11-29T07:33"). Alleen om te vergelijken wie het laatst was (weerop), los van tijdzone en
-       zomer-/wintertijd; zet de kern zelf. Een oudere app laat het staan; hoort het niet bij de huidige op, dan
-       telt het niet. */
+       zomer-/wintertijd; zet de kern zelf. Hoort het niet bij de huidige op, dan telt het niet. */
     opu: { type: 'tekst', geldig: OOK_LEEG((v) => /^\d{4}-\d\d-\d\dT\d\d:\d\d\|/.test(v)) },
     weg: { type: 'datum', zet: true, geldig: OOK_LEEG((v) => DATUM.test(v)), samen: 'nieuwste' },
     /* Tijdstip dat een eenmalig artikel van de lijst ging (kopen of weghalen): alleen voor de volgorde van het
-       Niet op de lijst (het laatste bovenaan), niet getoond. Zet de kern zelf (geen eigen handeling). Een oudere app
-       laat het staan (onbekende velden blijven bewaard). */
+       Niet op de lijst (het laatste bovenaan), niet getoond. Zet de kern zelf (geen eigen handeling). */
     wegtijd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)),
       rechtzet: (a) => (a.wegtijd && (!TIJDSTIP.test(a.wegtijd) || a.soort !== 'eenmalig') ? ((a.wegtijd = ''), 1) : 0) },
     gekocht: { type: 'datums' },
@@ -1431,7 +1440,7 @@ const SCHEMA = {
     /* "1"–"99": zelf op de lijst gezet, maar de recepten veranderden (erbij of eraf): hoeveel is weer de vraag
        ("?"); de waarde is wat het was (doorgestreept getoond, de teller begint daar: je kunt terug). Alleen
        op de lijst en niet samen met opvoor of een lijstaantal; zelf een aantal kiezen of van de lijst maakt
-       het leeg. Een oudere app laat het veld staan (onbekende velden blijven bewaard). */
+       het leeg. */
     opvraag: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => RECEPT_AANTAL.test(v)), samen: 'stil',
       naZet: (r, h, nieuw) => { if (nieuw) r.opaantal = ''; }, // "?": geen lijstaantal ernaast (één waarheid)
       rechtzet: (a) => {
@@ -1474,20 +1483,17 @@ const SCHEMA = {
     link: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => veiligeLink(v) === v) },
     klaar: { type: 'tekst', zet: true, samen: 'nieuwste' },
     /* "1": vastgezet (staat in elk filter bovenaan) en ster = belangrijk (staat in zijn groep bovenaan; in beeld het
-       uitroepteken, de veldnaam blijft voor oudere apps). Gedeeld.
-       Een oudere app laat de velden staan (onbekende velden blijven bewaard). */
+       uitroepteken; de veldnaam is ster gebleven). Gedeeld. */
     vast: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
-    /* van: bij de afgeronde kopie van een herhalende actie de id van die herhalende (zoals Doen). Een oudere
-       app laat het veld staan; de kopie is daar een gewone afgeronde actie. */
+    /* van: bij de afgeronde kopie van een herhalende actie de id van die herhalende (zoals Doen). */
     van: { type: 'tekst', zet: true, samen: 'stil' },
     /* afgerond: bij die kopie de id van zijn regel in het logboek Afgerond, zodat terugtikken precies die weghaalt. */
     afgerond: { type: 'tekst', zet: true, samen: 'stil' },
-    /* voorklaar: bij die kopie wanneer de herhalende daarvoor gedaan was; terugtikken zet dat terug. Een oudere app laat
-       het veld staan. */
+    /* voorklaar: bij die kopie wanneer de herhalende daarvoor gedaan was; terugtikken zet dat terug. */
     voorklaar: { type: 'tekst', zet: true, samen: 'stil' }
   },
-  /* winkel: de id van de winkel waar het gekocht is (optioneel; oudere aankopen hebben hem niet).
+  /* winkel: de id van de winkel waar het gekocht is (optioneel).
      onzeker: "1" als het onder "Elders" is afgevinkt (de app nam aan dat het daar te koop was). */
   /* gewijzigd: wanneer de regel het laatst is gewijzigd (logZet), in wereldtijd (UTC); de echt laatste wijziging wint.
      Optioneel. */
@@ -2006,7 +2012,7 @@ function pasToeIn(model, h, regel, verz) {
   const r = verz && verz.get(h.id);
   return r ? regel.doe(model, h, verz, r) : VERVALLEN;
 }
-/* Wereldtijd (UTC) van een handeling: tu, of '' (een oudere app stuurt hem niet). Alleen om te vergelijken. */
+/* Wereldtijd (UTC) van een handeling: tu, of '' als hij ontbreekt of niet klopt. Alleen om te vergelijken. */
 function handelingTijd(h) { return TIJDSTIP.test(String(h.tu || '')) ? String(h.tu) : ''; }
 /* Kwam een artikel door deze handeling (opnieuw) op de lijst, dan onthoudt het in opu wanneer, in wereldtijd. */
 function opMetWereldtijd(verz, h, doe) {
@@ -2572,7 +2578,7 @@ function aankopenBeperken(model) {
    gewijzigd is, de klok van de server. Daartegen wordt de klok van de telefoon
    afgezet; zonder (tests, oude kopie) de nieuwste datum in het bestand. */
 /* Al verwerkt: per telefoon staat in het bestand de hid van de laatste handeling die het bestand al
-   bevat ("verwerkt": { telefoon: hid }, een optioneel deel; een oudere app laat het staan). Kwam het antwoord op een
+   bevat ("verwerkt": { telefoon: { h: [hids], t: wanneer } }, een optioneel deel). Kwam het antwoord op een
    upload niet aan, dan gaat dezelfde wachtrij nog eens; wat er al in staat, wordt dan overgeslagen in plaats van
    opnieuw toegepast (anders bv. een onterechte botsing, of iets weer op de lijst dat de ander er net af haalde).
    Een overgeslagen "nieuw" geeft wel zijn samenvoeging terug (de telefoon kreeg die de eerste keer niet). */
@@ -2627,9 +2633,9 @@ function synchroniseer(remote, wachtrij, nu, klok, telId) {
   opgeruimd += aankopenBeperken(model);
   const tekst = schrijfBestand(model);
   /* Rechtgezet bij het lezen (bv. een verwijzing naar een verwijderde winkel): ook opslaan. */
-  /* meerDanWachtrij: veranderde er iets anders dan de eigen wachtrij (opruimen, rechtzetten, omzetten)? Dan moet de
+  /* meerDanWachtrij: veranderde er iets anders dan de eigen wachtrij (opruimen, rechtzetten)? Dan moet de
      telefoon opnieuw inlezen, ook als het bestand verder gelijk was aan de eigen kopie. */
-  /* Zonder eigen wachtrij en zonder opruimen/rechtzetten/omzetten is het model ongewijzigd: niet schrijven, ook als
+  /* Zonder eigen wachtrij en zonder opruimen of rechtzetten is het model ongewijzigd: niet schrijven, ook als
      de opmaak anders is (een andere build of andere sortering op de andere telefoon mag nooit tot eindeloos heen en
      weer schrijven leiden). */
   const meerDanWachtrij = opgeruimd > 0 || rechtgezet > 0;
@@ -2978,7 +2984,7 @@ function winkelTellingen(artikelen, winkels) {
 /* Week (sinds 1352908): ISO-week, maandag t/m zondag, als 2026-W49 (het ISO-jaar: de week van 4 januari is week 1).
    Herhalen: elke week (geen vaste dag). */
 const PERIODE = { dag: /^\d{4}-\d{2}-\d{2}$/, week: /^\d{4}-W\d{2}$/, maand: /^\d{4}-\d{2}$/, kwartaal: /^\d{4}-K[1-4]$/, jaar: /^\d{4}$/ };
-/* Half jaar: bij een dag, maand of kwartaal (een oudere app kent het niet en slaat zo'n actie over). */
+/* Half jaar: bij een dag, maand of kwartaal. */
 const HERHAAL_BIJ = {
   dag: ['week', 'maand', 'kwartaal', 'halfjaar', 'jaar'], week: ['week'], maand: ['maand', 'kwartaal', 'halfjaar', 'jaar'],
     kwartaal: ['kwartaal', 'halfjaar', 'jaar'], jaar: ['jaar']
@@ -3754,13 +3760,6 @@ function donkerNu(inst, minuut, systeem, zon) {
   if (!g || g.donker === g.licht) return false;
   return g.licht < g.donker ? minuut >= g.donker || minuut < g.licht : minuut >= g.donker && minuut < g.licht;
 }
-/* Bij de start, vóór alles (bovenin het script): de onthouden instelling en zonstijden ({ i, z }, donkerBijwerken) → donker?
-   Deze functie, donkerNu en donkerGrenzen gebruiken daarom geen constanten (die bestaan dan nog niet; kerntest). */
-function donkerBijStart(tekst, minuut, systeem) {
-  let o;
-  try { o = JSON.parse(tekst); } catch (e) { return false; }
-  return !!(o && o.i && o.z && donkerNu(o.i, minuut, systeem, o.z));
-}
 /* Over hoeveel minuten het volgende wisselmoment is (minstens 1), of null als er geen is. */
 function volgendeWissel(inst, minuut, zon) {
   const g = donkerGrenzen(inst, zon);
@@ -3910,10 +3909,10 @@ function wachtrijSamenvoegen(opgeslagen, eigen, gezien) {
     (h.hid && mijn.has(h.hid) ? mijn.get(h.hid) : h)).concat(eigen.filter((h) => h.hid && !gezien.has(h.hid) && !daar.has(h.hid))));
 }
 /* De handelingen van twee vensters samen in de volgorde waarin er getikt is (tik: het moment in ms, zie handelen), anders
-   kan de latere tik van het ene venster vóór de eerdere van het andere komen (een botsing met jezelf). Stabiel: binnen een
-   venster en zonder tik (oud) blijft de volgorde. */
+   kan de latere tik van het ene venster vóór de eerdere van het andere komen (een botsing met jezelf). Stabiel: bij
+   dezelfde tik blijft de volgorde. */
 function opTik(lijst) {
-  return lijst.map((h, i) => [h, i]).sort((x, y) => ((+x[0].tik || 0) - (+y[0].tik || 0)) || x[1] - y[1]).map((x) => x[0]);
+  return lijst.map((h, i) => [h, i]).sort((x, y) => (x[0].tik - y[0].tik) || x[1] - y[1]).map((x) => x[0]);
 }
 /* Leest de wachtrij en wat gezien is pas in de transactie (niet bij de aanroep): twee tikken vlak na elkaar zouden
    anders een oude stand van de wachtrij wegschrijven. */
@@ -4112,7 +4111,7 @@ function deelDicht() {
   $('midden').classList.remove('indeel');
   if (deelscherm.wissel) return;
   const b = $('balk-' + deelscherm.tab);
-  /* De zoekbalk van Boodschappen (26) alleen terug als er gezocht werd. */
+  /* De zoekbalk van Boodschappen alleen terug als er gezocht werd. */
   if (b) b.hidden = $('scherm-' + deelscherm.tab).hidden || (deelscherm.tab === 'boodschappen' && !boodschappenZoek.open);
   tekenTab();
   $('midden').scrollTop = deelscherm.scroll;
@@ -4161,12 +4160,13 @@ function toonScherm(naam) {
   deelscherm.wissel = true;
   try { tabWisselen(vorig, naam); } finally { deelscherm.wissel = false; }
   metenLater(); // wat op dit tabblad nog niet gemeten kon worden
+  schermAanBijwerken();
 }
 function tabWisselen(vorig, naam) {
   /* Zelf naar een ander tabblad: terug na een tag of naar het zoeken geldt niet meer. */
   tagTerugVergeten();
   scherm.zoekTerug = null;
-  scherm.nietOpLijstMax = perLijst; scherm.lijstMax = perLijst; // lange lijsten weer bij 50 (16, 2.4)
+  scherm.nietOpLijstMax = perLijst; scherm.lijstMax = perLijst; // lange lijsten weer bij 50
   artikelDicht();
   actieDicht();
   if (vorig !== naam) nieuwGezien();
@@ -4183,7 +4183,7 @@ function tabWisselen(vorig, naam) {
   $('balk-artikel').hidden = true;
   $('balk-doen').hidden = naam !== 'doen';
   $('balk-actie').hidden = true;
-  /* 26: zoeken in Boodschappen stopt bij elk tabblad (ook terug naar Boodschappen begint zonder). */
+  /* Zoeken in Boodschappen stopt bij elk tabblad (ook terug naar Boodschappen begint zonder). */
   if (boodschappenZoek.open) bzSluiten(false);
   naarBoven();
   if (naam === 'doen') tekenDoen();
@@ -4460,6 +4460,9 @@ const KEUZES = {
     lees: (v) => { backupTal.n = typeof v === 'number' ? v : null; }, waarde: () => backupTal.n, leeg: () => { backupTal.n = null; }, perMap: true, hulp: true
   },
   /* Weergave per telefoon: aantallen bij een winkel, de winkels onder een artikel (Artikelen). */
+  /* Het tabblad bij het weggaan en wanneer (per telefoon): kort weg (laatsteTabTerug), dan opent de app daar weer. */
+  laatste: { lees: (v) => { laatsteTab = isObject(v) && TABS.includes(v.s) && typeof v.t === 'number' ? v : null; }, waarde: () => laatsteTab,
+    leeg: () => { laatsteTab = null; }, hulp: true },
   weergave: { lees: (v) => { for (const k of Object.keys(WEERGAVE_STANDAARD)) weergave[k] = v && typeof v[k] === 'boolean' ? v[k] : WEERGAVE_STANDAARD[k]; },
     waarde: () => Object.assign({}, weergave), leeg: () => { Object.assign(weergave, WEERGAVE_STANDAARD); } },
   /* Logboek (per telefoon): hoeveel regels er blijven, 25 (standaard), 50 of 100. */
@@ -4502,16 +4505,18 @@ const lokaal = { aan: false, herinner: 'w', bewaar: 12, laatst: 0, mapNaam: '' }
 const LOKAAL_HERINNER = { nooit: 0, w: 7, '2w': 14, m: 30 };
 const LOKAAL_HER_NAAM = { nooit: 'Nooit', w: 'Elke week', '2w': 'Elke 2 weken', m: 'Elke maand' };
 const LOKAAL_BEWAAR = [1, 3, 6, 12];
-/* 5.2 "Sanne is ook bezig…" (bezig = iets gewijzigd, niet alleen kijken). Wie in de laatste 2 minuten de
+/* "Sanne is ook bezig…" (bezig = iets gewijzigd, niet alleen kijken). Wie in de laatste 2 minuten de
    boodschappenlijst wijzigde (een artikel dat op de lijst staat of stond, afvinken, aankopen; ergens in de app), is
    bezig met de boodschappen; wie acties of Afgerond wijzigde, met Doen. Winkels en recepten tellen niet. Per soort één
    vast bestandje per telefoon in de gedeelde map: thuis_bezig_<telefoon>_<naam>.json (boodschappen) en
    thuis_bezigdoen_<telefoon>_<naam>.json (Doen), inhoud "{}". Na een wijziging meteen schrijven, daarna hooguit eens
-   per minuut (wat ertussen valt: aan het eind van die minuut). Boodschappen en Doen kijken bij het verversen (30 s)
-   in de map: een bestandje van een andere telefoon, niet leeg en minder dan 2 minuten oud (servertijd, dus geen
+   per minuut (wat ertussen valt: aan het eind van die minuut). Boodschappen kijkt bij het verversen (30 s), Doen elke
+   2 minuten in de map: een bestandje van een andere telefoon, niet leeg en minder dan 2 minuten oud (servertijd, dus geen
    klokverschil), geeft de regel. Een klein verzoek per keer, geen download. Niet verwijderen (geen prullenbak vol,
    geen meldingen "bestand toegevoegd"), behalve de eigen bestandjes bij een andere naam of afmelden. */
-const bezig = { naam: '', id: '', verschil: null, verschilT: 0, ander: { b: '', a: '' }, laatst: { b: 0, a: 0 }, klok: { b: 0, a: 0 }, gen: 0 };
+const bezig = {
+  naam: '', id: '', verschil: null, verschilT: 0, ander: { b: '', a: '' }, laatst: { b: 0, a: 0 }, klok: { b: 0, a: 0 }, gen: 0, gekeken: { b: 0, a: 0 }
+};
 const BEZIG_ELK = 60 * 1000, BEZIG_VERS = 2 * 60 * 1000;
 const BEZIG_VOOR = { b: 'thuis_bezig_', a: 'thuis_bezigdoen_' };
 function bezigNaamDeel(n) { return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20); }
@@ -4543,10 +4548,13 @@ async function bezigNu(soort) {
   bezig.laatst[soort] = Date.now();
   try { await bezigSchrijven(map, bezigBestand(soort), true); } catch (e) { /* niet erg: volgende keer */ }
 }
-/* Kijken of de ander bezig is: op Boodschappen ('b') of Doen ('a'), bij openen en elke 30 s. */
+/* Kijken of de ander bezig is: op Boodschappen ('b') of Doen ('a'), bij openen en terugkomen meteen, daarna in de
+   winkel elke 30 s en in Doen elke 2 minuten (daar is het minder dringend; elke keer is een lijst van de hele map). */
+const BEZIG_KIJK_DOEN = 2 * 60 * 1000;
 async function bezigKijken(soort) {
   const map = await kvGet('map');
   if (!map || !gekoppeld || document.hidden || !navigator.onLine) return;
+  bezig.gekeken[soort] = Date.now();
   const gen = ++bezig.gen;
   try {
     /* Nog geen servertijd (of al een half uur oud): een eigen leeg klokbestandje schrijven geeft hem
@@ -4601,16 +4609,20 @@ $('telNaam').addEventListener('change', () => {
 $('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('telNaam').blur(); } });
 /* Wie er ook bezig is, nu kijken: in de winkel de boodschappen, in Doen de acties (terug in de app, en in de winkel
    telkens bij het verversen). */
-function bezigHierKijken() { if (winkelOpen()) bezigKijken('b'); else if (!$('scherm-doen').hidden) bezigKijken('a'); }
+function bezigHierKijken(periodiek) {
+  if (winkelOpen()) bezigKijken('b');
+  else if (!$('scherm-doen').hidden && !(periodiek && Date.now() - bezig.gekeken.a < BEZIG_KIJK_DOEN)) bezigKijken('a');
+}
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + KL.turkooisDonker +
   '" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>' +
   '</svg>';
-const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swSuggesties', 'suggesties'], ['swAankoopWinkel', 'aankoopWinkel']];
+const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swSuggesties', 'suggesties'], ['swAankoopWinkel', 'aankoopWinkel'], ['swSchermAan', 'schermAan'],
+  ['swTrillen', 'trillen']];
 
 /* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. (Winkels bij artikel is vervallen: de winkels
    staan in het paneel van het artikel (vegen); een oude waarde wordt bij het lezen genegeerd.) */
-/* Suggesties: het blok onder Op de lijst, standaard aan. */
-const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true, suggesties: true };
+/* Suggesties: het blok onder Op de lijst, standaard aan. Scherm aan in de winkel en trillen bij afvinken: standaard uit. */
+const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true, suggesties: true, schermAan: false, trillen: false };
 const weergave = Object.assign({}, WEERGAVE_STANDAARD);
 function backupTalZetten(n) {
   if (backupTal.n === n) return;
@@ -5365,9 +5377,10 @@ const ONEDRIVE = {
     const res = await graph(this.pad.opNaam(map, naam) + ':/content', { method: 'PUT', headers: JSON_KOP, body: tekst });
     return res.ok;
   },
-  /* De bestanden in de map: [{ id, naam, grootte }]. */
-  async lijst(map) {
-    const res = await graph(this.pad.map(map) + '/children?$select=id,name,size,lastModifiedDateTime&$top=999');
+  /* De bestanden in de map, of in een submap ervan (sub; bestaat die nog niet: geen): [{ id, naam, grootte }]. */
+  async lijst(map, sub) {
+    const res = await graph((sub ? this.pad.opNaam(map, sub) + ':' : this.pad.map(map)) + '/children?$select=id,name,size,lastModifiedDateTime&$top=999');
+    if (sub && res.status === 404) return [];
     if (!res.ok) throw new Error(codeTekst(res.status));
     return ((await res.json()).value || []).map((i) => ({ id: i.id, naam: i.name, grootte: i.size || 0, gewijzigd: i.lastModifiedDateTime || '' }));
   },
@@ -5383,7 +5396,14 @@ const ONEDRIVE = {
     if (!res.ok) throw new Error(codeTekst(res.status));
     return this.inhoud(map, (await res.json()).id);
   },
-  async weg(map, id) { await graph(this.pad.item(map, id), { method: 'DELETE' }); }
+  async weg(map, id) { await graph(this.pad.item(map, id), { method: 'DELETE' }); },
+  /* Een submap in de gedeelde map, als die er nog niet is; true als hij er (nu) is. */
+  async mapMaken(map, naam) {
+    const res = await graph(this.pad.map(map) + '/children', {
+      method: 'POST', headers: JSON_KOP, body: JSON.stringify({ name: naam, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' })
+    });
+    return res.ok || res.status === 409;
+  }
 };
 /* De dienst die nu wordt gebruikt. */
 const OPSLAG = ONEDRIVE;
@@ -5392,13 +5412,15 @@ function bestandOphalen(map) { return OPSLAG.ophalen(map, kopie); }
 
 /* ---------- synchroniseren: dagbackup, aanmaken, ronde, meldingen ---------- */
 
-/* Elke dag één backup van de versie van vóór het eerste schrijven. Alleen de backup zelf: het opruimen van de oude
-   (backupsOpruimen) doet de aanroeper ná het schrijven, zodat er tussen lezen en schrijven zo min mogelijk tijd zit.
-   Geeft true als er vandaag een backup bij kwam (dan opruimen). Mislukt (bv. OneDrive vol): een uur niet opnieuw,
-   anders kost elke schrijfronde een extra upload van het hele bestand. */
-const BACKUP_WACHT = 3600 * 1000;
-/* mislukt: wanneer de laatste poging mislukte; opruimen: er kwam een backup bij, oude weg na het volgende schrijven. */
-const backupStand = { mislukt: 0, opruimen: false };
+/* Elke dag één backup van de versie van vóór het eerste schrijven, in de submap backups (zo blijft de lijst van de
+   gedeelde map klein: die vraagt de app op om te zien wie er bezig is). Een ronde maakt hem ná het schrijven, met de
+   tekst van ervoor (backupNaSchrijven): tussen lezen en schrijven zit dan niets. Geeft true als er vandaag een backup
+   bij kwam (dan opruimen). Mislukt (bv. OneDrive vol): een uur niet opnieuw, anders kost elke schrijfronde een extra
+   upload van het hele bestand; de tekst van die dag blijft bewaard voor de volgende poging. */
+const BACKUP_WACHT = 3600 * 1000, BACKUP_MAP = 'backups';
+/* mislukt: wanneer de laatste poging mislukte; opruimen: er kwam een backup bij, oude weg na het volgende schrijven;
+   wacht: { dag, tekst } van een mislukte backup (alleen in het geheugen). */
+const backupStand = { mislukt: 0, opruimen: false, wacht: null };
 async function dagbackup(map, tekst) {
   /* Nooit een lege backup: die zou de echte van vandaag blokkeren. */
   if (!tekst || !String(tekst).trim()) return false;
@@ -5406,12 +5428,21 @@ async function dagbackup(map, tekst) {
   const vandaag = datumTekst(new Date());
   const kort = vandaag.replace(/-/g, '');
   if ((await kvGet('backupDag')) === kort) return false;
-  const res = await OPSLAG.maken(map, backupNaam(kort), tekst);
+  const res = (await OPSLAG.mapMaken(map, BACKUP_MAP)) ? await OPSLAG.maken(map, BACKUP_MAP + '/' + backupNaam(kort), tekst) : { fout: 'map' };
   /* bestond: de andere telefoon maakte de backup van vandaag al. Anders mislukt: in het logboek. */
-  if (res.fout) { backupStand.mislukt = Date.now(); logboek(['Dagbackup niet gelukt' + foutUitleg(res.fout)]); return false; }
-  backupStand.mislukt = 0; backupStand.opruimen = true;
+  if (res.fout) {
+    backupStand.mislukt = Date.now(); backupStand.wacht = { dag: vandaag, tekst };
+    logboek(['Dagbackup niet gelukt' + (res.fout === 'map' ? ' (map backups)' : foutUitleg(res.fout))]); return false;
+  }
+  backupStand.mislukt = 0; backupStand.opruimen = true; backupStand.wacht = null;
   await bewaar('backupDag', kort);
   return true;
+}
+/* Na een geslaagd schrijven, op de achtergrond: de dagbackup met de tekst van vóór het schrijven (of die van een
+   eerder mislukte poging van vandaag), daarna de oude opruimen. */
+function backupNaSchrijven(map, voor) {
+  const w = backupStand.wacht, tekst = w && w.dag === datumTekst(new Date()) ? w.tekst : voor;
+  dagbackup(map, tekst).then(() => naSchrijvenOpruimen(map), () => {});
 }
 /* Na een geslaagd schrijven: kwam er een backup bij, dan nu (op de achtergrond) de oude opruimen. */
 function naSchrijvenOpruimen(map) {
@@ -5423,12 +5454,12 @@ function naSchrijvenOpruimen(map) {
 async function backupsOpruimen(map) {
   const vandaag = datumTekst(new Date());
   try {
-    const items = await OPSLAG.lijst(map);
-    const weg = new Set(backupsWeg(items.map((i) => i.naam), vandaag));
-    for (const i of items) if (weg.has(i.naam)) await OPSLAG.weg(map, i.id);
-    /* Eens per dag, met de lijst die er toch al is: oude bezig- en klokbestandjes weg. */
-    for (const i of oudeBezig(items, new Date())) await OPSLAG.weg(map, i.id);
-    backupTalZetten(items.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
+    const backups = await OPSLAG.lijst(map, BACKUP_MAP);
+    const weg = new Set(backupsWeg(backups.map((i) => i.naam), vandaag));
+    for (const i of backups) if (weg.has(i.naam)) await OPSLAG.weg(map, i.id);
+    backupTalZetten(backups.filter((i) => BACKUP_NAAM.test(i.naam) && !weg.has(i.naam)).length);
+    /* Eens per dag: oude bezig- en klokbestandjes in de gedeelde map weg. */
+    for (const i of oudeBezig(await OPSLAG.lijst(map), new Date())) await OPSLAG.weg(map, i.id);
   } catch (e) { /* volgende dag opnieuw */ }
 }
 
@@ -5551,8 +5582,8 @@ function leegBeginnenVraag() {
    doorvoeren, en wat stil is rechtgezet in het logboek. */
 function rondeKlaar(ronde, inBehandeling, verstuurd) {
   /* Op kenmerk (hid) weghalen, niet op aantal: tijdens de ronde kan de wachtrij veranderd zijn (bv. offline
-     terugzetten maakte hem leeg en er kwam iets nieuws bij). Zonder kenmerk (oud): op aantal. */
-  wachtrij = inBehandeling.every((h) => h.hid) ? wachtrij.filter((h) => !(h.hid && verstuurd.has(h.hid))) : wachtrij.slice(inBehandeling.length);
+     terugzetten maakte hem leeg en er kwam iets nieuws bij). */
+  wachtrij = wachtrij.filter((h) => !verstuurd.has(h.hid));
   if (ronde.alias.size) vervangLokaal(ronde.alias);
   logboek(ronde.opgelost.concat(ronde.resultaten.filter((r) => r.status === 'samengevoegd')
     .map((r) => (r.h.velden && r.h.velden.naam || (r.h.afd && r.h.afd.naam) || (r.h.actie === 'ingredient' && r.h.naam) || '') + ': dubbel, samengevoegd')));
@@ -5753,13 +5784,12 @@ async function rondeVerwerken(map, opgehaald, klaar, st) {
     st.veranderd = getekend.eTag !== opgehaald.item.eTag || inBehandeling.length > 0;
     kopie = nieuweKopie(remoteTekst, opgehaald.item, kopie && typeof kopie.scheef === 'number' ? kopie.scheef : null);
   } else {
-    /* Bij een verdachte klok geen dagbackup: die ruimt (na het schrijven) op met de datum van de telefoon. */
-    if (!ronde.klokVerdacht) await dagbackup(map, remoteTekst);
     const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
     if (res.botsing) return 'verder'; // intussen gewijzigd: opnieuw lezen en toepassen
     if (res.fout) throw new Error('schrijven: ' + codeTekst(res.fout));
     kopie = nieuweKopie(ronde.tekst, res.item);
-    naSchrijvenOpruimen(map);
+    /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
+    if (!ronde.klokVerdacht) backupNaSchrijven(map, remoteTekst);
   }
   rondeKlaar(ronde, inBehandeling, st.verstuurd);
   meldResultaten(ronde.resultaten);
@@ -6182,7 +6212,7 @@ function invoerUitlezen(tekst, bestaat = artikelBestaat) {
   return bestaat(t) ? { naam: t, aantal: 0, deel: '' } : naamUitlezen(t, bestaat);
 }
 function receptModus() { return normNaam(scherm.zoek) ? scherm.zoekIn === 'K' && !zoekB() : scherm.filter === 'K'; }
-/* Zoeken B (14): "/" vooraan in Artikelen = alleen artikelen, elk als kaart met alles erom. */
+/* Zoeken B: "/" vooraan in Artikelen = alleen artikelen, elk als kaart met alles erom. */
 function zoekB() { return schoonTekst(scherm.zoek)[0] === '/'; }
 /* Tijdens het typen (vak actief of met tekst): links annuleren in plaats van het
    vergrootglas, en het + in de kleur van de soort. */
@@ -6476,14 +6506,14 @@ const NOTITIE_ICOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="non
   '" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"></path><path d="M9 10h6M9 14h6M9 18h4"></path></svg>';
 /* Een rij vegen (aanraken), in elke lijst: Boodschappen, Artikelen (ook een winkel, afdeling of recept), Doen,
    Afgerond en Aankopen. Naar rechts = het rondje (afvinken, op de lijst, afronden), naar links = de hele notitie
-   (31: altijd het paneel van het artikel of de actie; lang indrukken doet hetzelfde), ook op Op de lijst (eenduidig); in Afgerond en Aankopen naar links =
+   (altijd het paneel van het artikel of de actie; lang indrukken doet hetzelfde), ook op Op de lijst (eenduidig); in Afgerond en Aankopen naar links =
       verwijderen, met
    Ongedaan maken. Een rij heeft touch-action: pan-y: verticaal scrollt de telefoon zelf (dan komt
    pointercancel), opzij komt bij de app. Zo hoeft scrollen nooit op de app te wachten (alles passief).
    Loslaten na een derde van de breedte voert het uit, anders schuift de rij terug. */
 const VEEG_VINK = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14.5l5 5 11-11" fill="none" stroke="' + KL.wit +
   '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-/* Lezen: het oog van Doen (het blaadje betekent alleen notitie); zonder notitie grijs. */
+/* Lezen: het oog van Doen (het blaadje betekent alleen notitie). */
 const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" viewBox="0 0 24 24" fill="none" stroke="' + (kleur || KL.paars) +
   '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>' +
   '<circle cx="12" cy="12" r="3"></circle></svg>';
@@ -6526,7 +6556,7 @@ function veegActies(r) {
       } : null, rechtsIc: a && !a.open ? 'dubbel' : ''
     };
   }
-  /* 31: vegen opent altijd het paneel (er staat altijd iets: soort, aantal, winkels, notitie, recepten). */
+  /* Vegen opent altijd het paneel (er staat altijd iets: soort, aantal, winkels, notitie, recepten). */
   const a = artikelOpId.get(id);
   return {
     rechts, links: a ? () => notitiePaneel(a, artikelLeesVol(a)) : null, rechtsIc: rondje && rondje.getAttribute('aria-pressed') === 'true' ? 'min' : 'plus'
@@ -6547,7 +6577,7 @@ function rijVeegKlaar(doe) {
   /* De klik die na het loslaten nog komt, doet niets (pas na de actie: die klikt zelf op het rondje). */
   r.veegTot = Date.now() + 400;
 }
-/* Lang indrukken (34): overal waar naar links vegen de notitie opent, opent ½ s op de regel blijven hetzelfde paneel,
+/* Lang indrukken: overal waar naar links vegen de notitie opent, opent ½ s op de regel blijven hetzelfde paneel,
    meteen (vinger nog op het scherm; was bij loslaten). Bewegen of scrollen breekt af. Het loslaten daarna komt
    boven het paneel uit: die klik wordt ingeslikt (anders sluit hij het paneel of tikt hij een knop aan). Niet in Afgerond en Aankopen (daar is naar links
       verwijderen). Let op: geen eigenschap "lang" op een
@@ -6912,7 +6942,7 @@ function tekenWeggehaald(zoekend) {
 /* Niet op de lijst (onder Eenmalig): eenmalige artikelen die niet op de lijst staan,
    nieuwste eerst, ingeklapt. De + zet een artikel terug op de lijst. */
 function datumKort(d) { return dagLabel(dagNummer(d)); }
-/* 11: gisteren, vandaag en morgen heten zo, overal. Past het (gemeten), dan met de datum erachter
+/* Gisteren, vandaag en morgen heten zo, overal. Past het (gemeten), dan met de datum erachter
    ("gisteren 27 sep"), anders alleen het woord. Andere dagen zoals altijd. */
 /* De drie dagen één keer per dag uitgerekend (veel rijen per tekening). */
 let relDagen = { tot: 0, m: null };
@@ -6925,7 +6955,7 @@ function relDag(datum) {
 }
 /* { lang, kort }: lang = "gisteren 27 sep" (of de gewone tekst), kort = "gisteren" (of gelijk aan lang). */
 /* Een periode van een actie, { lang, kort }: dag zoals dagTekst; een week "deze week (30 nov – 6 dec)" /
-   "volgende week (…)" (kort zonder haakjes), anders "week 49 (30 nov – 6 dec)", kort "wk 49" (10). */
+   "volgende week (…)" (kort zonder haakjes), anders "week 49 (30 nov – 6 dec)", kort "wk 49". */
 function periodeRegel(d, vandaag, lang, wk) {
   const gewoon = periodeTekst(d, vandaag, lang, wk), week = wk ? 'wk' : 'week';
   if (periodeSoort(d) !== 'week') return dagTekst(d, gewoon, lang);
@@ -6988,7 +7018,7 @@ function meten() {
   }
   for (const el of te) el.kortMaken();
 }
-/* De suggestieregel met gisteren/vandaag (11): "gisteren 27 nov · elke week". */
+/* De suggestieregel met gisteren/vandaag: "gisteren 27 nov · elke week". */
 function suggestieRegel(s) {
   const t = dagTekst(new Date(s.laatst * 86400000).toISOString().slice(0, 10), dagLabel(s.laatst)), na = ' · ' + elkeTekst(s.interval);
   return { lang: t.lang + na, kort: t.kort + na };
@@ -7291,7 +7321,7 @@ function lijstKlik(e) {
   if (tellerKlik(e, scherm, tekenArtikelen, $('scherm-artikelen'))) return;
   const naam = e.target.closest('.tekst');
   /* Tijdens het typen (gevonden): een tik op de naam zet het op de lijst, net als de naam intypen en +
-     (stond het er al: het licht op). Anders: meteen bewerken (31). */
+     (stond het er al: het licht op). Anders: meteen bewerken. */
   if (naam && normNaam(scherm.zoek)) {
     const a = artikelOpId.get(naam.closest('.item').dataset.id);
     /* In de winkelmand (deze telefoon): daarheen, mand open, de regel licht op. */
@@ -7872,7 +7902,7 @@ function naToevoegen(id) {
   tekenArtikelen();
   if (scherm.oplichten) { oplichten($('lijst').querySelector('.item[data-id="' + scherm.oplichten + '"]')); scherm.oplichten = ''; }
 }
-/* Lange lijsten (16): per perLijst (per telefoon: 50 standaard, of 100–250); onderaan "Toon meer (nog n)", een tik toont
+/* Lange lijsten: per perLijst (per telefoon: 50 standaard, of 100–250); onderaan "Toon meer (nog n)", een tik toont
    er zoveel bij. */
 function toonMeerKnop(rest, klik) {
   const m = document.createElement('button');
@@ -7885,9 +7915,9 @@ function toonMeerKnop(rest, klik) {
   });
   return m;
 }
-/* Zoeken B (14): per artikel een kaart (de gewone regel) met daaronder grijs, elk met een icoon en tikbaar:
+/* Zoeken B: per artikel een kaart (de gewone regel) met daaronder grijs, elk met een icoon en tikbaar:
    waar het staat (op de lijst, in de winkelmand, Niet op de lijst), waar het ligt (winkel › afdeling, of overal te koop),
-   in welke recepten (receptkleur) en wanneer het laatst gekocht is. Per 50 kaarten, dan "Toon meer (nog n)" (16). */
+   in welke recepten (receptkleur) en wanneer het laatst gekocht is. Per 50 kaarten, dan "Toon meer (nog n)". */
 const kaartGeheugen = new Map();
 const IC_GRIJS = KL.grijsIcoon;
 const B_IC = {
@@ -7982,7 +8012,7 @@ function naarNietOpLijst(id) {
   if (!scherm.nietOpLijstOpen) { scherm.nietOpLijstOpen = true; keuzeBewaren('nietOpLijstOpen'); }
   if (scherm.filter !== 'E') weggehaaldLegen();
   scherm.filter = 'E'; scherm.nieuwSoort = soortVanFilter();
-  /* Ver weg in Niet op de lijst (na plek 50): zoveel tonen dat het erbij is (16). */
+  /* Ver weg in Niet op de lijst (na plek 50): zoveel tonen dat het erbij is. */
   const plaats = nietOpLijstArtikelen().findIndex((a) => a.id === id);
   tekenSoortknop();
   scherm.zoekNaarNietOpLijst = plaats >= 0 ? Math.ceil((plaats + 1) / perLijst) * perLijst : perLijst;
@@ -8448,12 +8478,12 @@ const VERVERS_WINKEL = 30 * 1000;
 /* kaartOpen (de winkel zelf, ook "Winkel kiezen"), zonderOpen ("Winkel?"), eldersOpen, mandjeOpen: wat open staat; bij het kiezen van een andere
    winkel weer de standaard (winkelStandaard). */
 const boodschappenStand = { id: '', mandje: new Map(), vertraagd: new Map(), kaartOpen: true, zonderOpen: true, eldersOpen: true, mandjeOpen: true,
-  /* 21: afdelingen die dicht zijn (id, '?' = Afdeling?); in de mand de winkels die anders staan dan standaard
+  /* Afdelingen die dicht zijn (id, '?' = Afdeling?); in de mand de winkels die anders staan dan standaard
      (standaard: alleen de gekozen winkel open). */
   afdDicht: new Set(), mandAnders: new Set() };
 /* Standaard alleen de gekozen winkel open; zonder gekozen winkel alles open. */
 function mandWinkelOpen(wid) { return (!winkelOpId.has(boodschappenStand.id) || wid === boodschappenStand.id) !== boodschappenStand.mandAnders.has(wid); }
-/* 22: de standaardstand: de gekozen winkel open met alle afdelingen, Elders open, de winkelmand open met alleen de
+/* De standaardstand: de gekozen winkel open met alle afdelingen, Elders open, de winkelmand open met alleen de
    subkop van de gekozen winkel open; de rest dicht. Bij het kiezen van een winkel vanzelf; de knop in de
    voortgangskop wisselt tussen deze stand en alles dicht. */
 function winkelStandaard() {
@@ -8511,7 +8541,7 @@ function mandjeBewaren() { keuzeBewaren('mandje'); }
    anders te koop is), dan wat ook kan, dan ingeklapt de overige winkels. */
 function winkelKiezen() {
   const tel = winkelTellingen(artikelen, winkels);
-  /* Favorieten eerst in je eigen volgorde, dan alfabetisch (24): welke winkel je eerst doet, hangt van jou af
+  /* Favorieten eerst in je eigen volgorde, dan alfabetisch: welke winkel je eerst doet, hangt van jou af
      (route, parkeren en zo), niet van de lijst. */
   const optie = (x) => ({
     id: x.id, naam: x.naam, aantal: x.aantal, actief: x.id === boodschappenStand.id,
@@ -8522,7 +8552,7 @@ function winkelKiezen() {
   });
   /* De gekozen winkel bovenaan onder een vaste kop "Huidig" (met de streep); de groepen daaronder zonder hem. */
   const anders = (x) => x.id !== boodschappenStand.id;
-  /* 24: binnen elke groep eerst de favorieten (eigen volgorde), dan alfabetisch. */
+  /* Binnen elke groep eerst de favorieten (eigen volgorde), dan alfabetisch. */
   const moet = favEerst(tel.filter((x) => x.moet && anders(x))), kan = favEerst(tel.filter((x) => !x.moet && anders(x)));
   const inTel = new Set(tel.map((x) => x.id));
   const rest = favEerst(winkels.filter((w) => anders(w) && !inTel.has(w.id)));
@@ -8556,9 +8586,10 @@ function winkelKiezen() {
 function kiesWinkel(id) {
   const ander = id !== boodschappenStand.id;
   boodschappenStand.id = id;
-  if (ander) winkelStandaard(); // 22: een andere winkel begint in de standaardstand
+  if (ander) winkelStandaard(); // een andere winkel begint in de standaardstand
   keuzeBewaren('winkel');
   tekenBoodschappen();
+  schermAanBijwerken();
 }
 
 /* De winkels voor een keuzelijst: favorieten, dan ingeklapt "Overige winkels". */
@@ -8613,7 +8644,7 @@ function waarLigtDit(a, w = huidigeWinkel()) {
 
 function afvinken(a) {
   const nu = tijdstipTekst(new Date());
-  /* De aankoopdatum met tijd (15); vandaag al gekocht: niet nog eens. */
+  /* De aankoopdatum met tijd; vandaag al gekocht: niet nog eens. */
   const datum = nu;
   const al = a.gekocht.some((d) => d.slice(0, 10) === nu.slice(0, 10));
   /* Aankopen bewaren = 0: geen aankoop maken. */
@@ -8628,6 +8659,7 @@ function afvinken(a) {
   const hs = bouwAfvinken(a, { nu, aankoop, winkel: winkelOpId.has(boodschappenStand.id) ? boodschappenStand.id : '', nietBij }); // kern
   boodschappenStand.vertraagd.set(a.id, setTimeout(() => { boodschappenStand.vertraagd.delete(a.id); if (winkelOpen()) tekenBoodschappen(); }, VERTRAGING));
   handelen(hs);
+  trilAfvinken();
 }
 
 function terugOpLijst(id) {
@@ -8639,6 +8671,7 @@ function terugOpLijst(id) {
   mandjeBewaren();
   const hs = bouwTerugUitMand(m, artikelOpId.get(id) || null, model.aankopen, tijdstipTekst(new Date())); // kern
   handelen(hs);
+  trilAfvinken();
 }
 
 /* Leegmaken haalt het groepje uit beeld (de aankopen blijven); 6 s terug te zetten. */
@@ -8739,7 +8772,7 @@ function winkelRij(a, soort) {
   rij.appendChild(b);
   if (soort === 'onbekend' || soort === 'zonder') rij.appendChild(waarKnop(a, soort));
   wrijOnder(b.querySelector('.nm'), a, soort, gedaan);
-  /* Naar links vegen (31): altijd het paneel van het artikel (notitie, link, recepten, soort en winkels); ook in de
+  /* Naar links vegen: altijd het paneel van het artikel (notitie, link, recepten, soort en winkels); ook in de
      winkelmand, waar de notitie niet in beeld staat (rustig). Niet bij een mandregel zonder artikel. */
   const echt = artikelOpId.get(a.id);
   if (echt) rij.notitie = () => notitiePaneel(echt, artikelLeesVol(echt));
@@ -8815,7 +8848,7 @@ function mandjeSectie(doel, inMandje) {
     per.get(k).push(m);
   }
   for (const [wid, lijst] of per) {
-    /* 21: elke winkel in de mand klapt in en uit; standaard alleen de gekozen winkel open. */
+    /* Elke winkel in de mand klapt in en uit; standaard alleen de gekozen winkel open. */
     const open = bzZoekt() || mandWinkelOpen(wid);
     sec.appendChild(mandWinkelKop(wid, lijst.length, open));
     if (!open) continue;
@@ -8835,7 +8868,7 @@ function mandjeSectie(doel, inMandje) {
 const WINKELKOP = $('winkelKop');
 /* Alles in- en uitklappen in de winkelkop (die tijdens het tekenen even los staat: niet via $). */
 const KLAP_ALLES = WINKELKOP.querySelector('#klapAlles');
-/* 26: zoeken in Boodschappen ("heb ik dit al?"): de loep in de voortgangskop opent onderin een zoekvak (zoals de
+/* Zoeken in Boodschappen ("heb ik dit al?"): de loep in de voortgangskop opent onderin een zoekvak (zoals de
    andere tabbladen, zonder +). Typen toont alleen wat past, in de winkel, Elders en de winkelmand, met alles open;
    niet Aankopen. Stoppen: de loep opnieuw, de terugknop of een ander tabblad; de inklapstand blijft zoals hij was. */
 const boodschappenZoek = { open: false, term: '', laag: null };
@@ -8878,7 +8911,7 @@ function boodschappenIndeling(w) {
   });
   const ind0 = winkelIndeling(zicht, w);
   const inMandje0 = Array.from(boodschappenStand.mandje.values()).filter((m) => !boodschappenStand.vertraagd.has(m.id));
-  /* 26: zoeken ("heb ik dit al?"): alleen wat past, in winkel, Elders en de mand; de tellingen (voortgang) blijven
+  /* Zoeken ("heb ik dit al?"): alleen wat past, in winkel, Elders en de mand; de tellingen (voortgang) blijven
      over alles. De zoekvorm één keer per tekening. */
   const pastBz = bzZoekt() ? ((p) => (naam) => p(naam))(zoeker(boodschappenZoek.term)) : () => true;
   const ind = bzZoekt() ? { zonder: ind0.zonder.filter((a) => pastBz(a.naam)), onbekend: ind0.onbekend.filter((a) => pastBz(a.naam)),
@@ -8908,7 +8941,7 @@ function zonderKaart(doel, zonder, soortVan) {
   /* Zelfde vorm als de winkelkaart, met een lichte streep: een eigen groep, niet de winkel. */
   const kaart = document.createElement('section');
   kaart.className = 'winkelkaart zonder';
-  /* Inklapbaar; tijdens zoeken (26) altijd open. */
+  /* Inklapbaar; tijdens zoeken altijd open. */
   const zOpen = bzZoekt() || boodschappenStand.zonderOpen;
   kaart.innerHTML = '<div class="winkelkop klapbaar" data-klap="zonder"><h3></h3><span class="tal"></span></div>';
   const kop = kaart.firstChild;
@@ -8979,7 +9012,7 @@ function tekenBoodschappen() {
   const open = ind0.zonder.length + ind0.onbekend.length + ind0.groepen.reduce((n, g) => n + g.items.length, 0) + ind0.elders.length;
   const inMandje = inMandje0.filter((m) => pastBz(m.naam));
   const zichtbaar = ind.zonder.length + ind.onbekend.length + ind.groepen.reduce((n, g) => n + g.items.length, 0) + ind.elders.length;
-  /* Niets op de lijst: geen winkel tonen (de keuze blijft bewaard voor straks). Zoeken (26) zonder treffer: zeggen. */
+  /* Niets op de lijst: geen winkel tonen (de keuze blijft bewaard voor straks). Zoeken zonder treffer: zeggen. */
   if (!zichtbaar && !inMandje.length) {
     doel.appendChild(kaartLeeg(bzZoekt() ? 'Niet op de lijst' : 'Geen artikelen'));
   }
@@ -9026,7 +9059,7 @@ function logOpenen(soort, doelId) {
   const l = opTijd(verzameling(model, soort)), vandaag = datumTekst(new Date());
   logStand.stdDag = l.length && l[0].tijd.slice(0, 10) < vandaag ? l[0].tijd.slice(0, 10) : vandaag;
   logStand.dagOpen = new Set([logStand.stdDag]);
-  /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is (16). */
+  /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is. */
   if (doelId) {
     const i = l.findIndex((x) => x.id === doelId);
     if (i >= 0) { logStand.max = Math.ceil((i + 1) / perLijst) * perLijst; logStand.dagOpen.add(l[i].tijd.slice(0, 10)); }
@@ -9054,7 +9087,7 @@ function tekenLog() {
   const lijstEl = $(c.doel).querySelector('.loglijst');
   if (!lijstEl) return;
   const z = zoekVorm($('logZoek').value);
-  /* Per 50 (16); een andere zoekterm begint weer bij 50. */
+  /* Per 50; een andere zoekterm begint weer bij 50. */
   if (z !== logStand.z) { logStand.z = z; logStand.max = perLijst; }
   const verz = verzameling(model, soort);
   /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. Een regel kan gewijzigd
@@ -9070,7 +9103,7 @@ function tekenLog() {
   const perDag = new Map();
   for (const x of alle) { const d = x.tijd.slice(0, 10); perDag.set(d, (perDag.get(d) || 0) + 1); }
   /* Per dag een inklapkop (tijdens zoeken alles open). Een dichte dag kost één regel, een open dag zijn regels; per 50
-     (16) en "Toon meer" telt de regels die nog niet in beeld zijn. */
+     en "Toon meer" telt de regels die nog niet in beeld zijn. */
   let dag = '', lijst = null, getoond = 0, verwerkt = 0, dicht = false;
   const koppen = []; // voor alles in- en uitklappen
   for (const x of alle) {
@@ -9288,7 +9321,7 @@ function tekenWinkelkaart(doel, w, ind, soortVan) {
   WINKELKOP.querySelector('#winkelHier').textContent = n ? String(n) : '';
   if (!bzZoekt() && !boodschappenStand.kaartOpen) return kaart;
   const metAfd = !!w && w.afdelingen.length > 0;
-  /* 21: elke afdeling klapt in en uit (zonder afdelingen geen kop). */
+  /* Elke afdeling klapt in en uit (zonder afdelingen geen kop). */
   const afdSectie = (sleutel, naam, items, soort) => {
     const sec = document.createElement('section'); sec.className = 'afd' + (sleutel === '?' ? ' onbekend' : '');
     const open = bzZoekt() || !boodschappenStand.afdDicht.has(sleutel);
@@ -9329,7 +9362,7 @@ WINKELKOP.addEventListener('click', (e) => {
    gelden per telefoon. Verwijderen gebeurt meteen; Ongedaan maken zet het met
    dezelfde id terug, met de plekken van de artikelen. */
 const ONGEDAAN = 6 * 1000;
-/* favVolgorde: de favorieten op volgorde zetten (24; knop in de kop Favorieten op Winkels). */
+/* favVolgorde: de favorieten op volgorde zetten (knop in de kop Favorieten op Winkels). */
 const winkelsStand = {
   open: '', favorieten: [], dicht: {
     fav: false, rest: false
@@ -9337,7 +9370,7 @@ const winkelsStand = {
 };
 
 function isFavoriet(id) { return winkelsStand.favorieten.indexOf(id) !== -1; }
-/* 24: de favorieten in je eigen volgorde (per telefoon: de volgorde van winkelsStand.favorieten), daarna de rest alfabetisch.
+/* De favorieten in je eigen volgorde (per telefoon: de volgorde van winkelsStand.favorieten), daarna de rest alfabetisch.
    Voor Winkels, "Welke winkel?" en "Waar is … te koop?". Eén keer een Map, dan sorteren. */
 function favEerst(lijst) {
   const rang = new Map(winkelsStand.favorieten.map((id, i) => [id, i]));
@@ -9747,7 +9780,7 @@ function tekenWinkelsOverzicht() {
     const dicht = winkelsStand.dicht[sl] && !z && !(sl === 'fav' && winkelsStand.favVolgorde);
     const wissel = () => { winkelsStand.dicht[sl] = !winkelsStand.dicht[sl]; tekenWinkels(); };
     if (sl === 'fav' && rijen.length > 1 && !z) {
-      /* 24: knop in de kop (naam · getal · knop · pijl), zoals de route bij een winkel. */
+      /* Knop in de kop (naam · getal · knop · pijl), zoals de route bij een winkel. */
       const knop = document.createElement('button');
       knop.type = 'button'; knop.className = 'volgorde kopknop';
       knop.innerHTML = GREEP;
@@ -10406,7 +10439,7 @@ function bewerkFocus(doel, naamId) {
   if (matchMedia('(pointer: fine)').matches) { $(naamId).focus({ preventScroll: true }); return; }
   const h = doel.querySelector('.wdkop h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
 }
-/* 31: een tik opent altijd het bewerkscherm (geen leesstand meer); lezen gaat met vegen (het paneel onderin). */
+/* Een tik opent altijd het bewerkscherm (geen leesstand meer); lezen gaat met vegen (het paneel onderin). */
 /* Het scherm Artikel bewerken: kop, soort, naam, aantal, hoeveelheid, notitie, winkels, link en gekocht. */
 function artikelSchermHtml() {
   return '<div class="wdkop"><span class="kopicoon" id="artikelKopIcoon"></span><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" ' +
@@ -11141,7 +11174,7 @@ $('doenLijst').addEventListener('click', (e) => {
   const a = acties.find((x) => x.id === rij.dataset.id);
   if (!a) return;
   if (e.target.closest('.rondje')) { if (a.open && !doen.vertrekt.has(a.id)) actieAfronden(a); else actieHeropenen(a); }
-  /* Een tik: meteen bewerken (31; lezen met vegen of lang indrukken). */
+  /* Een tik: meteen bewerken (lezen met vegen of lang indrukken). */
   else if (e.target.closest('.tekst')) actieOpenen(a.id);
 });
 function actieToevoegen() {
@@ -11525,7 +11558,7 @@ function actieOpenen(id) {
   bewerkFocus(doel, 'actieNaam');
 }
 /* Het paneel van een actie (naar links vegen): de notitie (met link en tags), dan grijs wanneer (of "afgerond …",
-   of "geen datum") en, als hij herhaalt, hoe ("Elke zondag"). Er staat dus altijd iets (31). */
+   of "geen datum") en, als hij herhaalt, hoe ("Elke zondag"). Er staat dus altijd iets. */
 const KALENDER = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' + KL.grijsIcoon +
   '" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
 function actieVol(a) {
@@ -11853,7 +11886,7 @@ function tekenDonker() {
   donkerKnop('donkerSchuif', 'Verschuiving', d.schuif, d.modus === 'zon' ? DONKER_SCHUIF : null, schuifTekst, (m) => { d.schuif = m; });
 }
 /* De stand nu uitrekenen en zetten (html.donker), de instelling en de zonstijden van vandaag voor de volgende start
-   onthouden (localStorage, zonder wachten gelezen bovenin het script: donkerBijStart), en een timer naar het volgende
+   onthouden (localStorage, zonder wachten gelezen door het kleine script in de kop), en een timer naar het volgende
    wisselmoment. */
 const SYSTEEM_DONKER = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function donkerBijwerken() {
@@ -12180,12 +12213,13 @@ const BACKUP_EXTRA = [[VOOR_TERUGZETTEN, 'Vóór het terugzetten'], [VAN_TELEFOO
 async function backupLijst() {
   const map = await kvGet('map');
   if (!map) return { dag: [], extra: [] };
-  const alle = await OPSLAG.lijst(map);
+  /* De dagbackups staan in de submap, de twee extra (vóór terugzetten, van de telefoon) in de gedeelde map. */
+  const [alle, hoofd] = await Promise.all([OPSLAG.lijst(map, BACKUP_MAP), OPSLAG.lijst(map)]);
   const dag = alle.filter((i) => BACKUP_NAAM.test(i.naam))
     .map((i) => { const m = BACKUP_NAAM.exec(i.naam); return Object.assign({}, i, { datum: m[1] + '-' + m[2] + '-' + m[3] }); })
     .sort((a, b) => (a.datum < b.datum ? 1 : -1));
   const extra = [];
-  for (const [naam, titel] of BACKUP_EXTRA) { const i = alle.find((x) => x.naam === naam); if (i) extra.push(Object.assign({}, i, { titel })); }
+  for (const [naam, titel] of BACKUP_EXTRA) { const i = hoofd.find((x) => x.naam === naam); if (i) extra.push(Object.assign({}, i, { titel })); }
   return { dag, extra };
 }
 /* De naam van een backup in een titel of melding. */
@@ -12264,6 +12298,7 @@ for (const [id, k] of SCHAKELAARS) {
     keuzeBewaren('weergave');
     tekenInstellingen();
     if (k === 'suggesties') tekenSuggesties(false);
+    if (k === 'schermAan') schermAanBijwerken();
   });
   tikbareRij(id);
 }
@@ -12540,6 +12575,35 @@ document.addEventListener('click', (e) => {
    niet als er een menu of keuzelijst open is, en alleen bij een duidelijk
    horizontale beweging. */
 const TABS = ['winkels', 'artikelen', 'boodschappen', 'doen', 'instellingen'];
+/* Opnieuw geopend binnen een half uur (even weg, de telefoon op slot): terug op het tabblad van toen, bijvoorbeeld
+   Boodschappen in de winkel. Langer weg: Artikelen, zoals altijd. */
+const LAATSTE_TAB_MAX = 30 * 60 * 1000;
+let laatsteTab = null;
+function laatsteTabTerug() {
+  const l = laatsteTab;
+  if (l && l.s !== 'artikelen' && Date.now() - l.t >= 0 && Date.now() - l.t < LAATSTE_TAB_MAX) toonScherm(l.s);
+}
+/* Scherm aan in de winkel (instelling per telefoon, standaard uit): zolang Boodschappen met een gekozen winkel in beeld
+   is, gaat het scherm niet uit; weg uit Boodschappen of 30 minuten zonder aanraken: weer wel. Naar de achtergrond
+   laat de telefoon het slot zelf los; terug in beeld vraagt de app het opnieuw. */
+const SCHERM_AAN_MAX = 30 * 60 * 1000;
+const schermAan = { slot: null, vraagt: false, aangeraakt: Date.now() };
+document.addEventListener('pointerdown', () => { schermAan.aangeraakt = Date.now(); }, true);
+async function schermAanBijwerken() {
+  const wil = weergave.schermAan && !document.hidden && winkelOpen() && !!boodschappenStand.id && Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX;
+  if (wil && !schermAan.slot && !schermAan.vraagt && navigator.wakeLock) {
+    schermAan.vraagt = true;
+    try {
+      const slot = await navigator.wakeLock.request('screen');
+      schermAan.slot = slot; slot.addEventListener('release', () => { if (schermAan.slot === slot) schermAan.slot = null; });
+    } catch (e) { /* niet toegestaan (bv. batterijbesparing): dan gewoon niet */ }
+    schermAan.vraagt = false;
+    if (schermAan.slot && !weergave.schermAan) schermAanBijwerken(); // intussen uitgezet
+  } else if (!wil && schermAan.slot) { const slot = schermAan.slot; schermAan.slot = null; slot.release().catch(() => {}); }
+}
+/* Trillen bij afvinken en terugtikken in Boodschappen (instelling per telefoon, standaard uit): een heel korte tik,
+   zodat je een tik tijdens het scrollen voelt. */
+function trilAfvinken() { if (weergave.trillen && navigator.vibrate) try { navigator.vibrate(10); } catch (e) { /* niet nodig */ } }
 const veeg = { x: 0, y: 0, actief: false };
 /* In Boodschappen is vegen voor de rijen (afvinken, notitie): daar wissel je via de tabbalk (tikken of vegen).
    In de andere lijsten is vegen op een rij voor die rij; vegen ernaast of op de tabbalk wisselt van tabblad. */
@@ -12601,18 +12665,23 @@ function naarAchtergrond() {
   /* Naar de achtergrond met iets in de wachtrij: meteen versturen, niet pas bij de volgende keer openen. */
   /* Direct: ook tijdens de wachttijd na een mislukte ronde; de app kan zo dadelijk stil gezet worden. */
   verborgenSinds = Date.now(); if (wachtrij.length && navigator.onLine) planSync(0, true);
+  laatsteTab = { s: TABS.find((n) => !$('scherm-' + n).hidden), t: Date.now() }; keuzeBewaren('laatste');
   /* "nieuw" is gezien als de app naar de achtergrond gaat. */
   nieuwGezien();
 }
+/* Binnen zo kort weer terug (even een andere app): niets opnieuw ophalen; het verversen loopt gewoon door. */
+const TERUG_KORT = 15 * 1000;
 function terugInBeeld() {
   /* Terug in de app: meteen kijken wie er bezig is, en of er een nieuwe versie is; de donkere modus opnieuw (de timer kan
      stil gestaan hebben). */
   donkerBijwerken();
+  schermAanBijwerken();
+  /* Een ander venster kan aanmelding of map veranderd hebben: opnieuw lezen. */
+  KV_GEHEUGEN.clear();
+  if (verborgenSinds && Date.now() - verborgenSinds < TERUG_KORT) { verborgenSinds = 0; return; }
   bezigHierKijken();
   appUpdateZoeken();
   toonStatus();
-  /* Een ander venster kan aanmelding of map veranderd hebben: opnieuw lezen. */
-  KV_GEHEUGEN.clear();
   /* Ook na terugkomen: verloopt de aanmelding binnenkort, dan nu melden, niet pas in de winkel. Was de app minstens een
      uur weg, dan telt terugkomen als starten: stil opnieuw aanmelden mag (een app kan dagen in het
      geheugen blijven). */
@@ -12638,7 +12707,8 @@ if (SYSTEEM_DONKER) SYSTEEM_DONKER.addEventListener('change', donkerBijwerken);
 /* In de winkel vaker verversen (wat de ander afvinkt, zie je snel). */
 /* Niet als er net getikt is: dan loopt de bundeltijd nog. */
 setInterval(() => {
-  if (!document.hidden) bezigHierKijken();
+  if (!document.hidden) bezigHierKijken(true);
+  schermAanBijwerken(); // na 30 minuten zonder aanraken: het scherm mag weer uit
   if (winkelOpen() && !document.hidden &&
     !(wachtrij.length && Date.now() - laatsteTik < SYNC_WINKEL.ms && Date.now() - eersteWacht < SYNC_WINKEL_MAX)) planSync(0);
 }, VERVERS_WINKEL);
@@ -12649,9 +12719,10 @@ setInterval(() => {
   try {
     await gegevensLaden();
     await winkelLaden();
+    laatsteTabTerug();
     opslagVastzetten();
     await terugVanMicrosoft();
-    stilMag = true; // 5.1: alleen bij het starten
+    stilMag = true; // alleen bij het starten
     await aanmeldingOpTijd();
     await toonStatus();
     planSync(0);

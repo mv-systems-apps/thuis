@@ -17,19 +17,36 @@ Instellingen (synchroniseren, weergave, Doen, Bewaren, backups, logboek).
 Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag kan ook):
 - `node thuis-tests.cjs` — kern (bestand, samenvoegen, bouwers) en bewakers van de opbouw; `APP=<pad>` voor een andere versie
 - `NODE_PATH=<map> node thuis-dom.cjs` — schermtests in jsdom met een gesimuleerde OneDrive (`npm i jsdom
-  fake-indexeddb` in die map), op een testklok (±35 s; `KLOK=echt` wacht echt). `DEEL=doen` (of `DEEL=5z30,winkel`)
-  draait alleen de delen met dat woord in hun nummer of titel.
+  fake-indexeddb` in die map), op een testklok (±35 s; `KLOK=echt` wacht echt). `DEEL=recepten` (of `DEEL=5z30,winkels`)
+  draait alleen de delen met dat woord in hun nummer of titel. Elk deel heet `<nummer> <scherm>: …` (winkels,
+  artikelen, recepten, boodschappen, doen, instellingen, sync, app); een nummer is uniek, mutaties gebruiken het.
 - `test-hulp.cjs` — korte regelopmaak met namen voor de testgegevens, omgezet naar en van thuis.json (ook recepten)
-- `python3 mutaties.py` — sloopt de kern (en met `dom:<deel>` het scherm) op bekende plekken; elke mutatie moet rood worden
+- `python3 mutaties.py` — sloopt de kern (en met `dom:<deel>` het scherm) op bekende plekken; elke mutatie moet een gerichte
+  controle rood maken (een vastgelopen test telt niet)
 - `python3 test-opmaak.py` — opmaak en gedrag in een echte browser (Playwright, `testklok.py`)
 - `python3 test-prestaties.py` — 2000 artikelen op een 4x tragere processor
 - `python3 test-sw-*.py` (zes) — service worker in een echte browser, gelijk aan die van de andere apps (conventies.md §3)
 
-- `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie (stempel, cacheversie, hash, stoppen bij rood)
+- `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie (stempel, cacheversie, hash, stoppen bij rood,
+  nagaan, de tag bij de zip)
 
 Een release: `python3 release.py klaarzetten --basis ../apps-basis` (scripthash, kerntests, stempel van vandaag met het
-volgende nummer, cacheversie, check_app; `--sw` ook de service worker-tests), dan zelf committen en pushen, dan
-`python3 release.py zip --basis ../apps-basis` (de zip uit wat gepusht is, als thuis-JJJJMMDD-UUMM.zip).
+volgende nummer, cacheversie, check_app; `--sw` ook de service worker-tests), dan `git add`, dan `python3 release.py
+nagaan` (stopt als een gewijzigd of nieuw bestand niet klaarstaat; de eigen notities review_28nov.md en suggesties.md
+blijven buiten git), dan zelf committen en pushen, dan `python3 release.py zip --basis ../apps-basis` (de zip uit wat
+gepusht is, als thuis-JJJJMMDD-UUMM.zip, en een tag met de versie op die commit, ook op GitHub).
 
 Na elke wijziging aan de app ook:
 `python3 ../apps-basis/check_app.py thuis.html --basis ../apps-basis`
+
+## Herstel
+
+- **thuis.json kwijt of beschadigd**: de app schrijft dan niets en meldt het. In Instellingen → Backups een dagbackup
+  terugzetten (in de submap `backups` van de gedeelde map: de laatste 14 dagen en de eerste van elke maand van het
+  laatste jaar), of onder Overig "Vóór het terugzetten" of "Bij opnieuw aanmaken". Is het bestand weg, dan biedt de app
+  aan het opnieuw te maken met de lijst van de telefoon.
+- **Een telefoon kwijt**: in het Microsoft-account (account.microsoft.com, bij de apps met toegang tot je account) de
+  toegang van Thuis intrekken; de gedeelde map blijft. Op een nieuwe telefoon: de app openen, aanmelden en de map koppelen met de deellink.
+- **Aanmelden lukt niet meer voor iedereen**: de app-registratie bij Microsoft (Azure, persoonlijke accounts, SPA met
+  de omleiding naar `thuis.html`, geen geheim dat verloopt) is weg of gewijzigd. Een nieuwe registratie maken en haar
+  client-id in `CLIENT_ID` in thuis.html zetten; daarna opnieuw aanmelden op elke telefoon.

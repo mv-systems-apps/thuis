@@ -43,5 +43,36 @@ r = subprocess.run([sys.executable, str(m / 'release.py'), 'klaarzetten', '--bas
 check('klaarzetten: een rode kerntest stopt, en stempel en cacheversie blijven staan', r.returncode != 0 and lees(m) == voor and 'Gestopt: kerntests' in r.stdout + r.stderr, [r.returncode, lees(m), voor])
 shutil.rmtree(m)
 
+# nagaan: een gewijzigd of nieuw bestand dat niet klaarstaat, stopt de release (behalve de eigen notities).
+m = kopie()
+g = lambda *x: subprocess.run(['git', *x], cwd=m, capture_output=True, text=True)
+g('init', '-q'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'begin')
+nag = lambda: subprocess.run([sys.executable, str(m / 'release.py'), 'nagaan'], capture_output=True, text=True)
+(m / 'manifest.json').write_text((m / 'manifest.json').read_text() + ' ', encoding='utf-8')
+r1 = nag()
+g('add', 'manifest.json'); (m / 'suggesties.md').write_text('eigen', encoding='utf-8'); (m / 'review_28nov.md').write_text('eigen', encoding='utf-8')
+r2 = nag()
+(m / 'nieuw.txt').write_text('x', encoding='utf-8')
+r3 = nag()
+check('nagaan: een gewijzigd bestand dat niet klaarstaat stopt; klaargezet en de eigen notities: goed; een nieuw bestand stopt',
+      r1.returncode != 0 and 'manifest.json' in r1.stdout + r1.stderr and r2.returncode == 0 and r3.returncode != 0 and 'nieuw.txt' in r3.stdout + r3.stderr,
+      [r1.returncode, r2.returncode, r3.returncode, (r1.stdout + r1.stderr)[-200:]])
+shutil.rmtree(m)
+
+# zip: na de push een tag met de versie op die commit, ook op de remote; een tweede keer verandert niets.
+m = kopie(); bare = Path(tempfile.mkdtemp(prefix='thuis-remote-')); uitm = Path(tempfile.mkdtemp(prefix='thuis-zip-'))
+g = lambda *x: subprocess.run(['git', *x], cwd=m, capture_output=True, text=True)
+subprocess.run(['git', 'init', '-q', '--bare', str(bare)])
+g('init', '-q', '-b', 'main'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'begin')
+g('remote', 'add', 'origin', str(bare)); g('push', '-q', 'origin', 'main')
+zipr = lambda: subprocess.run([sys.executable, str(m / 'release.py'), 'zip', '--basis', BASIS, '--uit', str(uitm)], capture_output=True, text=True)
+z1 = zipr(); z2 = zipr()
+versie = lees(m)[0]
+op_remote = subprocess.run(['git', 'ls-remote', '--tags', str(bare)], capture_output=True, text=True).stdout
+check('zip: een tag met de versie op de gepushte commit, ook op de remote; een tweede keer gaat goed',
+      z1.returncode == 0 and z2.returncode == 0 and ('refs/tags/' + versie) in op_remote and g('rev-parse', versie + '^{commit}').stdout.strip() == g('rev-parse', 'HEAD').stdout.strip(),
+      [z1.returncode, z2.returncode, (z1.stdout + z1.stderr)[-300:], op_remote[:200]])
+shutil.rmtree(m); shutil.rmtree(bare); shutil.rmtree(uitm)
+
 print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))
 sys.exit(1 if fouten else 0)

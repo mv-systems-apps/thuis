@@ -73,7 +73,7 @@ scripts; de app gebruikt het systeemlettertype.
 - **Schrijven:** `PUT …/content` met `If-Match: <eTag>`. Bij 412 opnieuw
   lezen, de wachtrij opnieuw toepassen en opnieuw schrijven.
 - **Verversen:** op het tabblad Boodschappen elke 30 s, elders elke 3 minuten, en bij
-  openen of terugkeren uit de achtergrond. Alleen als de app in beeld is.
+  openen of terugkeren uit de achtergrond (niet als de app minder dan 15 s weg was). Alleen als de app in beeld is.
 - **Netwerkgrenzen:** 10 s per verzoek, zoals in de andere apps.
 - **De service worker** laat verzoeken naar Microsoft (andere origin) ongemoeid.
 
@@ -87,8 +87,8 @@ daarvoor niet te veranderen.
 
 ## 3. Bestand
 
-Eén bestand `thuis.json` in de gedeelde map, plus dagbackups
-(`thuis_backup_JJJJMMDD.json`), `thuis_voor_terugzetten.json` en `thuis_van_deze_telefoon.json` (de lijst van
+Eén bestand `thuis.json` in de gedeelde map, plus dagbackups in de submap `backups`
+(`backups/thuis_backup_JJJJMMDD.json`), `thuis_voor_terugzetten.json` en `thuis_van_deze_telefoon.json` (de lijst van
 een telefoon toen `thuis.json` opnieuw was aangemaakt; beide staan in Backups onder Overig). Niet bedoeld
 om met de hand te bewerken.
 
@@ -257,11 +257,14 @@ achtergrond. Een lange naam loopt door naar een volgende regel.
 
 ### 5.1 Tabbladen
 Winkels, Artikelen, Boodschappen, Doen, Instellingen (alleen iconen, vegen
-rondom). De app opent op Artikelen. Invoervakken staan onderaan, boven de
+rondom). De app opent op Artikelen; was hij minder dan 30 minuten weg, dan op het tabblad van toen (bijvoorbeeld
+Boodschappen in de winkel). Invoervakken staan onderaan, boven de
 tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
+Terug of sluiten: een bewerkscherm (met Opslaan: Artikel, Actie) sluit met × rechts in de kop; een scherm waar je in
+navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met ‹ links. Nooit allebei (schermtest).
 
 ### 5.2 Winkels (tabblad)
-- Favorieten en Overige, inklapbaar; favorieten per telefoon, in je eigen volgorde (24): in de kop Favorieten
+- Favorieten en Overige, inklapbaar; favorieten per telefoon, in je eigen volgorde: in de kop Favorieten
   (naam · getal · knop · pijl) de volgordeknop zoals bij de route; aan = precies dezelfde rijen (link, aantal,
   notitie, maten), alleen de greep op de plek van het pijltje om te slepen; niets verspringt (niet tijdens zoeken, pas
   vanaf twee favorieten; een tik opent dan geen winkel). Een nieuwe favoriet komt onderaan; Overige alfabetisch. Dezelfde volgorde
@@ -477,7 +480,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   en regelafstand overal gelijk aan de lijsten (17 px, 1,3, geen extra ruimte tussen de regels).
 - Leesvenster (notitiepaneel: naar links vegen, lang indrukken), opzet van Doen: bovenaan links het oog (geen knop),
   rechts de knoppen 4 px uit elkaar zoals rechtsboven op elk scherm, zonder achtergrond; daaronder de naam over de volle
-  breedte (20 px, vet, donker); het venster in de achtergrondkleur van de app.
+  breedte (20 px, vet, donker); het venster in de achtergrondkleur van de app (in donker: zie het paneel bij Uiterlijk).
 - Knoppen rechtsboven (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster): overal 4 px ertussen, zoals Doen.
 - Periodeknoppen bij Wanneer (Dag … Herh.) en bij herhalen: alleen de gekozen met achtergrond.
 - Aankopen in Boodschappen: een lichte kop, zoals Afgerond in Doen; het paarse verloop alleen voor de winkels.
@@ -605,7 +608,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   (kop gevuld paars, de winkelnaam groot en turquoise (20 px, mag op twee regels), rechts "4", alles in- en uitklappen en de pijl, dan "Afdeling?" met het afdelingsicoon en de afdelingen, elk met rechts het aantal dat er nog te halen is
   in de route); los en grijs "Elders" en "Winkelmand", allebei
   inklapbaar. Alle koppen klappen in en uit (ook de afdelingen, "Afdeling?" en de winkels in de mand).
-  De standaard (21): de gekozen winkel open met alle afdelingen, Elders open, de Winkelmand open met alleen
+  De standaard: de gekozen winkel open met alle afdelingen, Elders open, de Winkelmand open met alleen
   de subkop van de gekozen winkel open (zonder gekozen winkel: alle subkoppen open). Zo zie je alles wat je nog moet
   kopen en het mandje van deze winkel. Een andere winkel kiezen zet de standaard terug; verder blijft de stand
   staan zolang je in dezelfde winkel bent (ook na een ander tabblad). "Winkelmand" toont het hele
@@ -660,7 +663,7 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   wijziging aan acties of Afgerond. Winkels en recepten tellen niet. Per soort één vast bestandje per telefoon in de
   gedeelde map, `thuis_bezig_<telefoon-id>_<naam>.json` en `thuis_bezigdoen_<telefoon-id>_<naam>.json`, inhoud "{}":
   na een wijziging meteen, daarna hooguit eens per minuut (wat ertussen valt aan het eind van die minuut). Lezen: alleen
-  op Boodschappen of Doen, bij openen en elke 30 s, één klein verzoek (de naam staat in de bestandsnaam, geen download);
+  op Boodschappen of Doen, bij openen en terugkomen, daarna in de winkel elke 30 s en in Doen elke 2 minuten; één verzoek (de naam staat in de bestandsnaam, geen download);
   vers = niet leeg en minder dan 2 minuten oud volgens de servertijd (die krijgt een telefoon via een eigen leeg
   klokbestandje, thuis_klok_<telefoon-id>.json; de bezig-bestandjes schrijft alleen een wijziging). Niet verwijderen (geen prullenbak vol), behalve de eigen bestandjes onder de oude naam bij een andere naam, en bij afmelden ook het klokbestandje.
   De naam stel je per telefoon in (Instellingen, Weergave: "Naam op deze telefoon"; leeg = de voornaam van het
@@ -811,6 +814,9 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   doet hetzelfde als + of Enter. Niet met # of @ vooraan, en niet in een recept (dat heeft zijn eigen lijstje).
 - Weergave (per telefoon, schakelaars met rechte hoeken): "Aantal afdelingen en artikelen bij winkel" (op de telefoon twee regels)
   en "Winkel bij aankoop" (in Aankopen in Boodschappen). Standaard uit, aan; een keuze die je zelf maakte blijft staan.
+  "Scherm aan in de winkel" (standaard uit): zolang Boodschappen met een gekozen winkel in beeld is, gaat het scherm
+  niet uit (wake lock); weg uit Boodschappen of 30 minuten zonder aanraken: weer wel. "Trillen bij afvinken" (standaard
+  uit): 10 ms bij afvinken en terugtikken in Boodschappen.
   "Winkels bij artikel" is vervallen: de winkels van een artikel staan in zijn paneel (vanaf Op de lijst), niet
   onder de naam; bij "Elders" in Boodschappen blijft de grijze winkelregel staan, daar zie je waar je heen moet.
   "Lijsten per" (50 standaard, 100, 150, 200 of 250): hoeveel regels een lange lijst per keer toont (Artikelen, Niet op
@@ -821,8 +827,10 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
   middernacht; niet twee keer dezelfde tijd) of Zon (donker na zonsondergang, licht na zonsopgang, voor het midden van Nederland, door de app zelf
   uitgerekend; eronder Verschuiving −60 t/m +60 min per 15, voor op- en ondergang samen). De app wisselt op het
   wisselmoment (één timer naar het volgende moment) en bij terugkomen in de app. Geen witte flits en geen sprong bij het
-  openen: de instelling en de zonstijden van de vorige keer staan in localStorage, en als eerste rekent de app daaruit de
-  stand van nu uit (ook na een wisselmoment, en bij Systeem met de stand van de telefoon); tot dan is de pagina onzichtbaar. Donker: dezelfde kleurrollen met donkere waarden (html.donker); vlakken met witte tekst (kop, grote
+  openen: de instelling en de zonstijden van de vorige keer staan in localStorage, en een klein script in de kop rekent daaruit
+  de stand van nu uit vóór de eerste tekening (ook na een wisselmoment, en bij Systeem met de stand van de telefoon; dezelfde
+  uitkomst als donkerNu, kerntest); tot het grote script draait is de pagina onzichtbaar, op de achtergrond van die stand.
+  Het opstartscherm van Android (manifest, één vaste kleur) is het blauw van de kopbalk (#1D3FAF), in beide standen. Donker: dezelfde kleurrollen met donkere waarden (html.donker); vlakken met witte tekst (kop, grote
   knoppen, gekozen filter) blijven gelijk, kleuren als tekst en iconen worden lichter (KL_DONKER). Alle tekst haalt in
   beide standen minstens 4,5:1 contrast (opmaaktest, elf schermen). Afmelden wist ook de onthouden stand. Elke keuzelijst
   opent met de gekozen optie in beeld.
@@ -924,14 +932,14 @@ tabbalk; het toetsenbord komt pas na een tik. Geen uitlegteksten in schermen.
 
 ## 7. Backup en herstel
 
-- Dagbackup `thuis_backup_JJJJMMDD.json`: de versie van vóór het eerste
-  schrijven die dag, gemaakt met `conflictBehavior=fail`, zodat maar één
-  telefoon hem maakt.
+- Dagbackup `backups/thuis_backup_JJJJMMDD.json` (de submap maakt de app zelf; zo blijft de lijst van de gedeelde map
+  klein): de versie van vóór het eerste schrijven die dag, gemaakt met `conflictBehavior=fail`, zodat maar één telefoon
+  hem maakt. De ronde maakt hem ná het schrijven van thuis.json, met de tekst van ervoor: tussen lezen en schrijven zit
+  niets.
 - Bewaren: de laatste 14 dagen plus de eerste van elke maand van de laatste 12
-  maanden. De app ruimt op nadat er een dagbackup bij kwam, pas na het schrijven van thuis.json (zo zit er tussen
-  lezen en schrijven zo min mogelijk tijd; hooguit één keer per dag) en verwijdert alleen bestanden met precies die
-  naam. Mislukt de dagbackup (bv. OneDrive vol), dan een uur niet opnieuw: anders kost elke schrijfronde een extra
-  upload van het hele bestand. De termijnen komen
+  maanden. De app ruimt op nadat er een dagbackup bij kwam (hooguit één keer per dag) en verwijdert alleen
+  bestanden met precies die naam in `backups`. Mislukt de dagbackup (bv. OneDrive vol), dan een uur niet opnieuw (anders
+  kost elke schrijfronde een extra upload van het hele bestand), en dan met de tekst van de eerste poging van die dag. De termijnen komen
   later als instelling.
 - Terugzetten (Instellingen): lijst met backups, per backup de datum en de grootte (kB); een tik
   toont de inhoud (aantal winkels, artikelen, op de lijst, acties) met "Terugzetten"; vóór het
@@ -1168,17 +1176,20 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   en de link staat ernaast. Zo zijn ze voor schermlezer en toetsenbord apart te bereiken.
 
 - Afgeronde hoeken op één plek in de CSS: knoppen en velden `--r` (6px), kaarten, lijsten en meldingen `--rk`
-  (10px), het paneel van onderen 14px boven (met een greepje bovenaan: omlaag vegen aan de titelbalk sluit het paneel voorbij 80 px, zoals het kruisje;
-  omhoog veert het een kwart mee, hooguit 16 px, en terug;
-  in donker een sterkere waas (zwart 60%), het paneel een tint lichter (ook de velden en het leesvenster), een lila lijn langs de bovenrand en een schaduw;
-  de titel 21 px in de tekstkleur en een lijn onder de titelbalk; niet hoger dan zonder; invoervelden in de vlakkleur van de app, ook in donker), schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
+  (10px), het paneel van onderen 14px boven, schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
   (iOS 15.0–15.3) dezelfde vormen via klassen (`metmveld`, `metsub`, `kopAlleen`).
+- Het paneel van onderen (keuzes, bewerken, het leesvenster): een greepje bovenaan; omlaag vegen aan de titelbalk sluit
+  het voorbij 80 px, zoals het kruisje; omhoog veert het een kwart mee, hooguit 16 px, en terug. De titel 21 px in de
+  tekstkleur, een lijn onder de titelbalk, niet hoger dan zonder; invoervelden in de vlakkleur van de app. In donker een
+  sterkere waas (zwart 60%), het paneel een tint lichter (ook de velden en het leesvenster), een lila lijn langs de
+  bovenrand en een schaduw. De CSS van het paneel staat bij elkaar.
 - Kleuren: in de CSS als variabelen, in het script in één tabel `KL` met dezelfde namen (kerntest).
 - "Winkel?" en "Afdeling?" grijs, als kop en als keuze (de klappijl donker); kiezen = zo laten.
 - Tekst nergens kleiner dan 17 px, ook op 320 px breed.
 - Smal scherm of grote systeemletter: de kop "Actie" alleen als hij past (anders alleen het icoon); "Naam op deze
   telefoon" wordt "Mijn naam" (`pasOfKort`, lange tekst in `data-lang`).
-- `color-scheme: only light`: automatisch donker in de browser kleurt de app niet om.
+- `color-scheme: only light` (in donker `dark`, alleen via de eigen instelling): automatisch donker in de browser kleurt
+  de app niet om.
 - App-icoon met licht afgeronde hoeken; voor Android aparte maskable iconen met rechte hoeken.
 ### Opbouw van de code (uitbreiden)
 - Formaat: alleen het huidige wordt gelezen; een optioneel veld erbij is geen nieuw formaat (§3).
@@ -1222,22 +1233,23 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Opslag: alles met de gedeelde map via `OPSLAG` (nu `ONEDRIVE`): koppel, ophalen, schrijven (met
   voorwaarde), maken (alleen als nieuw), vervangen, lijst, inhoud, inhoudOpNaam, weg. Geen verbinding
   is een kenmerk van de fout (`geenVerbinding`). `nieuweKopie` maakt de kopie.
-- Tests: schermtests in benoemde delen (`DEEL=…`) met een testklok (`test-klok.cjs`): timers en Date van de
+- Tests: schermtests in benoemde delen (`DEEL=…`; elk deel heet `<nummer> <scherm>: …`, het nummer is uniek) met een testklok (`test-klok.cjs`): timers en Date van de
   vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±35 s; `KLOK=echt` wacht echt). Alle
   testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`).
-  `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet rood worden. Elke mutatie
+  `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet een gerichte controle rood maken;
+  een vastgelopen test telt niet (dat kan een andere oorzaak hebben). Elke mutatie
   noemt haar functie en een kort stuk dat daarin precies één keer staat (witruimte mag anders zijn: een regel op een
   andere plek afgebroken); `--controleer` kijkt alleen of ze aangrijpen. `test-delen-los.py` draait elk deel van de
   schermtests los: een deel mag niet leunen op wat ervoor draait.
 - Bewakers in de kerntests: het hele script is geldige JavaScript; geen ongebruikte of dubbele namen; meldingen
-  alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS); opzoeken op naam via `artikelOpNaam`/`actieOpNaam`;
+  alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS), en in de CSS alleen als rol (variabele), behalve wit; opzoeken op naam via `artikelOpNaam`/`actieOpNaam`;
   "zelfde dag + naam" alleen in `aankopenOpDag`; keuzeknoppen alleen via `keuzeKnop`; geen datummarkeringen in
   commentaar of hier; het overzicht bovenin het script (koppen en toestand) klopt; elk scherm heet in de code zoals
   zijn tabblad (`scherm-artikelen`/`tekenArtikelen`, …); overgangscode staat in de lijst hieronder.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
   een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server traag is), alle iconen uit het manifest in de cache;
   registreren bij `isSecureContext` (https of lokaal). Tests: `test-sw-*.py`, gelijk aan de andere apps.
-- Commentaar in de code legt uit waarom, zonder verwijzingen naar reviewpunten.
+- Commentaar in de code legt uit waarom, zonder verwijzingen naar reviewpunten; ook testnamen noemen geen reviewpunten (kerntest).
 - Release: `release.py klaarzetten` zet in vaste volgorde scripthash, kerntests, stempel (vandaag in hex met het
   volgende nummer van die dag), cacheversie en check_app; commit en push blijven een losse stap; `release.py zip`
   maakt daarna de zip uit wat gepusht is. Eén werkkopie, met git op de stand van GitHub.

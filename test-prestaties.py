@@ -77,10 +77,10 @@ async def main():
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)
         await b.close()
-    GRENS = {'synchroniseer zonder wachtrij': 400, 'lezen + model': 450, 'Artikelen filter L': 450, 'Artikelen filter W': 300,
+    GRENS = {'synchroniseer zonder wachtrij': 250, 'lezen + model': 450, 'Artikelen filter L': 450, 'Artikelen filter W': 300,
              'Artikelen filter R': 300, 'Artikelen filter E': 300, 'Artikelen filter alles': 300, 'zoeken "m"': 300, 'zoeken "mel"': 120,
              'zoeken B "/art"': 300, 'één artikel op de lijst (handelen)': 300, '  tekenAlles() op Op de lijst': 250,
-             'tab Boodschappen': 600, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400,
+             'tab Boodschappen': 350, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400,
              'Boodschappen opnieuw tekenen (na afvinken)': 250, 'actie afronden (Doen)': 400, 'typen met een hoeveelheid "artikel 12 250g"': 120,
              'winkel zonder afdelingen: typen "a"': 120, 'winkel zonder afdelingen: typen "ar"': 120, 'winkel zonder afdelingen: typen "art"': 120}
     fout = 0

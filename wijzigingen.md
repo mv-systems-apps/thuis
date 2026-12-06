@@ -3,6 +3,25 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 6 december 2026: opstarten in donker en opruimen na de reviews
+- Geen licht scherm meer bij opstarten in donker: een klein script in de kop zet de stand vóór de eerste tekening, en
+  het opstartscherm van Android is het blauw van de kopbalk in plaats van lichtlila.
+- Opgeruimd: de terugvallen voor handelingen zonder kenmerk of tikmoment, commentaar over oudere versies, het veld `wie`
+  in testgegevens en verwijzingen naar reviewpunten in code en testnamen (een kerntest bewaakt dat).
+- Losse kleurcodes in de CSS zijn kleurrollen geworden; een kerntest weigert een kleurcode buiten de rollen (behalve wit).
+- Mutaties: een vastgelopen test telt niet meer als opgemerkt; vijf schermtests vangen hun mutatie nu gericht.
+- Prestatietest: strengere grenzen voor synchroniseren (250 ms) en tab Boodschappen (350 ms).
+- Minder verkeer: in Doen kijkt de app elke 2 minuten (was 30 s) of de ander bezig is; binnen 15 s terug in de app haalt
+  niets opnieuw op. Dagbackups staan in de submap `backups` (oude in de hoofdmap blijven liggen tot je ze weghaalt), en
+  de dagbackup komt ná het schrijven van thuis.json, met de tekst van ervoor.
+- Kort weg (minder dan 30 minuten): de app opent weer op het laatste tabblad. Nieuw in Weergave (per telefoon, standaard
+  uit): "Scherm aan in de winkel" en "Trillen bij afvinken". De regel voor terug (‹ links) of sluiten (× rechts) ligt
+  vast met een schermtest.
+- Oplevering: release.py heeft `nagaan` (stopt als een gewijzigd of nieuw bestand niet klaarstaat) en zet bij de zip een
+  tag met de versie, ook op GitHub. De delen van de schermtest heten naar hun scherm, met een uniek nummer. De CSS van
+  het paneel staat bij elkaar, gesplitste regels zijn samengevoegd. Manifest met een vaste id, icon-512 en icon-192
+  verliesloos kleiner (270 → 34 kB, 42 → 8 kB) en een herstelplan in de README.
+
 ## 5 december 2026: hoeveelheid in recepten, normaal en deze keer
 - Panelen in donker vallen niet meer weg: sterkere waas, het paneel een tint lichter, een lijn langs de bovenrand en een schaduw.
 - Geen cyaan rand meer om het kruisje als een paneel opent na vegen of lang indrukken; de focusrand alleen bij het

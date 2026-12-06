@@ -12,9 +12,14 @@ Commit en push doet dit script nooit: dat blijft een losse stap.
            (SW_START="python3 …" als ze via een eigen starter moeten);
         5. een samenvatting: oud en nieuw stempel, cacheversie, gewijzigde bestanden (git status).
 
+    python3 release.py nagaan
+        Na git add, vóór de commit: weigert als er een gewijzigd of nieuw bestand niet klaarstaat (behalve de eigen
+        notities review_28nov.md en suggesties.md), zodat er niets vergeten wordt (zoals manifest.json).
+
     python3 release.py zip [--basis ../apps-basis] [--uit map]
         Na de push: de zip uit wat in git staat (maak_zips.py van apps-basis), hernoemd naar thuis-JJJJMMDD-UUMM.zip
-        (Europe/Amsterdam). Weigert als er nog niet-gecommitte wijzigingen zijn of als de commit niet gepusht is.
+        (Europe/Amsterdam), en een tag met de versie (bv. 1352955-00C) op die commit, ook op GitHub. Weigert als er nog
+        niet-gecommitte wijzigingen zijn of als de commit niet gepusht is.
 """
 import argparse, datetime, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -25,6 +30,7 @@ HTML = HIER / 'thuis.html'
 SW = HIER / 'sw-thuis.js'
 STEMPEL = re.compile(r'(<div class="stempel" id="app-version-stamp">Versie )([0-9A-F]{7})-([0-9A-F]{3})(</div>)')
 TZ = ZoneInfo('Europe/Amsterdam')
+NOTITIES = {'review_28nov.md', 'suggesties.md'}
 
 
 def vandaag():
@@ -94,6 +100,24 @@ def klaarzetten(a):
     print(st or '(git: niets gewijzigd)')
 
 
+def niet_klaar(map_=HIER):
+    """De bestanden die gewijzigd of nieuw zijn maar niet klaarstaan voor de commit (zonder de eigen notities)."""
+    st = subprocess.run(['git', 'status', '--porcelain'], cwd=map_, capture_output=True, text=True).stdout.splitlines()
+    uit = []
+    for r in st:
+        werk, naam = r[1], r[3:].strip().strip('"')
+        if (r.startswith('??') or werk != ' ') and naam not in NOTITIES and not naam.startswith('__pycache__'):
+            uit.append(naam)
+    return uit
+
+
+def nagaan(a):
+    mis = niet_klaar()
+    if mis:
+        raise SystemExit('Niet klaargezet voor de commit (git add vergeten?): ' + ', '.join(mis))
+    print('Alles klaargezet; de eigen notities blijven erbuiten.')
+
+
 def zip_maken(a):
     basis = Path(a.basis).resolve()
     git = lambda *x: subprocess.run(['git', *x], cwd=HIER, capture_output=True, text=True).stdout.strip()
@@ -112,12 +136,23 @@ def zip_maken(a):
         doel = uit / f"thuis-{datetime.datetime.now(TZ).strftime('%Y%m%d-%H%M')}.zip"
         shutil.move(str(zips[0]), doel)
     print(f'Zip: {doel}')
+    # Een tag met de versie op deze commit (ook op GitHub), zodat elke zip bij één commit hoort. Bestaat hij al op een
+    # andere commit, dan stoppen (nooit verplaatsen).
+    versie = stempel_lezen()
+    al = git('rev-parse', '-q', '--verify', 'refs/tags/' + versie + '^{commit}')
+    if al and al != git('rev-parse', 'HEAD'):
+        raise SystemExit(f'Tag {versie} bestaat al op een andere commit ({al[:7]}).')
+    if not al:
+        subprocess.run(['git', 'tag', versie], cwd=HIER, check=True)
+    subprocess.run(['git', 'push', 'origin', 'refs/tags/' + versie], cwd=HIER, check=True, capture_output=True)
+    print(f'Tag: {versie}')
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description='thuis: release klaarzetten en zip maken')
     s = p.add_subparsers(dest='wat', required=True)
     k = s.add_parser('klaarzetten'); k.add_argument('--basis', default=str(HIER.parent / 'apps-basis')); k.add_argument('--sw', action='store_true')
+    s.add_parser('nagaan')
     z = s.add_parser('zip'); z.add_argument('--basis', default=str(HIER.parent / 'apps-basis')); z.add_argument('--uit', default=str(HIER.parent / 'zips'))
     a = p.parse_args()
-    klaarzetten(a) if a.wat == 'klaarzetten' else zip_maken(a)
+    {'klaarzetten': klaarzetten, 'nagaan': nagaan, 'zip': zip_maken}[a.wat](a)
