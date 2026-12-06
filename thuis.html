@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-/98Gh6ieXon7NWMYQ3BuOiA0t+A/8hx6FCwLiU9a7Eg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-I8WCuUrcFx7DOfV+YQhXBcPMfk4yDAMk1mC+5jMKvL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1027,7 +1027,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-006</div>
   </section>
 </main>
 
@@ -7608,7 +7608,8 @@ function receptKeuze(r) {
   const optie = (naam, klik, nieuw, a) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tagoptie' + (nieuw ? ' nieuw' : ''); b.setAttribute('role', 'option');
-    b.innerHTML = (nieuw ? '' : svgIcoon(PADEN.I, KLEUR.K, 22)) + '<span class="nm"></span>';
+    /* Een artikel met het icoon van zijn soort; het blad alleen voor wat alleen als ingrediënt (in een recept) bestaat. */
+    b.innerHTML = (nieuw ? '' : a ? svgIcoon(PADEN[a.letter], KLEUR[a.letter], 22) : svgIcoon(PADEN.I, KLEUR.K, 22)) + '<span class="nm"></span>';
     if (nieuw) plusNaam(b.querySelector('.nm'), 'ingredient', naam); else b.querySelector('.nm').textContent = naam;
     b.addEventListener('pointerdown', (e) => e.preventDefault());
     b.addEventListener('mousedown', (e) => e.preventDefault());

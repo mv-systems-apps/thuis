@@ -5910,6 +5910,26 @@ const BEGIN = [
       [geen, gekozen, nodig].join(' | '));
     w.close();
   }
+  /* 5z9d. Ingrediënt zoeken in een recept: een artikel staat in de suggesties met het icoon van zijn soort; het blad
+     alleen voor wat uitsluitend als ingrediënt (in een ander recept) bestaat. */
+  if (deel('5z9d recepten: suggesties met het icoon van de soort')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(400);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'sk1', velden: { naam: 'Zoeksla', soort: 'regelmatig' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'sk2', velden: { naam: 'Zoeksoep', soort: 'eenmalig' } },
+      { actie: 'nieuw', soort: 'recept', id: 'zr1', velden: { naam: 'Zoekgerecht' } }, { actie: 'nieuw', soort: 'recept', id: 'zr2', velden: { naam: 'Zoekander' } }]);
+      ingredientErbij(receptOpId.get('zr2'), 'Zoekpeper'); toonScherm('artikelen'); receptOpenen('zr1');`);
+    await slaap(30);
+    const v = d.getElementById('invoerTekst'); v.focus(); v.value = 'zoek'; v.dispatchEvent(new w.Event('input', { bubbles: true })); await slaap(30);
+    const ic = (n) => { const o = [...d.querySelectorAll('#tagLijst .tagoptie')].find((b) => b.querySelector('.nm').textContent === n); return o ? o.querySelector('svg').innerHTML : 'geen'; };
+    const pad = (l) => w.eval('PADEN.' + l);
+    controle('suggesties in een recept: artikel met het icoon van zijn soort (regelmatig, eenmalig), los ingrediënt met het blad',
+      ic('Zoeksla') === pad('R') && ic('Zoeksoep') === pad('E') && ic('Zoekpeper') === pad('I'), [ic('Zoeksla').slice(0, 30), ic('Zoeksoep').slice(0, 30), ic('Zoekpeper').slice(0, 30)].join(' | '));
+    /* Een artikel verwijderen raakt het recept niet: het ingrediënt met die naam blijft staan. */
+    w.eval("invoerLeeg(); ingredientErbij(receptOpId.get('zr1'), 'Zoeksla'); handelen([{ actie: 'weg', soort: 'artikel', id: 'sk1' }])"); await slaap(30);
+    controle('artikel verwijderd: het ingrediënt met die naam blijft in het recept', !w.eval("artikelen.some((a) => a.naam === 'Zoeksla')")
+      && w.eval("receptOpId.get('zr1').ingredienten.some((x) => x.naam === 'Zoeksla')"), w.eval("JSON.stringify(receptOpId.get('zr1').ingredienten.map((x) => x.naam))"));
+    w.close();
+  }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */
   if (deel('5z91 app: focusrand alleen bij het toetsenbord')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);

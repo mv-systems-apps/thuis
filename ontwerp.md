@@ -372,7 +372,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   onthoudt de regel op de lijst welk ingrediënt het was (`voor.ing`), zodat rondje, paneel en verwijderen
   hem terugvinden, ook als het artikel intussen hernoemd is. Pas een volgende keer aanvinken zoekt weer op naam. Onderaan "Ingrediënt": typen filtert
   en toont boven de balk namen die nog niet in het recept staan (artikelen en ingrediënten uit andere
-  recepten, zodat de namen gelijk blijven) en '+ Ingrediënt: "…"' (alleen een ingrediënt, geen artikel).
+  recepten, zodat de namen gelijk blijven; een artikel met het icoon van zijn soort, het blad alleen voor wat alleen
+  als ingrediënt bestaat) en '+ Ingrediënt: "…"' (alleen een ingrediënt, geen artikel).
 - Hoeveelheden met recepten wel opgeteld (de "?×" blijft): eigen 500 g en Lasagne 250 g = "750 g (500 + 250)" en de
   regel "Lasagne 250 g"; rondje uit haalt de 250 g eraf. Wijzig je de hoeveelheid in het recept, dan volgt de lijst.
 - Aantallen met recepten: niet opgeteld; een recept is een hint, je bepaalt zelf wat je koopt (de

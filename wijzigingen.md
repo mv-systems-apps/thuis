@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 6 december 2026
+- Ingrediënt zoeken in een recept: een artikel staat in de suggesties met het icoon van zijn soort; het blad alleen
+  voor wat uitsluitend als ingrediënt bestaat.
 - Welke winkel?: wat ook elders te koop is heet "Ook te koop bij" en staat dicht (was "Te koop bij" open of "Alternatief"
   dicht); alleen zonder gekozen winkel en zonder Nodig heet het "Te koop bij" en staat het open.
 - In elke kop met knoppen staan het aantal, de knoppen en het pijltje even ver uit elkaar (21 px); de pijltjes staan
