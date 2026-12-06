@@ -12,14 +12,16 @@ Commit en push doet dit script nooit: dat blijft een losse stap.
            (SW_START="python3 …" als ze via een eigen starter moeten);
         5. een samenvatting: oud en nieuw stempel, cacheversie, gewijzigde bestanden (git status).
 
-    python3 release.py nagaan
+    python3 release.py nagaan [--basis ../apps-basis] [--doen ../doen/doen.html]
         Na git add, vóór de commit: weigert als er een gewijzigd of nieuw bestand niet klaarstaat (behalve de eigen
-        notities review_28nov.md en suggesties.md), zodat er niets vergeten wordt (zoals manifest.json).
+        notities review_28nov.md en suggesties.md), zodat er niets vergeten wordt (zoals manifest.json). Staat Doen
+        ernaast, dan ook de code die Thuis en Doen delen vergelijken (check_gedeeld.py): een verschil is een waarschuwing.
 
     python3 release.py zip [--basis ../apps-basis] [--uit map]
         Na de push: de zip uit wat in git staat (maak_zips.py van apps-basis), hernoemd naar thuis-JJJJMMDD-UUMM.zip
-        (Europe/Amsterdam), en een tag met de versie (bv. 1352955-00C) op die commit, ook op GitHub. Weigert als er nog
-        niet-gecommitte wijzigingen zijn of als de commit niet gepusht is.
+        (Europe/Amsterdam), en een tag met de versie (bv. 1352955-00C) op die commit, ook op GitHub (weigert GitHub
+        de tag, dan een waarschuwing met de opdracht). Weigert als er nog niet-gecommitte wijzigingen zijn of als de commit
+        niet gepusht is.
 """
 import argparse, datetime, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -116,6 +118,17 @@ def nagaan(a):
     if mis:
         raise SystemExit('Niet klaargezet voor de commit (git add vergeten?): ' + ', '.join(mis))
     print('Alles klaargezet; de eigen notities blijven erbuiten.')
+    gedeeld_nagaan(a)
+
+
+def gedeeld_nagaan(a):
+    """Staat Doen ernaast: de code die Thuis en Doen delen vergelijken (check_gedeeld.py van apps-basis). Een verschil
+    is een waarschuwing, geen stop: in beide aanpassen, of bewust verschil (de naam uit de lijst halen)."""
+    basis, doen = Path(a.basis).resolve(), Path(a.doen).resolve()
+    if not (basis / 'check_gedeeld.py').exists() or not doen.exists():
+        print('Gedeelde code met Doen: niet vergeleken (geen ' + ('check_gedeeld.py' if doen.exists() else str(doen)) + ').')
+        return
+    subprocess.run([sys.executable, str(basis / 'check_gedeeld.py'), str(HTML), str(doen)])
 
 
 def zip_maken(a):
@@ -144,7 +157,10 @@ def zip_maken(a):
         raise SystemExit(f'Tag {versie} bestaat al op een andere commit ({al[:7]}).')
     if not al:
         subprocess.run(['git', 'tag', versie], cwd=HIER, check=True)
-    subprocess.run(['git', 'push', 'origin', 'refs/tags/' + versie], cwd=HIER, check=True, capture_output=True)
+    # Weigert de remote de tag (de proxy in de cloud laat geen tags door), dan is de release toch klaar: waarschuwen.
+    if subprocess.run(['git', 'push', 'origin', 'refs/tags/' + versie], cwd=HIER, capture_output=True).returncode:
+        print(f'LET OP: tag {versie} staat alleen hier; de remote weigerde hem. Zelf pushen: git push origin {versie}')
+        return
     print(f'Tag: {versie}')
 
 
@@ -152,7 +168,8 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description='thuis: release klaarzetten en zip maken')
     s = p.add_subparsers(dest='wat', required=True)
     k = s.add_parser('klaarzetten'); k.add_argument('--basis', default=str(HIER.parent / 'apps-basis')); k.add_argument('--sw', action='store_true')
-    s.add_parser('nagaan')
+    n = s.add_parser('nagaan'); n.add_argument('--basis', default=str(HIER.parent / 'apps-basis'))
+    n.add_argument('--doen', default=str(HIER.parent / 'doen' / 'doen.html'))
     z = s.add_parser('zip'); z.add_argument('--basis', default=str(HIER.parent / 'apps-basis')); z.add_argument('--uit', default=str(HIER.parent / 'zips'))
     a = p.parse_args()
     {'klaarzetten': klaarzetten, 'nagaan': nagaan, 'zip': zip_maken}[a.wat](a)

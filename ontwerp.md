@@ -1167,6 +1167,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   even duren (Herladen, Aanmelden, Map koppelen, Nu synchroniseren, Terugzetten, Ongedaan maken van
   terugzetten) tonen na de tik een draaiend rondje en "…" en kunnen niet dubbel (`bezigKnop`).
 - Inklapkoppen 41 px zoals Doen (knoppen erin 32 px, tikvlak 44 px), met 14 px rechts; pijltjes op één lijn; tekstkolom op alle tabs op 72 px.
+  In elke kop staan het aantal, de knoppen en het pijltje zichtbaar even ver uit elkaar (21 px; correcties per icoon,
+  omdat de iconen verschillend veel lucht hebben); de pijltjes staan recht onder elkaar. Geen id-regels voor één kop.
 - Filterknoppen even breed, gemaakt met één hulpfunctie (`keuzeKnop`): een icoon met het aantal eronder (Doen,
   Artikelen; 58 px hoog, zo past ook 999 op 320 px) of met de kortste naam eronder (Instellingen 50 px, Wanneer, Herhalen, soort in Artikel
   bewerken); alleen de gekozen knop heeft een achtergrond (zijn kleur, icoon wit); altijd minstens 6 px lucht.

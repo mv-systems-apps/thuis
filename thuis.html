@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-C71WF0cztkKtB8RdfBF3+hW95rReitbE/3BPxrvDJXg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-x8dQSZGpPyFqRRMBugklkTdtU0nOEmq+M2M1sOxQ0b4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -281,17 +281,16 @@ try {
   .subkop{display:flex;align-items:center;min-height:34px;padding:8px 16px 2px;background:var(--vlak);color:var(--grijs);font-size:17px;font-weight:600;
     border-top:1px solid var(--rij)}
   #ingTreffers{margin-top:12px}
-  .subkop.klap .tal + svg{margin-left:4px}
-  button.subkop{width:100%;min-height:41px;padding-top:4px;padding-bottom:4px;border:0;border-top:1px solid var(--rij);font-family:inherit;text-align:left;
-    cursor:pointer}
+  button.subkop,.subkop.klap{width:100%;min-height:41px;padding-top:4px;padding-bottom:4px;border:0;border-top:1px solid var(--rij);font-family:inherit;
+    text-align:left;cursor:pointer}
   .subkop .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .subkop .tal{margin-left:8px;font-weight:400}
   .zoekgroep{display:flex;align-items:center;gap:8px;min-height:46px;box-sizing:border-box;padding:6px 14px;background:var(--kopvlak);color:var(--paars);
     border-bottom:1px solid var(--rij)}
   /* Zoeken op winkel: kop zoals de winkelkaart op Boodschappen, afdelingen eronder zoals daar. */
-  #lijstKop.winkelzoek{background:linear-gradient(115deg,var(--paarsv),var(--violetv))}
-  #lijstKop.winkelzoek .kopnaam{color:#FFFFFF}
-  #lijstKop.winkelzoek .tal{color:var(--kopzacht)}
+  .kopbalk.winkelzoek{background:linear-gradient(115deg,var(--paarsv),var(--violetv))}
+  .kopbalk.winkelzoek .kopnaam{color:#FFFFFF}
+  .kopbalk.winkelzoek .tal{color:var(--kopzacht)}
   .zoekgroep .kopnaam{flex:1;font-size:18px;font-weight:700}
   .zoekgroep .tal{font-size:17px;color:var(--grijs)}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
@@ -383,10 +382,9 @@ try {
   .kopbalk .tal{flex-shrink:0;font-size:17px;font-weight:400;color:var(--grijs)}
   .kopbalk svg{flex-shrink:0}
   /* Op de lijst: naam · getal · alles in- en uitklappen · alle wekelijkse · pijl, gewoon in de kop (een vlak). */
-  #wekAlles[hidden],#lijstKlap[hidden],#lijstPijl[hidden]{display:none}
-  #lijstKop .klappijl{margin-left:-4px} /* de knoppen 42 px van de rand, zoals altijd */
-  #lijstKop .tal + #lijstKlap{margin-left:1px}
-  #lijstKop #lijstKlap:not([hidden]) ~ .klappijl{margin-left:-5px}
+  .klappijl[hidden]{display:none}
+  /* Na het aantal alleen verborgen knoppen (Op de lijst zonder alles inklappen en wekelijks): als direct na het aantal. */
+  .kopbalk .tal + [hidden] + .klappijl,.kopbalk .tal + [hidden] + [hidden] + .klappijl{margin-left:-4px}
   .klapkop{cursor:pointer}
   .blok{display:flex;flex-direction:column}
   .item.nietoplijst .tekst,.item.nietoplijst .icoon{opacity:.7}
@@ -537,7 +535,7 @@ try {
   .afdrij .nm{flex:1;min-width:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere;font-weight:400;color:var(--tekst)}
   .afdrij .tal{flex-shrink:0;font-size:17px;color:var(--grijs)}
   /* Volgorde aan/uit in de kop: aan is gevuld paars met een vinkje. */
-  .kopbalk .kopknop,#wekAlles{width:32px;height:32px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;
+  .kopbalk .kopknop{width:32px;height:32px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;
     background:transparent}
   /* Alles in- en uitklappen (in de bovenste kop): 32 px zoals de andere kopknoppen. */
   .alleskl{width:32px;height:32px;flex-shrink:0;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;
@@ -545,19 +543,24 @@ try {
   .alleskl[hidden]{display:none}
   /* Het tikvlak blijft 44 px: een onzichtbare rand van 6 px om de knop van 32 px. */
   .alleskl::after,
-  .kopbalk .kopknop::after,#wekAlles::after,.afdkop .icoonknop.mandleeg::after{
+  .kopbalk .kopknop::after,.afdkop .icoonknop.mandleeg::after{
     content:'';position:absolute;inset:-6px}
-  /* In de kop (flex): iets over de rand, zoals Volgorde. #wekAlles staat los (absoluut) en midden in de kop: geen marge. */
+  /* In de kop (flex), zoals Volgorde en alle wekelijkse. */
   .kopbalk .kopknop{margin:0;position:relative;z-index:1}
-  /* De iconen hebben verschillend veel lucht in hun vak: zo staan aantal, alles inklappen, volgorde en pijl zichtbaar even ver uit elkaar. */
-  .kopbalk .tal + .alleskl{margin-left:2px}
-  .kopbalk .alleskl + .volgorde{margin-left:-10px}
+  /* De iconen hebben verschillend veel lucht in hun vak: zo staan in elke kop het aantal, de knoppen en het pijltje
+     zichtbaar even ver uit elkaar (21 px); het pijltje staat overal op dezelfde plek. */
+  .tal + .alleskl{margin-left:2px}
+  .kopbalk .alleskl + .volgorde{margin-left:-8px}
   .kopbalk .volgorde + .klappijl{margin-left:3px}
+  .alleskl + .klappijl,.alleskl + [hidden] + .klappijl,.winkelkop .alleskl + .kaartpijl{margin-left:-4px}
+  .kopbalk .tal + [hidden] + .wekalles{margin-left:5px}
+  .afdkop .tal + .icoonknop.mandleeg{margin-left:4px}
+  .mandleeg + .klappijl{margin-left:-1px}
   .kopbalk .kopknop[hidden]{display:none}
   .kopbalk .volgorde{margin-right:-8px} /* aan: wit icoon op paars */
   .kopbalk .volgorde[aria-pressed="true"] svg{fill:#FFFFFF}
-  .kopbalk .volgorde[aria-pressed="true"],#wekAlles[aria-pressed="true"]{background:var(--paarsv)}
-  #wekAlles[aria-pressed="true"] svg{stroke:#FFFFFF}
+  .kopbalk .kopknop[aria-pressed="true"]{background:var(--paarsv)}
+  .kopbalk .wekalles[aria-pressed="true"] svg{stroke:#FFFFFF}
   #keuze .naamveld{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px}
   .aantalrij{display:flex;align-items:center;min-height:48px}
   #keuze .aantalrij{padding:8px 16px 14px}
@@ -787,7 +790,7 @@ try {
   /* Met een muis (laptop): lager, dan 8px ruimte erboven (de focusrand van het veld erboven komt er anders tegenaan). */
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
-  .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,#wekAlles,
+  .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,
   #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
   #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea{border-radius:var(--r)}
   .invoerbalk,#keuze .zoekbalk,.blader{border-radius:var(--r);overflow:hidden}
@@ -849,7 +852,7 @@ try {
     <div class="filters" id="filters" role="group" aria-label="Welke lijst"></div>
     <div class="blok" id="lijstBlok">
       <div class="kopbalk klapkop" id="lijstKop"><span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal" id="lijstAantal"></span>
-        <button class="alleskl" type="button" id="lijstKlap" hidden></button><button class="kopknop" type="button" id="wekAlles" hidden
+        <button class="alleskl" type="button" id="lijstKlap" hidden></button><button class="kopknop wekalles" type="button" id="wekAlles" hidden
         aria-label="Alle wekelijkse op de lijst" aria-pressed="false"></button><button class="klappijl" type="button" id="lijstPijl"
         aria-expanded="true" aria-label="Op de lijst dichtklappen"></button></div>
       <div class="lijst" id="lijst"></div>
@@ -1024,7 +1027,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-004</div>
   </section>
 </main>
 
@@ -7144,7 +7147,7 @@ function tekenArtikelen() {
   artikelenKlap(zoekend);
 }
 /* Alles in- en uitklappen op Artikelen (allesKlapKnop): de lijst, Van de lijst gehaald, Niet op de lijst en de
-   suggesties (standaard dicht), voor zover ze er staan. De knop staat los in de kop van de lijst, zoals #wekAlles. */
+   suggesties (standaard dicht), voor zover ze er staan. De knop staat in de kop van de lijst, vóór alle wekelijkse. */
 function artikelenKlap(zoekend) {
   const k = [{ dicht: !!scherm.dicht.lijst, std: false, zet: (d) => { scherm.dicht.lijst = d; } }];
   if ($('weggehaald')) k.push({ dicht: !!scherm.dicht.weg, std: false, zet: (d) => { scherm.dicht.weg = d; } });
@@ -8796,20 +8799,13 @@ function eldersSectie(doel, w, elders, soortVan) {
    totaal en de knop om alles leeg te maken. */
 /* In de winkelmand per winkel een kop (klapt in en uit). */
 function mandWinkelKop(wid, aantal, open) {
-  const kop = document.createElement('button'); kop.type = 'button'; kop.className = 'subkop klap';
-  kop.innerHTML = '<span class="nm"></span><span class="tal"></span>' + KLAPPIJL(open);
-  kop.firstChild.textContent = wid ? winkelOpId.get(wid).naam : 'Zonder winkel';
-  kop.querySelector('.tal').textContent = String(aantal);
-  kop.setAttribute('aria-expanded', String(open));
-  kop.setAttribute('aria-label', kop.firstChild.textContent + ', ' + aantal);
-  kop.dataset.klap = 'mand:' + wid;
-  kop.addEventListener('click', () => {
-    if (bzZoekt()) return;
-    if (boodschappenStand.mandAnders.has(wid)) boodschappenStand.mandAnders.delete(wid);
-    else boodschappenStand.mandAnders.add(wid);
-    tekenBoodschappen();
-  });
-  return kop;
+  return klapbareKop({ klasse: 'subkop klap', naamKlasse: 'nm', titel: wid ? winkelOpId.get(wid).naam : 'Zonder winkel', tal: String(aantal), open,
+    sleutel: 'mand:' + wid, klik: () => {
+      if (bzZoekt()) return;
+      if (boodschappenStand.mandAnders.has(wid)) boodschappenStand.mandAnders.delete(wid);
+      else boodschappenStand.mandAnders.add(wid);
+      tekenBoodschappen();
+    } });
 }
 function mandjeSectie(doel, inMandje) {
   const leeg = document.createElement('button');

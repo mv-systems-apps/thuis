@@ -23,7 +23,9 @@ Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag 
 - `test-hulp.cjs` — korte regelopmaak met namen voor de testgegevens, omgezet naar en van thuis.json (ook recepten)
 - `python3 mutaties.py` — sloopt de kern (en met `dom:<deel>` het scherm) op bekende plekken; elke mutatie moet een gerichte
   controle rood maken (een vastgelopen test telt niet)
-- `python3 test-opmaak.py` — opmaak en gedrag in een echte browser (Playwright, `testklok.py`)
+- `python3 test-opmaak.py` — opmaak en gedrag in een echte browser (Playwright, `testklok.py`, `testdata.py`)
+- `python3 test-beeld.py [ref]` — bij een opknapbeurt: dezelfde schermen (licht en donker) van een vorige versie uit git en
+  van de werkmap pixel voor pixel vergeleken; bij een verschil de plaatjes in /tmp/thuis-beeld (geen vaste test)
 - `python3 test-prestaties.py` — 2000 artikelen op een 4x tragere processor
 - `python3 test-sw-*.py` (zes) — service worker in een echte browser, gelijk aan die van de andere apps (conventies.md §3)
 
@@ -33,7 +35,8 @@ Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag 
 Een release: `python3 release.py klaarzetten --basis ../apps-basis` (scripthash, kerntests, stempel van vandaag met het
 volgende nummer, cacheversie, check_app; `--sw` ook de service worker-tests), dan `git add`, dan `python3 release.py
 nagaan` (stopt als een gewijzigd of nieuw bestand niet klaarstaat; de eigen notities review_28nov.md en suggesties.md
-blijven buiten git), dan zelf committen en pushen, dan `python3 release.py zip --basis ../apps-basis` (de zip uit wat
+blijven buiten git; staat `../doen` ernaast, dan waarschuwt het als code die Thuis en Doen delen niet meer gelijk is,
+zie check_gedeeld.py in apps-basis), dan zelf committen en pushen, dan `python3 release.py zip --basis ../apps-basis` (de zip uit wat
 gepusht is, als thuis-JJJJMMDD-UUMM.zip, en een tag met de versie op die commit, ook op GitHub).
 
 Na elke wijziging aan de app ook:

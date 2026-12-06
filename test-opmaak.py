@@ -37,18 +37,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASIS = f'http://127.0.0.1:{srv.server_address[1]}/'
 
-# Een kleine verzameling: winkel Plus met 15 afdelingen, wat artikelen, twee acties met een tag.
-DATA = r"""() => {
-  const m = leegModel(); const nu = tijdstipTekst(new Date());
-  const afd = [['agf', 'Groente'], ['zui', 'Zuivel'], ['brd', 'Brood']];
-  for (let i = 0; i < 12; i++) afd.push(['x' + String(i).padStart(2, '0'), 'Afdeling ' + i]);
-  m.winkels.set('pls', { id: 'pls', naam: 'Plus', notitie: '', link: '', afdelingen: afd.map(([id, naam]) => ({ id, naam, extra: Object.create(null) })), extra: Object.create(null) });
-  const A = (id, naam, af, op) => m.artikelen.set(id, { id, naam, soort: 'eenmalig', ligt: new Map([['pls', af]]), op: op ? nu : '', opdoor: '', aantal: '', notitie: id === 'a00' ? '#zuivel' : '', link: '', weg: '', gekocht: [], voor: new Map(), opvoor: '', extra: Object.create(null) });
-  for (let i = 0; i < 20; i++) A('a' + String(i).padStart(2, '0'), 'Artikel ' + String(i).padStart(2, '0'), i < 10 ? 'zui' : 'agf', i % 2);
-  model = leesBestand(schrijfBestand(m)).model; afgeleid(); gekoppeld = true;
-  handelen([{ actie: 'nieuw', soort: 'actie', id: 'ac1', velden: { naam: 'Keuken', notitie: '#Ronnie' } }, { actie: 'nieuw', soort: 'actie', id: 'ac2', velden: { naam: 'Schilderen', notitie: '#Ronnie' } }]);
-  toonScherm('artikelen');
-}"""
+from testdata import DATA  # winkel Plus met 15 afdelingen, wat artikelen, twee acties met een tag
 
 async def main():
     async with async_playwright() as p:
@@ -916,6 +905,31 @@ async def main():
             const b = document.querySelector('#balk-doen .invoerbalk'); uit.push(getComputedStyle(b.querySelector('.linksknop')).backgroundColor === getComputedStyle(b).backgroundColor); }
           document.documentElement.classList.remove('donker'); return uit; }""")
         check('invoerbalk: het vlak van het vergrootglas zoals het invoerveld (licht en donker)', vg == [True, True], vg)
+        # Elke kop met knoppen: aantal, knoppen en pijltje zichtbaar even ver uit elkaar (19-23 px), het pijltje overal op
+        # dezelfde plek (Artikelen, Boodschappen met winkelmand, Winkels, Doen).
+        async def kopgaten(scherm_js):
+            await q3.evaluate("() => { " + scherm_js + " }"); await q3.wait_for_timeout(250)
+            koppen = await q3.evaluate("""() => [...document.querySelectorAll('.klapkop, .winkelkop')].filter((k) => k.offsetParent && k.querySelector('.tal')
+              && k.querySelectorAll('button:not([hidden])').length >= 2 && !k.closest('#keuze') && k.getBoundingClientRect().bottom < innerHeight && k.getBoundingClientRect().top >= 0).map((k) => { const t = k.querySelector('.tal').getBoundingClientRect(),
+              r = k.getBoundingClientRect(); return [k.firstElementChild.textContent.trim(), t.left, r.top, r.right, r.height]; })""")
+            await q3.screenshot(path='/tmp/opmaak-koppen.png'); im = Image.open('/tmp/opmaak-koppen.png').convert('RGB'); uit = []
+            for t, x0, y, x1, h in koppen:
+                x0, y, x1, h = int(x0), int(y), int(x1), int(h); runs = []
+                for x in range(x0, x1 - 2):
+                    bg = im.getpixel((x, y + 4))  # per kolom: ook op een kop met kleurverloop
+                    if any(sum(abs(u - v) for u, v in zip(im.getpixel((x, yy)), bg)) > 120 for yy in range(y + 8, y + h - 8)):
+                        if runs and x - runs[-1][1] <= 5: runs[-1][1] = x
+                        else: runs.append([x, x])
+                uit.append((t, [b[0] - a[1] - 1 for a, b in zip(runs, runs[1:])], runs[-1][1] if runs else 0))
+            return uit
+        await q3.evaluate("""() => { sluitKeuze(); handelen([{ actie: 'nieuw', soort: 'actie', id: 'kgv01', velden: { naam: 'Vast', vast: '1' } }]);
+          boodschappenStand.mandje.set('a03', { id: 'a03', naam: 'Artikel 03', winkel: 'pls', op: '', datum: datumTekst(new Date()) + 'T10:00' }); }""")
+        kg = []
+        for js in ["toonScherm('artikelen'); scherm.filter = ''; tekenArtikelen()", "boodschappenStand.id = 'pls'; boodschappenStand.mandjeOpen = true; toonScherm('boodschappen')",
+                   "toonScherm('winkels')", "toonScherm('doen')"]:
+            kg += await kopgaten(js)
+        check('koppen met knoppen: aantal, knoppen en pijltje 19-23 px uit elkaar, de pijltjes recht onder elkaar',
+              len(kg) >= 4 and all(g and all(19 <= x <= 23 for x in g) for _, g, _ in kg) and len({p for _, _, p in kg}) == 1, kg)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)

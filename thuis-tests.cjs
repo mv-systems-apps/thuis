@@ -2091,6 +2091,10 @@ controle('kleuren: het script heeft geen losse kleurcodes buiten KL en KL_DONKER
   for (const [h, b] of naar) if (new Set(b.values()).size > 1) anders.push(h + ' → ' + [...b].map(([n, d]) => n + ':' + d).join(' '));
   return !los.length && !anders.length || JSON.stringify({ los, anders });
 });
+controle('Op de lijst: opgemaakt als elke inklapkop, zonder eigen id-regels in de CSS (#lijstKop, #lijstKlap, #wekAlles, #lijstPijl)', () => {
+  const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
+  return gelijk((css.match(/#(lijstKop|lijstKlap|wekAlles|lijstPijl)\b/g) || []).join(), '');
+});
 controle('kleuren in de CSS: alleen als rol (variabele); buiten de rollen geen kleurcode, behalve wit', () => {
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
   const zonder = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[a-z][a-z-]*:#[0-9A-Fa-f]{6}/g, '');

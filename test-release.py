@@ -59,6 +59,26 @@ check('nagaan: een gewijzigd bestand dat niet klaarstaat stopt; klaargezet en de
       [r1.returncode, r2.returncode, r3.returncode, (r1.stdout + r1.stderr)[-200:]])
 shutil.rmtree(m)
 
+# nagaan: staat Doen ernaast, dan de gedeelde code vergelijken (check_gedeeld.py van apps-basis): een waarschuwing, geen stop.
+m = kopie()
+g = lambda *x: subprocess.run(['git', *x], cwd=m, capture_output=True, text=True)
+g('init', '-q'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'begin')
+doen = m / 'doen-kopie.html'
+nagD = lambda: subprocess.run([sys.executable, str(m / 'release.py'), 'nagaan', '--basis', BASIS, '--doen', str(doen)], capture_output=True, text=True)
+ts = (m / 'thuis.html').read_text(encoding='utf-8')
+doen.write_text(ts, encoding='utf-8'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'doen')
+rG = nagD()
+naam = re.search(r'^function (\w+)\(', ts, re.M).group(1)
+gedeeld = (Path(BASIS) / 'gedeeld' / 'thuis-doen.txt').read_text(encoding='utf-8')
+naam = next((x.strip() for x in gedeeld.splitlines() if x.strip() and not x.startswith('#')), naam)
+doen.write_text(re.sub(r'^((?:async )?function ' + naam + r'\b[^\n]*\n)', r'\1  /* anders */\n', ts, count=1, flags=re.M), encoding='utf-8')
+g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'anders')
+rV = nagD()
+check('nagaan met Doen ernaast: gelijk = melding "gelijk"; een gedeelde functie anders = LET OP met de naam, maar geen stop',
+      rG.returncode == 0 and 'gelijk in' in rG.stdout and rV.returncode == 0 and 'LET OP' in rV.stdout and naam in rV.stdout,
+      [rG.returncode, rV.returncode, (rG.stdout + rG.stderr)[-200:], (rV.stdout + rV.stderr)[-300:]])
+shutil.rmtree(m)
+
 # zip: na de push een tag met de versie op die commit, ook op de remote; een tweede keer verandert niets.
 m = kopie(); bare = Path(tempfile.mkdtemp(prefix='thuis-remote-')); uitm = Path(tempfile.mkdtemp(prefix='thuis-zip-'))
 g = lambda *x: subprocess.run(['git', *x], cwd=m, capture_output=True, text=True)
@@ -72,6 +92,15 @@ op_remote = subprocess.run(['git', 'ls-remote', '--tags', str(bare)], capture_ou
 check('zip: een tag met de versie op de gepushte commit, ook op de remote; een tweede keer gaat goed',
       z1.returncode == 0 and z2.returncode == 0 and ('refs/tags/' + versie) in op_remote and g('rev-parse', versie + '^{commit}').stdout.strip() == g('rev-parse', 'HEAD').stdout.strip(),
       [z1.returncode, z2.returncode, (z1.stdout + z1.stderr)[-300:], op_remote[:200]])
+# Weigert de remote de tag (de proxy in de cloud): de zip en de lokale tag zijn er; een waarschuwing met de opdracht, geen fout.
+haak = bare / 'hooks' / 'pre-receive'; haak.write_text('#!/bin/sh\nwhile read o n r; do case "$r" in refs/tags/*) exit 1;; esac; done\n')
+haak.chmod(0o755)
+(m / 'thuis.html').write_text((m / 'thuis.html').read_text(encoding='utf-8').replace('Versie ' + versie, 'Versie 1352956-0FF'), encoding='utf-8')
+g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qam', 'twee'); g('push', '-q', 'origin', 'main')
+z3 = zipr()
+check('zip: weigert de remote de tag, dan zip en lokale tag wel, een waarschuwing met "git push origin 1352956-0FF", exitcode 0',
+      z3.returncode == 0 and 'LET OP' in z3.stdout and 'git push origin 1352956-0FF' in z3.stdout and 'Traceback' not in z3.stderr
+      and g('rev-parse', '-q', '--verify', 'refs/tags/1352956-0FF').returncode == 0, [z3.returncode, (z3.stdout + z3.stderr)[-300:]])
 shutil.rmtree(m); shutil.rmtree(bare); shutil.rmtree(uitm)
 
 print('\n' + ('GEEN FOUTEN' if not fouten else f'{len(fouten)} FOUT(EN): ' + ', '.join(fouten)))

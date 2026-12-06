@@ -3,35 +3,33 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
-## 6 december 2026: nieuw als stipje, prullenbak, Te koop bij, vergrootglas
+## 6 december 2026
+- In elke kop met knoppen staan het aantal, de knoppen en het pijltje even ver uit elkaar (21 px); de pijltjes staan
+  recht onder elkaar. Op de lijst heeft geen eigen opmaakregels meer; de subkop per winkel in de winkelmand heeft de
+  vorm van de andere koppen.
+- Beeldtest (test-beeld.py) om bij een opknapbeurt schermen pixel voor pixel met een vorige versie te vergelijken.
+- release.py: weigert GitHub de tag, dan een waarschuwing met de opdracht in plaats van een foutmelding; nagaan
+  vergelijkt de code die Thuis en Doen delen (check_gedeeld.py in apps-basis) als Doen ernaast staat.
 - Nieuw (van de ander op de lijst gezet) is een rond stipje in plaats van het label met tekst; het woord blijft voor de
   schermlezer.
 - Prullenbak in donker: hetzelfde rood als Doen (#F07167).
 - Te koop bij: zonder afdeling rechts het afdelingicoon, links van het pijltje (in plaats van "Afdeling?").
 - Het vergrootglas in de invoerbalk heeft hetzelfde vlak als het invoerveld.
-
-## 6 december 2026: technische schuld
 - Elke inklapkop dezelfde vorm: een vlak met het pijltje als eigen knop (ook Op de lijst en de keuzelijsten); geen kop
   meer die zelf een knop is of vervangen wordt, geen zwevende knoppen meer in Op de lijst. Er verandert niets zichtbaars;
   met het toetsenbord en de schermlezer is het pijltje de knop.
 - Twee hulpfuncties voor wat drie keer stond (de lijst leegmaken, wachten op een lopende ronde).
 - Geeft de echte maplijst geen eTag, dan één regel in het logboek (de besparing in de winkel werkt dan niet).
-
-## 6 december 2026: klok meten met het klokbestandje, verdwenen bestand niet steeds zoeken
 - Bij een verdachte klok meet de app de servertijd met het eigen lege klokbestandje in plaats van heel thuis.json
   opnieuw te schrijven: geen upload, en de telefoon van de ander hoeft niets te downloaden.
 - Staat thuis.json niet meer in de map (de melding staat er), dan zoekt de app niet elke ronde opnieuw (in de winkel
   waren dat drie verzoeken per 30 s), maar bij openen, terugkomen, Nu synchroniseren en een eigen wijziging.
-
-## 6 december 2026: minder verkeer, kop Favorieten, punaise en uitroepteken onder elkaar
 - Winkels, kop Favorieten: aantal, alles inklappen, volgorde en pijl staan zichtbaar even ver uit elkaar (21 px).
 - Minder verkeer: binnen 30 s na een geslaagde ronde (niets in de wachtrij, geen fout) geen nieuwe ronde bij de vaste
   ronde, weer online of terugkomen (overgenomen uit Doen).
 - In de winkel één verzoek per 30 s in plaats van twee als er niets verandert: de lijst van de map geeft ook de eTag
   van thuis.json.
 - Doen: in een actieregel staan punaise en uitroepteken onder elkaar (punaise boven, 20 px), zoals in Doen.
-
-## 6 december 2026: opstarten in donker en opruimen na de reviews
 - Geen licht scherm meer bij opstarten in donker: een klein script in de kop zet de stand vóór de eerste tekening, en
   het opstartscherm van Android is het blauw van de kopbalk in plaats van lichtlila.
 - Opgeruimd: de terugvallen voor handelingen zonder kenmerk of tikmoment, commentaar over oudere versies, het veld `wie`

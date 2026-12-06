@@ -9,7 +9,7 @@ const { klokVoorVenster } = require('./test-klok.cjs'); // vaste testdatum (TEST
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-/* Of een inklapkop open is: aria-expanded van zijn pijltje (een subkop in de winkelmand is zelf de knop). */
+/* Of een inklapkop open is: aria-expanded van zijn pijltje (of van de kop zelf, als die nog een knop is). */
 const klapStand = (k) => k && (k.querySelector('.klappijl') || k).getAttribute('aria-expanded');
 
 const APP = process.env.APP || path.join(__dirname, 'thuis.html');
@@ -5362,7 +5362,7 @@ const BEGIN = [
     const kaas = wK.eval("artikelen.find((a) => a.naam === 'Kaas').id");
     wK.eval("boodschappenStand.mandje.set('" + kaas + "', { id: '" + kaas + "', naam: 'Kaas', winkel: '" + ah + "', op: '', datum: '" + datumTekstT(0) + "' }); tekenBoodschappen()"); await slaap(20);
     const mandSec = () => [...lijst.querySelectorAll('.afd')].find((x) => /Winkelmand/.test(x.textContent));
-    controle('Kaas (AH) in de mand: subkop AH dicht in Plus', !!mandSec() && !mandSec().querySelector('.wrij[data-id="' + kaas + '"]') && mandSec().querySelector('.subkop').getAttribute('aria-expanded') === 'false');
+    controle('Kaas (AH) in de mand: subkop AH dicht in Plus', !!mandSec() && !mandSec().querySelector('.wrij[data-id="' + kaas + '"]') && klapStand(mandSec().querySelector('.subkop')) === 'false');
     wK.eval("naarMand('" + kaas + "')"); await slaap(30);
     controle('naarMand opent de subkop van AH en Kaas licht op', !!mandSec().querySelector('.wrij.oplicht[data-id="' + kaas + '"]'));
     controle('en dat telt als afwijkend', wK.eval('boodschappenStand.mandAnders.size') === 1);
@@ -5419,7 +5419,7 @@ const BEGIN = [
     /* 21: met een gekozen winkel alleen die open; de andere en "Zonder winkel" dicht. */
     wE.eval("boodschappenStand.id = winkels.find((w) => w.naam === 'Plus').id; boodschappenStand.mandAnders = new Set(); tekenBoodschappen()"); await slaap(30);
     const mand2 = [...dE.querySelectorAll('#winkelLijst .afd')].find((x) => /Winkelmand/.test(x.textContent));
-    const volg2 = mand2 ? [...mand2.querySelectorAll('.subkop, .wrij')].map((r) => r.classList.contains('subkop') ? '[' + r.querySelector('.nm').textContent + ':' + r.getAttribute('aria-expanded') + ']' : r.querySelector('.nm').firstChild.textContent).join() : '';
+    const volg2 = mand2 ? [...mand2.querySelectorAll('.subkop, .wrij')].map((r) => r.classList.contains('subkop') ? '[' + r.querySelector('.nm').textContent + ':' + klapStand(r) + ']' : r.querySelector('.nm').firstChild.textContent).join() : '';
     controle('mand met gekozen winkel: alleen die subkop open (21)', volg2 === '[Plus:true],Melk,[Zonder winkel:false]', volg2);
     wE.close();
   }
@@ -5875,18 +5875,19 @@ const BEGIN = [
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(400);
     const fout = [];
     const kijk = (scherm) => {
-      for (const k of d.querySelectorAll('button.kopbalk, button.afdkop, button.uitklapper')) fout.push(scherm + ': knop ' + k.className);
+      for (const k of d.querySelectorAll('button.kopbalk, button.afdkop, button.uitklapper, button.subkop.klap')) fout.push(scherm + ': knop ' + k.className);
       for (const k of d.querySelectorAll('.klapkop')) if (k.querySelectorAll(':scope > .klappijl').length !== 1 || k.tagName !== 'DIV') fout.push(scherm + ': ' + k.className);
     };
     w.eval("toonScherm('artikelen')"); await slaap(30); kijk('artikelen');
-    w.eval("boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await slaap(30); kijk('boodschappen');
+    w.eval("boodschappenStand.mandje.set(artikelen[0].id, { id: artikelen[0].id, naam: artikelen[0].naam, winkel: 'pls', op: '', datum: datumTekst(new Date()) + 'T10:00' }); boodschappenStand.mandjeOpen = true; boodschappenStand.id = 'pls'; toonScherm('boodschappen')"); await slaap(30); kijk('boodschappen');
+    const subkop = !!d.querySelector('.subkop.klap');
     w.eval("toonScherm('doen')"); await slaap(30); kijk('doen');
     w.eval("toonScherm('instellingen'); logboekOpenen()"); await slaap(30); kijk('logboek');
     w.eval("sluitKeuze(); toonScherm('artikelen'); groepKeuze({ titel: 'Verpakking', knop: document.body, huidig: '', kies: () => {}, onbekend: true, groepen: verpGroepen() })"); await slaap(30); kijk('verpakking');
     const tel = d.querySelectorAll('.klapkop').length;
     const k = d.querySelector('#keuze .uitklapper.klapkop'), voor = k ? klapStand(k) : 'geen'; if (k) { k.querySelector('span').click(); await slaap(20); }
     const na = k ? klapStand(d.querySelector('#keuze .uitklapper.klapkop')) : 'geen';
-    controle('elke inklapkop: een vlak met één pijltje als knop, nergens een kop die zelf een knop is; tik op het vlak klapt', !fout.length && tel > 0 && voor !== na, fout.slice(0, 5).join(' | ') + ' ' + voor + '/' + na);
+    controle('elke inklapkop: een vlak met één pijltje als knop, nergens een kop die zelf een knop is (ook de subkop in de winkelmand); tik op het vlak klapt', !fout.length && tel > 0 && subkop && voor !== na, fout.slice(0, 5).join(' | ') + ' ' + voor + '/' + na);
     w.close();
   }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */
