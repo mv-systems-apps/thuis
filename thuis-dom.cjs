@@ -457,7 +457,7 @@ const BEGIN = [
   d.getElementById('winkelKies').click();
   k = d.getElementById('keuze');
   const koppen = [...k.querySelectorAll('.uitklapper')].map((u) => u.querySelector('span').textContent + ':' + klapStand(u)).join();
-  controle('winkelkeuze: zonder iets nodigs heet de groep "Te koop bij" en staat open', /Te koop bij:true|Nodig:true/.test(koppen) && !/Alternatief/.test(koppen) || /Nodig:true,Alternatief:false/.test(koppen), koppen);
+  controle('winkelkeuze met een gekozen winkel: geen "Te koop bij" of "Alternatief" (wat ook elders kan heet "Ook te koop bij" en staat dicht)', !/Alternatief|(^|,)Te koop bij|Ook te koop bij:true/.test(koppen), koppen);
   k.querySelector('.kruis').click();
   controle('terug in de AH: mandje met 1 artikel', [...d.querySelectorAll('#winkelLijst .afdkop')].some((h) => h.firstChild.textContent === 'Winkelmand' && h.querySelector('.tal').textContent === '1'));
   const leeg = d.querySelector('#winkelLijst .icoonknop.mandleeg');
@@ -5888,6 +5888,26 @@ const BEGIN = [
     const k = d.querySelector('#keuze .uitklapper.klapkop'), voor = k ? klapStand(k) : 'geen'; if (k) { k.querySelector('span').click(); await slaap(20); }
     const na = k ? klapStand(d.querySelector('#keuze .uitklapper.klapkop')) : 'geen';
     controle('elke inklapkop: een vlak met één pijltje als knop, nergens een kop die zelf een knop is (ook de subkop in de winkelmand); tik op het vlak klapt', !fout.length && tel > 0 && subkop && voor !== na, fout.slice(0, 5).join(' | ') + ' ' + voor + '/' + na);
+    w.close();
+  }
+  /* 5z9c. Welke winkel?: wat ook elders te koop is heet "Ook te koop bij" en staat dicht (met een gekozen winkel of een
+     groep Nodig); zonder gekozen winkel en zonder Nodig heet het "Te koop bij" en staat het open. */
+  if (deel('5z9c boodschappen: Welke winkel? met Ook te koop bij (dicht)')) {
+    const w = await start(onedrive('winkel;Xwinkel\nwinkel;Ywinkel\nwinkel;Zwinkel\n')), d = w.document; await rust(400);
+    const id = (n) => w.eval("winkels.find((x) => x.naam === " + JSON.stringify(n) + ").id");
+    const x = id('Xwinkel'), y = id('Ywinkel');
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'okb01', velden: { naam: 'Melk', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }, "
+      + "{ actie: 'plaats', soort: 'artikel', id: 'okb01', winkel: '" + x + "', afd: '' }, { actie: 'plaats', soort: 'artikel', id: 'okb01', winkel: '" + y + "', afd: '' }])");
+    const koppen = () => { w.eval('winkelKiezen()'); const k = [...d.querySelectorAll('#keuze .uitklapper')].map((u) => u.querySelector('span').textContent + ':' + klapStand(u)).join(); w.eval('sluitKeuze()'); return k; };
+    w.eval("boodschappenStand.id = ''; toonScherm('boodschappen')"); await slaap(20); const geen = koppen();
+    w.eval("boodschappenStand.id = '" + x + "'"); const gekozen = koppen();
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'okb02', velden: { naam: 'Kaas', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }, "
+      + "{ actie: 'plaats', soort: 'artikel', id: 'okb02', winkel: '" + y + "', afd: '' }, { actie: 'nieuw', soort: 'artikel', id: 'okb03', velden: { naam: 'Brood', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }, "
+      + "{ actie: 'plaats', soort: 'artikel', id: 'okb03', winkel: '" + id('Zwinkel') + "', afd: '' }, { actie: 'plaats', soort: 'artikel', id: 'okb03', winkel: '" + y + "', afd: '' }])");
+    w.eval("boodschappenStand.id = ''"); const nodig = koppen();
+    controle('Welke winkel?: zonder keuze en zonder Nodig "Te koop bij" open; met een gekozen winkel of Nodig "Ook te koop bij" dicht',
+      /^Te koop bij:true/.test(geen) && /Ook te koop bij:false/.test(gekozen) && /Nodig:true/.test(nodig) && /Ook te koop bij:false/.test(nodig) && !/Alternatief/.test(geen + gekozen + nodig),
+      [geen, gekozen, nodig].join(' | '));
     w.close();
   }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */

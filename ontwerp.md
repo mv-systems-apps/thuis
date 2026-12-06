@@ -272,7 +272,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   (naam · getal · knop · pijl) de volgordeknop zoals bij de route; aan = precies dezelfde rijen (link, aantal,
   notitie, maten), alleen de greep op de plek van het pijltje om te slepen; niets verspringt (niet tijdens zoeken, pas
   vanaf twee favorieten; een tik opent dan geen winkel). Een nieuwe favoriet komt onderaan; Overige alfabetisch. Dezelfde volgorde
-  in "Waar is … te koop?" (groep Favorieten) en "Welke winkel?" (binnen Nodig, Alternatief en Overige eerst de
+  in "Waar is … te koop?" (groep Favorieten) en "Welke winkel?" (binnen Nodig, Ook te koop bij en Overige eerst de
   favorieten, dan alfabetisch; geen ster).
   Onder een winkel "3 afdelingen, 8 artikelen" (zonder afdelingen alleen de artikelen;
   alles wat bij die winkel is vastgelegd), aan te zetten bij Instellingen → Weergave (standaard uit).
@@ -627,7 +627,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - De winkelnaam; een tik op het winkelicoon opent de keuzelijst "Welke winkel?" met
   gelijke koppen (paars op lichtpaars, rechts alleen het aantal winkels, zonder woord): "Nodig"
   (winkels met iets dat nergens anders te koop is; daaronder grijs die artikelen
-  bij naam als het er één of twee zijn, anders "26 alleen hier"; rechts het totaal), "Alternatief" (alles ook elders; geen namen, rechts het aantal; ingeklapt; is er niets nodig, dan heet die groep "Te koop bij" en staat hij open); alle winkels met een
+  bij naam als het er één of twee zijn, anders "26 alleen hier"; rechts het totaal), "Ook te koop bij" (alles ook elders; geen namen, rechts het aantal; ingeklapt; zonder gekozen winkel en zonder Nodig heet die groep "Te koop bij" en staat hij open); alle winkels met een
   paars icoon (niet vet) en ingeklapt "Overige winkels". De
   gekozen winkel staat bovenaan onder de vaste kop "Huidig" (geen pijl), met een
   paarse streep links, en niet nog eens in een groep.

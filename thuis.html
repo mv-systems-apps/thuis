@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-x8dQSZGpPyFqRRMBugklkTdtU0nOEmq+M2M1sOxQ0b4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-/98Gh6ieXon7NWMYQ3BuOiA0t+A/8hx6FCwLiU9a7Eg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -760,7 +760,7 @@ try {
   #keuze .leeg{padding:16px;font-size:18px;color:var(--grijs)}
   #keuze .zoek{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--lijn);background:var(--achter)}
   #keuze .zoekbalk{display:flex;height:48px;border:2px solid var(--paars);background:var(--vlak)}
-  #keuze .zoeklinks{width:52px;flex:none;border:0;border-right:1px solid var(--lijn);background:var(--achter);display:flex;align-items:center;
+  #keuze .zoeklinks{width:52px;flex:none;border:0;border-right:1px solid var(--lijn);background:var(--vlak);display:flex;align-items:center;
     justify-content:center;
     padding:0}
   #keuze .zoekbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px}
@@ -1027,7 +1027,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352956-005</div>
   </section>
 </main>
 
@@ -8533,7 +8533,7 @@ function gezienBijwerken() {
 function mandjeBewaren() { keuzeBewaren('mandje'); }
 
 /* "Welke winkel?": eerst de winkels die nodig zijn (iets dat nergens
-   anders te koop is), dan wat ook kan, dan ingeklapt de overige winkels. */
+   anders te koop is), dan ingeklapt wat ook kan en de overige winkels. */
 function winkelKiezen() {
   const tel = winkelTellingen(artikelen, winkels);
   /* Favorieten eerst in je eigen volgorde, dan alfabetisch: welke winkel je eerst doet, hangt van jou af
@@ -8542,7 +8542,7 @@ function winkelKiezen() {
     id: x.id, naam: x.naam, aantal: x.aantal, actief: x.id === boodschappenStand.id,
     icoon: ICOON_WINKEL(KL.paars),
     /* Bij Nodig: wat alleen hier te koop is; één of twee bij naam, meer als telling
-       ("26 alleen hier"; rechts staat het totaal). Bij Alternatief niets: het aantal staat rechts. */
+       ("26 alleen hier"; rechts staat het totaal). Bij Ook te koop bij niets: het aantal staat rechts. */
     sub: x.moet ? (x.alleen.length <= 2 ? x.alleen.join(', ') : x.alleen.length + ' alleen hier') : null
   });
   /* De gekozen winkel bovenaan onder een vaste kop "Huidig" (met de streep); de groepen daaronder zonder hem. */
@@ -8558,11 +8558,10 @@ function winkelKiezen() {
     secties.push({ titel: 'Huidig', vast: true, opties: [x ? optie(x) : { id: gekozen.id, naam: gekozen.naam, actief: true, icoon: ICOON_WINKEL(KL.paars) }] });
   }
   if (moet.length) secties.push({ titel: 'Nodig', tal: String(moet.length), opties: moet.map(optie) });
-  /* "Alternatief" pak je pas als het alsnog moet: ingeklapt. Is er niets nodig,
-     dan heet die groep "Te koop bij" en staat hij open. */
-  if (kan.length) secties.push({
-    titel: moet.length ? 'Alternatief' : 'Te koop bij', ingeklapt: moet.length > 0, tal: String(kan.length), opties: kan.map(optie)
-  });
+  /* Wat ook elders te koop is: "Ook te koop bij", ingeklapt (naast de gekozen winkel of wat nodig is). Geen gekozen
+     winkel en niets nodig: dan is dit de lijst, "Te koop bij" en open. */
+  const ook = !!gekozen || moet.length > 0;
+  if (kan.length) secties.push({ titel: ook ? 'Ook te koop bij' : 'Te koop bij', ingeklapt: ook, tal: String(kan.length), opties: kan.map(optie) });
   /* Altijd een kop, zoals in de andere keuzelijsten: zonder iets nodig of te koop is
      de groep open; met een gekozen winkel heet hij "Overige winkels", anders "Alle winkels". */
   if (rest.length) secties.push({ titel: tel.length || gekozen ? 'Overige winkels' : 'Alle winkels', ingeklapt: tel.length > 0, tal: String(rest.length),

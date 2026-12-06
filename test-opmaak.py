@@ -905,6 +905,11 @@ async def main():
             const b = document.querySelector('#balk-doen .invoerbalk'); uit.push(getComputedStyle(b.querySelector('.linksknop')).backgroundColor === getComputedStyle(b).backgroundColor); }
           document.documentElement.classList.remove('donker'); return uit; }""")
         check('invoerbalk: het vlak van het vergrootglas zoals het invoerveld (licht en donker)', vg == [True, True], vg)
+        vk = await q3.evaluate("""() => { const uit = []; for (const d of [false, true]) { document.documentElement.classList.toggle('donker', d); sluitKeuze();
+            toonScherm('boodschappen'); winkelKiezen(); const b = document.querySelector('#keuze .zoekbalk');
+            uit.push(!!b && getComputedStyle(b.querySelector('.zoeklinks')).backgroundColor === getComputedStyle(b).backgroundColor); }
+          sluitKeuze(); document.documentElement.classList.remove('donker'); return uit; }""")
+        check('zoekbalk in een paneel: het vlak van het vergrootglas zoals het invoerveld (licht en donker)', vk == [True, True], vk)
         # Elke kop met knoppen: aantal, knoppen en pijltje zichtbaar even ver uit elkaar (19-23 px), het pijltje overal op
         # dezelfde plek (Artikelen, Boodschappen met winkelmand, Winkels, Doen).
         async def kopgaten(scherm_js):

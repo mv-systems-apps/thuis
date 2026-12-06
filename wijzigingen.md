@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 6 december 2026
+- Welke winkel?: wat ook elders te koop is heet "Ook te koop bij" en staat dicht (was "Te koop bij" open of "Alternatief"
+  dicht); alleen zonder gekozen winkel en zonder Nodig heet het "Te koop bij" en staat het open.
 - In elke kop met knoppen staan het aantal, de knoppen en het pijltje even ver uit elkaar (21 px); de pijltjes staan
   recht onder elkaar. Op de lijst heeft geen eigen opmaakregels meer; de subkop per winkel in de winkelmand heeft de
   vorm van de andere koppen.
@@ -14,7 +16,7 @@ in git.
   schermlezer.
 - Prullenbak in donker: hetzelfde rood als Doen (#F07167).
 - Te koop bij: zonder afdeling rechts het afdelingicoon, links van het pijltje (in plaats van "Afdeling?").
-- Het vergrootglas in de invoerbalk heeft hetzelfde vlak als het invoerveld.
+- Het vergrootglas in de invoerbalk en in de zoekbalk van een paneel heeft hetzelfde vlak als het invoerveld.
 - Elke inklapkop dezelfde vorm: een vlak met het pijltje als eigen knop (ook Op de lijst en de keuzelijsten); geen kop
   meer die zelf een knop is of vervangen wordt, geen zwevende knoppen meer in Op de lijst. Er verandert niets zichtbaars;
   met het toetsenbord en de schermlezer is het pijltje de knop.
