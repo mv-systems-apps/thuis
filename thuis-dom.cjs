@@ -514,18 +514,19 @@ const BEGIN = [
   /* verslepen: Zuivel twee plekken omhoog */
   const greep = [...d.querySelectorAll('#afdelingen .sleeprij')][2].querySelector('.greep');
   const pe = (type, y) => { const e = new w.MouseEvent(type, { bubbles: true, clientY: y }); return e; };
-  greep.dispatchEvent(pe('pointerdown', 300)); greep.dispatchEvent(pe('pointermove', 300 - 112)); greep.dispatchEvent(pe('pointerup', 300 - 112));
+  /* Zonder greep (de controle hierboven faalt dan al): niet slepen, zodat de rest van dit deel nog draait. */
+  if (greep) { greep.dispatchEvent(pe('pointerdown', 300)); greep.dispatchEvent(pe('pointermove', 300 - 112)); greep.dispatchEvent(pe('pointerup', 300 - 112)); }
   await slaap(20);
   controle('verslepen: Zuivel bovenaan', afdNamen() === 'Zuivel,Groente & fruit,Brood', afdNamen());
   /* L9: komt er tijdens het slepen een sync (hertekening), dan gaat het slepen gewoon door. */
   const greep2 = [...d.querySelectorAll('#afdelingen .sleeprij')][2].querySelector('.greep');
-  greep2.dispatchEvent(pe('pointerdown', 300)); greep2.dispatchEvent(pe('pointermove', 300 - 60));
+  if (greep2) greep2.dispatchEvent(pe('pointerdown', 300)), greep2.dispatchEvent(pe('pointermove', 300 - 60));
   w.eval('tekenWinkels()');
-  greep2.dispatchEvent(pe('pointermove', 300 - 112)); greep2.dispatchEvent(pe('pointerup', 300 - 112));
+  if (greep2) greep2.dispatchEvent(pe('pointermove', 300 - 112)), greep2.dispatchEvent(pe('pointerup', 300 - 112));
   await slaap(20);
   controle('verslepen tijdens een hertekening: gaat door en wordt bewaard', afdNamen() === 'Brood,Zuivel,Groente & fruit', afdNamen());
   const greep3 = [...d.querySelectorAll('#afdelingen .sleeprij')][0].querySelector('.greep');
-  greep3.dispatchEvent(pe('pointerdown', 100)); greep3.dispatchEvent(pe('pointermove', 100 + 112)); greep3.dispatchEvent(pe('pointerup', 100 + 112));
+  if (greep3) greep3.dispatchEvent(pe('pointerdown', 100)), greep3.dispatchEvent(pe('pointermove', 100 + 112)), greep3.dispatchEvent(pe('pointerup', 100 + 112));
   await slaap(20);
   controle('tik op de naam van een afdeling opent het bewerkpaneel', (() => {
     d.querySelector('#afdelingen .sleeprij .nm').click();
@@ -534,7 +535,8 @@ const BEGIN = [
     return ok && !d.getElementById('keuze');
   })());
   /* hernoemen: tik op de naam (geen potloodje meer) */
-  [...d.querySelectorAll('#afdelingen .sleeprij')].find((r) => r.querySelector('.nm').textContent === 'Groente & fruit').querySelector('.nm').click();
+  const gf = [...d.querySelectorAll('#afdelingen .sleeprij')].find((r) => r.querySelector('.nm').textContent === 'Groente & fruit');
+  if (gf) gf.querySelector('.nm').click(); // weg (de afdeling ging open in plaats van bewerken): de controle hieronder faalt
   let p = d.getElementById('keuze');
   controle('tik op de naam opent "Afdeling bewerken" met de naam, prullenbak links van Opslaan',
     !!p && p.getAttribute('aria-label') === 'Afdeling bewerken' && p.querySelector('#bewerkNaam').value === 'Groente & fruit' && p.querySelector('.bewerkknoppen').firstElementChild.classList.contains('prul'));
