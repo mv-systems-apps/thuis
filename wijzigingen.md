@@ -12,6 +12,14 @@ in git.
   aantal; voorheen stond daar de normale (lege) hoeveelheid. Het veld volgt een andere soort, samenvoegen en intussen
   gekocht.
 - Opgeruimd na de review: dode parameters en CSS, verouderde commentaren, ontwerp.md (5.12 opgegaan in 5.3).
+- Eenheden (review): het veld Hoeveelheid wordt alleen gelezen als je het veranderde (aantal en verpakking bleven anders
+  stil overschreven, ook bij Ingrediënt); kg/l alleen bij ronde waarden (1005 g raakte 5 g kwijt); "0 g" is geen
+  hoeveelheid; half begrepen invoer ("boter 250 g + 1 el", "3x 500 g", "2 kg 500 g appels") wordt de naam; "Cola 1,5 l"
+  en "2 Cola 1,5l" vinden het bestaande "Cola 1,5l"; "1.250 kg" = 1,25 kg; typen bij een artikel dat niet op de lijst
+  staat vervangt aantal én hoeveelheid; inlezen maakt alleen een ongeldig veld leeg (een recept verdwijnt niet meer);
+  "Maximaal 20 delen." ook in de velden; het veld leest "1 l 2x" en "2 pakken 1 l"; suggesties in het enkelvoud.
+- Geen balk met sleutel en betaalkaart meer boven het toetsenbord (zoals Doen): zoekvelden zijn zoekvelden, en Naam,
+  Link en Hoeveelheid in de bewerkschermen tekstvakken (Naam groeit mee, Link en Hoeveelheid scrollen opzij).
 
 ## 6 december 2026
 - Ingrediënt zoeken in een recept: een artikel staat in de suggesties met het icoon van zijn soort; het blad alleen

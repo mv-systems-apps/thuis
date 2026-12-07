@@ -532,9 +532,12 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   ("koek 2x" en daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter
   250g" = boter 3×, 750 g (3× 250); gelijke delen samen getoond). Bestaat de hele getypte naam al ("Cola 1,5l"), dan
   is dat het artikel en wordt er niets uitgelezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan is
-  dat het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid.
-- Een los getal of telwoord vooraan ("2 eieren", "twee bananen") is het aantal als de rest al een artikel is; anders
-  hoort het bij de naam ("4 seizoenen thee").
+  dat het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid. De spatie
+  tussen getal en eenheid telt bij namen niet ("Cola 1,5 l" is "Cola 1,5l"). Snapt de app het maar half (een +, twee
+  hoeveelheden "2 kg 500 g appels", of er blijft alleen een maat over "3x 500 g"), dan wordt er niets uitgelezen: de
+  hele tekst is de naam.
+- Een los getal of telwoord vooraan ("2 eieren", "twee bananen", "2 Cola 1,5l") is het aantal als de rest al een
+  artikel is; anders hoort het bij de naam ("4 seizoenen thee").
 - Een hoeveelheid vooraan of achteraan (getal met komma of punt, een breuk 1/2, 1 1/2, ½ of 1½, of een woord: een,
   half, halve, een halve, anderhalf, anderhalve; dan de eenheid, eventueel met een punt erachter: g, gr, gram, kg,
   kilo, ons (100 g), pond (500 g), ml, cl, dl, l, lt, liter; en delen van het product in hun eigen eenheid:
@@ -547,7 +550,12 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en de delen grijs erachter ("750
   g (500 + 250)"). Op de lijst telt ook mee: de hoeveelheid normaal (als je deze keer niets anders zette; niet als het
   alleen voor recepten op de lijst staat) en per recept de hoeveelheid van het ingrediënt maal het aantal voor dat
-  recept. Een punt met precies drie cijfers is een duizendtal ("1.000 g"); "1.5 kg" is 1,5 kg.
+  recept. Een punt met precies drie cijfers is bij g en ml een duizendtal ("1.000 g"); bij kg, l en de andere
+  eenheden is een punt een komma ("1.5 kg", "kip 1.250 kg" = 1,25 kg). Gewicht en inhoud worden als kg of l getoond bij
+  een ronde waarde (vanaf 1000 en een veelvoud van 10: 1,5 kg, 1,01 kg), anders in g of ml (1005 g), zodat er bij
+  terugschrijven niets verloren gaat. 0 ("0 g") is geen hoeveelheid. Staat het artikel nog niet op de lijst, dan zijn
+  aantal en hoeveelheid wat je typt ("melk 1 l" bij normaal 3× en 3 l = 1× en 1 l); staat het er al op, dan telt het
+  op.
 
 #### Normaal en deze keer
 - Artikel bewerken gaat over wat je normaal koopt (bij een eenmalig artikel op de lijst: de hoeveelheid van deze keer,
@@ -557,7 +565,10 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   Notitie. Bij een eenmalig artikel op de lijst is Hoeveelheid die van deze keer ("4l melk" getypt: 4 l), net als het
   aantal. Kies je in het scherm een andere soort, dan volgt het veld (Wekelijks/Regelmatig: normaal; Eenmalig op de
   lijst: deze keer), zolang je het zelf niet veranderde; zo ook als het intussen gekocht of samengevoegd is. Gekocht
-  terwijl je typte: wat je typte wordt de normale hoeveelheid. Het veld weigert niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
+  terwijl je typte: wat je typte wordt de normale hoeveelheid. Het veld wordt alleen gelezen als je het veranderde
+  (anders blijven hoeveelheid, aantal en verpakking zoals ze waren; ook in het paneel Ingrediënt). Meer dan 20 delen:
+  "Maximaal 20 delen." (overal). Het veld leest wat het zoekvak leest ("1 l 2x", "2 pakken 1 l"). Het veld weigert
+  niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
   de app niet als maat kent ("een beetje", "naar smaak") blijft als tekst staan, wordt zo getoond en telt niet mee in
   de som ("250 g + een beetje"). Wat je deze keer koopt, staat op de lijst: de teller (tik op het icoon of "2×") heeft
   onder het aantal het veld Hoeveelheid met je eigen deel van deze keer ("500 g + 250 g"); bewaren bij Enter of het
@@ -1131,6 +1142,11 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   "maart en september", "kwartaal 1 en 3"). Een oudere app kent de waarde niet en slaat zo'n actie over.
 
 ### Zichtbaarheid en invoer
+- Geen balk met sleutel en betaalkaart boven het toetsenbord (Chrome op Android, zoals Doen): de zoekvelden zijn
+  type=search (Chrome vult zoekvelden niet automatisch in; zonder eigen opmaak of kruisje), en velden met één regel in
+  de bewerkschermen zijn tekstvakken: Naam groeit mee over meer regels, Link en Hoeveelheid (en Mijn naam in
+  Instellingen) blijven één regel die opzij scrollt. Enter maakt geen nieuwe regel; een geplakte regelovergang wordt
+  een spatie.
 - Toevoegen maakt altijd zichtbaar: buiten het filter springt Artikelen naar Op de lijst en Doen naar
   Alles; de regel springt in beeld en licht op. Iets dat er al staat, licht op. Hetzelfde voor een
   ingrediënt in een recept en een artikel of afdeling in een winkel (ook gekozen uit het lijstje).
@@ -1186,7 +1202,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Handelingen: `HANDELINGEN` zegt per soort welke velden een id bevatten (`ids`, `nieuweId`).
 - Kerntests: alles wat de kern bovenin definieert is vanzelf bereikbaar (geen handlijst).
 - Handeling-bouwers in de kern: `bouwOpDeLijst`, `bouwVanDeLijst`, `bouwWeerOpDeLijst`, `bouwDezeKeerTerug`, `bouwAantal`,
-  `bouwAfvinken`, `bouwTerugUitMand`, `bouwWekelijks`, `bouwAfronden`, `bouwTerugAfgerond`, `bouwLogZet`,
+  `bouwAfvinken`, `bouwTerugUitMand`, `bouwWekelijks`, `bouwAfronden`, `bouwTerugGedaan`, `bouwLogZet`,
   `bouwLogWeg` (en `voorBewaren`/`voorTerug`): puur, met
   kerntests en mutaties; de UI kiest wanneer en doet het lokale (mandje, Van de lijst gehaald, Ongedaan maken).
 - Klok van de kern op één plek (`kernKlok`); verder krijgt de kern de tijd mee, en instellingen per telefoon (Volgende

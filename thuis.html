@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-HUoYuKySixv0wV+VCDUCBJJlWq35o798SII7vxYo6cM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-+PA6zhQ0Y70ogCI0Q6A17YuRDCcAzJdaFzVs+ICkSEU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -64,7 +64,15 @@ try {
      hoogte klopt bij het openen van de geïnstalleerde app op Android niet altijd,
      waardoor de tabbalk onder het scherm viel. Met resizes-content krimpt het
      scherm mee met het toetsenbord, zodat het invoervak erboven blijft. */
-  button,input{font:inherit}
+  button,input,textarea{font:inherit}
+  /* Tekstvak met één regel (eenRegel): ziet eruit als een veld, scrolt opzij; groei: loopt door over meer regels. */
+  textarea.eenregel{display:block;white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;resize:none;line-height:26px;
+    padding-top:9px;padding-bottom:9px}
+  textarea.eenregel::-webkit-scrollbar{display:none}
+  textarea.groei{display:block;white-space:pre-wrap;overflow:hidden;resize:none;line-height:26px;min-height:48px;padding-top:9px;padding-bottom:9px}
+  .veld textarea.eenregel,.veld textarea.groei,.tellerhoeveel textarea{padding:9px 12px}
+  #artikelScherm textarea.eenregel,#actieScherm textarea.eenregel,#keuze .naamveld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden}
+  textarea.mveld{display:block;padding:9px 10px 7px;line-height:24px}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
   header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
          background:linear-gradient(115deg,var(--kobaltv) 0%,var(--paarsv) 60%,var(--violetv) 100%)}
@@ -124,7 +132,7 @@ try {
   #artikelScherm{display:flex;flex-direction:column;gap:12px}
   #artikelScherm .wdkop{padding:0 6px 0 16px}
   #artikelScherm .veld{padding:0}
-  #artikelScherm #artikelLink{height:48px;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;box-sizing:border-box;
+  #artikelScherm #artikelLink{height:48px;border:2px solid var(--veldrand);padding:9px 12px;font-size:20px;width:100%;box-sizing:border-box;
     background:var(--vlak);
     color:var(--tekst)}
   #artikelScherm #artikelLink:focus{outline:none;border-color:var(--paars)}
@@ -254,7 +262,8 @@ try {
   /* Invoervelden 48 px, label 6 px erboven (zelfde maten als golf; ruimte voor wat eronder staat, zoals Te koop bij). */
   .veld{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
   .veld label{font-size:17px;font-weight:600;color:var(--paars)}
-  .veld input{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;width:100%;background:var(--vlak);
+  .veld input,.veld textarea.eenregel,.veld textarea.groei{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;
+    width:100%;background:var(--vlak);
     color:var(--tekst)}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
@@ -398,9 +407,10 @@ try {
   .teller .n{width:40px;text-align:center;font-size:18px;font-weight:700}
   .tellerhoeveel{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:8px 0 4px}
   .tellerhoeveel label{font-size:17px;color:var(--grijs)}
-  .tellerhoeveel input{width:100%;min-width:0;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);border-radius:var(--r);padding:0 12px;
+  .tellerhoeveel input,.tellerhoeveel textarea{width:100%;min-width:0;height:48px;box-sizing:border-box;border:2px solid var(--veldrand);
+    border-radius:var(--r);padding:0 12px;
     font-size:18px;background:var(--vlak);color:var(--tekst);outline:none}
-  .tellerhoeveel input:focus{border-color:var(--paars)}
+  .tellerhoeveel input:focus,.tellerhoeveel textarea:focus{border-color:var(--paars)}
   .item .tekst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;border:0;background:transparent;padding:0;
     color:var(--tekst);text-align:left}
   /* Lange namen lopen door op een volgende regel; winkelsymbool en "nieuw" lopen mee. */
@@ -756,9 +766,14 @@ try {
   input:focus,input:focus-visible{outline:none}
   /* Invoervelden met de vlakkleur van de app (in donker anders de grijze standaard van de browser). */
   input,textarea{background-color:var(--vlak);color:var(--tekst)}
+  /* De zoekvelden (Artikelen, Boodschappen, Doen, Winkels, Logboek, keuzelijsten) zijn type=search: Chrome op Android
+     laat zoekvelden buiten automatisch invullen (de balk met sleutel en betaalkaart boven het toetsenbord). Er mag niets
+     anders aan te zien zijn: geen eigen opmaak of kruisje. */
+  input[type=search]{-webkit-appearance:none;appearance:none;box-sizing:border-box}
+  input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   .invoerbalk input,#keuze .zoekbalk input{background-color:transparent}
   .invoerbalk:focus-within,#keuze .zoekbalk:focus-within{box-shadow:0 0 0 3px rgba(94,224,232,.55)}
-  .veld input:focus{border-color:var(--paars)}
+  .veld input:focus,.veld textarea.eenregel:focus,.veld textarea.groei:focus{border-color:var(--paars)}
   /* Afgeronde hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
@@ -774,7 +789,7 @@ try {
   :root{--r:6px;--rk:10px}
   .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.teller button,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,
   #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
-  #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea{border-radius:var(--r)}
+  #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.veld textarea.eenregel,.veld textarea.groei{border-radius:var(--r)}
   .invoerbalk,#keuze .zoekbalk,.blader{border-radius:var(--r);overflow:hidden}
   .kaart,.lijst,.wkaart,.winkelkaart,.afd{border-radius:var(--rk);overflow:hidden}
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
@@ -893,8 +908,8 @@ try {
         rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
         <div class="rij metmveld"><label class="label pasofkort" for="telNaam" id="telNaamLabel" data-lang="Naam op deze telefoon"
-          data-kort="Mijn naam">Naam op deze telefoon</label><input class="mveld" id="telNaam" type="text" maxlength="20" autocomplete="off"
-          autocapitalize="words" enterkeyhint="done"></div>
+          data-kort="Mijn naam">Naam op deze telefoon</label><textarea class="mveld eenregel" id="telNaam" rows="1" wrap="off" maxlength="20"
+          autocomplete="off" autocapitalize="words" enterkeyhint="done"></textarea></div>
         <div class="rij"><span class="label" id="lblWinkelTal">Aantal afdelingen en artikelen bij winkel</span><button class="schakel" id="swWinkelTal"
           type="button" role="switch" aria-labelledby="lblWinkelTal"></button></div>
         <div class="rij"><span class="label" id="lblSuggesties">Suggesties</span><button class="schakel" id="swSuggesties" type="button" role="switch"
@@ -1009,7 +1024,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352957-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352957-002</div>
   </section>
 </main>
 
@@ -1019,7 +1034,7 @@ try {
     <button class="linksknop terugknop" id="invoerTerug" type="button" aria-label="Annuleren" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
       stroke="#5A6472" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
       d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
-    <input id="invoerTekst" type="text" aria-label="Artikel zoeken of toevoegen" placeholder="Artikel" autocomplete="off" autocapitalize="sentences"
+    <input id="invoerTekst" type="search" aria-label="Artikel zoeken of toevoegen" placeholder="Artikel" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="enter">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1038,7 +1053,7 @@ try {
 <div class="onderbalk" id="balk-log" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="logLinks" type="button" aria-label="Zoeken"></button>
-    <input id="logZoek" type="text" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
+    <input id="logZoek" type="search" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
   </div>
@@ -1046,7 +1061,7 @@ try {
 <div class="onderbalk" id="balk-boodschappen" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="bzLinks" type="button" aria-label="Zoeken"></button>
-    <input id="bzTekst" type="text" placeholder="Zoeken" aria-label="Zoeken in Boodschappen" autocomplete="off" autocapitalize="sentences"
+    <input id="bzTekst" type="search" placeholder="Zoeken" aria-label="Zoeken in Boodschappen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="search">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1055,7 +1070,7 @@ try {
 <div class="onderbalk" id="balk-doen" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="doenLinks" type="button" aria-label="Zoeken"></button>
-    <input id="doenTekst" type="text" placeholder="Actie" aria-label="Actie zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
+    <input id="doenTekst" type="search" placeholder="Actie" aria-label="Actie zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="enter">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1074,7 +1089,7 @@ try {
 <div class="onderbalk" id="balk-winkels" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="winkelsLinks" type="button" aria-label="Zoeken"></button>
-    <input id="winkelsTekst" type="text" placeholder="Winkel" aria-label="Winkel zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
+    <input id="winkelsTekst" type="search" placeholder="Winkel" aria-label="Winkel zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="done">
     <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1254,29 +1269,30 @@ const OOK_LEEG = (f) => (v) => v === '' || f(v);
    zijn maten; lepels en teentjes, plakken enz. zijn delen van het product en blijven in hun eigen eenheid (zo lees je
    het in een recept) en tellen alleen bij dezelfde eenheid op. */
 /* Alle eenheden op één plek: per eenheid de basis (zo wordt het bewaard), de omrekening naar die basis, de woorden die
-   herkend worden en, voor een deel van het product, hoe het getoond wordt (enkelvoud, meervoud). Een nieuwe eenheid:
+   herkend worden, de uitleg in de suggesties (enkelvoud) en, voor een deel van het product, hoe het getoond wordt
+   (enkelvoud, meervoud). Een nieuwe eenheid:
    hier één regel. Gram en ml zijn maten (omgerekend, vanaf 1000 als kg of l getoond). */
 const EENHEDEN = [
-  { basis: 'g', keer: 1, groep: 'Gewicht', woorden: ['g', 'gr', 'gram', 'grammen'] },
-  { basis: 'g', keer: 1000, groep: 'Gewicht', woorden: ['kg', 'kilo', 'kilogram'] },
-  { basis: 'g', keer: 100, groep: 'Gewicht', woorden: ['ons'] },
-  { basis: 'g', keer: 500, groep: 'Gewicht', woorden: ['pond'] },
-  { basis: 'ml', keer: 1, groep: 'Inhoud', woorden: ['ml'] },
-  { basis: 'ml', keer: 10, groep: 'Inhoud', woorden: ['cl'] },
-  { basis: 'ml', keer: 100, groep: 'Inhoud', woorden: ['dl'] },
-  { basis: 'ml', keer: 1000, groep: 'Inhoud', woorden: ['l', 'lt', 'ltr', 'liter', 'liters'] },
-  { basis: 'tl', toon: ['tl', 'tl'], groep: 'Lepels', woorden: ['tl', 'theel', 'theelepel', 'theelepels'] },
-  { basis: 'el', toon: ['el', 'el'], groep: 'Lepels', woorden: ['el', 'eetl', 'eetlepel', 'eetlepels'] },
-  { basis: 'teen', toon: ['teentje', 'teentjes'], woorden: ['teen', 'tenen', 'teentje', 'teentjes'] },
-  { basis: 'plak', toon: ['plak', 'plakken'], woorden: ['plak', 'plakken', 'plakje', 'plakjes'] },
-  { basis: 'snuf', toon: ['snufje', 'snufjes'], woorden: ['snuf', 'snufje', 'snufjes'] },
-  { basis: 'scheut', toon: ['scheutje', 'scheutjes'], woorden: ['scheut', 'scheutje', 'scheutjes'] },
-  { basis: 'blad', toon: ['blaadje', 'blaadjes'], woorden: ['blad', 'blaadje', 'blaadjes', 'bladeren'] },
-  { basis: 'takje', toon: ['takje', 'takjes'], woorden: ['takje', 'takjes'] },
-  { basis: 'stengel', toon: ['stengel', 'stengels'], woorden: ['stengel', 'stengels'] },
-  { basis: 'schijf', toon: ['schijf', 'schijven'], woorden: ['schijf', 'schijven', 'schijfje', 'schijfjes'] },
-  { basis: 'stuk', toon: ['stuk', 'stuks'], woorden: ['stuk', 'stuks', 'st'] },
-  { basis: 'rol', toon: ['rol', 'rollen'], woorden: ['rol', 'rollen', 'rolletje', 'rolletjes'] }];
+  { basis: 'g', keer: 1, uitleg: 'gram', groep: 'Gewicht', woorden: ['g', 'gr', 'gram', 'grammen'] },
+  { basis: 'g', keer: 1000, uitleg: 'kilogram', groep: 'Gewicht', woorden: ['kg', 'kilo', 'kilogram'] },
+  { basis: 'g', keer: 100, uitleg: 'ons', groep: 'Gewicht', woorden: ['ons'] },
+  { basis: 'g', keer: 500, uitleg: 'pond', groep: 'Gewicht', woorden: ['pond'] },
+  { basis: 'ml', keer: 1, uitleg: 'milliliter', groep: 'Inhoud', woorden: ['ml'] },
+  { basis: 'ml', keer: 10, uitleg: 'centiliter', groep: 'Inhoud', woorden: ['cl'] },
+  { basis: 'ml', keer: 100, uitleg: 'deciliter', groep: 'Inhoud', woorden: ['dl'] },
+  { basis: 'ml', keer: 1000, uitleg: 'liter', groep: 'Inhoud', woorden: ['l', 'lt', 'ltr', 'liter', 'liters'] },
+  { basis: 'tl', uitleg: 'theelepel', toon: ['tl', 'tl'], groep: 'Lepels', woorden: ['tl', 'theel', 'theelepel', 'theelepels'] },
+  { basis: 'el', uitleg: 'eetlepel', toon: ['el', 'el'], groep: 'Lepels', woorden: ['el', 'eetl', 'eetlepel', 'eetlepels'] },
+  { basis: 'teen', uitleg: 'teentje', toon: ['teentje', 'teentjes'], woorden: ['teen', 'tenen', 'teentje', 'teentjes'] },
+  { basis: 'plak', uitleg: 'plakje', toon: ['plak', 'plakken'], woorden: ['plak', 'plakken', 'plakje', 'plakjes'] },
+  { basis: 'snuf', uitleg: 'snufje', toon: ['snufje', 'snufjes'], woorden: ['snuf', 'snufje', 'snufjes'] },
+  { basis: 'scheut', uitleg: 'scheutje', toon: ['scheutje', 'scheutjes'], woorden: ['scheut', 'scheutje', 'scheutjes'] },
+  { basis: 'blad', uitleg: 'blaadje', toon: ['blaadje', 'blaadjes'], woorden: ['blad', 'blaadje', 'blaadjes', 'bladeren'] },
+  { basis: 'takje', uitleg: 'takje', toon: ['takje', 'takjes'], woorden: ['takje', 'takjes'] },
+  { basis: 'stengel', uitleg: 'stengel', toon: ['stengel', 'stengels'], woorden: ['stengel', 'stengels'] },
+  { basis: 'schijf', uitleg: 'schijfje', toon: ['schijf', 'schijven'], woorden: ['schijf', 'schijven', 'schijfje', 'schijfjes'] },
+  { basis: 'stuk', uitleg: 'stuk', toon: ['stuk', 'stuks'], woorden: ['stuk', 'stuks', 'st'] },
+  { basis: 'rol', uitleg: 'rolletje', toon: ['rol', 'rollen'], woorden: ['rol', 'rollen', 'rolletje', 'rolletjes'] }];
 /* De naam waarmee een eenheid getoond en gekozen wordt (g, kg, el, teentje …). */
 function eenheidNaam(e) { return e.toon ? e.toon[0] : e.woorden[0]; }
 /* Het laatste deel van een hoeveelheid ontleed met hetzelfde getal als bij typen (GETAL_PATROON: 250, 1,5, ½, 1 1/2,
@@ -1307,8 +1323,7 @@ function eenheidZetten(tekst, naam) {
 function eenheidSuggesties(tekst) {
   const d = laatsteDeel(tekst), begin = d.woord;
   if (!d.getal || !begin || d.punt || /\s$/.test(tekst) || isEenheid(begin)) return [];
-  return EENHEDEN.filter((e) => e.woorden.some((w) => w.startsWith(begin))).slice(0, 4)
-    .map((e) => ({ naam: eenheidNaam(e), uitleg: e.woorden.filter((w) => !/s$/.test(w)).reduce((l, w) => (w.length > l.length ? w : l), '') }));
+  return EENHEDEN.filter((e) => e.woorden.some((w) => w.startsWith(begin))).slice(0, 5).map((e) => ({ naam: eenheidNaam(e), uitleg: e.uitleg }));
 }
 /* De groepen in de eenheidkeuze (groep in EENHEDEN): Lepels, Gewicht en Inhoud van klein naar groot (keer, anders de
    volgorde in EENHEDEN), zonder groep: Overig, op alfabet. */
@@ -1336,7 +1351,12 @@ const TAL = '(\\d{1,2}|' + Object.keys(TELWOORD).join('|') + ')';
 /* Afgeleid: de delen van het product (basis → hoe getoond) en per woord [basis, omrekening]. */
 const PRODUCTDEEL = Object.fromEntries(EENHEDEN.filter((e) => e.toon).map((e) => [e.basis, e.toon]));
 const EENHEID = Object.fromEntries(EENHEDEN.flatMap((e) => e.woorden.map((w) => [w, [e.basis, e.keer || 1]])));
-const DEEL_HOEVEEL = new RegExp('^(?:([1-9]\\d?)× )?(\\d{1,6}(?:,\\d{1,2})?) (g|ml|' + Object.keys(PRODUCTDEEL).join('|') + ')$');
+/* Voor het vergelijken van namen (normNaam): de spatie tussen een getal en een eenheid telt niet ("Cola 1,5 l" is
+   "Cola 1,5l"). */
+const NAAM_MAAT = new RegExp('(\\d)\\s+(?=(?:' + Object.keys(EENHEID).sort((x, y) => y.length - x.length).join('|') + ')\\.?(?:\\s|$))', 'g');
+/* Een deel: hooguit 99×, een getal groter dan 0 (onder MAAT_MAX), en de basis. */
+const DEEL_HOEVEEL = new RegExp('^(?:([1-9]\\d?)× )?((?!0(?:,0+)? )\\d{1,6}(?:,\\d{1,2})?) (g|ml|' + Object.keys(PRODUCTDEEL).join('|') + ')$');
+const MAAT_MAX = 1000000;
 const HOEVEEL_MAX = 20;
 /* De delen van een hoeveelheid ("500 g; 250 g" → ["500 g", "250 g"]); leeg = geen. Eén plek voor het scheidingsteken. */
 function hoeveelDelen(v) { return v ? String(v).split('; ') : []; }
@@ -1344,8 +1364,8 @@ function hoeveelVol(v) { return hoeveelDelen(v).length >= HOEVEEL_MAX; }
 /* Deze keer geen hoeveelheid, terwijl er normaal wel een is. */
 const HOEVEEL_GEEN = '-';
 /* De velden voor deze keer: alleen op de lijst, weg als het van de lijst gaat, bewaard voor terugzetten (Van de lijst
-   gehaald, winkelmand). Plus de recepten (voor). Een nieuw veld voor deze keer: hier erbij (en in de terugzet-functies
-   bouwWeerOpDeLijst en bouwTerugUitMand, die per veld een eigen regel hebben). */
+   gehaald, winkelmand). Plus de recepten (voor). Een nieuw veld voor deze keer: hier erbij (en in bouwDezeKeerTerug,
+   die per veld een eigen regel heeft). */
 const DEZE_KEER = ['opvoor', 'opaantal', 'opvraag', 'ophoeveel'];
 function heeftDezeKeer(r) { return r.voor.size > 0 || DEZE_KEER.some((k) => r[k]); }
 function leegDezeKeer(r) { r.voor.clear(); for (const k of DEZE_KEER) r[k] = ''; }
@@ -1366,6 +1386,9 @@ function vrijDeel(x) {
 }
 /* De velden per soort. Een veld dat hier niet staat, blijft bij lezen en schrijven bewaard (extra): een veld van een
    nieuwere versie gaat zo niet verloren. */
+/* Rechtzetten bij lezen: een ongeldige waarde (oud of kapot bestand: "emmer", "-" als hoeveelheid) wordt leeg; de rest
+   van het artikel blijft. */
+function leegAlsOngeldig(k) { return (a) => (a[k] && !SCHEMA.artikel[k].geldig(a[k]) ? ((a[k] = ''), 1) : 0); }
 const SCHEMA = {
   winkel: {
     afdelingen: { type: 'afdelingen' },
@@ -1441,12 +1464,12 @@ const SCHEMA = {
           van de lijst gaat. Erbij en eraf met eigen handelingen (hoeveelErbij, hoeveelWeg), zodat
        twee telefoons tegelijk iets kunnen toevoegen. */
     ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === HOEVEEL_GEEN || hoeveelGeldig(v)), samen: 'stil',
-      voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))) },
+      voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))), rechtzet: leegAlsOngeldig('ophoeveel') },
     /* Hoeveelheid normaal (zoals het vaste aantal): wat je elke keer koopt ("250 g"); komt mee op de lijst. Deze keer
        anders: ophoeveel (leeg = normaal, HOEVEEL_GEEN = deze keer geen). */
-    hoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG(hoeveelGeldig) },
+    hoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG(hoeveelGeldig), rechtzet: leegAlsOngeldig('hoeveel') },
     /* Verpakking: de eenheid van het aantal ("pak": "2 pakken"); leeg = onbekend ("2×"). */
-    verp: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => !!VERP[v]) }
+    verp: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => !!VERP[v]), rechtzet: leegAlsOngeldig('verp') }
   },
   /* Een recept: een kladblok met eigen ingrediënten (zie het veldtype ingredienten), los van de
      artikelen. Aanvinken zet het artikel met dezelfde naam op de lijst (en maakt het zo nodig aan). */
@@ -1505,7 +1528,7 @@ const AANKOPEN_KEUZES = [50, 100, 250, 500];
 
 /* Vergelijkingsvorm van een naam: NFC, spaties samengevoegd, zonder hoofdletters. */
 function normNaam(s) {
-  return String(s).normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('nl');
+  return String(s).normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('nl').replace(NAAM_MAAT, '$1');
 }
 /* Voor zoeken: ook zonder accenten (creme vindt Crème), zoals in events. */
 function zoekVorm(s) { return normNaam(s).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -1674,9 +1697,10 @@ const VELDTYPEN = {
       for (const id of Object.keys(v || {})) {
         const x = v[id];
         if (!ID_PATROON.test(id) || !isObject(x) || !isTekst(x.naam) || !schoonTekst(x.naam) || !isTekst(x.aantal) || !RECEPT_AANTAL.test(x.aantal)
-          || (x.notitie !== undefined && !isTekst(x.notitie)) || (x.hoeveel !== undefined && !(isTekst(x.hoeveel) && hoeveelGeldig(x.hoeveel)))
-          || (x.verp !== undefined && !(isTekst(x.verp) && VERP[x.verp]))) fout('ongeldig ingrediënt in recept');
-        m.set(id, { naam: x.naam, aantal: x.aantal, notitie: x.notitie || '', hoeveel: x.hoeveel || '', verp: x.verp || '', extra: extraVan(x, ING_VELDEN) });
+          || (x.notitie !== undefined && !isTekst(x.notitie))) fout('ongeldig ingrediënt in recept');
+        /* Een ongeldige hoeveelheid of verpakking: alleen dat veld leeg, het recept blijft. */
+        const hoeveel = isTekst(x.hoeveel) && hoeveelGeldig(x.hoeveel) ? x.hoeveel : '', verp = isTekst(x.verp) && VERP[x.verp] ? x.verp : '';
+        m.set(id, { naam: x.naam, aantal: x.aantal, notitie: x.notitie || '', hoeveel, verp, extra: extraVan(x, ING_VELDEN) });
       }
       return m;
     },
@@ -1824,7 +1848,7 @@ function leesDelen(data, model) {
 
 /* Onschuldige afwijkingen rechtzetten: een plek in een winkel die niet meer
    bestaat valt weg, een afdeling die die winkel niet (meer) heeft wordt leeg. */
-const ARTIKEL_RECHTZET = ['opvraag', 'wegtijd', 'opaantal', 'opvoor'];
+const ARTIKEL_RECHTZET = ['opvraag', 'wegtijd', 'opaantal', 'opvoor', 'ophoeveel', 'hoeveel', 'verp'];
 function rechtzetten(model) {
   model.rechtgezet = 0;
   for (const r of model.acties.values()) {
@@ -3215,8 +3239,6 @@ function aantalTekst(n, verp) {
   if (verp && ZONDER_GETAL.has(verp)) return n === 1 ? verp : n + '× ' + verp;
   return verp && VERP[verp] ? n + ' ' + (n === 1 ? verp : VERP[verp]) : n + '×';
 }
-/* Een hoeveelheid vooraan of achteraan in de naam: getal (komma of punt) en eenheid, los van de rest: "boter 250g",
-   "1,5 kg aardappels", "melk 1 liter", "2 ons kaas", "1 pond gehakt". Omgerekend met de tabel EENHEDEN (bovenin). */
 /* Telt een hoeveelheid als 1× in het aantal (een pak van 250 g)? Alleen maten (gram, ml); een deel van het product
    (2 el, 3 teentjes) niet: 2 en 3 teentjes passen samen in één bol. */
 function deelTeltAlsStuk(deel) { const m = DEEL_HOEVEEL.exec(deel); return !!m && (m[3] === 'g' || m[3] === 'ml'); }
@@ -3228,7 +3250,7 @@ const EENHEID_PATROON = GETAL_PATROON + '\\s*(' + Object.keys(EENHEID).sort((x, 
 /* Het laatste deel van een hoeveelheidsveld: getal (eventueel "2 x " ervoor), een woord en een punt (laatsteDeel). */
 const LAATSTE_DEEL = new RegExp('^((?:\\d{1,3}\\s*[x×]\\s*)?' + GETAL_PATROON + ')\\s*([a-zë]*)(\\.?)$', 'i');
 const BREUK = { '½': 0.5, '¼': 0.25, '¾': 0.75 };
-function getalWaarde(t) {
+function getalWaarde(t, duizendtal = true) {
   const g = t.toLowerCase().replace(/\s+/g, ' ').trim();
   if (/^(een )?hal(f|ve)$/.test(g)) return 0.5;
   if (/^anderhal(f|ve)$/.test(g)) return 1.5;
@@ -3240,65 +3262,96 @@ function getalWaarde(t) {
   m = /^(\d{0,2}) ?([½¼¾])$/.exec(g);
   if (m) return (+m[1] || 0) + BREUK[m[2]];
   /* Een punt met precies drie cijfers erachter (niet na een 0) is een duizendtal: "1.000 g" = 1000 g; "1.5 kg" en
-     "0.750 l" blijven decimalen. */
-  return parseFloat(/^[1-9]\d{0,2}\.\d{3}$/.test(g) ? g.replace('.', '') : g.replace(',', '.'));
+     "0.750 l" blijven decimalen. Bij een grote eenheid (kg, l, ons …: duizendtal false) is de punt altijd een komma:
+     "kip 1.250 kg" = 1,25 kg. */
+  return parseFloat(duizendtal && /^[1-9]\d{0,2}\.\d{3}$/.test(g) ? g.replace('.', '') : g.replace(',', '.'));
+}
+/* Getal en eenheidswoord → [waarde in de basis (2 decimalen), basis], of null als het geen bruikbare maat is (0, te
+   groot, onzin). Eén plek voor omrekenen en grenzen (typen in de naam en in het veld). */
+function maatWaarde(getal, woord) {
+  const [basis, keer] = EENHEID[woord.toLowerCase()];
+  const w = Math.round(getalWaarde(getal, keer === 1) * keer * 100) / 100;
+  return w > 0 && w < MAAT_MAX ? [w, basis] : null;
+}
+/* Een waarde in g of ml om te tonen: als kg of l alleen bij een ronde waarde (vanaf 1000 en een veelvoud van 10:
+   1500 g = 1,5 kg, 1010 g = 1,01 kg), anders in g of ml (1005 g): zo gaat er bij terugschrijven niets verloren.
+   Een deel van het product (el, teentje) in zijn eigen woord. */
+function maatGroot(w) { return w >= 1000 && Math.round(w * 100) % 1000 === 0; }
+function maatTekst(w, b) {
+  if (PRODUCTDEEL[b]) return getalTekst(w) + ' ' + PRODUCTDEEL[b][w === 1 ? 0 : 1];
+  return maatGroot(w) ? getalTekst(w / 1000) + (b === 'g' ? ' kg' : ' l') : getalTekst(w) + ' ' + b;
 }
 const HOEVEEL_IN_NAAM = [new RegExp('^' + EENHEID_PATROON + '\\s+(.+)$', 'i'), new RegExp('^(.+?)\\s+' + EENHEID_PATROON + '$', 'i')];
 function getalTekst(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+/* Een hoeveelheid vooraan of achteraan in de naam: getal (komma of punt) en eenheid, los van de rest: "boter 250g",
+   "1,5 kg aardappels", "melk 1 liter", "2 ons kaas", "1 pond gehakt". Omgerekend met de tabel EENHEDEN (bovenin). */
 function hoeveelUitNaam(tekst) {
   for (let i = 0; i < 2; i++) {
     const m = HOEVEEL_IN_NAAM[i].exec(tekst);
     if (!m) continue;
     const [getal, eenheid, rest] = i === 0 ? [m[1], m[2], m[3]] : [m[2], m[3], m[1]];
-    const [basis, keer] = EENHEID[eenheid.toLowerCase()];
-    const waarde = Math.round(getalWaarde(getal) * keer * 100) / 100;
-    const naam = schoonTekst(rest);
-    if (waarde > 0 && waarde < 1000000 && naam && !/^\d+$/.test(naam)) return { naam, waarde, basis };
+    const maat = maatWaarde(getal, eenheid), naam = schoonTekst(rest);
+    if (maat && naam && !/^\d+$/.test(naam)) return { naam, waarde: maat[0], basis: maat[1] };
   }
   return null;
 }
 /* Aantal en hoeveelheid uit de naam, in elke volgorde ("2x boter 250g", "boter 250g 2x", "boter 2x 250g").
    Geeft { naam, aantal (0 = geen), deel ("" of "250 g" / "2× 250 g"), verp }. bestaat(naam): is dat al een artikel? Dan
-   stopt het daar: "Cola 1,5l 2x" is Cola 1,5l met 2×, niet Cola met 1,5 l. */
+   stopt het daar: "Cola 1,5l 2x" is Cola 1,5l met 2×, niet Cola met 1,5 l. Snapt de app het maar half (een +, twee
+   hoeveelheden, of er blijft alleen een maat over: "3x 500 g"), dan wordt er niets uitgelezen: de hele tekst is de naam. */
+const MAAT_ALLEEN = new RegExp('^' + EENHEID_PATROON + '$', 'i');
+const LOS_GETAL = new RegExp('^' + TAL + '\\s+(.+)$', 'i');
 function naamUitlezen(tekst, bestaat) {
+  const heel = { naam: schoonTekst(tekst), aantal: 0, deel: '', verp: '' };
+  if (heel.naam.indexOf('+') !== -1) return heel;
   let a = naamMetAantal(tekst);
   if (bestaat && a.aantal && bestaat(a.naam)) return { naam: a.naam, aantal: a.aantal, deel: '', verp: a.verp };
+  /* Een los getal of telwoord vooraan ("2 eieren", "twee bananen", "2 Cola 1,5l") alleen als de rest al een artikel is:
+     dan is het het aantal; anders hoort het bij de naam ("4 seizoenen thee"). */
+  const v = !a.aantal && bestaat && LOS_GETAL.exec(a.naam), n = v && (TELWOORD[v[1].toLowerCase()] || +v[1]);
+  if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return { naam: schoonTekst(v[2]), aantal: n, deel: '', verp: '' };
   const h = hoeveelUitNaam(a.naam);
+  if (h && hoeveelUitNaam(h.naam)) return heel;
   let naam = h ? h.naam : a.naam;
   if (h && !a.aantal) { const b = naamMetAantal(h.naam); if (b.aantal) { a = b; naam = b.naam; } }
+  if (MAAT_ALLEEN.test(naam)) return heel;
   const deel = h ? (a.aantal > 1 ? a.aantal + '× ' : '') + getalTekst(h.waarde) + ' ' + h.basis : '';
-  /* Een los getal of telwoord vooraan ("2 eieren", "twee bananen") alleen als de rest al een artikel is: dan is het het
-     aantal; anders hoort het bij de naam ("4 seizoenen thee"). */
-  if (!a.aantal && !h && bestaat) {
-    const v = new RegExp('^' + TAL + '\\s+(.+)$', 'i').exec(naam), n = v && (TELWOORD[v[1].toLowerCase()] || +v[1]);
-    if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return { naam: schoonTekst(v[2]), aantal: n, deel: '', verp: '' };
-  }
   return { naam, aantal: a.aantal, deel, verp: a.verp || '' };
 }
 /* Een hoeveelheid zoals je hem in een veld typt ("250 g + 2x 250g", "2 teentjes", "½ l") → de delen ("250 g; 2× 250 g");
    leeg = '' (geen). Delen gescheiden door + of ;. Weigert nooit: wat de app niet als maat kent, blijft als tekst staan
    ("een beetje"). */
 const DEEL_IN_VELD = new RegExp('^(?:(\\d{1,2})\\s*[x×]\\s*)?' + EENHEID_PATROON + '$', 'i');
+/* Ook met het aantal erachter, zoals bij typen in de naam: "1 l 2x", "1 l x2" (m[4] of m[5] = het aantal). */
+const DEEL_IN_VELD_ACHTER = new RegExp('^()' + EENHEID_PATROON + '\\s*(?:[x×]\\s*(\\d{1,2})|(\\d{1,2})\\s*[x×])$', 'i');
+/* Een verpakking met een maat: "2 pakken 1 l" (2 pakken, 2× 1 l), zoals bij typen in de naam. */
+const VERP_MAAT_IN_VELD = new RegExp('^' + TAL + '\\s+' + VERPAKKING + '\\s+(.+)$', 'i');
 /* Het veld Hoeveelheid → { delen, aantal, verp }. Een verpakking ("1 pakje", "twee zakken") wordt het aantal met die
    verpakking (aantal 0 = geen). Hooguit HOEVEEL_MAX delen. */
 const VERP_IN_VELD = new RegExp('^' + TAL + '\\s+' + VERPAKKING + '$', 'i');
 function hoeveelVeldLezen(tekst) {
   const uit = { delen: '', aantal: 0, verp: '' }, delen = [];
   for (const ruw of schoonTekst(tekst).split(/[+;]/)) {
-    const stuk = schoonTekst(ruw);
+    let stuk = schoonTekst(ruw), keer = 1;
     if (!stuk) continue;
     if (stuk === HOEVEEL_GEEN) continue; // een los streepje: niets
     /* De eerste verpakking wordt het aantal; een tweede blijft als tekst staan (er verdwijnt niets). */
     const v = !uit.verp && VERP_IN_VELD.exec(stuk);
     if (v) { uit.aantal = TELWOORD[v[1].toLowerCase()] || +v[1]; uit.verp = VERP_WOORD[v[2].toLowerCase()]; continue; }
-    const m = DEEL_IN_VELD.exec(stuk);
-    const n = m ? +(m[1] || 1) : 0, eenheid = m && EENHEID[m[3].toLowerCase()];
-    const waarde = m ? Math.round(getalWaarde(m[2]) * eenheid[1] * 100) / 100 : 0;
-    if (m && n >= 1 && n <= 99 && waarde > 0 && waarde < 1000000) delen.push((n > 1 ? n + '× ' : '') + getalTekst(waarde) + ' ' + eenheid[0]);
+    const vm = !uit.verp && VERP_MAAT_IN_VELD.exec(stuk);
+    if (vm && DEEL_IN_VELD.test(vm[3])) {
+      keer = TELWOORD[vm[1].toLowerCase()] || +vm[1]; uit.aantal = keer; uit.verp = VERP_WOORD[vm[2].toLowerCase()]; stuk = vm[3];
+    }
+    const m = DEEL_IN_VELD.exec(stuk) || DEEL_IN_VELD_ACHTER.exec(stuk);
+    const n = m ? +(m[1] || m[4] || m[5] || 1) * keer : 0, maat = m && maatWaarde(m[2], m[3]);
+    /* 0 ("0 g") is geen hoeveelheid: niets. */
+    if (m && getalWaarde(m[2]) === 0) continue;
+    if (maat && n >= 1 && n <= 99) delen.push((n > 1 ? n + '× ' : '') + getalTekst(maat[0]) + ' ' + maat[1]);
     else delen.push(stuk.slice(0, 60).trim());
   }
   if (uit.aantal < 1 || uit.aantal > 99) { uit.aantal = 0; uit.verp = ''; }
   uit.delen = delen.slice(0, HOEVEEL_MAX).join('; ');
+  uit.teVeel = delen.length > HOEVEEL_MAX;
   return uit;
 }
 /* De delen om in een veld te zetten ("250 g; 2× 1500 ml; 2 teen" → "250 g + 2× 1,5 l + 2 teentjes"); terug te lezen met
@@ -3307,10 +3360,7 @@ function hoeveelAlsTekst(v) {
   return hoeveelDelen(v).map((d) => {
     const m = DEEL_HOEVEEL.exec(d);
     if (!m) return d;
-    const w = parseFloat(m[2].replace(',', '.')), b = m[3];
-    const maat = PRODUCTDEEL[b] ? getalTekst(w) + ' ' + PRODUCTDEEL[b][w === 1 ? 0 : 1] : w >= 1000 ? getalTekst(w / 1000) + (b === 'g' ? ' kg' : ' l') :
-      getalTekst(w) + ' ' + b;
-    return (m[1] ? m[1] + '× ' : '') + maat;
+    return (m[1] ? m[1] + '× ' : '') + maatTekst(parseFloat(m[2].replace(',', '.')), m[3]);
   }).join(' + ');
 }
 /* De hoeveelheid om te tonen: { tekst: "750 g" (of "1,25 kg", "1,5 l", "750 g + 1 l"), delen: "500 + 250" (meer
@@ -3327,13 +3377,9 @@ function hoeveelTonen(ophoeveel) {
   }
   if (!delen.length) return vrij.length ? { tekst: vrij.join(' + '), delen: '' } : null;
   const lepel = (b) => !!PRODUCTDEEL[b];
-  const deelNaam = (w, b) => PRODUCTDEEL[b][w === 1 ? 0 : 1];
-  const toon = (w, b) =>
-    (lepel(b) ? getalTekst(w) + ' ' + deelNaam(w, b) : b === 'g' ? (w >= 1000 ? getalTekst(w / 1000) + ' kg' : getalTekst(w) + ' g') :
-    (w >= 1000 ? getalTekst(w / 1000) + ' l' : getalTekst(w) + ' ml'));
-  const tekst = ['g', 'ml', ...Object.keys(PRODUCTDEEL)].filter((b) => som[b]).map((b) => toon(som[b], b)).join(' + ');
-  const eenSoort = delen.every((x) => x.b === delen[0].b && (lepel(x.b) || (x.w >= 1000) === (delen[0].w >= 1000)));
-  const kort = (x) => (x.n > 1 ? x.n + '× ' : '') + (eenSoort ? getalTekst(!lepel(x.b) && x.w >= 1000 ? x.w / 1000 : x.w) : toon(x.w, x.b));
+  const tekst = ['g', 'ml', ...Object.keys(PRODUCTDEEL)].filter((b) => som[b]).map((b) => maatTekst(Math.round(som[b] * 100) / 100, b)).join(' + ');
+  const eenSoort = delen.every((x) => x.b === delen[0].b && (lepel(x.b) || maatGroot(x.w) === maatGroot(delen[0].w)));
+  const kort = (x) => (x.n > 1 ? x.n + '× ' : '') + (eenSoort ? getalTekst(!lepel(x.b) && maatGroot(x.w) ? x.w / 1000 : x.w) : maatTekst(x.w, x.b));
   /* Gelijke delen samen: "2× 250 g" en "250 g" tonen als "3× 250". */
   const samen = [];
   for (const x of delen) { const z = samen.find((y) => y.b === x.b && y.w === x.w); if (z) z.n += x.n; else samen.push(Object.assign({}, x)); }
@@ -4560,6 +4606,7 @@ async function bezigOpruimen(naamDeel, ookKlok) {
     await Promise.all(namen.map((n) => OPSLAG.wegOpNaam(map, n)));
   } catch (e) { /* niet erg */ }
 }
+eenRegel($('telNaam'));
 $('telNaam').addEventListener('change', () => {
   const oud = bezigNaamNu();
   bezig.naam = schoonTekst($('telNaam').value).slice(0, 20); $('telNaam').value = bezig.naam; keuzeBewaren('telNaam');
@@ -6157,11 +6204,12 @@ function zoekZonderHoeveelheid(z) {
   return u.aantal || u.deel ? u.naam : z;
 }
 function artikelBestaat(naam) { return artikelOpNaam.has(normNaam(naam)); }
-/* Getypte tekst (invoer, winkel, Artikel bewerken) → { naam, aantal, deel }. Is de hele tekst al een artikel
-   ("Cola 1,5l"), dan niets uitlezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan stopt het daar. */
+/* Getypte tekst (invoervakken: Artikelen, Boodschappen, Winkels, ingrediënt; nooit een bewerkscherm) → { naam, aantal,
+   deel, verp }. Is de hele tekst al een artikel ("Cola 1,5l", ook "Cola 1,5 l"), dan niets uitlezen; is de naam zonder
+   het aantal een artikel ("Cola 1,5l 2x"), dan stopt het daar. */
 function invoerUitlezen(tekst, bestaat = artikelBestaat) {
   const t = schoonTekst(tekst);
-  return bestaat(t) ? { naam: t, aantal: 0, deel: '' } : naamUitlezen(t, bestaat);
+  return bestaat(t) ? { naam: t, aantal: 0, deel: '', verp: '' } : naamUitlezen(t, bestaat);
 }
 function receptModus() { return normNaam(scherm.zoek) ? scherm.zoekIn === 'K' : scherm.filter === 'K'; }
 /* Tijdens het typen (vak actief of met tekst): links annuleren in plaats van het
@@ -6395,20 +6443,32 @@ function artikelTeller(a, lijst) {
   if (alsLijst && a.op) {
     const hv = document.createElement('div');
     hv.className = 'tellerhoeveel';
-    hv.innerHTML = '<label></label><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">';
-    const inp = hv.querySelector('input');
+    hv.innerHTML = '<label></label><textarea class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
+      'enterkeyhint="done"></textarea>';
+    const inp = hv.querySelector('textarea');
+    eenRegel(inp);
     inp.id = 'tellerHoeveel'; hv.firstChild.htmlFor = inp.id; hv.firstChild.textContent = 'Hoeveelheid';
     inp.value = hoeveelAlsTekst(a.hoeveelEigen);
+    const bij = inp.value;
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-    inp.addEventListener('change', () => hoeveelDezeKeerZetten(a.id, inp.value));
+    inp.addEventListener('change', () => hoeveelDezeKeerZetten(a.id, inp.value, bij));
     t.appendChild(hv);
     hoeveelHulp(inp);
   }
   return t;
 }
-function hoeveelDezeKeerZetten(id, tekst) {
-  const a = artikelOpId.get(id), v = hoeveelVeldLezen(tekst);
-  if (!a) return;
+/* Het veld Hoeveelheid bij opslaan (Artikel bewerken, Ingrediënt, teller): alleen als je het zelf veranderde (anders
+   null: alles zoals het was, ook aantal en verpakking uit een verpakking in het veld). Meer dan HOEVEEL_MAX delen: de
+   melding (de rest valt weg). */
+function hoeveelVeldUitkomst(tekst, bij) {
+  if (schoonTekst(tekst) === schoonTekst(bij)) return null;
+  const hv = hoeveelVeldLezen(tekst);
+  if (hv.teVeel) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
+  return hv;
+}
+function hoeveelDezeKeerZetten(id, tekst, bij) {
+  const a = artikelOpId.get(id), v = hoeveelVeldUitkomst(tekst, bij);
+  if (!a || !v) return;
   /* Een verpakking ("2 pakken"): het aantal van deze keer, en de verpakking als het artikel er nog geen heeft. */
   const hs = bouwHoeveelDezeKeer(a, v.delen).concat(v.aantal ? bouwAantalDezeKeer(a, v.aantal, a.op) : [], bouwVerpErbij(a, v.verp)); // kern
   if (hs.length) handelen(hs);
@@ -7554,10 +7614,11 @@ function ingredientToevoegen() {
    "3 eieren" of "eieren 3x" = 3 stuks (op de lijst "Lasagne 3 stuks"; hoeveel doosjes kijk je zelf); met een verpakking is
    het wel het aantal ("1 pak lasagnebladen" = 1 pak). Is de naam al een
    artikel of ingrediënt (ergens), dan stopt het daar; zelf: het ingrediënt dat je bewerkt telt daarbij niet mee. */
+const LOS_GETAL_STUKS = new RegExp('^' + TAL + '\\s+(\\D.*)$', 'i');
 function ingredientUitlezen(tekst) {
   const bestaat = (naam) => { const k = normNaam(naam); return artikelBestaat(naam) || recepten.some((q) => q.ingredienten.some((x) => x.sleutel === k)); };
   let u = invoerUitlezen(tekst, bestaat);
-  const vooraan = !u.aantal && !u.deel && new RegExp('^' + TAL + '\\s+(\\D.*)$', 'i').exec(u.naam);
+  const vooraan = !u.aantal && !u.deel && LOS_GETAL_STUKS.exec(u.naam);
   const tal = vooraan && (TELWOORD[vooraan[1].toLowerCase()] || +vooraan[1]);
   if (tal >= 1) u = { naam: schoonTekst(vooraan[2]), aantal: tal, deel: '' };
   if (u.aantal && !u.deel && !u.verp) return { naam: u.naam, aantal: 1, hoeveel: u.aantal + ' stuk', verp: '' };
@@ -7761,14 +7822,15 @@ function normaalErbij(bestaand, metAantal) {
   if (metAantal.deel && metAantal.deel !== bestaand.hoeveelNormaal) hs.push(zetA(id, 'hoeveel', bestaand.hoeveelNormaal, metAantal.deel));
   return hs;
 }
-/* Getypt elders, het artikel bestaat: het aantal en de hoeveelheid van deze keer erbij (stond het er al op: opgeteld). */
+/* Getypt elders, het artikel bestaat: het aantal en de hoeveelheid van deze keer. Stond het er al op: opgeteld; zo
+   niet: allebei wat je typt ("melk 1 l" bij normaal 3× en 3 l = 1× en 1 l), niet bovenop het normale. */
 function dezeKeerErbij(bestaand, metAantal, erbij, t) {
   const id = bestaand.id, op = bestaand.op || t, hs = [];
   if (erbij) hs.push(...bouwAantalDezeKeer(bestaand, Math.min(99, erbij + (bestaand.op ? aantalDezeKeer(bestaand) : 0)), op));
-  if (metAantal.deel) {
-    if (bestaand.op && hoeveelVol(eigenHoeveel(bestaand.rec))) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
-    else hs.push({ actie: 'hoeveelErbij', soort: 'artikel', id, deel: metAantal.deel, keer: op });
-  }
+  if (!metAantal.deel) return hs;
+  if (!bestaand.op) hs.push(zetA(id, 'ophoeveel', bestaand.rec.ophoeveel || '', opHoeveelWaarde(bestaand, metAantal.deel), { keer: op }));
+  else if (hoeveelVol(eigenHoeveel(bestaand.rec))) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
+  else hs.push({ actie: 'hoeveelErbij', soort: 'artikel', id, deel: metAantal.deel, keer: op });
   return hs;
 }
 /* Een nieuw artikel, op de lijst: in Wekelijks en Regelmatig met het normale aantal en de normale hoeveelheid, elders
@@ -8035,7 +8097,7 @@ function keuzePaneel(titel, metZoek) {
     '<div class="opties"></div>' +
     /* Geen kopje boven het zoekvak, net als bij de invoer onderaan de tabbladen. */
     (metZoek ? '<div class="zoek">' +
-    '<div class="zoekbalk"><button class="zoeklinks" type="button" aria-label="Zoeken"></button><input id="keuzeZoek" type="text" aria-label="Zoeken of ' +
+    '<div class="zoekbalk"><button class="zoeklinks" type="button" aria-label="Zoeken"></button><input id="keuzeZoek" type="search" aria-label="Zoeken of ' +
       'toevoegen" autocomplete="off" enterkeyhint="done">' + WIS_KNOP +
     '<button class="plusknop" type="button" aria-label="Toevoegen">' +
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.wit +
@@ -8919,7 +8981,7 @@ function logRegelWeg(soort, id, st) {
     '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
   k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">' + (aankoop ? 'Artikel' : 'Actie') +
-      '</label><input id="lzNaam" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>' +
+      '</label><textarea id="lzNaam" class="groei" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input ' +
       'id="lzTijd" type="time"></div></div>' +
     (aankoop ? '<div class="veld"><span class="label2" id="lzWinkelLabel">Winkel</span><button class="mveld" id="lzWinkel" type="button" ' +
@@ -8929,6 +8991,7 @@ function logRegelWeg(soort, id, st) {
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
+  eenRegel(naamEl, true);
   datumEl.max = datumTekst(new Date());
   const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
   if (aankoop) {
@@ -9200,22 +9263,23 @@ function regelErbij(vak, waar) {
 /* De velden van het bewerkpaneel: naam; bij een ingrediënt aantal en hoeveelheid; notitie en link als die erbij horen. */
 function bewerkVelden(opt) {
   return '<div class="paneelmeldingen"></div>' +
-    '<div class="naamveld"><label for="bewerkNaam">Naam</label><input id="bewerkNaam" type="text" autocomplete="off" autocapitalize="sentences" ' +
-      'enterkeyhint="done"></div>' +
-    (opt.aantal ? '<div class="naamveld aantalplek"></div><div class="naamveld"><label for="bewerkHoeveel">Hoeveelheid</label><input id="bewerkHoeveel" ' +
-      'type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' : '') +
+    '<div class="naamveld"><label for="bewerkNaam">Naam</label><textarea id="bewerkNaam" class="groei" rows="1" autocomplete="off" ' +
+      'autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
+    (opt.aantal ? '<div class="naamveld aantalplek"></div><div class="naamveld"><label for="bewerkHoeveel">Hoeveelheid</label><textarea id="bewerkHoeveel" ' +
+      'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>' : '') +
     (opt.metNotitie ?
       '<div class="naamveld"><label for="bewerkNotitie">Notitie</label><textarea id="bewerkNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="enter"></textarea></div>' +
       (opt.geenLink ? '' :
-        '<div class="naamveld"><label for="bewerkLink">Link</label><input id="bewerkLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" ' +
-        'autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>') : '') +
+        '<div class="naamveld"><label for="bewerkLink">Link</label><textarea id="bewerkLink" class="eenregel" rows="1" wrap="off" ' +
+        'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>') : '') +
     '<div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK + '</button><button class="knop" type="button">Opslaan</button></div>';
 }
 /* Het notitieveld (en de link) in het bewerkpaneel: tags kiezen, de knoppen erboven, meegroeien over meer regels. */
 function bewerkNotitie(k, opt) {
   const nt = k.querySelector('#bewerkNotitie');
-  nt.value = opt.notitie || ''; if (!opt.geenLink) k.querySelector('#bewerkLink').value = linkTekst(opt.link); tagKeuze(nt, alleNotities, true);
+  nt.value = opt.notitie || ''; tagKeuze(nt, alleNotities, true);
+  if (!opt.geenLink) { k.querySelector('#bewerkLink').value = linkTekst(opt.link); eenRegel(k.querySelector('#bewerkLink')); }
   if (!opt.zonderNotitieKnoppen) notitieKnoppen(nt); // bij een winkel niet
   /* Groeit mee over meerdere regels; Enter = een nieuwe regel (een notitie mag meer regels hebben). */
   const hoog = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 4 + 'px'; };
@@ -9230,9 +9294,10 @@ function bewerkExtra(k, opt, aantalNu, verpNu) {
   const extra = { notitie: schoonNotitie(k.querySelector('#bewerkNotitie').value) };
   if (!opt.geenLink) extra.link = link;
   if (opt.aantal) {
-    const tekst = k.querySelector('#bewerkHoeveel').value, hv = hoeveelVeldLezen(tekst);
-    extra.aantal = hv.aantal || aantalNu; extra.verp = hv.verp || verpNu;
-    extra.hoeveel = schoonTekst(tekst) === hoeveelAlsTekst(opt.hoeveel) ? opt.hoeveel : hv.delen; // niet gewijzigd: zoals hij was
+    /* Niet gewijzigd: hoeveelheid, aantal en verpakking zoals ze waren. */
+    const hv = hoeveelVeldUitkomst(k.querySelector('#bewerkHoeveel').value, hoeveelAlsTekst(opt.hoeveel));
+    extra.aantal = (hv && hv.aantal) || aantalNu; extra.verp = (hv && hv.verp) || verpNu;
+    extra.hoeveel = hv ? hv.delen : opt.hoeveel;
   }
   return extra;
 }
@@ -9244,11 +9309,13 @@ function bewerkPaneel(opt) {
   k.querySelector('.prul').setAttribute('aria-label', opt.wegLabel);
   const inp = k.querySelector('#bewerkNaam');
   inp.value = opt.naam;
+  eenRegel(inp, true);
   /* Aantal (− n +) en hoeveelheid (een ingrediënt): het aantal telt hier, opslaan bewaart het. */
   let aantalNu = opt.aantal || 0, verpNu = opt.verp || '';
   if (opt.aantal) {
     k.querySelector('.aantalplek').replaceWith(aantalRij('bewerkAantal', aantalNu, (n) => { aantalNu = n; }, 'Aantal', verpNu, (v) => { verpNu = v; }));
     k.querySelector('#bewerkHoeveel').value = hoeveelAlsTekst(opt.hoeveel);
+    eenRegel(k.querySelector('#bewerkHoeveel'));
     hoeveelHulp(k.querySelector('#bewerkHoeveel'));
   }
   if (opt.metNotitie) bewerkNotitie(k, opt);
@@ -9276,7 +9343,7 @@ function bewerkPaneel(opt) {
   /* Sluiten met wijzigingen: eerst vragen, net als bij een artikel. */
   const dicht = () => { if (stand() !== begin) paneelVraag(k, opslaan); else sluitKeuze(); };
   k.vraag = () => (stand() !== begin ? () => paneelVraag(k, opslaan) : null);
-  for (const veld of k.querySelectorAll('.naamveld input')) veld.addEventListener('keydown', (e) => {
+  for (const veld of k.querySelectorAll('.naamveld input, .naamveld textarea.eenregel, .naamveld textarea.groei')) veld.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); opslaan(); }
   });
   k.querySelector('.knop').addEventListener('click', opslaan);
@@ -10189,15 +10256,24 @@ function artikelSchermHtml() {
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="done"></textarea></div>' +
     '<div class="veld" id="artikelAantalPlek"></div>' +
-    '<div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><input id="artikelHoeveel" type="text" autocomplete="off" autocapitalize="off" ' +
-      'spellcheck="false" enterkeyhint="done"></div>' +
+    '<div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><textarea id="artikelHoeveel" class="eenregel" rows="1" wrap="off" autocomplete="off" ' +
+      'autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="enter"></textarea><div class="rnotities" id="artikelRnot" hidden></div></div>' +
     '<div class="blok"><div class="kopbalk"><h3>Te koop bij</h3><span class="tal" id="plekTal"></span></div><div class="wkaart" id="plekken"></div></div>' +
-    '<div class="veld"><label for="artikelLink">Link</label><input id="artikelLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" ' +
-      'autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
+    '<div class="veld"><label for="artikelLink">Link</label><textarea id="artikelLink" class="eenregel" rows="1" wrap="off" ' +
+      'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>' +
     '<div class="blok" id="gekochtBlok"></div>';
 }
+/* Velden met één regel als tekstvak: Chrome op Android vult tekstvakken niet automatisch in (geen balk met sleutel en
+   betaalkaart boven het toetsenbord). Enter regelt elk veld zelf (bewaren of het toetsenbord weg, met preventDefault:
+   geen nieuwe regel); een geplakte regelovergang wordt een spatie. groei: loopt door over meer regels (een naam);
+   anders één regel die opzij scrollt (class eenregel: link, hoeveelheid). */
+function eenRegel(v, groei) {
+  v.addEventListener('input', () => { const z = v.value.replace(/[\r\n]+/g, ' '); if (z !== v.value) v.value = z; if (groei) vakGroei(v); });
+  if (groei) setTimeout(() => vakGroei(v), 0);
+}
+function vakGroei(v) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; }
 /* Naam en notitie in Artikel bewerken: groeien mee (de naam blijft één regel, Enter sluit het toetsenbord). Geeft de
    functie die de hoogte bijwerkt. */
 function artikelTekstvakken() {
@@ -10239,6 +10315,7 @@ function artikelOpenen(id) {
   }
   const hoogte = artikelTekstvakken();
   const link = $('artikelLink');
+  eenRegel(link);
   link.value = artikelBewerk.link;
   link.addEventListener('input', () => { artikelBewerk.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
@@ -10248,6 +10325,7 @@ function artikelOpenen(id) {
     artikelBewerk.aantal = n;
   }, 'Aantal', artikelBewerk.verp, (v) => { artikelBewerk.verp = v; }));
   const hv = $('artikelHoeveel');
+  eenRegel(hv);
   hv.value = artikelBewerk.hoeveel;
   hv.addEventListener('input', () => { artikelBewerk.hoeveel = hv.value; });
   hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
@@ -10495,14 +10573,13 @@ function artikelOpslaan() {
   /* Het veld Hoeveelheid weigert niets: een verpakking wordt het aantal, wat de app niet kent blijft als tekst staan. */
   /* Niet gewijzigd (zelfde tekst als bij openen): de hoeveelheid zoals hij was, ook als het veld hem netter schrijft. */
   /* Eenmalig op de lijst (zoals het artikel nu is): de hoeveelheid van deze keer; anders wat je normaal koopt. */
-  const nu = artikelOpId.get(o.id) || o, hv = hoeveelVeldLezen(artikelBewerk.hoeveel);
-  const gewijzigd = schoonTekst(artikelBewerk.hoeveel) !== artikelBewerk.hoeveelBij;
-  if (hv.aantal) { artikelBewerk.aantal = hv.aantal; artikelBewerk.verp = hv.verp; }
+  const nu = artikelOpId.get(o.id) || o, hv = hoeveelVeldUitkomst(artikelBewerk.hoeveel, artikelBewerk.hoeveelBij);
+  if (hv && hv.aantal) { artikelBewerk.aantal = hv.aantal; artikelBewerk.verp = hv.verp; }
   foutWeg();
   const h = [];
   if (artikelBewerk.aantal !== o.aantal) h.push(zetAantal(o.id, o.aantal, artikelBewerk.aantal));
-  if (gewijzigd && hoeveelVeld(nu, artikelBewerk.soort) === 'hoeveelEigen') h.push(...bouwHoeveelDezeKeer(nu, hv.delen));
-  else if (gewijzigd && hv.delen !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hv.delen));
+  if (hv && hoeveelVeld(nu, artikelBewerk.soort) === 'hoeveelEigen') h.push(...bouwHoeveelDezeKeer(nu, hv.delen));
+  else if (hv && hv.delen !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hv.delen));
   if (artikelBewerk.verp !== o.verp) h.push(zetA(o.id, 'verp', o.verp, artikelBewerk.verp));
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   if (link !== o.link) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'link', oud: o.link, nieuw: link });
@@ -11207,8 +11284,8 @@ function actieOpenen(id) {
       '</div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
     '<div class="veld" id="herhaalVeld"><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" ' +
       'aria-label="Herhalen"></div></div>' +
-    '<div class="veld"><label for="actieLink">Link</label><input id="actieLink" type="text" placeholder="Link of zoekwoorden" autocomplete="off" ' +
-      'autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>';
+    '<div class="veld"><label for="actieLink">Link</label><textarea id="actieLink" class="eenregel" rows="1" wrap="off" ' +
+      'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>';
   pasVolgen($('actieKop'));
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
@@ -11220,6 +11297,7 @@ function actieOpenen(id) {
     if (veld === 'naam') v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } });
   }
   const link = $('actieLink');
+  eenRegel(link);
   link.value = actieBewerk.link;
   link.addEventListener('input', () => { actieBewerk.link = link.value; });
   link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });

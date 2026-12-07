@@ -5558,7 +5558,7 @@ const BEGIN = [
     controle('artikel Uien verwijderd: het ingrediënt Uien in Stoofpot blijft', wR.eval("!artikelen.find((a) => a.naam === 'Uien') && recepten.find((r) => r.id === 'sto01').ingredienten.map((x) => x.naam).join()") === 'Uien');
     wR.eval("receptOpenen('sto01')"); await slaap(30);
     dR.querySelector('#ingredienten .item .tekst').click(); await slaap(30);
-    { const nm = dR.querySelector('#keuze input'); nm.value = 'Rode uien'; nm.dispatchEvent(new wR.Event('input')); dR.querySelector('#keuze .knop:not(.tweede)').click(); await slaap(30); }
+    { const nm = dR.getElementById('bewerkNaam'); nm.value = 'Rode uien'; nm.dispatchEvent(new wR.Event('input')); dR.querySelector('#keuze .knop:not(.tweede)').click(); await slaap(30); }
     controle('tik op de naam: ingrediënt hernoemen (Rode uien)', sto() === 'Rode uien', sto());
     { const iv = dR.getElementById('invoerTekst'); iv.focus(); iv.value = 'pann'; iv.dispatchEvent(new wR.Event('input')); await slaap(20); }
     controle('typen in een recept stelt ook bestaande artikelnamen voor', [...dR.querySelectorAll('#tagLijst .tagoptie')].map((b) => b.getAttribute('aria-label') || '').join().indexOf('Nieuw ingrediënt') !== -1);
@@ -5584,7 +5584,7 @@ const BEGIN = [
     dR.querySelector('#ingredienten .item .rondje').click(); await slaap(30);
     controle('rondje bij "kaas" (andere hoofdletters) gebruikt Kaas; stond er zelf op (lijstaantal 3) → "?" met Tosti 2', kaas('Kaas') === '2|2\u00A0Tosti', kaas('Kaas'));
     dR.querySelector('#ingredienten .item .tekst').click(); await slaap(30);
-    { const nm = dR.querySelector('#keuze input'); nm.value = 'Geitenkaas'; nm.dispatchEvent(new wR.Event('input')); dR.querySelector('#keuze .knop:not(.tweede)').click(); await slaap(30); }
+    { const nm = dR.getElementById('bewerkNaam'); nm.value = 'Geitenkaas'; nm.dispatchEvent(new wR.Event('input')); dR.querySelector('#keuze .knop:not(.tweede)').click(); await slaap(30); }
     controle('ingrediënt hernoemd (Geitenkaas): Kaas zonder Tosti blijft staan met "?", Geitenkaas nieuw eenmalig voor Tosti (2), rondje aan', kaas('Kaas') === '0|' && kaas('Geitenkaas') === '2|Tosti' &&
       dR.querySelector('#ingredienten .item .rondje').getAttribute('aria-pressed') === 'true', kaas('Kaas') + ' / ' + kaas('Geitenkaas'));
     { const iv = dR.getElementById('invoerTekst'); iv.focus(); iv.value = 'rode'; iv.dispatchEvent(new wR.Event('input')); await slaap(20); }
@@ -5829,6 +5829,80 @@ const BEGIN = [
     controle('samengevoegd: het veld toont de hoeveelheid van het andere artikel (zijn soort), niets gewijzigd',
       d.getElementById('artikelHoeveel').value === w.eval("hoeveelAlsTekst(artikelOpId.get('" + kid + "').hoeveelNormaal)") && !w.eval('bwGewijzigd()'),
       d.getElementById('artikelHoeveel').value);
+    w.close();
+  }
+  /* 5z9k. Eenheden in de schermen: ongewijzigd veld laat aantal en verpakking staan; maximaal 20 delen; typen bij een
+     artikel dat niet op de lijst staat vervangt allebei; "Cola 1,5 l" = het bestaande "Cola 1,5l". */
+  if (deel('5z9k app: eenheden in bewerken, ingrediënt, teller en typen')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'mlk91', velden: { naam: 'Melkfles', soort: 'wekelijks', aantal: '3', verp: 'fles', hoeveel: '1 zak' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'zui91', velden: { naam: 'Zuivelmelk', soort: 'wekelijks', aantal: '3', hoeveel: '3000 ml' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'col91', velden: { naam: 'Cola 1,5l', soort: 'regelmatig' } },
+      { actie: 'nieuw', soort: 'recept', id: 'rec91', velden: { naam: 'Soep' } }])`);
+    w.eval("handelen([{ actie: 'ingredient', soort: 'recept', id: 'rec91', ingredient: 'tom91', naam: 'Tomaten', aantal: '3', verp: 'blik', hoeveel: '1 zak' }])");
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    const art = (id) => w.eval("(() => { const r = model.artikelen.get('" + id + "'); return [r.aantal, r.verp, r.hoeveel, r.notitie].join(); })()");
+    /* Artikel bewerken: alleen de notitie; het veld "1 zak" blijft staan → aantal 3 en fles blijven. */
+    w.eval("artikelOpenen('mlk91')"); await slaap(30);
+    w.eval("artikelBewerk.notitie = 'koud'"); d.getElementById('artikelOpslaan').click(); await slaap(40);
+    controle('bewerken: alleen de notitie gewijzigd → aantal en verpakking blijven (veld "1 zak" ongewijzigd)', art('mlk91') === '3,fles,1 zak,koud', art('mlk91'));
+    /* Meer dan 20 delen: de melding. */
+    w.eval("artikelOpenen('mlk91')"); await slaap(30);
+    const hv = d.getElementById('artikelHoeveel'); hv.value = Array.from({ length: 21 }, (_, i) => (i + 1) + ' g').join(' + '); hv.dispatchEvent(new w.Event('input'));
+    d.getElementById('artikelOpslaan').click(); await slaap(40);
+    controle('bewerken: meer dan 20 delen → "Maximaal 20 delen."', /Maximaal 20 delen\./.test(meldingTekst(d, 'm-hoeveel') || ''), meldingTekst(d, 'm-hoeveel') || 'geen melding');
+    /* Ingrediënt: alleen de notitie → aantal 3 en blik blijven. */
+    w.eval("receptOpenen('rec91')"); await slaap(30);
+    const rij = [...d.querySelectorAll('#ingredienten .item')].find((r) => r.querySelector('.naam > span').textContent === 'Tomaten');
+    rij.querySelector('.icoon').click(); await slaap(20);
+    d.getElementById('bewerkNotitie').value = 'gepeld'; d.querySelector('#keuze .knop').click(); await slaap(30);
+    const ing = w.eval("(() => { const x = receptOpId.get('rec91').ingredienten.find((y) => y.naam === 'Tomaten'); return [x.aantal, x.verp, x.hoeveel, x.notitie].join(); })()");
+    controle('ingrediënt: alleen de notitie gewijzigd → aantal en verpakking blijven', ing === '3,blik,1 zak,gepeld', ing);
+    w.eval('receptDicht(true)'); await slaap(20);
+    /* Typen bij een artikel dat niet op de lijst staat: aantal én hoeveelheid zijn wat je typt (niet bovenop normaal). */
+    const vak = d.getElementById('invoerTekst');
+    w.eval("scherm.filter = ''; tekenArtikelen()");
+    await typEnter(w, vak, 'zuivelmelk 1 l');
+    const zm = w.eval("(() => { const a = artikelOpId.get('zui91'); return aantalDezeKeer(a) + '/' + hoeveelAlsTekst(a.hoeveelEigen); })()");
+    controle('typen "zuivelmelk 1 l" (normaal 3× en 3 l, niet op de lijst) → 1× en 1 l', zm === '1/1 l', zm);
+    await typEnter(w, vak, 'Cola 1,5 l');
+    controle('"Cola 1,5 l" = het bestaande "Cola 1,5l" (geen nieuw artikel)', w.eval("artikelen.filter((a) => /^cola/i.test(a.naam)).length") === 1 && !!w.eval("artikelOpId.get('col91').op"));
+    w.close();
+  }
+  /* 5z9l. Geen balk met sleutel en betaalkaart boven het toetsenbord (Chrome op Android): zoekvelden zijn type=search,
+     velden met één regel in de bewerkschermen tekstvakken (naam groeit mee, link en hoeveelheid scrollen opzij). */
+  if (deel('5z9l app: zoekvelden en tekstvakken zonder automatisch invullen')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const zoek = ['invoerTekst', 'logZoek', 'bzTekst', 'doenTekst', 'winkelsTekst'].filter((id) => d.getElementById(id).type !== 'search');
+    controle('zoekvelden zijn type=search', !zoek.length, zoek.join());
+    controle('Mijn naam (Instellingen) is een tekstvak met één regel', d.getElementById('telNaam').tagName === 'TEXTAREA' && d.getElementById('telNaam').classList.contains('eenregel'));
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'vel91', velden: { naam: 'Veldtest', soort: 'eenmalig' } },
+      { actie: 'nieuw', soort: 'actie', id: 'vel92', velden: { naam: 'Veldactie' } }, { actie: 'nieuw', soort: 'recept', id: 'vel93', velden: { naam: 'Veldrecept' } },
+      { actie: 'ingredient', soort: 'recept', id: 'vel93', ingredient: 'vel94', naam: 'Ui', aantal: '1' }])`);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval("artikelOpenen('vel91')"); await slaap(30);
+    const soortVan = (id) => { const e = d.getElementById(id); return e ? e.tagName + '.' + e.className : 'weg'; };
+    const art = ['artikelHoeveel', 'artikelLink'].map(soortVan).join();
+    /* Enter maakt geen nieuwe regel; een geplakte regelovergang wordt een spatie. */
+    const link = d.getElementById('artikelLink');
+    const ev = new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }); link.dispatchEvent(ev);
+    link.value = 'https://a.nl\nb'; link.dispatchEvent(new w.Event('input'));
+    controle('Artikel bewerken: Hoeveelheid en Link één regel; Enter geen nieuwe regel; plakken met regelovergang = spatie',
+      art === 'TEXTAREA.eenregel,TEXTAREA.eenregel' && ev.defaultPrevented && link.value === 'https://a.nl b', art + ' | ' + link.value);
+    w.eval('artikelDicht()'); await slaap(20);
+    d.getElementById('tab-doen').click(); await slaap(20);
+    w.eval("actieOpenen('vel92')"); await slaap(30);
+    controle('Actie: Link één regel', soortVan('actieLink') === 'TEXTAREA.eenregel', soortVan('actieLink'));
+    w.eval('actieDicht()'); await slaap(20);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval("receptOpenen('vel93')"); await slaap(30);
+    d.querySelector('#ingredienten .item .icoon').click(); await slaap(30);
+    const nm = d.getElementById('bewerkNaam');
+    const paneel = [soortVan('bewerkNaam'), soortVan('bewerkHoeveel')].join();
+    nm.value = 'Een hele lange naam die zeker niet op één regel past in het paneel'; nm.dispatchEvent(new w.Event('input'));
+    const e2 = new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }); nm.dispatchEvent(e2); await slaap(30);
+    controle('Ingrediënt: Naam groeit mee, Hoeveelheid één regel; Enter bewaart (geen nieuwe regel)',
+      paneel === 'TEXTAREA.groei,TEXTAREA.eenregel' && e2.defaultPrevented && w.eval("receptOpId.get('vel93').ingredienten[0].naam").startsWith('Een hele lange'), paneel);
     w.close();
   }
   /* 5z91. Focusrand alleen bij het toetsenbord: Tab of een pijltje zet hem aan, aanraken weer uit; typen niet. */

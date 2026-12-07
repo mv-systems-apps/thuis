@@ -1032,13 +1032,13 @@ controle('hoeveelheid uit een recept: het ingrediënt maal het aantal voor dat r
   const fout = k.pasToe(m, H({ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'bot01', hoeveel: 'x'.repeat(61) })).status;
   return gelijk([alleenRecept, volgt, zelf, fout].join('|'), '2× 250 g/250 g|2× 300 g|500 g; 2× 300 g|vervallen');
 });
-controle('ingrediënt met hoeveelheid: lezen, schrijven en dubbel samenvoegen; een onleesbare hoeveelheid → dat recept overgeslagen', () => {
+controle('ingrediënt met hoeveelheid: lezen, schrijven en dubbel samenvoegen; een onleesbare hoeveelheid → alleen die leeg, het recept blijft', () => {
   const k = kern();
   const m = lees({ recepten: { las01: { naam: 'Lasagne', ingredienten: { a1111: { naam: 'Boter', aantal: '1' }, b2222: { naam: 'boter', aantal: '1', hoeveel: '250 g' } } } } });
   const j = JSON.stringify(uit(k, m).recepten.las01.ingredienten);
   const r = k.leesBestand(B({ recepten: { las01: { naam: 'L', ingredienten: { a1111: { naam: 'Boter', aantal: '1', hoeveel: 'x'.repeat(61) } } } } }));
-  const slecht = r.ok && r.model.recepten.has('las01');
-  return gelijk(j + '|' + slecht, '{"a1111":{"naam":"Boter","aantal":"1","hoeveel":"250 g"}}|false');
+  const slecht = r.ok && r.model.recepten.has('las01') && JSON.stringify(uit(k, r.model).recepten.las01.ingredienten);
+  return gelijk(j + '|' + slecht, '{"a1111":{"naam":"Boter","aantal":"1","hoeveel":"250 g"}}|{"a1111":{"naam":"Boter","aantal":"1"}}');
 });
 controle('verpakking en telwoorden bij typen: "twee pakken melk" = Melk, 2, pak; "melk 3 flesjes", "een blik tomaten"; "drie l melk" = 3 l; "Pampers 4" blijft heel', () => {
   const t = ['twee pakken melk', 'melk 3 flesjes', 'een blik tomaten', '2x koek', 'koek drie x', 'Pampers 4', 'tien zakken drop']
@@ -1048,7 +1048,7 @@ controle('verpakking en telwoorden bij typen: "twee pakken melk" = Melk, 2, pak;
 });
 controle('verpakking: getoond als "1 pakje", "2 pakken", "3 dozen"; zonder "2×"; half en heel zonder getal', () =>
   gelijk([K.aantalTekst(1, 'pakje'), K.aantalTekst(2, 'pak'), K.aantalTekst(3, 'doos'), K.aantalTekst(2, ''), K.aantalTekst(2, 'emmer'), K.aantalTekst(1, 'half'), K.aantalTekst(2, 'heel')].join('|'), '1 pakje|2 pakken|3 dozen|2×|2×|half|2× heel'));
-controle('verpakking bij artikel en ingrediënt: zetten, lezen en schrijven; een onbekende verpakking vervalt of maakt het record ongeldig', () => {
+controle('verpakking bij artikel en ingrediënt: zetten, lezen en schrijven; een onbekende verpakking vervalt (zetten) of wordt leeg (lezen)', () => {
   const k = kern();
   const m = lees({ artikelen: { mel01: { naam: 'Melk', verp: 'pak' } }, recepten: { las01: { naam: 'Lasagne', ingredienten: { l1111: { naam: 'Lasagnebladen', aantal: '1', verp: 'pak' } } } } });
   const st = [k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'verp', oud: 'pak', nieuw: 'fles' })).status,
@@ -1057,7 +1057,8 @@ controle('verpakking bij artikel en ingrediënt: zetten, lezen en schrijven; een
     k.pasToe(m, H({ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'l1111', verp: 'emmer' })).status].join();
   const j = uit(k, m);
   const slecht = k.leesBestand(B({ recepten: { las01: { naam: 'L', ingredienten: { a1111: { naam: 'X', aantal: '1', verp: 'emmer' } } } } }));
-  return gelijk([st, j.artikelen.mel01.verp, j.recepten.las01.ingredienten.l1111.verp, slecht.model.recepten.has('las01'), k.artikelLijst(m)[0].verp].join('|'), 'ok,vervallen,ok,vervallen|fles|doos|false|fles');
+  const leeg = slecht.model.recepten.has('las01') && slecht.model.recepten.get('las01').ingredienten.get('a1111').verp === '';
+  return gelijk([st, j.artikelen.mel01.verp, j.recepten.las01.ingredienten.l1111.verp, leeg, k.artikelLijst(m)[0].verp].join('|'), 'ok,vervallen,ok,vervallen|fles|doos|true|fles');
 });
 controle('terugzetten geeft precies terug wat er deze keer bij hoorde (weekknop, Van de lijst gehaald, winkelmand), ook de hoeveelheid', () => {
   const k = kern(), T = '2026-11-21T10:00';
@@ -1234,6 +1235,31 @@ controle('zoeken: alleen # is bijzonder; @, / en = zijn gewone tekst in de naam'
     { naam: 'Kabel 1/2', notitie: '', plekken: [] }].map((a) => Object.assign(a, { zoek: k.zoekVorm(a.naam) }));
   const n = (t) => k.zoekArtikelen(A, t).map((a) => a.naam).join('+');
   return gelijk([n('@home'), n('@Plus'), n('/melk'), n('1/2'), n('#koel'), n('=melk')].join('|'), '@Home koffie|||Kabel 1/2|Melk|');
+});
+controle('eenheden: ronde kg/l, 0 g, half begrepen = naam, spatie voor eenheid, punt bij kg, veld zoals typen, suggesties', () => {
+  const k = kern();
+  const rond = ['1005 g', '1000 g; 1000 g; 1 g', '1010 g', '1500 ml'].map((v) => k.hoeveelAlsTekst(v) + '=' + (k.hoeveelTonen(v) || {}).tekst).join(',');
+  const veld = ['0 g', '0 l', '1 l 2x', '2 pakken 1 l'].map((t) => { const x = k.hoeveelVeldLezen(t); return x.delen + '/' + x.aantal + (x.verp || ''); }).join(',');
+  const teVeel = k.hoeveelVeldLezen(Array.from({ length: 21 }, (_, i) => (i + 1) + ' g').join(' + '));
+  const naam = (t, b) => { const u = k.naamUitlezen(t, b || (() => false)); return u.naam + ':' + u.aantal + ':' + u.deel; };
+  const cola = (n) => k.normNaam(n) === k.normNaam('Cola 1,5l');
+  const sug = (t) => k.eenheidSuggesties(t).map((x) => x.naam + ':' + x.uitleg).join(',');
+  return gelijk([rond, veld, teVeel.teVeel + ':' + k.hoeveelDelen(teVeel.delen).length,
+    naam('boter 250 g + 1 el'), naam('3x 500 g'), naam('2 kg 500 g appels'), naam('kip 1.250 kg'), naam('bloem 1.000 g'),
+    cola('Cola 1,5 l') + ':' + cola('cola 1,5L') + ':' + (k.normNaam('4 seizoenen') === k.normNaam('4seizoenen')),
+    naam('2 Cola 1,5l', (n) => cola(n)), k.DEEL_HOEVEEL.test('0 g'), sug('2 p'), sug('2 s')].join('|'),
+    '1005 g=1005 g,1 kg + 1 kg + 1 g=2001 g,1,01 kg=1,01 kg,1,5 l=1,5 l|/0,/0,2× 1000 ml/0,2× 1000 ml/2pak|true:20|' +
+    'boter 250 g + 1 el:0:|3x 500 g:0:|2 kg 500 g appels:0:|kip:0:1250 g|bloem:0:1000 g|true:true:false|Cola 1,5l:2:|false|' +
+    'pond:pond,plak:plakje|snufje:snufje,scheutje:scheutje,stengel:stengel,schijf:schijfje,stuk:stuk');
+});
+controle('inlezen: een ongeldige hoeveelheid of verpakking bij een artikel wordt leeg (rechtgezet), de rest blijft', () => {
+  const k = kern();
+  const r = k.leesBestand(B({ artikelen: { mel01: { naam: 'Melk', verp: 'emmer', hoeveel: '-' }, kaa01: { naam: 'Kaas', op: '2026-11-21T09:00', ophoeveel: 'x'.repeat(61) },
+    bro01: { naam: 'Brood', verp: 'zak', hoeveel: '500 g' } } }));
+  if (!r.ok) return 'niet gelezen: ' + r.reden;
+  const j = uit(k, r.model).artikelen;
+  return gelijk([JSON.stringify(j.mel01), JSON.stringify(j.kaa01.ophoeveel || ''), j.bro01.verp + '/' + j.bro01.hoeveel, r.model.rechtgezet >= 3].join('|'),
+    '{"naam":"Melk","soort":"eenmalig"}|""|zak/500 g|true');
 });
 controle('formaat: alleen het huidige wordt gelezen; een ouder of onleesbaar nummer = onbekend, een nieuwer = nieuwer', () => {
   const lees1 = (v) => { const r = K.leesBestand(JSON.stringify({ versie: v, artikelen: { mel01: { naam: 'Melk' } } })); return r.ok ? 'ok' : r.reden; };
