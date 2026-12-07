@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-I8WCuUrcFx7DOfV+YQhXBcPMfk4yDAMk1mC+5jMKvL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-HUoYuKySixv0wV+VCDUCBJJlWq35o798SII7vxYo6cM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -28,7 +28,7 @@ try {
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
     /* Vlakken en tekst per rol (donker: html.donker). De -v-kleuren zijn vlakken met witte tekst erop: die blijven gelijk. */
     --vlak:#FFFFFF; --knop:#E9E6F8; --kopvlak:#ECEAF8; --gekozenvlak:#F1EFFB; --nieuwrijvlak:#F4F2FC; --dofvlak:#FAFAFD; --uitvlak:#C9CDD5;
-    --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --rec:#B0452A; --nieuw:#0A6570;
+    --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --nieuw:#0A6570;
     --bezig:#0B6E75; --balk:#DCD7F3; --oplicht:#DCD6F7; --prulrand:#B4232A;
     --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32; --oranjev:#C2410C; --wegv:#B4232A;
     /* Op de paarse kop en vlakken (gelijk in donker): zachte tekst, de winkelnaam, cyaan (focusrand, voortgang), de
@@ -43,7 +43,7 @@ try {
     --tekst:#ECEBF5; --zacht:#C9C7DA; --grijs:#A3A1B5; --lijn:#34324A; --rij:#2A2840; --achter:#14131C;
     --oranje-bg:#3A2A12; --oranje:#FFC27A; --rood:#FF6B6B; /* helder rood: leest ook in donker als rood */
     --vlak:#1E1D29; --knop:#2E2A52; --kopvlak:#2A2840; --gekozenvlak:#24223A; --nieuwrijvlak:#22202F; --dofvlak:#1A1924; --uitvlak:#4A4D58;
-    --zwak:#9EA6B4; --dof:#7A8090; --warm:#FFAA66; --notitie:#FF9F80; --rec:#FF9F80; --nieuw:#7FE0E8;
+    --zwak:#9EA6B4; --dof:#7A8090; --warm:#FFAA66; --notitie:#FF9F80; --nieuw:#7FE0E8;
     --bezig:#5CC9D4; --balk:#38345E; --oplicht:#38345E; --prulrand:#F07167;
     /* Alleen donker: het paneel een tint lichter dan de vlakken, met een lijn langs de bovenrand. */
     --paneelvlak:#26243A; --paneelrand:#4A4580;
@@ -285,14 +285,6 @@ try {
     text-align:left;cursor:pointer}
   .subkop .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .subkop .tal{margin-left:8px;font-weight:400}
-  .zoekgroep{display:flex;align-items:center;gap:8px;min-height:46px;box-sizing:border-box;padding:6px 14px;background:var(--kopvlak);color:var(--paars);
-    border-bottom:1px solid var(--rij)}
-  /* Zoeken op winkel: kop zoals de winkelkaart op Boodschappen, afdelingen eronder zoals daar. */
-  .kopbalk.winkelzoek{background:linear-gradient(115deg,var(--paarsv),var(--violetv))}
-  .kopbalk.winkelzoek .kopnaam{color:#FFFFFF}
-  .kopbalk.winkelzoek .tal{color:var(--kopzacht)}
-  .zoekgroep .kopnaam{flex:1;font-size:18px;font-weight:700}
-  .zoekgroep .tal{font-size:17px;color:var(--grijs)}
   /* Indrukken: elke knop reageert meteen zichtbaar (iets donkerder; kleine knoppen ook iets kleiner). */
   button:active:not(:disabled){filter:brightness(.9)}
   .knop:active:not(:disabled),.icoonknop:active,.plusknop:active,.filter:active,.rondje:active,.kruis:active{transform:scale(.96)}
@@ -460,16 +452,6 @@ try {
   .wicoon{display:inline-block;vertical-align:-2px;margin-right:5px}
   .wicoon svg{display:block}
   .wicoon + .pasblok{max-width:calc(100% - 21px)}
-  .item.kaartb{align-items:flex-start;padding-top:8px;padding-bottom:8px;contain-intrinsic-size:auto 150px}
-  .item.kaartb > .icoon,.item.kaartb > .rondje{margin-top:2px}
-  .bregel{display:flex;align-items:flex-start;gap:8px;width:100%;border:0;background:transparent;padding:5px 0;margin:0;font:inherit;font-size:17px;
-    color:var(--grijs);text-align:left;line-height:1.3}
-  .bregel svg{flex-shrink:0;margin-top:2px}
-  .bregel span{min-width:0;overflow-wrap:anywhere}
-  button.bregel{cursor:pointer;position:relative}
-  /* Tikvlak 44 px: onzichtbaar groter dan de regel, over de ruimte tussen de regels; het beeld blijft compact. */
-  button.bregel::after{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-8px}
-  .bregel.rec{color:var(--rec)}
   .meerb{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--rij);background:var(--vlak);font:inherit;font-size:18px;
     color:var(--paars);
     font-weight:600}
@@ -619,7 +601,7 @@ try {
   .winkelkaart.zonder > .winkelkop{background:var(--knop);gap:8px;height:41px;padding:0 14px}
   .winkelkaart.zonder > .winkelkop h3{font-size:18px;color:var(--grijs)}
   /* Onbekend: "Winkel?" en "Afdeling?" grijs, als kop en als keuze; zo valt op dat het nog niet bekend is. */
-  .afd.onbekend .afdkop span:first-child,#zonderAfd .kopbalk h3,#zonderAfd .kopnaam,.zoekgroep.onbekend .kopnaam,#keuze .optie.onbekend{color:var(--grijs)}
+  .afd.onbekend .afdkop span:first-child,#zonderAfd .kopbalk h3,#zonderAfd .kopnaam,#keuze .optie.onbekend{color:var(--grijs)}
   #keuze .optie.actief.onbekend{color:var(--grijs);border-left-color:var(--grijs)}
   .winkelkop h3{flex:1;min-width:0;margin:0;font-size:21px;font-weight:700;color:var(--grijs)}
   .winkelkaart.zonder > .winkelkop .tal{color:var(--grijs)}
@@ -1027,7 +1009,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352956-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352957-001</div>
   </section>
 </main>
 
@@ -1166,7 +1148,7 @@ document.documentElement.classList.add('klaar');
    lokaalMapH (gekozen map) · donkerInst, donkerTimer (donkere modus) · laatsteTab (tabblad bij weggaan) · schermAan (scherm aan in de
    winkel).
    Artikelen: scherm (filter, zoeken, teller) · receptStand (recepten) · rijVeeg, rijLang (vegen en lang indrukken) ·
-     tagTerug (terug na een tag) · sugGeheugen, rijGeheugen, wrijGeheugen (Boodschappen), kaartGeheugen, relDagen, receptAtMemo (één keer
+     tagTerug (terug na een tag) · sugGeheugen, rijGeheugen, wrijGeheugen (Boodschappen), relDagen (één keer
      uitrekenen) · gezien (wat nieuw is) · artikelBewerk (artikel bewerken).
    Boodschappen: boodschappenStand (gekozen winkel, mandje, inklappen) · boodschappenZoek (zoeken) · logStand
      (Aankopen en Afgerond) · logZoekGeheugen.
@@ -2836,45 +2818,13 @@ function linkTekst(href) { return href ? zoekWoorden(href) || href : ''; }
 function linkNaam(href) { const w = zoekWoorden(href); return w ? '"' + w + '"' : new URL(href).hostname.replace(/^www\./i, ''); }
 
 /* Zoeken: bevat de tekst, zonder verschil in hoofdletters, spaties en accenten. */
-function zoekArtikelen(artikelen, tekst, winkels) {
+function zoekArtikelen(artikelen, tekst) {
   if (!zoekVorm(tekst)) return [];
-  /* Met @ vooraan: wat in die winkel te koop is (en eventueel in de afdelingen die zo beginnen). */
-  const wz = winkelZoek(tekst, winkels || []);
-  if (wz) return wz.winkel ? artikelen.filter((a) => a.plekken.some((p) => p.winkel === wz.winkel.id && afdelingPast(wz, p.afd))) : [];
   /* Met # ook de tags uit de notitie van een ingrediënt, zolang het artikel daarvoor op de lijst staat. */
   const notities = (a) => (a.voor || []).reduce((n, x) => (x.notitie ? n + '\n' + x.notitie : n), a.notitie);
   const past = zoeker(tekst);
   /* De notities alleen samenstellen bij een tag; anders de vooraf berekende zoekvorm. */
   return String(tekst).trim()[0] === '#' ? artikelen.filter((a) => past(a.naam, notities(a))) : artikelen.filter((a) => past(a.naam, '', a.zoek));
-}
-/* Zoeken op winkel: "@Plus" of "@Plus zuiv" (de rest na de winkelnaam = begin van een
-   afdeling; "@Plus?" of "@Plus afd" vindt wat nog geen afdeling heeft). Spaties, hoofdletters en
-   accenten tellen niet ("@albertheijn" = "@Albert Heijn"). Geeft null (geen @),
-   { kies } (nog te kiezen; kies = de tekst na de @ zonder spaties) of { winkel, afd }.
-   Zolang een langere winkelnaam ook nog kan ("@Albert" bij Albert en Albert Heijn),
-   blijft het kiezen, tenzij er al een spatie achter de naam staat (gekozen). */
-/* Wat hier te koop is zonder afdeling: overal dezelfde naam. */
-const AFD_ONBEKEND = 'Afdeling?';
-function zoekSleutel(s) { return zoekVorm(s).replace(/\s+/g, ''); }
-function winkelZoek(tekst, winkels) {
-  const t = String(tekst || '').replace(/^\s+/, '');
-  if (t[0] !== '@') return null;
-  const q = zoekSleutel(t.slice(1));
-  let beste = null, lengte = -1, langer = false;
-  for (const w of winkels) {
-    const n = zoekSleutel(w.naam);
-    if (n.length > q.length && n.indexOf(q) === 0) langer = true;
-    else if (q.indexOf(n) === 0 && n.length > lengte) { beste = w; lengte = n.length; }
-  }
-  const afd = beste ? q.slice(lengte) : '';
-  if (!beste || (langer && !(afd === '' && /\s$/.test(t)))) return { kies: q };
-  return { winkel: beste, afd };
-}
-function afdelingPast(wz, afdId) {
-  if (!wz.afd) return true;
-  const a = afdId ? wz.winkel.afdelingen.find((x) => x.id === afdId) : null;
-  /* Zonder afdeling: "afd…", "afdeling?" of alleen "?" ("@Plus?"). */
-  return zoekSleutel(a ? a.naam : AFD_ONBEKEND).indexOf(wz.afd) === 0 || (!a && wz.afd === '?');
 }
 
 /* Tags in een notitie, zoals in events maar zonder subtags: een # met direct een
@@ -2946,9 +2896,11 @@ function winkelIndeling(artikelen, winkel) {
   return { zonder, onbekend, groepen, elders };
 }
 
+/* Wat hier te koop is zonder afdeling: overal dezelfde naam. */
+const AFD_ONBEKEND = 'Afdeling?';
 /* Wat er in een winkel te koop is, per afdeling (op de lijst of niet). Een plek
    zonder (bestaande) afdeling telt als "onbekend". Wat overal te koop is (geen
-   winkels), hoort er niet bij, net als bij zoeken met @. */
+   winkels), hoort er niet bij. */
 function winkelAanbod(artikelen, winkel) {
   const per = new Map(winkel.afdelingen.map((a) => [a.id, []]));
   const onbekend = [];
@@ -3406,10 +3358,14 @@ function bouwAantalDezeKeer(a, n, op) {
 /* De eigen hoeveelheid deze keer zetten (delen, '' = geen): gelijk aan normaal = leeg (volgt normaal), geen terwijl er
    normaal wel een is = HOEVEEL_GEEN. Alleen op de lijst (keer = op). */
 function bouwHoeveelDezeKeer(a, delen) {
-  /* Alleen voor recepten op de lijst telt normaal niet mee: dan is wat je typt gewoon wat je typt. */
-  const raw = (a.rec && a.rec.ophoeveel) || '', normaal = a.opvoor ? '' : a.hoeveelNormaal || '';
-  const nieuw = delen === normaal ? '' : delen === '' ? (normaal ? HOEVEEL_GEEN : '') : delen;
+  const raw = (a.rec && a.rec.ophoeveel) || '', nieuw = opHoeveelWaarde(a, delen);
   return !a.op || nieuw === raw ? [] : [zetA(a.id, 'ophoeveel', raw, nieuw, { keer: a.op })];
+}
+/* Wat er in ophoeveel komt voor deze delen. Alleen voor recepten op de lijst telt normaal niet mee: dan is wat je typt
+   gewoon wat je typt. */
+function opHoeveelWaarde(a, delen) {
+  const normaal = a.opvoor ? '' : a.hoeveelNormaal || '';
+  return delen === normaal ? '' : delen === '' ? (normaal ? HOEVEEL_GEEN : '') : delen;
 }
 const zetA = (id, veld, oud, nieuw, x) => Object.assign({ actie: 'zet', soort: 'artikel', id, veld, oud, nieuw }, x || {});
 /* Het (vaste) aantal zetten: 1 wordt in het bestand leeg bewaard ("1" geldt als ongeldig). Eén plek voor die regel. */
@@ -4161,9 +4117,8 @@ function toonScherm(naam) {
   schermAanBijwerken();
 }
 function tabWisselen(vorig, naam) {
-  /* Zelf naar een ander tabblad: terug na een tag of naar het zoeken geldt niet meer. */
+  /* Zelf naar een ander tabblad: terug na een tag geldt niet meer. */
   tagTerugVergeten();
-  scherm.zoekTerug = null;
   scherm.nietOpLijstMax = perLijst; scherm.lijstMax = perLijst; // lange lijsten weer bij 50
   artikelDicht();
   actieDicht();
@@ -4636,7 +4591,7 @@ function backupTalZetten(n) {
 }
 function keuzeBewaren(k) { return bewaar(k, KEUZES[k].waarde()); }
 /* Alle lange lijsten weer bij het eerste deel (na het kiezen van Lijsten per). */
-function lijstenTerug() { scherm.lijstMax = scherm.nietOpLijstMax = scherm.bMax = logStand.max = doen.max = perLijst; }
+function lijstenTerug() { scherm.lijstMax = scherm.nietOpLijstMax = logStand.max = doen.max = perLijst; }
 /* Keuzes wissen (op de telefoon en in het geheugen); alleenPerMap: alleen wat bij de map hoort. */
 async function keuzesWissen(alleenPerMap) {
   for (const k of Object.keys(KEUZES)) {
@@ -6112,7 +6067,7 @@ function plusNaam(el, k, naam) {
 
 const scherm = { filter: 'L', nieuwSoort: 'E', zoek: '', weggehaald: new Map(), nietOpLijstOpen: true, teller: '', dicht: {
   lijst: false, weg: false
-}, zoekIn: '', sugOpen: false, bMax: perLijst, nietOpLijstMax: perLijst, zoekNaarNietOpLijst: 0, zoekTerug: null,
+}, zoekIn: '', sugOpen: false, nietOpLijstMax: perLijst,
   /* Alle, Wekelijks en Regelmatig per 50 (lijstMax); lijstBij = bij welk filter dat aantal hoort. */
   lijstMax: perLijst, lijstBij: '' };
 /* Recepten op Artikelen: open = het open recept (id), teller = het artikel met de teller open,
@@ -6197,7 +6152,7 @@ function soortVanFilter() {
    hele tekst al een artikel is ("Cola 1,5l"). */
 function zoekZonderHoeveelheid(z) {
   const t = schoonTekst(z);
-  if (!t || '#@/'.includes(t[0])) return z;
+  if (!t || t[0] === '#') return z;
   const u = invoerUitlezen(t);
   return u.aantal || u.deel ? u.naam : z;
 }
@@ -6208,9 +6163,7 @@ function invoerUitlezen(tekst, bestaat = artikelBestaat) {
   const t = schoonTekst(tekst);
   return bestaat(t) ? { naam: t, aantal: 0, deel: '' } : naamUitlezen(t, bestaat);
 }
-function receptModus() { return normNaam(scherm.zoek) ? scherm.zoekIn === 'K' && !zoekB() : scherm.filter === 'K'; }
-/* Zoeken B: "/" vooraan in Artikelen = alleen artikelen, elk als kaart met alles erom. */
-function zoekB() { return schoonTekst(scherm.zoek)[0] === '/'; }
+function receptModus() { return normNaam(scherm.zoek) ? scherm.zoekIn === 'K' : scherm.filter === 'K'; }
 /* Tijdens het typen (vak actief of met tekst): links annuleren in plaats van het
    vergrootglas, en het + in de kleur van de soort. */
 function invoerBijwerken() {
@@ -6292,11 +6245,11 @@ function sugVan(a, vandaag) {
   sugGeheugen.set(a.id, { sleutel, s });
   return s;
 }
-function lijstVoorScherm(zoekend, vandaag, gevonden, metB) {
+function lijstVoorScherm(zoekend, vandaag, gevonden) {
   let l, titel;
   if (zoekend) {
-    l = gevonden || zoekArtikelen(artikelen, scherm.zoek, winkels);
-    if (scherm.zoekIn && !metB) l = l.filter((a) => inFilter(a, scherm.zoekIn, vandaag, true));
+    l = gevonden;
+    if (scherm.zoekIn) l = l.filter((a) => inFilter(a, scherm.zoekIn, vandaag, true));
     titel = 'Gevonden';
   }
   else if (scherm.filter === 'L') { l = artikelen.filter((a) => a.op); titel = 'Op de lijst'; }
@@ -6730,7 +6683,7 @@ function ingredientLeesVol(rec, x) {
   const vol = document.createElement('div');
   vol.className = 'notitievol';
   if (x.notitie) nregel(vol, BLAD_KLEIN(), notitieRegel({ notitie: x.notitie }), 'recept');
-  nregel(vol, PAN_KLEIN(), rec.naam + '\u00A0' + receptHoeveel(x, true), 'recept');
+  nregel(vol, PAN_KLEIN(), rec.naam + '\u00A0' + receptHoeveel(x), 'recept');
   const a = voorAan(rec, x) || artikelOpNaam.get(x.sleutel);
   if (a) artikelGegevens(a, vol);
   return vol;
@@ -6745,14 +6698,14 @@ function receptRegelsVol(a, doel) {
 }
 /* "Lasagne 4×": het aantal van dit artikel voor het recept, altijd erbij (niet "4 Lasagne", dat leest als vier lasagnes).
    Met een hoeveelheid bij het ingrediënt die in plaats van het aantal: "Lasagne 250 g", en "Lasagne 2× 250 g" bij meer. */
-const receptAantal = (x) => x.naam + '\u00A0' + receptHoeveel(x, true);
-/* Het aantal of de hoeveelheid van een ingrediënt achter de receptnaam; zonder hoeveelheid "4×" (1× alleen als altijd). */
-function receptHoeveel(x, altijd) {
+const receptAantal = (x) => x.naam + '\u00A0' + receptHoeveel(x);
+/* Het aantal of de hoeveelheid van een ingrediënt achter de receptnaam; zonder hoeveelheid "4×" (ook "1×"). */
+function receptHoeveel(x) {
   const h = x.hoeveel && hoeveelTonen(x.hoeveel), nb = (t) => t.replace(/ /g, '\u00A0');
   /* Met een verpakking: "1 pak", "2 pakjes van 250 g". */
   if (x.verp) return nb(aantalTekst(x.aantal, x.verp) + (h ? ' van ' + h.tekst : ''));
   if (h) return (x.aantal > 1 ? x.aantal + '× ' : '') + nb(h.tekst);
-  return x.aantal > 1 || altijd ? x.aantal + '×' : '';
+  return x.aantal + '×';
 }
 /* De hele notitie in een paneel (naar links vegen; op de laptop de rechtermuisknop). inhoud: iets anders dan de
    notitie van een artikel (bij een actie: actieVol). */
@@ -6856,7 +6809,6 @@ function notitieRegel(a, tikSoort) {
 let tagTerug = null;
 function tagZoeken(tag, soort) {
   sluitKeuze();
-  scherm.zoekTerug = null; // een tag kiezen is een nieuwe zoektocht (terug naar het zoeken geldt niet meer)
   const actiefScherm = () => TABS.find((n) => !$('scherm-' + n).hidden);
   if (tagTerug) { laagDicht(tagTerug.laag); tagTerug = null; }
   const herkomst = {
@@ -7075,7 +7027,6 @@ function tekenNietOpLijst(zoekend) {
   let sec = $('nietOpLijst');
   if (sec) sec.remove();
   if (zoekend || (scherm.filter !== 'E' && scherm.filter !== '')) { scherm.nietOpLijstMax = perLijst; return; } // weer 50 als je terugkomt
-  if (scherm.zoekNaarNietOpLijst) { scherm.nietOpLijstMax = Math.max(scherm.nietOpLijstMax, scherm.zoekNaarNietOpLijst); scherm.zoekNaarNietOpLijst = 0; }
   const arch = nietOpLijstArtikelen();
   if (!arch.length) return;
   sec = document.createElement('div');
@@ -7116,12 +7067,10 @@ function tekenArtikelen() {
   /* Een open recept: eigen scherm, zonder filters. */
   const inRecept = !!(receptStand.open && receptOpId.get(receptStand.open));
   if (receptStand.open && !inRecept) receptDicht(false);
-  const metB = zoekend && !inRecept && zoekB();
-  $('filters').hidden = inRecept || metB;
+  $('filters').hidden = inRecept;
   /* Zoeken één keer per toets; filters en lijst gebruiken hetzelfde resultaat. */
-  const gevonden = zoekend && !inRecept ? zoekArtikelen(artikelen, metB ? scherm.zoek.replace(/^\s*\/\s*/, '') : zoekZonderHoeveelheid(scherm.zoek), winkels) :
-    null;
-  if (!inRecept && !metB) tekenFilters(zoekend, gevonden);
+  const gevonden = zoekend && !inRecept ? zoekArtikelen(artikelen, zoekZonderHoeveelheid(scherm.zoek)) : null;
+  if (!inRecept) tekenFilters(zoekend, gevonden);
   const recModus = inRecept || receptModus();
   $('lijstBlok').hidden = recModus;
   $('receptBlok').hidden = !recModus;
@@ -7136,13 +7085,13 @@ function tekenArtikelen() {
     return;
   }
   const vandaag = datumTekst(new Date());
-  const { lijst: lijstNu, titel, onder } = lijstVoorScherm(zoekend, vandaag, gevonden, metB);
+  const { lijst: lijstNu, titel, onder } = lijstVoorScherm(zoekend, vandaag, gevonden);
   const open = tekenLijstKop(zoekend, titel, onder);
   const l = $('lijst');
   l.hidden = !open;
   l.innerHTML = '';
   /* Ingeklapt = niets bouwen (scheelt werk, en telt een nieuw artikel niet als gezien). */
-  if (open) artikelRijen(l, lijstNu, zoekend, metB);
+  if (open) artikelRijen(l, lijstNu, zoekend);
   tekenOnderLijst(zoekend);
   artikelenKlap(zoekend);
 }
@@ -7160,8 +7109,8 @@ function artikelenKlap(zoekend) {
   $('lijstKlap').hidden = !toon;
   if (toon) allesKlapKnop(k, tekenArtikelen, null, $('lijstKlap'));
 }
-/* De artikelen in de lijst: per 50, per afdeling bij zoeken op een winkel, als kaarten bij zoeken met /. */
-function artikelRijen(l, lijstNu, zoekend, metB) {
+/* De artikelen in de lijst. */
+function artikelRijen(l, lijstNu, zoekend) {
   /* Alle, Wekelijks en Regelmatig per 50, met "Toon meer (nog n)"; een ander filter begint weer bij 50. Een net
      toegevoegd artikel (oplichten) staat er altijd bij. */
   /* Zoeken ook per 50: een korte zoekterm kan honderden treffers geven. */
@@ -7177,15 +7126,11 @@ function artikelRijen(l, lijstNu, zoekend, metB) {
     const p = document.createElement('div');
     p.className = 'leeg';
     p.textContent = zoekend ? 'Niets gevonden' : 'Geen artikelen';
-    /* Alleen "/" (nog niets erachter): leeg, zonder melding. */
-    if (!(metB && !zoekVorm(schoonTekst(scherm.zoek).slice(1)))) l.appendChild(p);
+    l.appendChild(p);
     return;
   }
   if (rijGeheugen.size > artikelen.length + 50) rijGeheugen.clear();
   const frag = document.createDocumentFragment();
-  /* Zoeken op winkel: bovenaan "Afdeling?" (zoals overal), dan per afdeling in de volgorde van de route.
-     De winkels van een artikel staan in zijn paneel (vegen), niet onder de naam. */
-  const wz = zoekend ? winkelZoek(scherm.zoek, winkels) : null;
   /* Op de lijst (niet zoekend): het lijstaantal en het regeltje; elders het vaste aantal. Eenmalig is een bron
      (tags, een tik opent meteen het bewerkscherm), maar een eenmalig aantal is altijd "deze keer": daar
      dezelfde aantallen ("?×") en receptregels als op de lijst. */
@@ -7193,43 +7138,14 @@ function artikelRijen(l, lijstNu, zoekend, metB) {
   /* Zoeken: grijs "in de winkelmand" (deze telefoon) of "gekocht vandaag" (gedeelde aankopen, alle soorten),
      anders bij Niet op de lijst wanneer het gekocht of van de lijst gehaald is. Eén keer per tekening uitgerekend. */
   const vandaagGekocht = zoekend ? gekochtVandaag() : null;
-  if (metB) { tekenKaartenB(frag, lijstNu); l.appendChild(frag); return; }
   const rij = (a) => rijUitGeheugen(a, {
     lijst: opLijst, bron: scherm.filter === 'E',
     hint: zoekend ? (boodschappenStand.mandje.has(a.id) && !a.op ? 'in de winkelmand' : vandaagGekocht.has(a.sleutel) ? 'gekocht vandaag' :
       nietOpLijstHint(a)) : ''
   });
-  /* Een winkel zonder afdelingen: geen koppen, alleen de artikelen onder de winkelnaam. */
-  if (wz && wz.winkel && wz.winkel.afdelingen.length) rijenPerAfdeling(frag, wz.winkel, lijstNu, toonNu, rij);
-  else for (const a of toonNu) frag.appendChild(rij(a));
+  for (const a of toonNu) frag.appendChild(rij(a));
   if (toonNu.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - toonNu.length, () => { scherm.lijstMax += perLijst; tekenArtikelen(); }));
   l.appendChild(frag);
-}
-/* Zoeken op een winkel met afdelingen: per afdeling een kop (met het aantal over alle treffers), in de volgorde van de route. */
-function rijenPerAfdeling(frag, winkel, lijstNu, toonNu, rij) {
-  const per = new Map(), tal = new Map();
-  for (const a of lijstNu) {
-    const p = a.plekken.find((x) => x.winkel === winkel.id);
-    const afd = p && winkel.afdelingen.some((x) => x.id === p.afd) ? p.afd : '';
-    tal.set(afd, (tal.get(afd) || 0) + 1);
-  }
-  for (const a of toonNu) {
-    const p = a.plekken.find((x) => x.winkel === winkel.id);
-    const afd = p && winkel.afdelingen.some((x) => x.id === p.afd) ? p.afd : '';
-    if (!per.has(afd)) per.set(afd, []);
-    per.get(afd).push(a);
-  }
-  for (const [id, naam] of [['', AFD_ONBEKEND]].concat(winkel.afdelingen.map((x) => [x.id, x.naam]))) {
-    const deel = per.get(id);
-    if (!deel) continue;
-    const kop = document.createElement('div');
-    kop.className = 'zoekgroep' + (id ? '' : ' onbekend');
-    kop.innerHTML = '<span class="kopnaam"></span><span class="tal"></span>';
-    kop.firstChild.textContent = naam;
-    kop.lastChild.textContent = String(tal.get(id));
-    frag.appendChild(kop);
-    for (const a of deel) frag.appendChild(rij(a));
-  }
 }
 /* Onder de lijst: Van de lijst gehaald, Niet op de lijst en de suggesties. */
 function tekenOnderLijst(zoekend) {
@@ -7239,10 +7155,7 @@ function tekenOnderLijst(zoekend) {
 }
 /* De kop boven de lijst (titel, aantal, inklappen, de toggle van Wekelijks). Geeft of de lijst open staat. */
 function tekenLijstKop(zoekend, titel, onder) {
-  const wzTitel = zoekend ? winkelZoek(scherm.zoek, winkels) : null;
-  $('lijstTitel').textContent = wzTitel && wzTitel.winkel ? wzTitel.winkel.naam : titel;
-  /* Zoeken op winkel: de kop zoals de winkelkaart op Boodschappen (paars, witte tekst). */
-  $('lijstKop').classList.toggle('winkelzoek', !!(wzTitel && wzTitel.winkel));
+  $('lijstTitel').textContent = titel;
   $('lijstAantal').textContent = onder;
   /* Inklappen per kop; zoekresultaten staan altijd open. */
   const open = zoekend || !scherm.dicht.lijst;
@@ -7310,9 +7223,6 @@ function tellerKlik(e, stand, teken, doel) {
 }
 /* Eén luisteraar voor de hele lijst: de teller, de naam (lezen of bewerken) en de rondjes. */
 function lijstKlik(e) {
-  /* Zoeken B: een grijze regel op een kaart gaat daarheen. */
-  const br = e.target.closest('.bregel');
-  if (br) { if (br.ga) br.ga(); return; }
   if (e.target.closest('.meerb')) return; // heeft een eigen luisteraar
   if (tellerKlik(e, scherm, tekenArtikelen, $('scherm-artikelen'))) return;
   const naam = e.target.closest('.tekst');
@@ -7364,10 +7274,11 @@ klapKlik($('lijstKop'), () => { if (normNaam(scherm.zoek)) return; scherm.dicht.
 /* De wekelijkse toggle, met Ongedaan maken. Aan: wat er niet op staat erop, en wat er al op staat terug naar
    het vaste aantal (geen lijstaantal, geen "?", niet meer alleen voor recepten). Staan ze er allemaal op: alle eraf. */
 /* Zolang er een zoekteken vooraan staat, maakt + niets: grijs en uit. Per vak welke tekens zoeken. */
-function plusUit(knopId, vak, tekens) {
-  const v = schoonTekst(vak.value), uit = !!v && tekens.indexOf(v[0]) !== -1;
-  /* Niet disabled: dan houdt de knop de focus niet vast en gaat het toetsenbord dicht. Enter en een tik doen bij
-     een zoekteken zelf al niets (toevoegen, actieToevoegen, winkelsToevoegen). */
+/* + is grijs en uit met # vooraan (dat is zoeken op een tag). */
+function plusUit(knopId, vak) {
+  const uit = schoonTekst(vak.value)[0] === '#';
+  /* Niet disabled: dan houdt de knop de focus niet vast en gaat het toetsenbord dicht. Een tik doet bij # zelf al
+     niets (toevoegen, actieToevoegen, winkelsToevoegen). */
   const k = $(knopId);
   if (k.classList.contains('uit') !== uit) {
     k.classList.toggle('uit', uit);
@@ -7375,9 +7286,9 @@ function plusUit(knopId, vak, tekens) {
     else k.removeAttribute('aria-disabled');
   }
 }
-function plusInvoerBijwerken() { plusUit('invoerPlus', $('invoerTekst'), receptStand.open ? '#' : '#@/'); }
-$('doenTekst').addEventListener('input', () => plusUit('doenPlus', $('doenTekst'), '#'));
-$('winkelsTekst').addEventListener('input', () => plusUit('winkelsPlus', $('winkelsTekst'), '#'));
+function plusInvoerBijwerken() { plusUit('invoerPlus', $('invoerTekst')); }
+$('doenTekst').addEventListener('input', () => plusUit('doenPlus', $('doenTekst')));
+$('winkelsTekst').addEventListener('input', () => plusUit('winkelsPlus', $('winkelsTekst')));
 /* Lijst met + (alles erop zetten), of in de stand "aan" (alles staat erop) met een dikke − (alles eraf). */
 const WEK_LIJST = '<path d="M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8"></path><path d="M10 6h10M10 12h6"></path>';
 const WEK_IC = {
@@ -7425,30 +7336,12 @@ function lijstRij(klasse, icoon, naam, open, x, tal) {
 
 /* ---------- recepten (filter op Artikelen) ---------- */
 /* Recepten die passen bij de zoektekst (naam, notitie en #tags, zoals bij artikelen). */
-/* "@…" in Recepten, één keer per tekst uitgerekend (veel aanroepen per toets). */
-let receptAtMemo = { tekst: null, lijst: null, uit: null };
-function receptKiezen(tekst) {
-  if (receptAtMemo.tekst === tekst && receptAtMemo.lijst === recepten) return receptAtMemo.uit;
-  const uit = String(tekst || '').trim()[0] === '@' ? winkelZoek(tekst, recepten) : null;
-  receptAtMemo = { tekst, lijst: recepten, uit };
-  return uit;
-}
-/* "@Lasagne": alleen dat recept, zoals @winkel bij artikelen; nog aan het kiezen ("@la"): niets (het lijstje
-   boven de balk toont de recepten). Anders op naam of # tag. */
 function receptenGevonden(tekst) {
-  const rz = receptKiezen(tekst);
-  if (rz) return rz.winkel ? [rz.winkel] : [];
   const past = zoeker(tekst);
   return recepten.filter((r) => past(r.naam, r.notitie, r.zoek));
 }
-/* De ingrediënten die bij zoeken in Recepten getoond worden: met "@Lasagne" alle van dat recept ("@Lasagne mel":
-   die zo beginnen), anders op naam of tag. */
+/* De ingrediënten die bij zoeken in Recepten getoond worden: op naam of tag. */
 function ingredientenGevonden(tekst) {
-  const rz = receptKiezen(tekst);
-  if (rz) {
-    return rz.winkel ? [[rz.winkel, rz.winkel.ingredienten.filter((x) => !rz.afd || zoekSleutel(x.naam).indexOf(rz.afd) === 0)]].filter(([, l]) => l.length) :
-      [];
-  }
   const past = zoeker(tekst);
   return recepten.map((r) => [r, r.ingredienten.filter((x) => past(x.naam, x.notitie, x.zoek))]).filter(([, l]) => l.length);
 }
@@ -7507,10 +7400,7 @@ function tekenRecepten(zoekend) {
      per recept (alfabetisch) een subkop met het aantal; de ingrediënten werken zoals in het recept zelf. */
   const gevonden = zoekend ? ingredientenGevonden(scherm.zoek) : [];
   if (gevonden.length) doel.appendChild(ingTrefferBlok(gevonden));
-  /* "@…" en nog aan het kiezen (er past nog een recept): leeg, het lijstje boven de balk toont de recepten. */
-  const rzK = zoekend ? receptKiezen(scherm.zoek) : null;
-  const nogKiezen = !!(rzK && !rzK.winkel && recepten.some((r) => zoekSleutel(r.naam).indexOf(rzK.kies) === 0));
-  if (!doel.firstChild && !nogKiezen) {
+  if (!doel.firstChild) {
     doel.appendChild(kaartLeeg(zoekend ? 'Niets gevonden' : 'Geen recepten'));
   }
 }
@@ -7645,7 +7535,7 @@ function ingredientToevoegen() {
   const v = schoonTekst($('invoerTekst').value);
   if (!r) return;
   if (!v) { $('invoerTekst').focus(); return; }
-  if (v[0] === '#') { $('invoerTekst').blur(); return; } // @ is in een recept gewone tekst
+  if (v[0] === '#') { $('invoerTekst').blur(); return; }
   invoerLeeg();
   const u = ingredientUitlezen(v);
   const nn = normNaam(u.naam); // één keer, niet per element
@@ -7697,8 +7587,7 @@ function receptDicht(tekenen) {
   receptStand.open = ''; receptStand.kopVol = false;
   if (receptStand.laag) { laagDicht(receptStand.laag); receptStand.laag = null; }
   invoerLeeg();
-  if (!tekenen) { scherm.zoekTerug = null; return; }
-  if (zoekTerugGaan()) return; // kwam je vanaf zoeken (kaart), dan terug daarheen
+  if (!tekenen) return;
   tekenArtikelen();
   $('midden').scrollTop = receptStand.scroll;
 }
@@ -7827,13 +7716,20 @@ function receptBewerken(r) {
 }
 
 
+/* Enter bij zoeken met # (Artikelen, Recepten): een tik op het bovenste resultaat (een artikel: op de lijst; een recept:
+   openen); zonder resultaat alleen het toetsenbord weg. */
+function bovensteTikken(doel) {
+  const r = doel.querySelector('.item .tekst, .receptrij');
+  $('invoerTekst').blur();
+  if (r) r.click();
+}
 function toevoegen() {
   let naam = schoonTekst($('invoerTekst').value);
   if (!naam) { $('invoerTekst').focus(); return; }
   if (receptStand.open) { ingredientToevoegen(); return; }
-  if (receptModus()) { if (naam[0] === '#' || naam[0] === '@') { $('invoerTekst').blur(); return; } receptMaken(naam); return; }
-  /* Met # of @ vooraan is het zoeken (tag of winkel), geen nieuw artikel. */
-  if (naam[0] === '#' || naam[0] === '@' || naam[0] === '/') { $('invoerTekst').blur(); return; }
+  /* Met # vooraan is het zoeken op een tag, geen nieuw item: Enter tikt het bovenste resultaat aan. */
+  if (receptModus()) { if (naam[0] === '#') bovensteTikken($('receptBlok')); else receptMaken(naam); return; }
+  if (naam[0] === '#') { bovensteTikken($('lijst')); return; }
   /* "koek 2x" / "2x koek": het artikel koek, met 2 als aantal deze keer (stond het er al op: erbij opgeteld);
      "boter 250g": 250 g erbij in de hoeveelheid van deze keer, en 1 erbij in het aantal (een hoeveelheid zonder
      aantal is 1×). Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat het artikel: niets uitlezen.
@@ -7912,162 +7808,6 @@ function toonMeerKnop(rest, klik) {
   });
   return m;
 }
-/* Zoeken B: per artikel een kaart (de gewone regel) met daaronder grijs, elk met een icoon en tikbaar:
-   waar het staat (op de lijst, in de winkelmand, Niet op de lijst), waar het ligt (winkel › afdeling, of overal te koop),
-   in welke recepten (receptkleur) en wanneer het laatst gekocht is. Per 50 kaarten, dan "Toon meer (nog n)". */
-const kaartGeheugen = new Map();
-const IC_GRIJS = KL.grijsIcoon;
-const B_IC = {
-  lijst: () => svgIcoon(PADEN.L, IC_GRIJS, 17),
-  mand: () => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' + IC_GRIJS +
-    '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 ' +
-    '8H6.2"></path><circle cx="9.5" cy="20" r="1.4"></circle><circle cx="17" cy="20" r="1.4"></circle></svg>',
-  winkel: () => ICOON_WINKEL(IC_GRIJS).replace('width="24" height="24"', 'width="17" height="17"'),
-  recept: () => PAN_KLEIN(),
-  gekocht: () => KALENDER
-};
-function tekenKaartenB(frag, lijstNu) {
-  /* Eén keer per tekening: welke recepten een naam als ingrediënt hebben, en de laatste aankoop per naam. */
-  const inRecepten = new Map();
-  for (const r of recepten) for (const x of r.ingredienten) {
-    if (!inRecepten.has(x.sleutel)) inRecepten.set(x.sleutel, []);
-    inRecepten.get(x.sleutel).push({ r, x });
-  }
-  const laatsteAankoop = new Map();
-  for (const k of model.aankopen.values()) { const nn = normNaam(k.naam), v = laatsteAankoop.get(nn); if (!v || k.tijd > v.tijd) laatsteAankoop.set(nn, k); }
-  const zicht = lijstNu.slice(0, scherm.bMax);
-  /* Kaarten uit het geheugen zolang er niets aan veranderde (ook als er na "Toon meer" honderden staan). */
-  if (kaartGeheugen.size > artikelen.length + 50) kaartGeheugen.clear();
-  const dag = datumTekst(new Date());
-  for (const a of zicht) {
-    const rec = inRecepten.get(a.sleutel) || [], k = laatsteAankoop.get(a.sleutel), teller = scherm.teller === a.id;
-    const sleutel = [recordSleutel('artikel', a.rec), isNieuw(a), boodschappenStand.mandje.has(a.id), rec.map(({
-      r, x
-    }) => r.id + ':' + r.naam + ':' + x.id + ':' + x.aantal + ':' + x.hoeveel + ':' + x.verp).join(','), JSON.stringify(a.voor), a.hoeveelTotaal,
-      k ? k.id + k.tijd : '', a.plekken.map((p) => {
-        const w = winkelOpId.get(p.winkel), afd = w && w.afdelingen.find((x) => x.id === p.afd);
-        return (w ? w.naam : '') + '>' + (afd ? afd.naam : '');
-      }).join(','), dag, teller].join('\u0001');
-    const g = !teller && kaartGeheugen.get(a.id);
-    if (g && g.sleutel === sleutel) { frag.appendChild(g.el); continue; }
-    const el = kaartB(a, rec, k);
-    if (!teller) kaartGeheugen.set(a.id, { sleutel, el });
-    frag.appendChild(el);
-  }
-  if (zicht.length < lijstNu.length) frag.appendChild(toonMeerKnop(lijstNu.length - zicht.length, () => { scherm.bMax += perLijst; tekenArtikelen(); }));
-}
-function kaartB(a, rec, aankoop) {
-  /* Met de teller open (tik op het icoon of "2×") een fragment: kaart + teller eronder. */
-  const f = artikelRij(a, { teller: scherm.teller === a.id }), el = f.nodeType === 11 ? f.firstChild : f;
-  el.classList.add('kaartb');
-  const tekst = el.querySelector('.tekst');
-  const regel = (ic, txt, ga, klasse) => {
-    const b = document.createElement(ga ? 'button' : 'div');
-    if (ga) { b.type = 'button'; b.ga = ga; }
-    b.className = 'bregel' + (klasse ? ' ' + klasse : '');
-    b.innerHTML = B_IC[ic]() + '<span></span>';
-    b.lastChild.textContent = txt;
-    tekst.appendChild(b);
-    return b;
-  };
-  if (a.op) regel('lijst', 'op de lijst', () => naarLijst(a.id));
-  else if (boodschappenStand.mandje.has(a.id)) regel('mand', 'in de winkelmand', () => naarMand(a.id));
-  else if (a.letter === 'E') regel('lijst', 'niet op de lijst', () => naarNietOpLijst(a.id));
-  const plekken = a.plekken.filter((p) => winkelOpId.has(p.winkel));
-  if (plekken.length) {
-    const tekstW = plekken.map((p) => {
-      const w = winkelOpId.get(p.winkel), afd = w.afdelingen.find((x) => x.id === p.afd);
-      return w.naam + (afd ? ' › ' + afd.naam : '');
-    }).join(' · ');
-    regel('winkel', tekstW, () => naarWinkel(plekken[0].winkel, plekken[0].afd, a.id));
-  } else regel('winkel', 'overal te koop');
-  if (rec.length) regel('recept', rec.map(({
-    r, x
-  }) => (r.naam + ' ' + receptHoeveel(x)).trim()).join(' · '), () => naarRecept(rec[0].r.id, rec[0].x.id), 'rec');
-  /* Laatst gekocht: het recentste van het artikel en de gedeelde aankopen, met de tijd als die er is (sinds 15);
-     vandaag/gisteren met de tijd ("vandaag 14:30"). Tikbaar alleen als Aankopen een regel van die dag heeft. */
-  let g = a.gekocht.length ? a.gekocht.reduce((x, y) => (y > x ? y : x)) : '';
-  if (aankoop && aankoop.tijd.slice(0, 10) >= g.slice(0, 10)) g = aankoop.tijd;
-  if (g) {
-    const tijd = g.length > 10 ? g.slice(11, 16) : '', w = relDag(g);
-    const wanneer = (w || datumKort(g)) + (tijd ? ' ' + tijd : '');
-    regel('gekocht', 'laatst gekocht ' + wanneer, aankoop && aankoop.tijd.slice(0, 10) === g.slice(0, 10) ? () => naarAankoop(aankoop.id) : null);
-  }
-  return f;
-}
-/* Waarheen vanaf een kaart: zoeken klaar, dan naar de plek, de regel licht op. */
-function naarLijst(id) {
-  $('invoerTekst').blur(); invoerLeeg();
-  scherm.dicht.lijst = false; // dichtgeklapt: dan was er niets om op te lichten
-  if (scherm.filter !== 'L') weggehaaldLegen(); // alleen een ander filter wist "Van de lijst gehaald"
-  scherm.filter = 'L'; scherm.nieuwSoort = soortVanFilter();
-  tekenSoortknop(); tekenArtikelen();
-  oplichten($('lijst').querySelector('.item[data-id="' + id + '"]'));
-}
-function naarNietOpLijst(id) {
-  $('invoerTekst').blur(); invoerLeeg();
-  if (!scherm.nietOpLijstOpen) { scherm.nietOpLijstOpen = true; keuzeBewaren('nietOpLijstOpen'); }
-  if (scherm.filter !== 'E') weggehaaldLegen();
-  scherm.filter = 'E'; scherm.nieuwSoort = soortVanFilter();
-  /* Ver weg in Niet op de lijst (na plek 50): zoveel tonen dat het erbij is. */
-  const plaats = nietOpLijstArtikelen().findIndex((a) => a.id === id);
-  tekenSoortknop();
-  scherm.zoekNaarNietOpLijst = plaats >= 0 ? Math.ceil((plaats + 1) / perLijst) * perLijst : perLijst;
-  tekenArtikelen();
-  /* Net van de lijst gehaald staat het nog onder "Van de lijst gehaald", anders in Niet op de lijst. */
-  oplichten($('lijstBlok').parentNode.querySelector('#weggehaald .item[data-id="' + id + '"], #nietOpLijst .item[data-id="' + id + '"]'));
-}
-/* Na een sprong vanaf een kaart naar een recept, winkel of Aankopen brengt terug je weer in het zoeken
-   (zoektekst, filter en plek). Een ander tabblad kiezen vergeet het. */
-function zoekStand() {
-  return { tekst: $('invoerTekst').value, filter: scherm.filter, zoekIn: scherm.zoekIn, bMax: scherm.bMax, scroll: $('midden').scrollTop };
-}
-/* De zoekstand terugzetten zonder te tekenen (dat doet wie het scherm laat zien, één keer). */
-function zoekStandZetten(z) {
-  scherm.filter = z.filter; scherm.zoekIn = z.zoekIn || '';
-  $('invoerTekst').value = z.tekst; scherm.zoek = z.tekst; scherm.bMax = z.bMax || perLijst;
-  scherm.nieuwSoort = soortVanFilter(); tekenSoortknop(); invoerBijwerken();
-  const w = $('invoerTekst').parentNode.querySelector('.wis'); if (w) w.hidden = !z.tekst;
-}
-function zoekTerugGaan() {
-  const z = scherm.zoekTerug;
-  scherm.zoekTerug = null;
-  if (!z) return false;
-  zoekStandZetten(z);
-  /* Naar Artikelen: tabWisselen tekent (al met de zoekstand); anders zelf één keer tekenen. */
-  if ($('scherm-artikelen').hidden) { toonScherm('artikelen'); if ($('scherm-artikelen').hidden) return true; } // tegengehouden
-  else tekenArtikelen();
-  $('midden').scrollTop = z.scroll;
-  return true;
-}
-function naarRecept(rid, ing) {
-  const z = zoekStand();
-  $('invoerTekst').blur();
-  receptOpenen(rid); // maakt het zoekvak zelf leeg
-  scherm.zoekTerug = z;
-  ingredientOplichten(ing);
-}
-function naarWinkel(wid, afd, id) {
-  const z = zoekStand();
-  $('invoerTekst').blur();
-  toonScherm('winkels');
-  if ($('scherm-winkels').hidden) return; // wisselen tegengehouden
-  invoerLeeg(); scherm.nieuwSoort = soortVanFilter(); tekenSoortknop();
-  winkelOpenen(wid);
-  const w = winkelOpId.get(wid);
-  const metAfd = !!(afd && w && w.afdelingen.some((x) => x.id === afd));
-  if (metAfd) afdelingOpenen(afd);
-  z.afd = metAfd ? afd : ''; // alleen terug uit déze afdeling gaat in één keer naar het zoeken
-  scherm.zoekTerug = z;
-  winkelOplichten('.item', id);
-}
-function naarAankoop(kid) {
-  const z = zoekStand();
-  $('invoerTekst').blur(); invoerLeeg(); scherm.nieuwSoort = soortVanFilter(); tekenSoortknop(); tekenArtikelen();
-  logOpenen('aankoop', kid);
-  scherm.zoekTerug = z;
-  oplichten($('aankopenScherm').querySelector('.aankooprij[data-id="' + kid + '"]'));
-}
 /* Vanuit zoeken naar een artikel in de winkelmand: zoeken klaar, naar Boodschappen, mand open, oplichten. */
 function naarMand(id) {
   $('invoerTekst').blur();
@@ -8130,7 +7870,6 @@ $('invoerTekst').addEventListener('input', () => {
   /* Nieuw zoeken begint in alles; wordt het vak leeg, dan blijf je op het filter dat je tijdens het zoeken koos. */
   const was = normNaam(scherm.zoek) !== '';
   scherm.zoek = $('invoerTekst').value;
-  scherm.bMax = perLijst; // zoeken B: weer de eerste 50
   const is = normNaam(scherm.zoek) !== '';
   if (!was && is) scherm.zoekIn = scherm.filter === 'K' ? 'K' : '';
   if (is) naarBoven(); // de treffers vanaf het begin
@@ -8144,6 +7883,15 @@ $('invoerTekst').addEventListener('input', () => {
     scherm.zoekIn = '';
   } invoerBijwerken(); tekenArtikelen(); });
 $('invoerTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); toevoegen(); } });
+/* Tab in een zoekvak met de tags erboven: de bovenste tag aanvullen, zoals een tik erop. Alleen bij het taglijstje:
+   bij andere lijstjes (ingrediënten, artikelen in een afdeling, "+ naam") voert een tik iets uit, dan is Tab gewoon Tab. */
+for (const id of ['invoerTekst', 'winkelsTekst', 'doenTekst']) {
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.shiftKey || tagLijst.hidden || tagLijst.getAttribute('aria-label') !== 'Tags') return;
+    const b = tagLijst.querySelector('.tagoptie');
+    if (b) { e.preventDefault(); b.click(); }
+  });
+}
 /* De tabbalk gaat alleen weg zolang het toetsenbord echt open is. Op Android
    sluit je het toetsenbord vaak met terug; het vak houdt dan de focus, dus
    focus alleen is geen goed teken. Het zichtbare deel van het scherm wel. */
@@ -9039,19 +8787,14 @@ function logRij(doel, soort) {
   doel.appendChild(k);
 }
 function aankopenRij(doel) { logRij(doel, 'aankoop'); }
-function logOpenen(soort, doelId) {
+function logOpenen(soort) {
   const c = LOG[soort];
   logStand.open = soort; logStand.max = perLijst; logStand.z = '';
-  /* Elke dag een inklapkop; bij openen alleen vandaag open (en de dag van de regel waar je naartoe gaat). */
+  /* Elke dag een inklapkop; bij openen alleen vandaag open. */
   /* Niets vandaag: de meest recente dag open. */
   const l = opTijd(verzameling(model, soort)), vandaag = datumTekst(new Date());
   logStand.stdDag = l.length && l[0].tijd.slice(0, 10) < vandaag ? l[0].tijd.slice(0, 10) : vandaag;
   logStand.dagOpen = new Set([logStand.stdDag]);
-  /* Naar een bepaalde regel (vanaf een kaart): zoveel tonen dat die erbij is. */
-  if (doelId) {
-    const i = l.findIndex((x) => x.id === doelId);
-    if (i >= 0) { logStand.max = Math.ceil((i + 1) / perLijst) * perLijst; logStand.dagOpen.add(l[i].tijd.slice(0, 10)); }
-  }
   const doel = $(c.doel);
   deelOpen(doel, 'balk-log');
   doel.innerHTML = '<div class="wdkop"><button class="terug" type="button">' + PIJL_TERUG + '</button><h2></h2></div><div class="loglijst"></div>';
@@ -9291,11 +9034,7 @@ function logSluiten() {
   sluitKeuze();
   vakLeeg($('logZoek'));
   $('logZoek').blur();
-  /* Eerst de zoekstand, dan tekent deelDicht één keer (met de kaarten). */
-  const z = scherm.zoekTerug;
-  if (z) { scherm.zoekTerug = null; zoekStandZetten(z); }
   deelDicht();
-  if (z) $('midden').scrollTop = z.scroll;
 }
 
 /* De gekozen winkel als één kaart: kop met de winkelkeuze, dan "Afdeling
@@ -9726,7 +9465,6 @@ function tekenWinkels() {
   /* Winkel intussen weg (ook door de ander): alles opruimen zoals bij terug naar het overzicht
      (afdeling, lagen voor de terugknop, keuzelijstje), anders doet de terugknop eerst niets. */
   if (winkelsStand.open && !w) {
-    scherm.zoekTerug = null; // de winkel van de sprong is weg: geen terug naar het zoeken meer
     if (winkelsStand.afd) afdelingDicht(false);
     laagDicht(winkelsStand.laag); winkelsStand.laag = null;
     winkelsStand.open = ''; winkelsStand.volgorde = false; winkelsStand.teller = '';
@@ -10001,8 +9739,6 @@ function afdelingDicht(tekenen) {
   vakLeeg($('winkelsTekst'));
   tagLijst.hidden = true;
   if (!tekenen) return;
-  /* Kwam je vanaf zoeken (kaart), dan in één keer terug daarheen (ook de winkel dicht). */
-  if (scherm.zoekTerug && scherm.zoekTerug.afd && scherm.zoekTerug.afd === dicht) { winkelSluiten(); return; }
   tekenWinkels();
   $('midden').scrollTop = winkelsStand.afdScroll;
 }
@@ -10295,7 +10031,6 @@ function winkelDicht() {
   vakLeeg($('winkelsTekst'));
   sluitKeuze();
   tekenWinkels();
-  zoekTerugGaan();
 }
 
 function winkelBewerken(w) {
@@ -10407,13 +10142,31 @@ for (const ev of ['pointerdown', 'mousedown']) $('winkelsPlus').addEventListener
 /* Een kladversie: pas bij Opslaan worden het handelingen. Nieuwe winkels en
    afdelingen die je hier maakt, bestaan meteen (ook als je daarna weggooit). */
 const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', aantal: 1, hoeveel: '', verp: '', plekken: new Map() };
+/* Terugzetten met mijn wijzigingen: de hoeveelheid uit het veld, in het veld dat het scherm toonde. */
+function terugHoeveel(o) {
+  const delen = hoeveelVeldLezen(artikelBewerk.hoeveel).delen;
+  return hoeveelVeld(o, artikelBewerk.soort) === 'hoeveelEigen' ? { ophoeveel: opHoeveelWaarde(o, delen) } : { hoeveel: delen };
+}
+/* Welke hoeveelheid het bewerkscherm toont en bewaart, bij de soort in het scherm: eenmalig op de lijst die van deze
+   keer, anders wat je normaal koopt. Eén regel voor openen, soortwissel, opslaan en terugzetten. */
+function hoeveelVeld(a, soort) { return soort === 'E' && a.op ? 'hoeveelEigen' : 'hoeveelNormaal'; }
+/* Het veld Hoeveelheid (opnieuw) vullen uit het artikel zoals het nu is, als je er zelf niets aan veranderde: bij
+   openen, een andere soort kiezen, samenvoegen, of als het intussen gekocht is. */
+function hoeveelVeldVullen(a) {
+  const tekst = hoeveelAlsTekst(a[hoeveelVeld(a, artikelBewerk.soort)]);
+  if (artikelBewerk.hoeveelBij === null || schoonTekst(artikelBewerk.hoeveel) === artikelBewerk.hoeveelBij) {
+    artikelBewerk.hoeveel = tekst;
+    if ($('artikelHoeveel')) $('artikelHoeveel').value = tekst;
+  }
+  artikelBewerk.hoeveelBij = tekst;
+}
 function bwGewijzigd() {
   const o = artikelBewerk.oud;
   if (!o) return false;
   /* Alleen winkels die nog bestaan (verwijdert de ander er een, dan is dat geen wijziging van jou). */
   const oudPlek = o.plekken.filter((p) => winkelOpId.has(p.winkel));
   if (artikelBewerk.aantal !== o.aantal || artikelBewerk.verp !== o.verp ||
-    schoonTekst(artikelBewerk.hoeveel) !== hoeveelAlsTekst(o.hoeveelNormaal)) return true;
+    schoonTekst(artikelBewerk.hoeveel) !== artikelBewerk.hoeveelBij) return true;
   if (schoonTekst(artikelBewerk.naam) !== o.naam || schoonNotitie(artikelBewerk.notitie) !== o.notitie || artikelBewerk.link.trim() !== linkTekst(o.link) ||
     artikelBewerk.soort !== o.letter || artikelBewerk.plekken.size !== oudPlek.length) return true;
   if (artikelBewerk.gekochtWeg && artikelBewerk.gekochtWeg.size) return true;
@@ -10461,8 +10214,10 @@ function artikelOpenen(id) {
   const a = artikelOpId.get(id);
   if (!a) return;
   Object.assign(artikelBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, aantal: a.aantal,
-    verp: a.verp, hoeveel: hoeveelAlsTekst(a.hoeveelNormaal), plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(),
-    gekochtOpen: false });
+    verp: a.verp, plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false });
+  /* Eenmalig op de lijst: het veld Hoeveelheid is die van deze keer ("4l melk"), net als het aantal; anders normaal. */
+  artikelBewerk.hoeveelBij = null;
+  hoeveelVeldVullen(a);
   artikelBewerk.laag = laagOpen(() => {
     if (!artikelBewerk.id) return true;
     /* Terugknop met wijzigingen: blijven staan en vragen. */
@@ -10516,7 +10271,7 @@ function tekenSoorten() {
   if (hl) hl.textContent = 'Hoeveelheid' + normaal;
   for (const k of ['E', 'W', 'R']) {
     const b = keuzeKnop({ pad: PADEN[k], kleur: KLEUR[k], aan: artikelBewerk.soort === k, naam: SOORTNAAM[k], rol: 'radio' });
-    b.addEventListener('click', () => { artikelBewerk.soort = k; tekenSoorten(); });
+    b.addEventListener('click', () => { artikelBewerk.soort = k; hoeveelVeldVullen(artikelOpId.get(artikelBewerk.id) || artikelBewerk.oud); tekenSoorten(); });
     doel.appendChild(b);
   }
 }
@@ -10565,7 +10320,7 @@ function artikelWasWeg() {
   const record = recordMetWijzigingen('artikel', o.rec, { naam: schoonTekst(artikelBewerk.naam) || o.naam, soort: LETTER_SOORT[artikelBewerk.soort],
     notitie: schoonNotitie(artikelBewerk.notitie), link: linkVanInvoer(artikelBewerk.link) || '', ligt,
       aantal: artikelBewerk.aantal > 1 ? String(artikelBewerk.aantal) : '',
-    verp: artikelBewerk.verp, hoeveel: hoeveelVeldLezen(artikelBewerk.hoeveel).delen });
+    verp: artikelBewerk.verp, ...terugHoeveel(o) });
   artikelDicht();
   weerTerugMelding(o.id, 'artikel', record);
 }
@@ -10575,14 +10330,12 @@ function artikelBijwerken() {
     const oudePlekken = new Map(artikelBewerk.oud.plekken.map((p) => [p.winkel, p.afd]));
     const plekkenGelijk = artikelBewerk.plekken.size === oudePlekken.size && Array.from(artikelBewerk.plekken).every(([w, d]) => oudePlekken.get(w) === d);
     herbasis(artikelBewerk, artikelBewerk.oud, a,
-      [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter'], ['aantal', 'aantal'], ['verp', 'verp'],
-      ['hoeveel', 'hoeveelNormaal', hoeveelAlsTekst]]);
+      [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter'], ['aantal', 'aantal'], ['verp', 'verp']]);
     if (plekkenGelijk) artikelBewerk.plekken = new Map(a.plekken.map((p) => [p.winkel, p.afd]));
     if ($('artikelNaam')) { $('artikelNaam').value = artikelBewerk.naam; }
     if ($('artikelNotitie')) { $('artikelNotitie').value = artikelBewerk.notitie; }
     if ($('artikelLink')) { $('artikelLink').value = artikelBewerk.link; }
     if ($('artikelHoeveel')) {
-      $('artikelHoeveel').value = artikelBewerk.hoeveel;
       $('artikelAantal').zet(artikelBewerk.aantal);
       $('artikelAantal').zetVerp(artikelBewerk.verp);
     }
@@ -10591,6 +10344,8 @@ function artikelBijwerken() {
   }
   /* Intussen verwijderd (door de ander of Niet op de lijst): niet stil sluiten. */
   if (!a) { artikelWasWeg(); return; }
+  /* Samengevoegd, of intussen gekocht (eenmalig: dan niet meer deze keer): het veld volgt, als je het niet veranderde. */
+  hoeveelVeldVullen(a);
   for (const w of Array.from(artikelBewerk.plekken.keys())) if (!winkelOpId.has(w)) artikelBewerk.plekken.delete(w);
   const doel = $('plekken');
   doel.innerHTML = '';
@@ -10739,13 +10494,15 @@ function artikelOpslaan() {
   if (link === null) { foutMelding(LINK_FOUT); return; }
   /* Het veld Hoeveelheid weigert niets: een verpakking wordt het aantal, wat de app niet kent blijft als tekst staan. */
   /* Niet gewijzigd (zelfde tekst als bij openen): de hoeveelheid zoals hij was, ook als het veld hem netter schrijft. */
-  const hv = hoeveelVeldLezen(artikelBewerk.hoeveel),
-    hoeveel = schoonTekst(artikelBewerk.hoeveel) === hoeveelAlsTekst(o.hoeveelNormaal) ? o.hoeveelNormaal : hv.delen;
+  /* Eenmalig op de lijst (zoals het artikel nu is): de hoeveelheid van deze keer; anders wat je normaal koopt. */
+  const nu = artikelOpId.get(o.id) || o, hv = hoeveelVeldLezen(artikelBewerk.hoeveel);
+  const gewijzigd = schoonTekst(artikelBewerk.hoeveel) !== artikelBewerk.hoeveelBij;
   if (hv.aantal) { artikelBewerk.aantal = hv.aantal; artikelBewerk.verp = hv.verp; }
   foutWeg();
   const h = [];
   if (artikelBewerk.aantal !== o.aantal) h.push(zetAantal(o.id, o.aantal, artikelBewerk.aantal));
-  if (hoeveel !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hoeveel));
+  if (gewijzigd && hoeveelVeld(nu, artikelBewerk.soort) === 'hoeveelEigen') h.push(...bouwHoeveelDezeKeer(nu, hv.delen));
+  else if (gewijzigd && hv.delen !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hv.delen));
   if (artikelBewerk.verp !== o.verp) h.push(zetA(o.id, 'verp', o.verp, artikelBewerk.verp));
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   if (link !== o.link) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'link', oud: o.link, nieuw: link });
@@ -11261,8 +11018,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
   const vak = typeof vakOfId === 'string' ? $(vakOfId) : vakOfId;
   const deel = () => {
     /* Zoekvak: "#…", ook met spaties vooraan of direct na de # ("# zuivel"). */
-    /* Ook na "/" (zoeken B): "/#zui". */
-    if (!inTekst) { const m = /^\s*(\/?)\s*#\s*([^\s]*)$/.exec(vak.value); return m ? { begin: 0, eind: vak.value.length, w: m[2], voor: m[1] } : null; }
+    if (!inTekst) { const m = /^\s*#\s*([^\s]*)$/.exec(vak.value); return m ? { begin: 0, eind: vak.value.length, w: m[1] } : null; }
     const eind = vak.selectionStart;
     if (eind !== vak.selectionEnd) return null;
     const m = TAG_VOOR.exec(vak.value.slice(0, eind));
@@ -11271,8 +11027,6 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     return { begin: eind - m[2].length - 1, eind: eind + verder.length, w: m[2] + verder };
   };
   const teken = () => {
-    /* Begint het zoekvak met "@", dan is het lijstje van de winkelkeuze; niet aanraken (zo maakt de volgorde van de luisteraars niet uit). */
-    if (!inTekst && /^\s*\/?\s*@/.test(vak.value)) return;
     /* Een eigen lijstje (artikelen in een afdeling): niet aanraken. */
     if (eigen && eigen()) return;
     const d = document.activeElement === vak ? deel() : null;
@@ -11294,7 +11048,7 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
         vak.dispatchEvent(new Event('input'));
         vak.focus();
       } else {
-        vak.value = (nu.voor || '') + '#' + t.tekst; vak.dispatchEvent(new Event('input')); vak.blur(); tagLijst.hidden = true;
+        vak.value = '#' + t.tekst; vak.dispatchEvent(new Event('input')); vak.blur(); tagLijst.hidden = true;
       }
     };
     for (const t of tags) tagLijst.appendChild(tagOptie(t, () => kies(t)));
@@ -11370,86 +11124,14 @@ const artikelNotities = () => {
 const receptIngNotities = () => { const r = receptOpId.get(receptStand.open); return r ? r.ingredienten.map((x) => x.notitie) : []; };
 tagKeuze('invoerTekst', () => (receptStand.open ? receptIngNotities() : receptModus() ? recepten.map((r) => r.notitie) : artikelNotities()), false,
   () => !!receptStand.open && schoonTekst($('invoerTekst').value)[0] !== '#');
-/* Winkelkeuze in het zoekvak van Artikelen: "@" toont de winkels boven de balk (met hoeveel
-   artikelen er te koop zijn), net als de tags bij "#". Kiezen zet "@Winkel " in het vak;
-   verder typen zoekt in de afdelingen. Het toetsenbord blijft open. */
-(function winkelKeuze() {
-  const vak = $('invoerTekst');
-  const teken = () => {
-    /* In Recepten geen winkelkeuze (@ zoekt daar niet op winkel). */
-    /* Ook na "/" (zoeken B): "/@Pl". */
-    const schuin = /^\s*\//.test(vak.value);
-    const wz = document.activeElement === vak && !receptModus() && !receptStand.open ? winkelZoek(vak.value.replace(/^\s*\/\s*/, ''), winkels) : null;
-    if (!wz || wz.winkel) { if (wz || tagLijst.getAttribute('aria-label') === 'Winkels') tagLijst.hidden = true; return; }
-    const tel = new Map();
-    for (const a of artikelen) for (const pl of a.plekken) tel.set(pl.winkel, (tel.get(pl.winkel) || 0) + 1);
-    const lijst = winkels.filter((w) => zoekSleutel(w.naam).indexOf(wz.kies) === 0);
-    if (!lijst.length) { tagLijst.hidden = true; return; }
-    tagLijst.innerHTML = '';
-    tagLijst.setAttribute('aria-label', 'Winkels');
-    for (const w of lijst) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
-      b.innerHTML = '<span class="h">@</span><span class="nm"></span><span class="n"></span>';
-      b.querySelector('.nm').textContent = w.naam;
-      b.querySelector('.n').textContent = tel.get(w.id) || 0;
-      b.addEventListener('pointerdown', (e) => e.preventDefault());
-      b.addEventListener('mousedown', (e) => e.preventDefault());
-      b.addEventListener('click', () => {
-        vak.value = (schuin ? '/' : '') + '@' + w.naam + ' ';
-        vak.setSelectionRange(vak.value.length, vak.value.length);
-        tagLijst.hidden = true;
-        vak.dispatchEvent(new Event('input'));
-        vak.focus();
-      });
-      tagLijst.appendChild(b);
-    }
-    tagLijstTonen(vak, false);
-  };
-  vak.addEventListener('input', teken);
-  vak.addEventListener('focus', teken);
-})();
-/* Receptkeuze in het zoekvak van Recepten: "@" toont de recepten boven de balk (pannetje, aantal
-   ingrediënten), zoals de winkels bij "@" op Artikelen. Kiezen zet "@Recept " in het vak. */
-(function receptAtKeuze() {
-  const vak = $('invoerTekst');
-  const teken = () => {
-    const rz = document.activeElement === vak && receptModus() && !receptStand.open ? receptKiezen(vak.value) : null;
-    if (!rz || rz.winkel) { if (rz || tagLijst.getAttribute('aria-label') === 'Recepten') tagLijst.hidden = true; return; }
-    const lijst = recepten.filter((r) => zoekSleutel(r.naam).indexOf(rz.kies) === 0);
-    if (!lijst.length) { tagLijst.hidden = true; return; }
-    tagLijst.innerHTML = '';
-    tagLijst.setAttribute('aria-label', 'Recepten');
-    for (const r of lijst) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
-      b.innerHTML = '<span class="h">' + svgIcoon(PADEN.K, KLEUR.K, 20) + '</span><span class="nm"></span><span class="n"></span>';
-      b.querySelector('.nm').textContent = r.naam;
-      b.querySelector('.n').textContent = r.ingredienten.length;
-      b.addEventListener('pointerdown', (e) => e.preventDefault());
-      b.addEventListener('mousedown', (e) => e.preventDefault());
-      b.addEventListener('click', () => {
-        vak.value = '@' + r.naam + ' ';
-        vak.setSelectionRange(vak.value.length, vak.value.length);
-        tagLijst.hidden = true;
-        vak.dispatchEvent(new Event('input'));
-        vak.focus();
-      });
-      tagLijst.appendChild(b);
-    }
-    tagLijstTonen(vak, false);
-  };
-  vak.addEventListener('input', teken);
-  vak.addEventListener('focus', teken);
-})();
 /* "+ [icoon] naam" boven de balk zolang de getypte naam nog niet precies bestaat: zo zie je wat je toevoegt
    (Artikelen: het icoon van de soort die het wordt; Recepten: het pannetje; Doen: het klembord). Een tik doet
-   hetzelfde als + of Enter. Niet met # of @ vooraan (dat is zoeken), en niet in een recept (eigen lijstje). */
-function plusKeuze(vakId, wat, bestaat, voegToe, zoekteken) {
+   hetzelfde als + of Enter. Niet met # vooraan (dat is zoeken), en niet in een recept (eigen lijstje). */
+function plusKeuze(vakId, wat, bestaat, voegToe) {
   const vak = $(vakId);
   const teken = () => {
     const v = schoonTekst(vak.value);
-    const k = document.activeElement === vak && v && !zoekteken.test(v) ? wat() : '';
+    const k = document.activeElement === vak && v && v[0] !== '#' ? wat() : '';
     if (!k) return;
     /* Bestaat de naam al: weg met ons regeltje (alleen het onze: niet het tag-, winkel- of afdelingslijstje). */
     if (bestaat(normNaam(v))) { if (tagLijst.getAttribute('aria-label') === 'Toevoegen') tagLijst.hidden = true; return; }
@@ -11486,9 +11168,8 @@ tagKeuze('winkelsTekst', () => (winkelsStand.open ? winkelArtNotities() : winkel
 tagKeuze('doenTekst', () => acties.map((a) => a.notitie));
 /* Na de tagkeuzes (die het lijstje verbergen als er geen # staat). Het icoon volgt de soort die + maakt. */
 plusKeuze('invoerTekst', () => (receptStand.open ? '' : receptModus() ? 'K' : scherm.nieuwSoort),
-  (nn) => (receptModus() ? recepten.some((r) => normNaam(r.naam) === nn) : artikelOpNaam.has(nn)), () => toevoegen(), /^[#@/]/);
-/* In Doen betekent @ niets (+ maakt dan gewoon een actie): alleen # is zoeken. */
-plusKeuze('doenTekst', () => 'actie', (nn) => !!actieOpNaam(nn), () => actieToevoegen(), /^#/);
+  (nn) => (receptModus() ? recepten.some((r) => normNaam(r.naam) === nn) : artikelOpNaam.has(nn)), () => toevoegen());
+plusKeuze('doenTekst', () => 'actie', (nn) => !!actieOpNaam(nn), () => actieToevoegen());
 linksKnop('winkelsLinks', 'winkelsTekst', () => tekenWinkels());
 $('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });
 $('doenPlus').addEventListener('click', actieToevoegen);

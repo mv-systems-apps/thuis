@@ -3,6 +3,16 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 7 december 2026
+- Zoeken met een teken vooraan is weg, behalve #: geen @Winkel (Artikelen), @Recept (Recepten) en "/" (kaarten) meer;
+  @, /, = enz. zijn gewone tekst. Te ingewikkeld; wat in een winkel te koop is staat in Winkels, de rest in het paneel.
+- Bij #: Tab vult de bovenste tag aan (alleen bij het taglijstje); Enter met # tikt op Artikelen en Recepten het bovenste
+  resultaat aan.
+- Artikel bewerken: bij een eenmalig artikel op de lijst toont Hoeveelheid die van deze keer ("4l melk"), zoals het
+  aantal; voorheen stond daar de normale (lege) hoeveelheid. Het veld volgt een andere soort, samenvoegen en intussen
+  gekocht.
+- Opgeruimd na de review: dode parameters en CSS, verouderde commentaren, ontwerp.md (5.12 opgegaan in 5.3).
+
 ## 6 december 2026
 - Ingrediënt zoeken in een recept: een artikel staat in de suggesties met het icoon van zijn soort; het blad alleen
   voor wat uitsluitend als ingrediënt bestaat.

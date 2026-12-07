@@ -320,8 +320,10 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   vergrootglas (de soort van een nieuw artikel volgt het filter; dezelfde lichte achtergrond als bij Winkels
   en Doen); rechts een +. Typen zoekt in alle artikelen ("Gevonden"). Een + op een bestaand artikel zet dat
   op de lijst; ligt het in de winkelmand, dan gaan + en Enter (net als een tik) naar de mand. Aantal, hoeveelheid en verpakking
-  (typen, bewerken, normaal en deze keer): zie 5.3a. Staat er een zoekteken vooraan (Artikelen: /, # en @; in een
-  recept, Doen, Winkels: #), dan is + grijs en uit. Gevonden artikelen tonen grijs "in de winkelmand" (deze telefoon)
+  (typen, bewerken, normaal en deze keer): zie 5.3a. Staat er # vooraan (in elk vak), dan is + grijs en uit. De
+  filterknoppen tellen en zoeken mee; tik je tijdens het zoeken Eenmalig/Wekelijks/Regelmatig aan, dan krijgt een nieuw
+  artikel die soort. Wat in een winkel te koop is, zie je in Winkels; waar iets ligt, in welke recepten en wanneer
+  gekocht, in het paneel (vegen). Gevonden artikelen tonen grijs "in de winkelmand" (deze telefoon)
   of "gekocht vandaag" (gedeelde aankopen, alle soorten), anders bij Niet op de lijst "gekocht …"/"van de lijst …".
 - Tijdens het typen verdwijnen de onderbalken, zodat er ruimte is voor de
   resultaten. De treffers staan bovenaan (onder de filters), ook als het er weinig zijn.
@@ -462,17 +464,10 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   voor dat recept op de lijst, dan staat de notitie op zijn receptregel (niet bij het artikel
   bewaard: van de lijst = weg). Zoeken op een tag uit zo'n notitie vindt het artikel zolang het
   daarvoor op de lijst staat; de tag staat ook in de tagkeuze.
-- "/" vooraan in het zoekvak van Artikelen = zoeken B: alleen artikelen (geen filters, geen recepten), elk als kaart:
-  de gewone regel (rondje, naam, tik = als gewoon zoeken) met daaronder grijs, elk met een icoon: waar het staat
-  (op de lijst, in de winkelmand, Niet op de lijst), waar het ligt (winkel › afdeling · andere winkel, of overal te koop),
-  in welke recepten (receptkleur, met aantal) en laatst gekocht (met tijd; "vandaag 14:30"). Een tik op zo'n regel
-  gaat daarheen en laat de regel oplichten (Op de lijst, winkelmand, Niet op de lijst, afdeling, recept, Aankopen); "overal te
-  koop" en een aankoopdatum zonder regel in Aankopen zijn niet tikbaar. Per 50 kaarten, dan "Toon meer (nog n)".
-  + en Enter doen met / niets. Alleen "/" (nog niets erachter): een lege lijst, zonder melding.
-- "@" in het zoekvak van Recepten (alleen daar): boven de balk de recepten (pannetje, aantal ingrediënten), net
-  als de winkels bij "@" op Artikelen; typen filtert, kiezen zet "@Lasagne " in het vak en toont alleen dat recept
-  met al zijn ingrediënten ("@Lasagne geh": de ingrediënten die zo beginnen). Zolang je nog kiest: leeg. + en Enter
-  maken met @ geen recept. Na "/" op Artikelen werken de tag- en winkelkeuze ook ("/#zuivel", "/@Plus ").
+- Alleen # vooraan is bijzonder; andere tekens (@, /, = …) zijn gewone tekst. Tab vult de bovenste tag uit het
+  taglijstje aan (zoals een tik; bij andere lijstjes boven de balk, zoals "+ naam" of de artikelen in een recept of
+  afdeling, is Tab gewoon Tab); + staat uit bij #. Enter met # op Artikelen en Recepten is een tik op het bovenste
+  resultaat (een artikel gaat op de lijst, een recept gaat open); elders sluit Enter alleen het toetsenbord.
 - # vooraan werkt in elk zoekvak voor wat daar staat: Artikelen, Recepten, Winkels, Doen, in een recept
   (de ingrediënten, op hun notitie) en in een winkel of afdeling (de artikelen die er te koop zijn of liggen),
   steeds met het tagkeuzelijstje.
@@ -555,10 +550,14 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   recept. Een punt met precies drie cijfers is een duizendtal ("1.000 g"); "1.5 kg" is 1,5 kg.
 
 #### Normaal en deze keer
-- Artikel bewerken gaat over wat je normaal koopt: onder Naam "Aantal  [verpakking]  − n +" (het vaste aantal;
+- Artikel bewerken gaat over wat je normaal koopt (bij een eenmalig artikel op de lijst: de hoeveelheid van deze keer,
+  zie hieronder): onder Naam "Aantal  [verpakking]  − n +" (het vaste aantal;
   eenmalig: het aantal; bij wekelijks en regelmatig heten de velden "Normaal" en "Hoeveelheid normaal", zodat je ziet
   dat het niet voor deze keer is) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan
-  Notitie. Het veld weigert niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
+  Notitie. Bij een eenmalig artikel op de lijst is Hoeveelheid die van deze keer ("4l melk" getypt: 4 l), net als het
+  aantal. Kies je in het scherm een andere soort, dan volgt het veld (Wekelijks/Regelmatig: normaal; Eenmalig op de
+  lijst: deze keer), zolang je het zelf niet veranderde; zo ook als het intussen gekocht of samengevoegd is. Gekocht
+  terwijl je typte: wat je typte wordt de normale hoeveelheid. Het veld weigert niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
   de app niet als maat kent ("een beetje", "naar smaak") blijft als tekst staan, wordt zo getoond en telt niet mee in
   de som ("250 g + een beetje"). Wat je deze keer koopt, staat op de lijst: de teller (tik op het icoon of "2×") heeft
   onder het aantal het veld Hoeveelheid met je eigen deel van deze keer ("500 g + 250 g"); bewaren bij Enter of het
@@ -816,7 +815,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Typen op Artikelen, in Recepten en in Doen: zolang de naam nog niet precies bestaat, staat boven de balk één
   regel "+ [icoon] naam" (Artikelen: de soort die + maakt, die volgt het filter; Recepten: het pannetje; Doen:
   het klembord, groen: het icoon van acties, niet op de regels in Doen want daar is alles een actie). Een tik
-  doet hetzelfde als + of Enter. Niet met # of @ vooraan, en niet in een recept (dat heeft zijn eigen lijstje).
+  doet hetzelfde als + of Enter. Niet met # vooraan, en niet in een recept (dat heeft zijn eigen lijstje).
 - Weergave (per telefoon, schakelaars met rechte hoeken): "Aantal afdelingen en artikelen bij winkel" (op de telefoon twee regels)
   en "Winkel bij aankoop" (in Aankopen in Boodschappen). Standaard uit, aan; een keuze die je zelf maakte blijft staan.
   "Scherm aan in de winkel" (standaard uit): zolang Boodschappen met een gekozen winkel in beeld is, gaat het scherm
@@ -825,7 +824,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   "Winkels bij artikel" is vervallen: de winkels van een artikel staan in zijn paneel (vanaf Op de lijst), niet
   onder de naam; bij "Elders" in Boodschappen blijft de grijze winkelregel staan, daar zie je waar je heen moet.
   "Lijsten per" (50 standaard, 100, 150, 200 of 250): hoeveel regels een lange lijst per keer toont (Artikelen, Niet op
-  de lijst, kaarten bij zoeken met /, Aankopen en Afgerond, Doen); "Toon meer" toont er zoveel bij. Waar hieronder
+  de lijst, Aankopen en Afgerond, Doen); "Toon meer" toont er zoveel bij. Waar hieronder
   "per 50" staat, is dat deze instelling.
   "Donkere modus" (per telefoon): Uit (standaard, licht), Aan, Systeem (volgt de donkere stand van de telefoon, ook als
   die wisselt), Tijdstip (eronder Donker vanaf en Licht vanaf, per half uur; standaard 21:00 en 07:00; mag over
@@ -888,24 +887,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   alle tags uit alle notities; verder typen filtert, tikken maakt het woord af met
   een spatie en je typt door. Hoofdletters en accenten tellen niet mee.
 
-### 5.12 Zoeken op winkel (@)
-- Artikelen: links in de balk een vergrootglas (geen soortmenu meer); een nieuw artikel krijgt de soort
-  van het filter, een andere soort zet je in de editor.
-- "@" in het zoekvak toont de winkels boven de balk, met hoeveel artikelen er te koop zijn. Kiezen zet
-  "@Winkel " in het vak (toetsenbord blijft open). De lijst toont dan alles wat daar te koop is, per
-  afdeling in de volgorde van de route, bovenaan "Afdeling?". Verder typen zoekt in de
-  afdelingen ("@Plus zuiv"; "@Plus?" of "@Plus afd" voor zonder afdeling). Winkelnamen met spaties mogen.
-- Met "@" vooraan voegt de + niets toe (zoals bij "#"). De filterknoppen tellen en zoeken mee; tik je
-  tijdens het zoeken Eenmalig/Wekelijks/Regelmatig aan, dan krijgt een nieuw artikel die soort.
-- Spaties, hoofdletters en accenten tellen niet ("@albertheijn", "@ plus zuiv", ook een spatie ervoor).
-  Begint een winkelnaam met een andere ("Albert", "Albert Heijn"), dan blijft de keuzelijst staan; de
-  langere wint bij doortypen.
-- Weergave zoals de winkelkaart op Boodschappen: paarse kop met de winkelnaam, lichtpaarse
-  afdelingskoppen; een winkel zonder afdelingen zonder koppen. Onder een artikel alleen de andere winkels.
-- Bewust: artikelen zonder winkel ("Winkel?") komen niet mee bij "@Winkel" (anders loopt elke winkel vol
-  met wat nog geen winkel heeft).
-
-### 5.13 Letters
+### 5.12 Letters
 - Lege lijsten overal hetzelfde: een witte kaart, links, grijs, 18 px.
 - Namen in lijsten en invoervelden 20 px, gewoon (niet vet).
 - Kopbalken en uitklappers 18 px vet.
@@ -1080,13 +1062,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   aankoop onthoudt de winkel, optioneel veld `winkel`; oudere aankopen hebben hem niet),
   uit te zetten bij Instellingen → Weergave.
   De regels Aankopen onder Boodschappen en Afgerond onder Doen tonen ook "0". Het woord "Historie" komt in de app niet meer voor.
-- Lange lijsten: Niet op de lijst, Aankopen, Afgerond, zoeken met "/" en (2.4) Alle, Wekelijks en Regelmatig tonen 50 regels
+- Lange lijsten: Niet op de lijst, Aankopen, Afgerond en (2.4) Alle, Wekelijks en Regelmatig tonen 50 regels
   (een net toegevoegd artikel staat er altijd bij; een ingeklapte lijst wordt niet opgebouwd); onderaan "Toon meer (nog n)",
   een tik toont er 50 bij; zoeken in Artikelen ook. Een ander filter, scherm of zoekterm begint weer bij 50. Zoeken gaat altijd door alles;
   in Aankopen en Afgerond telt de dagkop alle regels van die dag.
-- Terug na een sprong vanaf een kaart (zoeken met "/") naar een recept, winkel of Aankopen: in één keer terug in
-  het zoeken (zoektekst, filter, plek). Een ander tabblad kiezen vergeet dat.
-- De grijze regels op een kaart hebben een onzichtbaar tikvlak van 44 px; het beeld blijft compact.
 - Niet op de lijst (eenmalig): daar gedempt met "gekocht 12 okt" of "van de lijst 12 okt"; bij
   zoeken niet gedempt, wel met dat regeltje. Standaard 1 jaar; korter vraagt eerst met het aantal. Wordt
   een artikel eenmalig, dan loopt de bewaartijd vanaf die dag. Terugzetten uit Niet op de lijst stuurt het

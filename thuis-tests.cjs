@@ -1228,16 +1228,12 @@ controle('instellingen: standaard als hij ontbreekt of niet klopt; zet alleen ge
   a.push(k.pasToe(m, H({ actie: 'instelling', naam: 'wekelijks', veld: 'dag', nieuw: 'vr' })).status, k.pasToe(m, H({ actie: 'instelling', naam: 'opruimen', veld: 'tot', nieuw: '2026-11-21' })).status);
   return gelijk(a.join(), '1j,500,1j,vervallen,vervallen');
 });
-controle('zoeken op winkel: @Plus, @Albert Heijn, @Plus zuiv, @Plus afdeling? en @Plus?, niet meer @Plus onbekend; spaties en accenten; Albert/Albert Heijn; geen @', () => {
+controle('zoeken: alleen # is bijzonder; @, / en = zijn gewone tekst in de naam', () => {
   const k = kern();
-  const W = [{ id: 'pls', naam: 'Plus', afdelingen: [{ id: 'agf', naam: 'Groente & fruit' }, { id: 'zui', naam: 'Zuivel' }] }, { id: 'ahh', naam: 'Albert Heijn', afdelingen: [] }, { id: 'alb', naam: 'Albert', afdelingen: [] }];
-  const A = [{ naam: 'Melk', notitie: '', plekken: [{ winkel: 'pls', afd: 'zui' }] }, { naam: 'Appels', notitie: '', plekken: [{ winkel: 'pls', afd: 'agf' }] },
-    { naam: 'Stroopwafels', notitie: '', plekken: [{ winkel: 'pls', afd: '' }, { winkel: 'ahh', afd: '' }] }, { naam: 'Schroeven', notitie: '', plekken: [] }];
-  const n = (t) => k.zoekArtikelen(A, t, W).map((a) => a.naam).join('+');
-  const id = (t) => { const z = k.winkelZoek(t, W); return z ? (z.winkel ? z.winkel.id + ':' + z.afd : 'kies:' + z.kies) : 'null'; };
-  return gelijk([n('@Plus'), n('@plus zuiv'), n('@Plus onbekend'), n('@Albert Heijn'), n('@Alb'), String(k.winkelZoek('melk', W)), n('mel'),
-    id('@albert heijn'), id('@ALBERTHEIJN'), id('@Älbert  Héijn'), id('@Albert'), id('@Albert '), id('@Albert H'), id('@  plus groente'), n('@plus groente&fr'), n('@Plus afdeling?'), n('@Plus afd'), n('@plus?'), n('@Plus ?')].join('|'),
-    'Melk+Appels+Stroopwafels|Melk||Stroopwafels||null|Melk|ahh:|ahh:|ahh:|kies:albert|alb:|kies:alberth|pls:groente|Appels|Stroopwafels|Stroopwafels|Stroopwafels|Stroopwafels');
+  const A = [{ naam: '@Home koffie', notitie: '', plekken: [{ winkel: 'pls', afd: '' }] }, { naam: 'Melk', notitie: '#koel', plekken: [{ winkel: 'pls', afd: '' }] },
+    { naam: 'Kabel 1/2', notitie: '', plekken: [] }].map((a) => Object.assign(a, { zoek: k.zoekVorm(a.naam) }));
+  const n = (t) => k.zoekArtikelen(A, t).map((a) => a.naam).join('+');
+  return gelijk([n('@home'), n('@Plus'), n('/melk'), n('1/2'), n('#koel'), n('=melk')].join('|'), '@Home koffie|||Kabel 1/2|Melk|');
 });
 controle('formaat: alleen het huidige wordt gelezen; een ouder of onleesbaar nummer = onbekend, een nieuwer = nieuwer', () => {
   const lees1 = (v) => { const r = K.leesBestand(JSON.stringify({ versie: v, artikelen: { mel01: { naam: 'Melk' } } })); return r.ok ? 'ok' : r.reden; };
