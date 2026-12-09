@@ -301,7 +301,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   winkel zonder afdeling. Verwijderen meteen, 6 s Ongedaan maken.
 - Eén afdeling (tik op een rij): eigen scherm met terug (naar de route, op dezelfde plek; ook de
   terugknop), de naam met de winkel eronder, en een potlood (Afdeling bewerken: naam, verwijderen). Daaronder "Artikelen" met het aantal: rondje = op de lijst; icoon of "2×"
-  opent bij eenmalig de teller; tik op de naam opent het artikel (sluiten brengt je terug in de afdeling, op
+  is alleen een teken; tik op de naam opent het artikel (sluiten brengt je terug in de afdeling, op
   dezelfde plek). Onder een artikel alleen de andere winkels.
 - Onderaan "Artikel": typen filtert de artikelen van de afdeling en toont boven de balk eerst de
   artikelen van deze winkel die in een andere afdeling of onder "Afdeling?" liggen (grijs eronder
@@ -350,7 +350,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   zoekt (ook op #tag; categorieën doe je met tags) in de recepten én de ingrediënten, zoals artikelen en
   afdelingen in een winkel: onder de recepten het blok "Ingrediënten" met het aantal, per recept
   (alfabetisch) een grijze subkop (naam en aantal; tik = het recept openen), daaronder de passende
-  ingrediënten die werken zoals in het recept (rondje, teller, paneel). Past geen receptnaam, dan alleen
+  ingrediënten die werken zoals in het recept (rondje, paneel). Past geen receptnaam, dan alleen
   dat blok. + maakt een recept (of opent het bestaande) en opent het.
 - Een recept: terug, naam, ster, potlood (naam, notitie, link, verwijderen). Notitie, tags en
   link staan in een witte band onder de kop (over de volle breedte, de tekst op de lijn van de kaarttitels eronder (29 px)) die
@@ -394,17 +394,14 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
      laatste recept eraf gaat.
   3. Via een recept gekomen en daarna zelf het aantal gekozen: je eigen keuze, verder als 2.
   "?" = achter de naam "?×" in oranje (de kleur van de doorstreping: let op), ook in Boodschappen.
-  Bij 1 (alleen via een recept) toont de teller "?" (− uit) en gaat + naar de standaard (eenmalig 1).
-  Bij 2 en 3 onthoudt "?" wat het was (opvraag = dat getal): op de regel doorgestreept ("~~2×~~ ?×"), de
-  teller staat op 2 en − en + gaan daarvandaan; een tik op het getal houdt het zo (je kunt dus terug). Bij wekelijks en
-  regelmatig (geen teller) staat Deze keer in Artikel bewerken op "?", en gaat + naar wat het was (zonder: de standaard).
-  De teller gaat nooit onder 1: "?" komt alleen van de recepten. Van de lijst (Eenmalig, de lijst, afvinken) haalt de recepten
+  In Artikel bewerken staat Deze keer dan op "?" (− uit); + gaat naar wat het was, anders de standaard (eenmalig 1).
+  Bij 2 en 3 onthoudt "?" wat het was (opvraag = dat getal): op de regel doorgestreept ("~~2×~~ ?×").
+  Het aantal gaat nooit onder 1: "?" komt alleen van de recepten. Van de lijst (Eenmalig, de lijst, afvinken) haalt de recepten
   eraf; in het recept staat het rondje dan uit. Wekelijks terug: "?" vervalt (de standaard).
 - Eenmalig is een bron (tags, ↗, een tik opent meteen het bewerkscherm), maar toont dezelfde aantallen
-  ("?×") en receptregels als de lijst, met dezelfde teller; het is hetzelfde artikel.
-- Alleen eenmalig heeft een teller (tik op het icoon of "2×"). Bij wekelijks en regelmatig doet een tik op het icoon
-  niets (geen verwarring tussen normaal en deze keer): het aantal en de hoeveelheid van deze keer en die van normaal
-  wijzig je in Artikel bewerken (zie Normaal en deze keer).
+  ("?×") en receptregels als de lijst; het is hetzelfde artikel.
+- Geen teller op de regel: het soorticoon is alleen een teken (geen knop). Aantal en hoeveelheid, van deze keer en
+  normaal, wijzig je in Artikel bewerken (tik op de naam of "2×"; zie Normaal en deze keer).
 - Het aantal deze keer op Op de lijst: het getal is wat je deze keer
   koopt (1–99). Wijkt het af van het vaste aantal (wekelijks en regelmatig), dan staat het vaste
   doorgestreept voor het aantal ("~~3×~~ 2×", oranje; recepten tellen niet mee; eenmalig heeft geen vast
@@ -414,7 +411,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   Overal dezelfde regels: lijst, Boodschappen, paneel, notitiepaneel en bewerkscherm. Het aantal in een recept aanpassen verandert de receptregel. Van de
   lijst (rondje op Artikelen) of afgevinkt: de recepten gaan eraf, het eigen aantal blijft (melk
   weer 3×); terugtikken in de winkelmand of onder "Van de lijst gehaald" zet ze terug. Zie ook het lijstaantal hieronder.
-- Eenmalig heeft geen lijstaantal: het aantal ís daar "deze keer"; de teller wijzigt het overal zelf
+- Eenmalig heeft geen lijstaantal: het aantal ís daar "deze keer"; Artikel bewerken wijzigt het overal zelf
   (ook op Op de lijst), zodat je overal hetzelfde getal ziet. Zie hierboven: Recepten en het aantal. Recepten tellen niet op (ze staan
   eronder); "?" voor alleen de recepten werkt net zo.
 - Lijstaantal (wekelijks en regelmatig) (deze keer) en vast aantal: op Op de lijst (en Boodschappen) zie je wat je deze keer
@@ -432,8 +429,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   Boodschappen; niet in de andere filters, zoeken, de tab Winkels, het recept zelf, de Winkelmand,
   Aankopen, Van de lijst gehaald en Niet op de lijst. Een recept verwijderen laat de lijst ongemoeid; een artikel
   verwijderen raakt geen recept.
-- Aantal: bij eenmalig tik op het soorticoon (of op "2×") en onder de regel klapt de teller
-  open (Aantal − n +, minimaal 1; op Op de lijst met recepten tot 0, zie hierboven). Bij meer dan 1 staat "2×" achter de naam (vet paars, 18 px, geen badge), ook
+- Aantal: in Artikel bewerken (− n +, minimaal 1; "?" alleen door recepten, zie hierboven). Bij meer dan 1 staat "2×" achter de naam (vet paars, 18 px, geen badge), ook
   in Boodschappen. Het aantal blijft staan na het kopen.
 - Link: apart veld onder Notitie ("Link of zoekwoorden"). Een adres is één woord met
   een bekende extensie (.nl, .com, .be, .de, .eu, .org, .net, .shop, .info, …) of een "/"
@@ -494,7 +490,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   Afgerond, Aankopen): naar rechts = het rondje (afvinken, op de lijst / eraf, afronden); naar links = het
   paneel van het artikel of de actie (31: altijd; notitie, link, recepten, grijs soort, aantal en winkels; bij een
   actie wanneer of "geen datum" en herhalen; bij een ingrediënt de notitie, het recept met aantal of hoeveelheid en,
-  als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig; de teller via het icoon of het aantal).
+  als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig).
   In Afgerond en Aankopen naar links = verwijderen (rood, prullenbak) met Ongedaan maken; naar
   rechts daar niets. Lang indrukken (34, ½ s) opent overal waar naar links de notitie
   is hetzelfde paneel, meteen (vinger nog op het scherm); bewegen of scrollen breekt af; het loslaten daarna
@@ -561,7 +557,11 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   op.
 
 #### Normaal en deze keer
-- Wekelijks of regelmatig op de lijst: Artikel bewerken heeft onder Naam twee blokken met een kop. "Deze keer": Aantal
+- Kaders in Artikel bewerken, elk met een gevulde kop en een licht getint vlak: "Deze keer" altijd in de kleur van
+  eenmalig, "Normaal" in de kleur van de soort (wekelijks kobalt, regelmatig turkoois). Wekelijks of regelmatig op de
+  lijst: allebei, Deze keer bovenaan. Wekelijks of regelmatig niet op de lijst: alleen Normaal. Eenmalig op de lijst:
+  alleen Deze keer (met de verpakking; er is geen normaal). Eenmalig niet op de lijst: geen kader.
+- Wekelijks of regelmatig op de lijst: "Deze keer": Aantal
   (− n +, "?" alleen voor recepten) en Hoeveelheid, zonder verpakking (die geldt voor allebei; bij half of heel geen
   aantal). "Normaal": Aantal met de verpakking en Hoeveelheid. De tellers staan recht onder elkaar. Bewaard bij Opslaan,
   allebei alleen als je ze veranderde; deze keer volgt dezelfde regels als hieronder (gelijk aan normaal = leeg, leeg
@@ -569,8 +569,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   verdwijnt het blok (wat je er veranderde vervalt).
 - Anders gaat Artikel bewerken over wat je normaal koopt (bij een eenmalig artikel op de lijst: de hoeveelheid van deze keer,
   zie hieronder): onder Naam "Aantal  [verpakking]  − n +" (het vaste aantal;
-  eenmalig: het aantal; bij wekelijks en regelmatig heten de velden "Normaal" en "Hoeveelheid normaal", zodat je ziet
-  dat het niet voor deze keer is) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan
+  eenmalig: het aantal) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan
   Notitie. Bij een eenmalig artikel op de lijst is Hoeveelheid die van deze keer ("4l melk" getypt: 4 l), net als het
   aantal. Kies je in het scherm een andere soort, dan volgt het veld (Wekelijks/Regelmatig: normaal; Eenmalig op de
   lijst: deze keer), zolang je het zelf niet veranderde; zo ook als het intussen gekocht of samengevoegd is. Gekocht
@@ -579,11 +578,10 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   "Maximaal 20 delen." (overal). Het veld leest wat het zoekvak leest ("1 l 2x", "2 pakken 1 l"). Het veld weigert
   niets: een verpakking ("1 pakje", "twee zakken") wordt het aantal met die verpakking; wat
   de app niet als maat kent ("een beetje", "naar smaak") blijft als tekst staan, wordt zo getoond en telt niet mee in
-  de som ("250 g + een beetje"). Wat je deze keer koopt, staat op de lijst: bij eenmalig heeft de teller (tik op het icoon of "2×")
-  onder het aantal het veld Hoeveelheid met je eigen deel van deze keer ("500 g + 250 g"); bewaren bij Enter of het
-  veld verlaten. Gelijk aan normaal = weer normaal (volgt een wijziging van normaal), leeg terwijl er normaal wel een
+  de som ("250 g + een beetje"). De hoeveelheid bij Deze keer is je eigen deel ("500 g + 250 g"; de recepten staan op
+  de regel). Gelijk aan normaal = weer normaal (volgt een wijziging van normaal), leeg terwijl er normaal wel een
   is = deze keer geen; een verpakking erin = het aantal van deze keer (en de verpakking als het artikel er nog geen
-  heeft). In de teller geen berekening (die staat op de regel erboven).
+  heeft).
 
 #### Verpakking
 - De verpakking is de eenheid van het aantal (veld `verp` bij artikel en ingrediënt): half, heel (zonder getal: "Brood half"; geen
@@ -598,7 +596,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Aantal en hoeveelheid staan los van elkaar. Het aantal (met de verpakking) is hoeveel stuks of verpakkingen je pakt
   ("3 pakken"); de hoeveelheid is hoeveel je in totaal nodig hebt ("4 l"). De app rekent niet van het een naar het ander.
   Alleen samen getypt horen ze bij elkaar: "2x boter 250g" = 2× met 2× 250 g (500 g).
-- Eenheid van de hoeveelheid: naast elk hoeveelheidsveld (paneel Ingrediënt, Artikel bewerken, de teller op de lijst)
+- Eenheid van de hoeveelheid: naast elk hoeveelheidsveld (paneel Ingrediënt, Artikel bewerken)
   een knop met de eenheid van het laatste deel ("eenheid" als er geen is). Die opent een keuze in inklapbare koppen
   Lepels (tl, el), Gewicht (g, ons, pond, kg) en Inhoud (ml, cl, dl, l), van klein naar groot, en Overig op alfabet;
   kiezen zet de eenheid achter het getal van het laatste deel, ook bij "2 x 250 g" → "2 x 250 kg" (een eenheid die er
@@ -606,11 +604,9 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   komt de eenheid erachter als nieuw deel met 1 ("2 pakken + 1 g"). Knop, kiezen en suggesties lezen het getal zoals bij
   typen ("250 gr.", "½ l", "anderhalve l"). Bij welke kop een eenheid hoort, staat in EENHEDEN.
   Tijdens typen tonen boven het veld de eenheden die passen bij het begin na een getal ("2 e" → el · eetlepel); een tik
-  maakt het woord af. In de teller bewaart de knop nog niet: pas na de keuze één keer ("500 g"); sluit je de keuze
-  zonder te kiezen, of gaat de keuze niet open (scrollen dat op de knop begon), dan wat je typte. In de verpakkings- en eenheidkeuze is elke kop met zijn opties een benoemde groep
+  maakt het woord af; bewaard wordt pas bij Opslaan. In de verpakkings- en eenheidkeuze is elke kop met zijn opties een benoemde groep
   (voor een schermlezer). Getoond waar nu "2×" staat, altijd (ook bij 1):
-  "Roggebrood 1 pakje", "Melk 2 pakken", ook doorgestreept ("~~1 pakje~~ 2 pakjes"), in Boodschappen, de teller
-  ("normaal 2 pakken"), het leespaneel en de winkelmand (wat je kocht: "2×", "1 pak"; niet bij "?×"); zonder
+  "Roggebrood 1 pakje", "Melk 2 pakken", ook doorgestreept ("~~1 pakje~~ 2 pakjes"), in Boodschappen, het leespaneel en de winkelmand (wat je kocht: "2×", "1 pak"; niet bij "?×"); zonder
   verpakking zoals altijd ("2×", bij 1 niets). Typen "2 pakken melk" onthoudt pak als het artikel nog geen verpakking
   heeft (anders blijft die). In een recept: "1 pak lasagnebladen" = 1 pak (geen stuks); het rondje maakt een nieuw
   artikel met die verpakking; de receptregel "Lasagne 1 pak", met een hoeveelheid "Lasagne 2 pakjes van 250 g".

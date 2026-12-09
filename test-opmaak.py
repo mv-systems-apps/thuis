@@ -324,10 +324,10 @@ async def main():
         al = await pg.evaluate("() => !!document.getElementById('keuze')")  # al open, vinger nog op het scherm
         await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
         lang = al and await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Veegnotitie/.test(k.textContent) && document.getElementById('artikelScherm').hidden; if (k) k.querySelector('.kruis').click(); if (!document.getElementById('artikelScherm').hidden) artikelDicht(); return v; }")
-        # Op de lijst: naar links = de notitie, zoals overal, niet meer de teller
-        await pg.evaluate("() => { scherm.filter = 'L'; scherm.teller = ''; tekenArtikelen(); document.querySelector('#lijst .item[data-id=\"' + window.__aid + '\"]').id = 'lveeg'; document.getElementById('lveeg').scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
+        # Op de lijst: naar links = de notitie, zoals overal
+        await pg.evaluate("() => { scherm.filter = 'L'; tekenArtikelen(); document.querySelector('#lijst .item[data-id=\"' + window.__aid + '\"]').id = 'lveeg'; document.getElementById('lveeg').scrollIntoView({ block: 'center' }); }"); await pg.wait_for_timeout(150)
         await veeg('#lveeg', -200)
-        lijst_l = await pg.evaluate("() => { const v = scherm.teller !== window.__aid && !document.querySelector('#lijst .teller') && !!document.getElementById('keuze') && document.getElementById('artikelScherm').hidden; sluitKeuze(); scherm.teller = ''; scherm.filter = 'W'; tekenArtikelen(); return v; }")
+        lijst_l = await pg.evaluate("() => { const v = !!document.getElementById('keuze') && document.getElementById('artikelScherm').hidden; sluitKeuze(); scherm.filter = 'W'; tekenArtikelen(); return v; }")
         # Doen: naar rechts = afronden (1,5 s grijs)
         await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'actie', id: 'vg001', velden: { naam: 'Veegactie' } }]); toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); document.querySelector('#doenLijst .actierij[data-id=vg001]').id = 'dveeg'; }"); await pg.wait_for_timeout(150)
         await veeg('#dveeg', 200)
@@ -346,7 +346,7 @@ async def main():
         await pg.evaluate("() => { document.querySelector('#ingredienten .item[data-ing=ivg01]').id = 'iveeg'; }")
         await veeg('#iveeg', -200)
         ing = await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Zelfrijzend/.test(k.textContent) && /Bloem/.test(k.querySelector('h3').textContent); if (k) k.querySelector('.kruis').click(); receptDicht(true); return v; }")
-        check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Afgerond links = weg met Ongedaan maken; recept links = notitie van het ingrediënt; Op de lijst links = teller',
+        check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Afgerond links = weg met Ongedaan maken; recept links = notitie van het ingrediënt; Op de lijst links = paneel',
               [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l] == [True] * 11, [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l])
 
         # 14. Kleur van notities
@@ -576,8 +576,7 @@ async def main():
           toonScherm('doen'); actieOpenen('ac1'); uit.periode = [...new Set([...document.querySelectorAll('#wanneerSoort button')].filter((x) => x.getAttribute('aria-checked') !== 'true').map((x) => getComputedStyle(x).backgroundColor))].join(); actieDicht();
           return JSON.stringify(uit); }""")
         # Aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met het veld (Artikel bewerken en paneel Ingrediënt);
-        # het veld Hoeveelheid in de teller op de lijst past binnen de teller.
-        ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'eenmalig', op: '2026-12-01T10:00', hoeveel: '250 g' } }]);
+        ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'eenmalig', hoeveel: '250 g' } }]);
           const lijn = (naam, label, plus, veld) => { const n = document.querySelector(naam).getBoundingClientRect(), l = document.querySelector(label).getBoundingClientRect(), p = document.querySelector(plus).getBoundingClientRect(), v = document.querySelector(veld).getBoundingClientRect();
             return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right) + '/' + Math.round(p.width - v.width) + '/' + Math.round(p.left - document.querySelector(plus.replace('.keuzeknop', '.meer')).getBoundingClientRect().right); };
           artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .keuzeknop', '#artikelHoeveelEenheid'); artikelDicht();
@@ -585,10 +584,8 @@ async def main():
           const r = recepten[0]; handelen([{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: 'ig901', naam: 'Ui', aantal: '1' }]);
           receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
           const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .keuzeknop', '#bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
-          scherm.filter = 'L'; scherm.teller = 'ht901'; tekenArtikelen();
-          const t = document.querySelector('.teller').getBoundingClientRect(), v = document.getElementById('tellerHoeveel').getBoundingClientRect();
-          const uit = [a, i, v.right <= t.right - 8 && v.left >= t.left].join(); scherm.teller = ''; tekenArtikelen(); return uit; }""")
-        check('aantal en hoeveelheid: label links gelijk met Naam; de verpakking rechts naast de teller (8 px), even breed als de eenheidknop eronder en rechts gelijk (Artikel bewerken, paneel Ingrediënt); veld in de teller past erin', ht == '0/0/0/8,0/0/0/8,true', ht)
+          return [a, i].join(); }""")
+        check('aantal en hoeveelheid: label links gelijk met Naam; de verpakking rechts naast de teller (8 px), even breed als de eenheidknop eronder en rechts gelijk (Artikel bewerken zonder kader, paneel Ingrediënt)', ht == '0/0/0/8,0/0/0/8', ht)
         # De langste eenheid (scheutje) en verpakking (flesje) passen in hun knop: geen tekst over het pijltje (36 px rechts).
         past = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'hoeveel', oud: '250 g', nieuw: '1 scheutje' },
             { actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'verp', oud: '', nieuw: 'flesje' }]);
@@ -605,9 +602,10 @@ async def main():
           artikelOpenen('ht901'); const a = stijl('artikelHoeveelEenheid'); artikelDicht();
           const r = recepten[0]; receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
           const i = stijl('bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
-          scherm.filter = 'L'; scherm.teller = 'ht901'; tekenArtikelen(); const t = stijl('tellerHoeveelEenheid'); scherm.teller = ''; tekenArtikelen();
+          handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht902', velden: { naam: 'Melk ht', soort: 'wekelijks', op: '2026-12-01T10:00' } }]);
+          artikelOpenen('ht902'); const t = stijl('artikelOpHoeveelEenheid'); artikelDicht();
           return [a, i, t].join(','); }""")
-        check('eenheidknop gelijk in Artikel bewerken, paneel Ingrediënt en de teller: rand, pijltje, gewone letter, zo hoog als het veld',
+        check('eenheidknop gelijk in Artikel bewerken (ook in het kader Deze keer) en paneel Ingrediënt: rand, pijltje, gewone letter, zo hoog als het veld',
               eh == ','.join(['1px solid true 400 0'] * 3), eh)
         hh = await q2.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'hh901', velden: { naam: 'Brood', soort: 'wekelijks', verp: 'half' } }]); artikelOpenen('hh901');
           const k = document.getElementById('artikelAantalVerp').getBoundingClientRect(), v = document.getElementById('artikelHoeveelEenheid').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
@@ -939,14 +937,13 @@ async def main():
         await q3.evaluate("""() => { sluitKeuze(); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'tvm01', velden: { naam: 'Melk', soort: 'wekelijks',
           op: datumTekst(new Date()) + 'T10:00', ophoeveel: '4 l', link: 'https://ah.nl' } }]); }""")
         scheef = []
-        for js in ["toonScherm('artikelen'); scherm.filter = 'L'; scherm.teller = 'tvm01'; tekenArtikelen()",
-                   "scherm.teller = ''; tekenArtikelen(); artikelOpenen('tvm01')", "artikelDicht(); toonScherm('instellingen')"]:
+        for js in ["toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen(); artikelOpenen('tvm01')", "artikelDicht(); toonScherm('instellingen')"]:
             await q3.evaluate("() => { " + js + " }"); await q3.wait_for_timeout(250)
             scheef += await q3.evaluate("""() => [...document.querySelectorAll('textarea.eenregel')].filter((e) => e.offsetParent).map((e) => {
               const c = getComputedStyle(e), h = e.getBoundingClientRect().height, n = (k) => parseFloat(c[k]);
               return [e.id, h - n('borderTopWidth') - n('borderBottomWidth') - n('lineHeight'), n('paddingTop') + n('paddingBottom'), n('paddingTop') - n('paddingBottom')]; })
               .filter(([, ruimte, pad, verschil]) => Math.abs(ruimte - pad) > 2 || Math.abs(verschil) > 2)""")
-        check('tekstvakken van één regel: de tekst in het midden (ook de hoeveelheid in de teller)', scheef == [], scheef)
+        check('tekstvakken van één regel: de tekst in het midden (ook in de kaders Deze keer en Normaal)', scheef == [], scheef)
         # Artikel bewerken, Wekelijks op de lijst: de tellers van Deze keer en Normaal recht onder elkaar, de velden even breed.
         rk = []
         for breed in (360, 390, 430):

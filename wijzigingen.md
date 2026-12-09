@@ -4,6 +4,9 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 9 december 2026
+- Geen teller meer onder een artikelregel: het soorticoon is alleen een teken. Aantal en hoeveelheid wijzig je in
+  Artikel bewerken, in kaders: Deze keer (kleur van eenmalig) en Normaal (kleur van de soort). Eenmalig op de lijst
+  heeft alleen Deze keer.
 - Artikel bewerken, wekelijks of regelmatig op de lijst: twee blokken, Deze keer (aantal, hoeveelheid) en Normaal
   (aantal met verpakking, hoeveelheid). Een tik op het icoon opent bij die soorten geen teller meer; alleen eenmalig
   heeft er een. Zo is altijd duidelijk wat normaal is en wat deze keer.
