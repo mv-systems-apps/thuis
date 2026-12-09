@@ -961,8 +961,8 @@ async def main():
           rk += await q3.evaluate("""() => { const r = (s) => { const x = document.querySelector(s).getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; };
           const uit = [r('#artikelOpAantal .min'), r('#artikelAantal .min'), r('#artikelOpAantal .meer'), r('#artikelAantal .meer'), r('#artikelOpHoeveel'), r('#artikelHoeveel'),
             r('#artikelOpAantal .vlabel'), r('#artikelAantal .vlabel')].map(String);
-            /* De lege plek rechts (in plaats van de verpakking) even breed als de verpakkingsknop: dezelfde letterbreedte (ch). */
-            const plek = parseFloat(getComputedStyle(document.getElementById('artikelOpAantal'), '::after').width), knop = document.querySelector('#artikelAantal .keuzeknop').getBoundingClientRect().width;
+            /* De knop normaal (in plaats van de verpakking) even breed als de verpakkingsknop: dezelfde letterbreedte (ch). */
+            const plek = document.getElementById('artikelNaarNormaal').getBoundingClientRect().width, knop = document.querySelector('#artikelAantal .keuzeknop').getBoundingClientRect().width;
             uit.push(String(Math.abs(plek - knop) < 1)); artikelDicht(); return [uit]; }""")
         await q3.set_viewport_size({'width': 360, 'height': 700})
         check('Deze keer en Normaal: tellers recht onder elkaar, velden en labels gelijk (360, 390, 430 px breed)',

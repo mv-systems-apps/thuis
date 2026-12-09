@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-x1mEokAxUaPLRTqOIhzhlRM01/JbWQv56IdFu3BfbaM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-1L3zO5AEgUuoVKVBEcSILBZZf7MoHCbvKpZ0+dKv/5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -145,8 +145,14 @@ try {
   #artikelScherm .dkblok.kader{border:2px solid var(--kl);border-radius:var(--rk);background:var(--klvlak);padding-bottom:14px;overflow:hidden}
   #artikelScherm .dkblok.kader > .kopbalk{background:var(--kl);border:0;border-radius:0}
   #artikelScherm .dkblok.kader > .kopbalk h3{color:var(--vlak)}
-  /* Deze keer heeft geen verpakking: de teller blijft recht boven die van Normaal. */
-  #artikelOpAantal::after{content:'';width:var(--keuzebreed);margin-left:8px;flex:none;font-size:17px}
+  /* Deze keer heeft geen verpakking; op die plek de knop normaal (deze keer weer als normaal), zodat de teller recht boven
+     die van Normaal blijft. Uit als deze keer al normaal is. */
+  #artikelNaarNormaal{flex:none;width:var(--keuzebreed);height:44px;margin-left:8px;padding:0;border:2px solid var(--eenmalig);border-radius:var(--r);
+    background:var(--vlak);color:var(--eenmalig);font:inherit;font-size:17px}
+  /* Vet alleen de tekst: de breedte (in ch) is die van gewone letters, zoals bij de verpakkingsknop. */
+  #artikelNaarNormaal b{font-weight:700}
+  #artikelNaarNormaal:disabled{border:1px solid var(--veldrand);color:var(--dof)}
+  #artikelNaarNormaal:disabled b{font-weight:400}
   #artikelScherm #artikelLink{height:48px;border:2px solid var(--veldrand);padding:9px 12px;font-size:20px;width:100%;box-sizing:border-box;
     background:var(--vlak);
     color:var(--tekst)}
@@ -1029,7 +1035,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352959-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352959-004</div>
   </section>
 </main>
 
@@ -10215,19 +10221,40 @@ function artikelOpenen(id) {
 function artikelAantalVelden() {
   $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', artikelBewerk.aantal, (n) => {
     artikelBewerk.aantal = n;
+    naarNormaalTonen();
   }, 'Aantal', artikelBewerk.verp, (v) => { artikelBewerk.verp = v; dezeKeerTonen(); }));
   const a = artikelOpId.get(artikelBewerk.id);
   $('artikelAantal').vanaf = (a && a.letter === 'E' && +a.rec.opvraag) || 1;
-  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', artikelBewerk.dk.aantal, (n) => { artikelBewerk.dk.aantal = n; }, 'Aantal'));
+  const opNieuw = (n) => { artikelBewerk.dk.aantal = n; naarNormaalTonen(); };
+  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', artikelBewerk.dk.aantal, opNieuw, 'Aantal'));
   $('artikelOpAantal').vanaf = artikelBewerk.vanaf;
+  const nn = document.createElement('button');
+  Object.assign(nn, { id: 'artikelNaarNormaal', type: 'button' });
+  nn.appendChild(document.createElement('b')).textContent = 'normaal';
+  nn.addEventListener('click', naarNormaal);
+  $('artikelOpAantal').appendChild(nn);
   for (const [id, klad, veld] of [['artikelHoeveel', artikelBewerk, 'hoeveel'], ['artikelOpHoeveel', artikelBewerk.dk, 'hoeveel']]) {
     const hv = $(id);
     eenRegel(hv);
     hv.value = klad[veld];
-    hv.addEventListener('input', () => { klad[veld] = hv.value; });
+    hv.addEventListener('input', () => { klad[veld] = hv.value; naarNormaalTonen(); });
     hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
     hoeveelHulp(hv);
   }
+}
+/* De knop normaal bij Deze keer: aantal en hoeveelheid van deze keer weer als normaal (zoals nu in het scherm); bewaard
+   bij Opslaan. Uit als ze al gelijk zijn. */
+function naarNormaal() {
+  const dk = artikelBewerk.dk;
+  dk.aantal = artikelBewerk.aantal;
+  dk.hoeveel = artikelBewerk.hoeveel;
+  $('artikelOpAantal').zet(dk.aantal);
+  $('artikelOpHoeveel').value = dk.hoeveel;
+  naarNormaalTonen();
+}
+function naarNormaalTonen() {
+  const dk = artikelBewerk.dk, k = $('artikelNaarNormaal');
+  if (k && dk) k.disabled = dk.aantal === artikelBewerk.aantal && schoonTekst(dk.hoeveel) === schoonTekst(artikelBewerk.hoeveel);
 }
 /* Het blok Deze keer: alleen bij Wekelijks of Regelmatig dat op de lijst staat (ook in het scherm zo gekozen). */
 function metDezeKeer(a) { return !!(a && a.op && a.letter !== 'E' && artikelBewerk.soort !== 'E'); }
@@ -10243,6 +10270,7 @@ function dezeKeerVullen(a) {
     artikelBewerk.dk = Object.assign(dk || {}, { aantal: nu.aantal, aantalBij: nu.aantal, hoeveel: nu.hoeveel, hoeveelBij: nu.hoeveel });
     if ($('artikelOpAantal')) { $('artikelOpAantal').zet(nu.aantal); $('artikelOpHoeveel').value = nu.hoeveel; }
   } else Object.assign(dk, { aantalBij: nu.aantal, hoeveelBij: nu.hoeveel });
+  naarNormaalTonen();
 }
 /* Het aantal bij opslaan: eenmalig op "?" wordt je eigen keuze (bouwAantalUitVraag), anders het aantal zelf. */
 function artikelAantalOpslaan(o, nu) {

@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 9 december 2026
+- Artikel bewerken, Deze keer: knop "normaal" naast het aantal zet aantal en hoeveelheid van deze keer terug op normaal.
 - Laptop: panelen (keuzes, Ingrediënt, notitie, vragen) zijn niet breder dan de schermen zelf (640 px), in het midden.
 - Geen teller meer onder een artikelregel: het soorticoon is alleen een teken. Aantal en hoeveelheid wijzig je in
   Artikel bewerken, in kaders: Deze keer (kleur van eenmalig) en Normaal (kleur van de soort). Eenmalig op de lijst

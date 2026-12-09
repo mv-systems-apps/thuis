@@ -5424,8 +5424,10 @@ const BEGIN = [
     melkRij().querySelector('.icoon').click(); await slaap(20);
     const geenTeller = !tel();
     let r0 = await dkOpen();
-    controle('wekelijks (3) alleen voor een recept: geen teller; "?×" (oranje), Deze keer "?" met − uit, Normaal 3, recept als hint eronder, niets doorgestreept', geenTeller && !dR.getElementById('artikelDezeKeer').hidden && r0.querySelector('.n').textContent === '?' && r0.querySelector('.min').disabled && dR.querySelector('#artikelAantal .n').textContent === '3' && melkRij().querySelector('.aantal.onbekend').textContent === '?×' && !melkRij().querySelector('.normaal') && rr2(melkRij()) === 'Pasta verde\u00A01×' && mt() === '0|3|true', mt());
-    dR.getElementById('artikelDicht').click(); await slaap(20);
+    controle('wekelijks (3) alleen voor een recept: geen teller; "?×" (oranje), Deze keer "?" met − uit, Normaal 3, recept als hint eronder, niets doorgestreept', geenTeller && !dR.getElementById('artikelDezeKeer').hidden && r0.querySelector('.n').textContent === '?' && r0.querySelector('.min').disabled && !dR.getElementById('artikelNaarNormaal').disabled && dR.querySelector('#artikelAantal .n').textContent === '3' && melkRij().querySelector('.aantal.onbekend').textContent === '?×' && !melkRij().querySelector('.normaal') && rr2(melkRij()) === 'Pasta verde\u00A01×' && mt() === '0|3|true', mt());
+    dR.getElementById('artikelNaarNormaal').click();
+    controle('bij "?": de knop normaal zet deze keer op 3 (het vaste aantal), dan uit', r0.querySelector('.n').textContent === '3' && dR.getElementById('artikelNaarNormaal').disabled);
+    dR.getElementById('artikelDicht').click(); if (dR.getElementById('keuze')) wR.eval('sluitKeuze()'); await slaap(20);
     let n = await dkKlik('meer');
     controle('+ vanaf "?": de standaard (3), je eigen keuze', n === '3' && melkRij().querySelector('.aantal').textContent === '3×' && !melkRij().querySelector('.normaal') && mt() === '3|3|false', mt());
     n = await dkKlik('min');
@@ -5864,6 +5866,28 @@ const BEGIN = [
       zicht() + ' | ' + waarden());
     const kl = () => [...d.querySelectorAll('#artikelScherm .dkblok')].filter((b) => !b.hidden && b.classList.contains('kader')).map((b) => b.dataset.kl).join();
     controle('kaders: Deze keer in de kleur van eenmalig, Normaal in die van de soort (wekelijks)', kl() === 'E,W', kl());
+    /* De knop normaal: aan als deze keer afwijkt; zet aantal en hoeveelheid terug (bewaard bij Opslaan). */
+    const nk = () => d.getElementById('artikelNaarNormaal');
+    const nkAan = !nk().disabled && nk().textContent === 'normaal' && nk().parentElement.id === 'artikelOpAantal';
+    nk().click();
+    const nkNa = waarden() + '/' + nk().disabled + '/' + rec('mlk9m');
+    w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
+    w.eval("artikelOpenen('mlk9m')"); await slaap(20);
+    const nkNiet = waarden();
+    const hn0 = d.getElementById('artikelHoeveel'); hn0.value = '4 l'; hn0.dispatchEvent(new w.Event('input'));
+    const nkVolgt = nk().disabled;
+    d.querySelector('#artikelAantal .meer').click();
+    const nkGelijk = nk().disabled;
+    w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
+    controle('knop normaal: aan bij 3 en 4 l; tik = 2 en leeg, knop uit, nog niets bewaard; sluiten zonder opslaan laat het staan; ' +
+      'normaal ook 4 l maar aantal anders = aan; normaal + (3) = uit', nkAan && nkNa === '2//2//true/2,3,4 l,-' && nkNiet === '3/4 l/2/' && !nkVolgt && nkGelijk,
+      [nkAan, nkNa, nkNiet, nkVolgt, nkGelijk].join(' | '));
+    w.eval("artikelOpenen('mlk9m')"); await slaap(20);
+    nk().click(); d.getElementById('artikelOpslaan').click(); await slaap(30);
+    controle('knop normaal en Opslaan: deze keer weer normaal (geen lijstaantal, geen eigen hoeveelheid)', rec('mlk9m') === '2,-,-,-', rec('mlk9m'));
+    w.eval(`handelen([{ actie: 'zet', soort: 'artikel', id: 'mlk9m', veld: 'opaantal', oud: '', nieuw: '3', keer: model.artikelen.get('mlk9m').op },
+      { actie: 'zet', soort: 'artikel', id: 'mlk9m', veld: 'ophoeveel', oud: '', nieuw: '4 l' }])`); await slaap(20);
+    w.eval("artikelOpenen('mlk9m')"); await slaap(20);
     const sluitVraagt = () => { d.getElementById('artikelDicht').click(); const v = !!d.getElementById('keuze'); if (v) w.eval('sluitKeuze()'); return v; };
     d.querySelector('#artikelOpAantal .min').click();
     controle('deze keer wijzigen telt als wijziging (sluiten vraagt het)', sluitVraagt());

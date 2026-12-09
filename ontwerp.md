@@ -563,7 +563,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   alleen Deze keer (met de verpakking; er is geen normaal). Eenmalig niet op de lijst: geen kader.
 - Wekelijks of regelmatig op de lijst: "Deze keer": Aantal
   (− n +, "?" alleen voor recepten) en Hoeveelheid, zonder verpakking (die geldt voor allebei; bij half of heel geen
-  aantal). "Normaal": Aantal met de verpakking en Hoeveelheid. De tellers staan recht onder elkaar. Bewaard bij Opslaan,
+  aantal; op de plek van de verpakking de knop "normaal": zet aantal en hoeveelheid van deze keer op normaal, uit als
+  ze dat al zijn). "Normaal": Aantal met de verpakking en Hoeveelheid. De tellers staan recht onder elkaar. Bewaard bij Opslaan,
   allebei alleen als je ze veranderde; deze keer volgt dezelfde regels als hieronder (gelijk aan normaal = leeg, leeg
   terwijl er normaal een is = deze keer geen). Kies je in het scherm Eenmalig, of gaat het intussen van de lijst, dan
   verdwijnt het blok (wat je er veranderde vervalt).
