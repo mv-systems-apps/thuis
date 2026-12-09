@@ -6041,6 +6041,40 @@ const BEGIN = [
     controle('bewerken: samengevoegd (andere id): aantal 3 van het samengevoegde, niets gewijzigd', st === 'true,3,false,3', st);
     wM.close();
   }
+  if (deel('5z9p artikelen: zoeken in Eenheid en Verpakking (ook op een deel)')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'zgk01', velden: { naam: 'Zoekgroep', soort: 'eenmalig' } }])`);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval("artikelOpenen('zgk01')"); await slaap(30);
+    const zoek = async (q) => { const i = d.getElementById('groepZoek'); i.value = q; i.dispatchEvent(new w.Event('input')); await slaap(10); };
+    const zicht = () => [...d.querySelectorAll('#keuze .groeplijst > .optie, #keuze .groeplijst [role=group]')].map((g) => g.classList.contains('optie') ? g.textContent :
+      g.getAttribute('aria-label') + '(' + g.querySelector('.tal').textContent + ':' + [...g.querySelectorAll('.optie')].map((o) => o.textContent).join(' ') + ')').join(' ');
+    d.getElementById('artikelHoeveelEenheid').click(); await slaap(20);
+    const veld = d.getElementById('groepZoek');
+    const leeg = veld.type + '/' + veld.placeholder + '/' + d.querySelector('#keuze .zoeklinks').getAttribute('aria-label') + '/' + (d.activeElement === veld);
+    /* Gewicht eerst dichtklappen: zoeken toont hem toch open. */
+    [...d.querySelectorAll('#keuze .groeplijst [role=group]')].find((g) => g.getAttribute('aria-label') === 'Gewicht').querySelector('.klapkop').click(); await slaap(10);
+    const dicht = !d.querySelector('#keuze [aria-label="Gewicht"] .optie');
+    await zoek('gew'); const gew = zicht();
+    await zoek('wicht'); const wicht = zicht();
+    await zoek('ons'); const ons = zicht() + '/' + d.querySelector('#keuze .zoeklinks').getAttribute('aria-label');
+    await zoek('xyz'); const niets = zicht();
+    d.querySelector('#keuze .zoeklinks').click(); await slaap(10);
+    const terug = veld.value + '/' + d.querySelectorAll('#keuze .groeplijst [role=group]').length;
+    controle('Eenheid: zoekbalk onderin (zoeken, niet meteen het toetsenbord); "gew" en "wicht" = de hele groep Gewicht, open en geteld; "ons" = alleen ons; niets = leeg; ← maakt leeg',
+      leeg === 'search/Zoek eenheid/Zoeken/false' && dicht && gew === 'Gewicht(4:g ons pond kg)' && wicht === gew && ons === 'Gewicht(1:ons)/Leegmaken' && niets === '' && terug === '/4',
+      [leeg, dicht, gew, wicht, ons, niets, terug].join(' | '));
+    [...d.querySelectorAll('#keuze .groeplijst [role=group]')].find((g) => g.getAttribute('aria-label') === 'Gewicht').querySelector('.klapkop').click(); await slaap(10);
+    await zoek('pon');
+    veld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await slaap(20);
+    controle('Eenheid: Enter kiest de bovenste treffer (pond)', !d.getElementById('keuze') && /pond/.test(d.getElementById('artikelHoeveel').value), d.getElementById('artikelHoeveel').value);
+    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    const vleeg = zicht().startsWith('onbekend ');
+    await zoek('fl'); const fl = zicht();
+    await zoek('onb'); const onb = zicht();
+    w.eval('sluitKeuze()'); w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
+    controle('Verpakking: ook een zoekbalk; "fl" = fles en flesje (onbekend weg); "onb" = onbekend', vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === 'onbekend', [vleeg, fl, onb].join(' | '));
+  }
   if (deel('5z9l app: zoekvelden en tekstvakken zonder automatisch invullen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     const zoek = ['invoerTekst', 'logZoek', 'bzTekst', 'doenTekst', 'winkelsTekst'].filter((id) => d.getElementById(id).type !== 'search');

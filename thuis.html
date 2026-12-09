@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-7s6iicJwnB4Nat8YUbvkOipVCof0tpE6UcJIi21fCls='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-5SIvGLtPTdrQCk+HZo7LRkyueHRo1CUBT2JFHAMgBuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352959-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352959-006</div>
   </section>
 </main>
 
@@ -9333,13 +9333,18 @@ function eenheidKeuze(knop, huidig, kies) {
 function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen }) {
   const onder = $('keuze');
   if (onder) { onder.id = 'keuzeWacht'; onder.hidden = true; }
-  const k = paneelBasis({ label: titel, binnen: '<div class="opties groeplijst"></div>' });
+  /* Onderin een zoekbalk: filtert op de naam van een groep en van een keuze, ook op een deel ("wicht" = Gewicht). */
+  const k = paneelBasis({ label: titel, binnen: '<div class="opties groeplijst"></div><div class="zoek"><div class="zoekbalk">' +
+    '<button class="zoeklinks" type="button" aria-label="Zoeken"></button><input id="groepZoek" type="search" autocomplete="off" ' +
+    'enterkeyhint="done"></div></div>' });
   k.querySelector('h3').textContent = titel;
   k.terugFocus = knop;
   k.naSluiten = () => {
     if (onder && !$('keuze')) { onder.id = 'keuze'; onder.hidden = false; knop.focus({ preventScroll: true }); }
   };
-  const lijst = k.querySelector('.groeplijst');
+  const lijst = k.querySelector('.groeplijst'), inp = k.querySelector('#groepZoek'), links = k.querySelector('.zoeklinks');
+  Object.assign(inp, { placeholder: 'Zoek ' + titel.toLowerCase() });
+  inp.setAttribute('aria-label', 'Zoek ' + titel.toLowerCase());
   const optie = (w) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -9349,32 +9354,51 @@ function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen }) {
     b.addEventListener('click', () => { sluitKeuze(); kies(w); });
     return b;
   };
-  /* Elke groep een benoemde groep (voor een schermlezer: "Verpakking, groep"), met de kop erin. */
   const teken = () => {
+    const q = inp.value.trim().toLowerCase(), past = (t) => t.toLowerCase().includes(q);
     lijst.innerHTML = '';
-    if (onbekend) lijst.appendChild(optie(''));
-    const koppen = []; // alles in- en uitklappen (standaard alles open)
-    for (const g of groepen) {
-      const open = groepOpen.has(g.titel), groep = document.createElement('div');
-      groep.setAttribute('role', 'group'); groep.setAttribute('aria-label', g.titel);
-      const kop = keuzeUitklapper(g.titel, open, () => { if (open) groepOpen.delete(g.titel); else groepOpen.add(g.titel); teken(); },
-        g.regels.reduce((n, r) => n + r.length, 0));
-      groep.appendChild(kop);
-      koppen.push({ kop, dicht: !open, std: false, zet: (d) => { if (d) groepOpen.delete(g.titel); else groepOpen.add(g.titel); } });
-      lijst.appendChild(groep);
-      if (!open) continue;
-      for (const regel of g.regels) {
-        if (regel.length === 1) { groep.appendChild(optie(regel[0])); continue; }
-        const rij = document.createElement('div');
-        rij.className = 'groeprij';
-        for (const w of regel) rij.appendChild(optie(w));
-        groep.appendChild(rij);
-      }
-    }
-    allesKlappen(koppen, teken);
+    if (onbekend && (!q || past('onbekend'))) lijst.appendChild(optie(''));
+    const koppen = groepenTekenen(lijst, groepen, q ? past : null, optie, teken);
+    if (!q) allesKlappen(koppen, teken);
+    links.innerHTML = q ? TERUG_PIJL : LOEP;
+    links.setAttribute('aria-label', q ? 'Leegmaken' : 'Zoeken');
   };
+  inp.addEventListener('input', teken);
+  links.addEventListener('click', () => { if (inp.value) { inp.value = ''; teken(); } inp.focus(); });
+  /* Enter: de bovenste keuze. */
+  inp.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const eerste = lijst.querySelector('.optie');
+    if (eerste) eerste.click();
+  });
   teken();
   keuzeTonen(k);
+}
+/* De groepen van een groepKeuze, elk een benoemde groep (voor een schermlezer: "Verpakking, groep") met de kop erin.
+   past: alleen wat past (een groep waarvan de naam past helemaal), open en geteld; null = alles, in- en uitklapbaar. */
+function groepenTekenen(lijst, groepen, past, optie, teken) {
+  const koppen = []; // alles in- en uitklappen (standaard alles open)
+  for (const g of groepen) {
+    const regels = !past || past(g.titel) ? g.regels : g.regels.map((r) => r.filter(past)).filter((r) => r.length);
+    if (!regels.length) continue;
+    const open = !!past || groepOpen.has(g.titel), groep = document.createElement('div');
+    groep.setAttribute('role', 'group'); groep.setAttribute('aria-label', g.titel);
+    const kop = keuzeUitklapper(g.titel, open, past ? null : () => { if (open) groepOpen.delete(g.titel); else groepOpen.add(g.titel); teken(); },
+      regels.reduce((n, r) => n + r.length, 0));
+    groep.appendChild(kop);
+    koppen.push({ kop, dicht: !open, std: false, zet: (d) => { if (d) groepOpen.delete(g.titel); else groepOpen.add(g.titel); } });
+    lijst.appendChild(groep);
+    if (!open) continue;
+    for (const regel of regels) {
+      if (regel.length === 1) { groep.appendChild(optie(regel[0])); continue; }
+      const rij = document.createElement('div');
+      rij.className = 'groeprij';
+      for (const w of regel) rij.appendChild(optie(w));
+      groep.appendChild(rij);
+    }
+  }
+  return koppen;
 }
 /* Hulp bij een hoeveelheidsveld: rechts een knop met de eenheid van het laatste deel (kiezen zet hem achter het getal)
    en tijdens typen boven het veld de eenheden die passen bij wat je begon ("2 e" → 2 el). Na een keuze gaan input en
