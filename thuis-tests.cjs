@@ -1010,9 +1010,10 @@ controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; erbi
   const volgt = a().hoeveelTotaal;
   k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'pds01', deel: '250 g', keer: '2026-11-21T09:00' }));
   const erbij = m.artikelen.get('pds01').ophoeveel;
-  const gelijkNormaal = k.bouwHoeveelDezeKeer(a(), '300 g').map((h) => h.nieuw).join();
-  const geen = k.bouwHoeveelDezeKeer(a(), '').map((h) => h.nieuw).join();
-  for (const h of k.bouwHoeveelDezeKeer(a(), '')) k.pasToe(m, H(h));
+  const dk = (delen) => k.bouwAantalHoeveel(a(), { soort: 'W', verp: '', aantal: 1, hoeveel: null, dkAantal: 1, dkNieuw: false, dkHoeveel: delen }, NU);
+  const gelijkNormaal = dk('300 g').map((h) => h.nieuw).join();
+  const geen = dk('').map((h) => h.nieuw).join();
+  for (const h of dk('')) k.pasToe(m, H(h));
   const naGeen = a().hoeveelTotaal + '/' + a().hoeveelEigen;
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '2026-11-21T09:00', nieuw: '' }));
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '', nieuw: '2026-11-28T09:00' }));
@@ -1097,7 +1098,8 @@ controle('half en heel hebben altijd aantal 1 (bewerken en getypt)', () => {
   const k = kern();
   const m = lees({ artikelen: { brd01: { naam: 'Brood', soort: 'eenmalig', verp: 'half', op: '2026-12-05T09:00' } } });
   const [b1] = k.artikelLijst(m);
-  return gelijk([JSON.stringify(k.bouwAantalUitVraag(b1, 3, NU)), JSON.stringify(k.bouwAantalDezeKeer(b1, 3, b1.op))].join('|'), '[]|[]');
+  const bw = k.bouwAantalHoeveel(b1, { soort: 'E', verp: 'half', aantal: 1, hoeveel: null, dkAantal: 3, dkNieuw: true, dkHoeveel: null }, NU);
+  return gelijk([JSON.stringify(bw), JSON.stringify(k.bouwAantalDezeKeer(b1, 3, b1.op))].join('|'), '[]|[]');
 });
 controle('een los "-" in het veld is niets (geen tekst); bij twee verpakkingen wordt de eerste het aantal en blijft de tweede als tekst', () => {
   const L = (x) => { const v = K.hoeveelVeldLezen(x); return v.delen + '#' + v.aantal + v.verp; };
@@ -1460,14 +1462,36 @@ controle('3.1 terug uit "Van de lijst gehaald": recepten en lijstaantal terug, g
     const r = uit(k, m).artikelen.mel01;
     return gelijk([r.op, r.opaantal, r.opvraag || '', Object.keys(r.voor || {}).join()].join('|'), '2026-11-21T11:00|5||las01');
   }));
-controle('3.1 deze keer van "?" naar een eigen aantal: wekelijks het lijstaantal (alleen voor recepten: weer zelf op de lijst; was: opvraag weg), eenmalig het aantal zelf', () => bouwTest(
-  { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', op: '2026-11-20T10:00', opvoor: '1', voor: { tar01: { naam: 'Taart', aantal: '1' } } },
-    kaa01: { naam: 'Kaas', soort: 'eenmalig', op: '2026-11-20T10:00', opvoor: '1', voor: { tar01: { naam: 'Taart', aantal: '1' } } },
-    zou01: { naam: 'Zout', soort: 'regelmatig', op: '2026-11-20T10:00', opvraag: '2' } }, recepten: { tar01: { naam: 'Taart' } } }, (k, m, A) => {
-    const t = '2026-11-21T10:00', z = (hs) => hs.map((h) => h.veld + '=' + h.nieuw + (h.keer ? '@' + h.keer.slice(11) : '')).join();
-    return gelijk([z(k.bouwAantalUitVraag(A('Melk'), 3, t)), z(k.bouwAantalUitVraag(A('Melk'), 2, t)), z(k.bouwAantalUitVraag(A('Kaas'), 2, t)), z(k.bouwAantalUitVraag(A('Zout'), 2, t))].join('|'),
-      'op=2026-11-21T10:00|op=2026-11-21T10:00,opaantal=2@10:00|op=2026-11-21T10:00,aantal=2|opvraag=,opaantal=2@10:00');
-  }));
+/* Artikel bewerken: aantal, verpakking en hoeveelheid in één keer (bouwAantalHoeveel). wens: wat het scherm wil; zonder
+   opgave zoals het artikel is (niets gewijzigd). Uitkomst: het record na het toepassen. */
+const bewerkTest = (delen, naam, wens) => bouwTest(delen, (k, m, A) => {
+  const a = A(naam), w = Object.assign({ soort: a.letter, verp: a.verp, aantal: a.aantal, hoeveel: null, dkAantal: a.op ? a.eigen : 0, dkNieuw: false, dkHoeveel: null }, wens);
+  const st = pas(k, m, k.bouwAantalHoeveel(a, w, '2026-11-21T10:00'));
+  const r = uit(k, m).artikelen[a.id];
+  return [st.split(',').every((x) => x === 'ok' || x === '') ? 'ok' : st, r.op || '-', r.aantal || '1', r.verp || '-', r.hoeveel || '-', r.opaantal || '-', r.ophoeveel || '-', r.opvraag || '-'].join('|');
+});
+const MELK_DK = { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', hoeveel: '500 g', op: '2026-11-20T10:00', opaantal: '5', ophoeveel: '1 l' } } };
+controle('bewerken: normaal en deze keer samen gewijzigd: deze keer tegen het nieuwe normaal (je keuze blijft; gelijk = leeg)', () => gelijk([
+  bewerkTest(MELK_DK, 'Melk', { aantal: 2, hoeveel: '1 l', dkAantal: 3, dkNieuw: true, dkHoeveel: '500 g' }),
+  bewerkTest(MELK_DK, 'Melk', { aantal: 3, hoeveel: '1 l', dkAantal: 3, dkNieuw: true, dkHoeveel: '1 l' }),
+  bewerkTest(MELK_DK, 'Melk', { aantal: 5 })].join(' / '),
+  'ok|2026-11-20T10:00|2|-|1 l|3|500 g|- / ok|2026-11-20T10:00|3|-|1 l|-|-|- / ok|2026-11-20T10:00|5|-|500 g|-|1 l|-'));
+controle('bewerken: deze keer niet gewijzigd volgt normaal (lijstaantal blijft leeg)', () => gelijk(bewerkTest(
+  { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '2', op: '2026-11-20T10:00' } } }, 'Melk', { aantal: 4 }), 'ok|2026-11-20T10:00|4|-|-|-|-|-'));
+const VRAAG = { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', op: '2026-11-20T10:00', opvoor: '1', voor: { tar01: { naam: 'Taart', aantal: '1' } } },
+  kaa01: { naam: 'Kaas', soort: 'eenmalig', aantal: '3', op: '2026-11-20T10:00', opvoor: '1', voor: { tar01: { naam: 'Taart', aantal: '1' } } },
+  zou01: { naam: 'Zout', soort: 'regelmatig', op: '2026-11-20T10:00', opvraag: '2' } }, recepten: { tar01: { naam: 'Taart' } } };
+controle('bewerken: van "?" naar een eigen aantal; eenmalig met hoeveelheid erbij (de nieuwe keer geldt ook voor de hoeveelheid)', () => gelijk([
+  bewerkTest(VRAAG, 'Melk', { dkAantal: 3, dkNieuw: true }), bewerkTest(VRAAG, 'Melk', { dkAantal: 2, dkNieuw: true }),
+  bewerkTest(VRAAG, 'Kaas', { dkAantal: 2, dkNieuw: true, dkHoeveel: '2 l' }), bewerkTest(VRAAG, 'Zout', { dkAantal: 2, dkNieuw: true })].join(' / '),
+  'ok|2026-11-21T10:00|3|-|-|-|-|- / ok|2026-11-21T10:00|3|-|-|2|-|- / ok|2026-11-21T10:00|2|-|-|-|2 l|- / ok|2026-11-20T10:00|1|-|-|2|-|-'));
+controle('bewerken: half/heel → pak met deze keer 3 (niet afgekapt); pak → half: deze keer weer 1 (geen lijstaantal)', () => gelijk([
+  bewerkTest({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', verp: 'half', op: '2026-11-20T10:00' } } }, 'Melk', { verp: 'pak', dkAantal: 3, dkNieuw: true }),
+  bewerkTest(MELK_DK, 'Melk', { verp: 'half' })].join(' / '),
+  'ok|2026-11-20T10:00|1|pak|-|3|-|- / ok|2026-11-20T10:00|1|half|500 g|-|1 l|-'));
+controle('bewerken: soort wekelijks → eenmalig: deze keer gaat mee (het aantal wordt 5, geen lijstaantal, de hoeveelheid blijft); eenmalig "?" → wekelijks: niets', () => gelijk([
+  bewerkTest(MELK_DK, 'Melk', { soort: 'E' }), bewerkTest(VRAAG, 'Kaas', { soort: 'W' })].join(' / '),
+  'ok|2026-11-20T10:00|5|-|500 g|-|1 l|- / ok|2026-11-20T10:00|3|-|-|-|-|-'));
 controle('3.1 afvinken en terugtikken: aankoop met winkel (? onder Elders), gekocht één keer per dag; terug haalt de dag weg tenzij er nog een aankoop die dag is', () => bouwTest(
   { winkels: { plu01: { naam: 'Plus' } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-20T10:00' } } }, (k, m, A) => {
     const nu = '2026-11-21T10:15';

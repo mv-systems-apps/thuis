@@ -300,8 +300,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   Hernoemen gaat mee in `ligt=`; weghalen laat het artikel te koop in die
   winkel zonder afdeling. Verwijderen meteen, 6 s Ongedaan maken.
 - Eén afdeling (tik op een rij): eigen scherm met terug (naar de route, op dezelfde plek; ook de
-  terugknop), de naam met de winkel eronder, en een potlood (Afdeling bewerken: naam, verwijderen). Daaronder "Artikelen" met het aantal: rondje = op de lijst; icoon of "2×"
-  is alleen een teken; tik op de naam opent het artikel (sluiten brengt je terug in de afdeling, op
+  terugknop), de naam met de winkel eronder, en een potlood (Afdeling bewerken: naam, verwijderen). Daaronder "Artikelen" met het aantal: rondje = op de lijst; een tik op het
+  icoon, de naam of "2×" opent het artikel (sluiten brengt je terug in de afdeling, op
   dezelfde plek). Onder een artikel alleen de andere winkels.
 - Onderaan "Artikel": typen filtert de artikelen van de afdeling en toont boven de balk eerst de
   artikelen van deze winkel die in een andere afdeling of onder "Afdeling?" liggen (grijs eronder
@@ -400,7 +400,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   eraf; in het recept staat het rondje dan uit. Wekelijks terug: "?" vervalt (de standaard).
 - Eenmalig is een bron (tags, ↗, een tik opent meteen het bewerkscherm), maar toont dezelfde aantallen
   ("?×") en receptregels als de lijst; het is hetzelfde artikel.
-- Geen teller op de regel: het soorticoon is alleen een teken (geen knop). Aantal en hoeveelheid, van deze keer en
+- Geen teller op de regel: een tik op het soorticoon doet hetzelfde als op de naam. Aantal en hoeveelheid, van deze keer en
   normaal, wijzig je in Artikel bewerken (tik op de naam of "2×"; zie Normaal en deze keer).
 - Het aantal deze keer op Op de lijst: het getal is wat je deze keer
   koopt (1–99). Wijkt het af van het vaste aantal (wekelijks en regelmatig), dan staat het vaste
@@ -564,10 +564,19 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Wekelijks of regelmatig op de lijst: "Deze keer": Aantal
   (− n +, "?" alleen voor recepten) en Hoeveelheid, zonder verpakking (die geldt voor allebei; bij half of heel geen
   aantal; op de plek van de verpakking de knop "normaal": zet aantal en hoeveelheid van deze keer op normaal, uit als
-  ze dat al zijn). "Normaal": Aantal met de verpakking en Hoeveelheid. De tellers staan recht onder elkaar. Bewaard bij Opslaan,
-  allebei alleen als je ze veranderde; deze keer volgt dezelfde regels als hieronder (gelijk aan normaal = leeg, leeg
-  terwijl er normaal een is = deze keer geen). Kies je in het scherm Eenmalig, of gaat het intussen van de lijst, dan
-  verdwijnt het blok (wat je er veranderde vervalt).
+  ze dat al zijn). "Normaal": Aantal met de verpakking en Hoeveelheid. De tellers staan recht onder elkaar. Voor een
+  schermlezer zijn de kaders groepen met hun kop als naam; de knop heet "Deze keer zoals normaal".
+- Opslaan bouwt aantal, verpakking en hoeveelheid, normaal en deze keer, in één keer (bouwAantalHoeveel): deze keer
+  wordt vergeleken met het nieuwe normaal (gelijk = leeg, volgt normaal; leeg terwijl er normaal een is = deze keer
+  geen); wat je niet veranderde blijft zoals het was. Van "?" naar een eigen aantal: alleen voor recepten wordt een
+  nieuwe keer op de lijst, en de hoeveelheid van deze keer hoort daar ook bij. Half of heel kiezen zet deze keer op 1
+  (geen lijstaantal); van half of heel naar een verpakking met een getal telt deze keer gewoon mee.
+- Een andere soort kiezen terwijl het op de lijst staat: deze keer gaat mee. Wekelijks of regelmatig → eenmalig: het
+  aantal en de hoeveelheid van deze keer worden die van het eenmalige (geen lijstaantal meer). Eenmalig → wekelijks
+  of regelmatig: het eenmalige staat bij Deze keer, Normaal toont het vaste aantal. Intussen van de lijst: het blok
+  Deze keer verdwijnt (eenmalig: wat je typte wordt normaal). Samengevoegd of gesynchroniseerd: wat je niet
+  veranderde volgt het artikel, ook "+ vanaf ?". Intussen verwijderd: Terugzetten zet het terug zoals Opslaan het
+  bewaard zou hebben, ook deze keer.
 - Anders gaat Artikel bewerken over wat je normaal koopt (bij een eenmalig artikel op de lijst: de hoeveelheid van deze keer,
   zie hieronder): onder Naam "Aantal  [verpakking]  − n +" (het vaste aantal;
   eenmalig: het aantal) en het veld Hoeveelheid ("250 g", "1/4 kg", "250 g + 1 el"; leeg = geen), dan

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-1L3zO5AEgUuoVKVBEcSILBZZf7MoHCbvKpZ0+dKv/5w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-7s6iicJwnB4Nat8YUbvkOipVCof0tpE6UcJIi21fCls='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -415,7 +415,8 @@ try {
   .lijst{background:var(--vlak);border:1px solid var(--lijn)}
   .item{display:flex;align-items:center;gap:6px;min-height:54px;padding:4px 6px 4px 7px;border-bottom:1px solid var(--rij)}
   .item:last-child{border-bottom:0}
-  .item .icoon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent}
+  .item .icoon{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;
+    cursor:pointer}
   /* "2×": als een label in de regel, verticaal gecentreerd op de naam. */
   .item .normaal,.wrij .normaal{margin-left:8px;font-size:17px;font-weight:400;color:var(--warm);text-decoration:line-through;white-space:nowrap}
   .item .aantal,.wrij .aantal{margin-left:8px;font-size:18px;color:var(--paars);font-weight:700;white-space:nowrap}
@@ -1035,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352959-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352959-005</div>
   </section>
 </main>
 
@@ -1866,7 +1867,7 @@ function rechtzetten(model) {
     if (r.datum && !periodeSoort(r.datum)) model.opgelost.push(r.naam + ': onbekende datum "' + r.datum + '", getoond zonder periode');
   }
   /* Twee ingrediënten met dezelfde naam in één recept (tegelijk toegevoegd op twee telefoons): één houden
-     (de kleinste id, het grootste aantal), zodat het rondje en de teller ondubbelzinnig zijn. */
+     (de kleinste id, het grootste aantal), zodat het rondje en het aantal ondubbelzinnig zijn. */
   for (const rec of model.recepten.values()) {
     const per = new Map();
     for (const [id, x] of Array.from(rec.ingredienten).sort((p, q) => (p[0] < q[0] ? -1 : 1))) {
@@ -3412,12 +3413,6 @@ function bouwAantalDezeKeer(a, n, op) {
   const raw = (a.rec && a.rec.opaantal) || '', nieuw = n === (+a.aantal || 1) ? '' : String(n);
   return nieuw === raw ? [] : [zetA(a.id, 'opaantal', raw, nieuw, { keer: op })];
 }
-/* De eigen hoeveelheid deze keer zetten (delen, '' = geen): gelijk aan normaal = leeg (volgt normaal), geen terwijl er
-   normaal wel een is = HOEVEEL_GEEN. Alleen op de lijst (keer = op). */
-function bouwHoeveelDezeKeer(a, delen) {
-  const raw = (a.rec && a.rec.ophoeveel) || '', nieuw = opHoeveelWaarde(a, delen);
-  return !a.op || nieuw === raw ? [] : [zetA(a.id, 'ophoeveel', raw, nieuw, { keer: a.op })];
-}
 /* Wat er in ophoeveel komt voor deze delen. Alleen voor recepten op de lijst telt normaal niet mee: dan is wat je typt
    gewoon wat je typt. */
 function opHoeveelWaarde(a, delen) {
@@ -3472,15 +3467,35 @@ function bouwDezeKeerTerug(id, w, keer, vast) {
   if (w.ophoeveel) hs.push(zetA(id, 'ophoeveel', '', w.ophoeveel, alleenRecept ? {} : { keer }));
   return hs;
 }
-/* Artikel bewerken, deze keer: van "?" (alleen voor recepten, of de recepten veranderden) naar een eigen aantal (n).
-   Eenmalig heeft geen lijstaantal: daar wordt het het aantal zelf. */
-function bouwAantalUitVraag(a, n, t) {
-  const hs = [], op = a.opvoor ? t : a.op;
-  if (+a.rec.opvraag) hs.push(zetA(a.id, 'opvraag', a.rec.opvraag, ''));
-  if (a.opvoor) hs.push(zetA(a.id, 'op', a.op, t));
-  n = Math.min(n, aantalMax(a));
-  if (n === a.aantal) return hs;
-  hs.push(a.letter === 'E' ? zetAantal(a.id, a.aantal, n) : zetA(a.id, 'opaantal', a.rec.opaantal || '', String(n), { keer: op }));
+/* Artikel bewerken: aantal, verpakking en hoeveelheid, normaal en deze keer, in één keer en in de goede volgorde.
+   a: het artikel zoals het nu is. w: wat het scherm wil, { soort (E, W, R), verp, aantal (normaal; eenmalig niet op de
+   lijst: het aantal), hoeveel (normaal, delen; null = niet gewijzigd), dkAantal (deze keer; 0 = "?"), dkNieuw (deze keer
+   gewijzigd), dkHoeveel (delen; null = niet gewijzigd) }. t: nu (tijdstip), als "alleen voor recepten" je eigen keuze wordt.
+   Regels: deze keer wordt vergeleken met het nieuwe normaal (gelijk = leeg, volgt normaal); niet gewijzigd blijft het
+   zoals het was; eenmalig heeft geen lijstaantal (deze keer is het aantal zelf); half en heel zijn altijd 1. */
+function bouwAantalHoeveel(a, w, t) {
+  const hs = [], rec = a.rec || {}, max = ZONDER_GETAL.has(w.verp) ? 1 : 99, eenmalig = w.soort === 'E';
+  const N = Math.min(w.aantal, max), H = w.hoeveel === null ? a.hoeveelNormaal || '' : w.hoeveel, dk = Math.min(w.dkAantal, max);
+  if (w.verp !== (a.verp || '')) hs.push(zetA(a.id, 'verp', a.verp || '', w.verp));
+  if (H !== (a.hoeveelNormaal || '')) hs.push(zetA(a.id, 'hoeveel', a.hoeveelNormaal || '', H));
+  if (!a.op) { if (N !== (+a.aantal || 1)) hs.push(zetAantal(a.id, +a.aantal || 1, N)); return hs; }
+  /* Van "?" naar een eigen aantal: wat het was vergeten; alleen voor recepten = nu ook zelf op de lijst (nieuwe keer). */
+  let op = a.op, opvoor = a.opvoor;
+  if (a.eigen === 0 && dk > 0) {
+    if (+rec.opvraag) hs.push(zetA(a.id, 'opvraag', rec.opvraag, ''));
+    if (a.opvoor) { hs.push(zetA(a.id, 'op', a.op, t)); op = t; opvoor = false; }
+  }
+  const aantal = eenmalig ? dk || N : N;
+  if (aantal !== (+a.aantal || 1)) hs.push(zetAantal(a.id, +a.aantal || 1, aantal));
+  const opaantalOud = rec.opaantal || '';
+  let opaantal = eenmalig || max === 1 ? '' : w.dkNieuw && dk ? String(dk) : opaantalOud;
+  if (opaantal === String(N)) opaantal = '';
+  if (opaantal !== opaantalOud) hs.push(zetA(a.id, 'opaantal', opaantalOud, opaantal, { keer: op }));
+  /* Hoeveelheid deze keer: alleen voor recepten telt normaal niet mee (wat je typt is wat je typt). */
+  const ophoeveelOud = rec.ophoeveel || '', norm = opvoor ? '' : H;
+  let ophoeveel = w.dkHoeveel === null ? ophoeveelOud : w.dkHoeveel === '' ? (norm ? HOEVEEL_GEEN : '') : w.dkHoeveel;
+  if (ophoeveel === norm || (ophoeveel === HOEVEEL_GEEN && !norm)) ophoeveel = '';
+  if (ophoeveel !== ophoeveelOud) hs.push(zetA(a.id, 'ophoeveel', ophoeveelOud, ophoeveel, { keer: op }));
   return hs;
 }
 /* Afvinken in de winkel. o: { nu (tijdstip), aankoop (id of '' als Aankopen uit staat), winkel (id of ''), nietBij }.
@@ -6313,7 +6328,7 @@ function rijUitGeheugen(a, opties, geheugen = rijGeheugen) {
   const g = geheugen.get(a.id);
   if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
   const rij = artikelRij(a, opties);
-  geheugen.set(a.id, { sleutel, rij, pas: rij.querySelector ? rij.querySelector('.pas') : null });
+  geheugen.set(a.id, { sleutel, rij, pas: rij.querySelector('.pas') });
   return rij;
 }
 
@@ -6376,7 +6391,7 @@ function artikelRij(a, opties) {
   const notitieEl = artikelNotitie(a, opties, lijst);
   const metNotitie = !!(notitieEl && notitieEl.childNodes.length);
   rij.innerHTML =
-    /* Het soorticoon is alleen een teken (geen knop): aantal en hoeveelheid wijzig je in Artikel bewerken. */
+    /* Het soorticoon is geen eigen knop: een tik doet hetzelfde als op de naam (naamVanKlik). */
     '<span class="icoon" role="img">' + svgIcoon(PADEN[a.letter], KLEUR[a.letter], 28) + '</span>' +
     '<div class="tekst"><button class="tekstknop" type="button"><span class="naam"><span></span>' +
     (normaal ? '<s class="normaal"></s>' : '') +
@@ -7176,10 +7191,15 @@ function tekenSuggesties(zoekend) {
   $('lijstBlok').after(sec);
 }
 
-/* Eén luisteraar voor de hele lijst: de naam (lezen of bewerken) en de rondjes. */
+/* Een tik op de naam van een artikelregel, of op het soorticoon ervoor (doet hetzelfde): de naamknop, anders null. */
+function naamVanKlik(e) {
+  const ic = e.target.closest('.item > .icoon');
+  return e.target.closest('.tekst') || (ic && ic.parentElement.querySelector('.tekst'));
+}
+/* Eén luisteraar voor de hele lijst: de naam of het icoon (bewerken) en de rondjes. */
 function lijstKlik(e) {
   if (e.target.closest('.meerb')) return; // heeft een eigen luisteraar
-  const naam = e.target.closest('.tekst');
+  const naam = naamVanKlik(e);
   /* Tijdens het typen (gevonden): een tik op de naam zet het op de lijst, net als de naam intypen en +
      (stond het er al: het licht op). Anders: meteen bewerken. */
   if (naam && normNaam(scherm.zoek)) {
@@ -9371,6 +9391,8 @@ function hoeveelHulp(inp) {
   knop.addEventListener('click', () => eenheidKeuze(knop, eenheidVan(inp.value), (e) => zet(eenheidZetten(inp.value, e))));
   inp.addEventListener('input', () => { toon(); eenheidLijst(inp, zet); });
   inp.addEventListener('blur', () => setTimeout(() => { if (eenheidVeld === inp && document.activeElement !== inp) tagLijst.hidden = true; }, 200));
+  /* Van buitenaf een andere tekst (Artikel bewerken: andere soort, sync): de knop volgt. */
+  inp.zetTekst = (tekst) => { inp.value = tekst; toon(); };
   toon();
 }
 /* De eenheden die passen bij wat je typt, boven het veld (zoals de tags). Een tik maakt het woord af (2 e → 2 el). */
@@ -9547,15 +9569,14 @@ function zonderAfdBlok(w, zonder, zoekend) {
   blok.appendChild(alsKop(klapKop(AFD_ONBEKEND, String(zonder.length), open, () => { winkelsStand.zonderDicht = !winkelsStand.zonderDicht; tekenWinkels(); })));
   if (open) blok.insertAdjacentHTML('beforeend', '<div class="wkaart"></div>');
   if (open) for (const a of zonder) {
-    const el = artikelRij(a, {});
-    const rij = el.nodeType === 11 ? el.firstChild : el;
+    const rij = artikelRij(a, {});
     const sp = document.createElement('button');
     sp.type = 'button'; sp.className = 'icoonknop waar';
     sp.setAttribute('aria-label', 'Waar ligt ' + a.naam + '? Afdeling kiezen');
     sp.innerHTML = AFD_ICOON;
     sp.addEventListener('click', () => waarLigtDit(a, w));
     rij.insertBefore(sp, rij.querySelector('.rondje'));
-    blok.querySelector('.wkaart').appendChild(el);
+    blok.querySelector('.wkaart').appendChild(rij);
   }
   return blok;
 }
@@ -9872,7 +9893,7 @@ function artikelHier() {
 /* Erbij of stond er al (artikel of afdeling): de regel komt in beeld en licht op. */
 function winkelOplichten(soort, id) { oplichten($('winkelDetail').querySelector(soort + '[data-id="' + id + '"]')); }
 
-/* Artikelen in een winkel, zoals op Artikelen: het rondje zet op de lijst, de naam opent het artikel. Eén luisteraar voor het hele scherm. */
+/* Artikelen in een winkel, zoals op Artikelen: het rondje zet op de lijst, de naam (of het icoon) opent het artikel. Eén luisteraar voor het hele scherm. */
 $('winkelDetail').addEventListener('click', (e) => {
   /* Icoon in de kop: de hele naam tonen of weer inkorten. */
   { const vol = kopKlik(e); if (vol !== null) { winkelsStand.kopVol = vol; return; } }
@@ -9881,7 +9902,7 @@ $('winkelDetail').addEventListener('click', (e) => {
   const a = artikelOpId.get(rij.dataset.id);
   if (!a) return;
   if (e.target.closest('.rondje')) opWisselen(a, false);
-  else if (e.target.closest('.tekst')) artikelOpenen(a.id);
+  else if (naamVanKlik(e)) artikelOpenen(a.id);
 });
 
 /* Verslepen aan de greep: de regel volgt de vinger, de andere schuiven opzij;
@@ -10088,35 +10109,41 @@ for (const ev of ['pointerdown', 'mousedown']) $('winkelsPlus').addEventListener
 /* ---------- artikel bewerken ---------- */
 /* Een kladversie: pas bij Opslaan worden het handelingen. Nieuwe winkels en
    afdelingen die je hier maakt, bestaan meteen (ook als je daarna weggooit). */
-const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', aantal: 1, hoeveel: '', verp: '', plekken: new Map() };
-/* Terugzetten met mijn wijzigingen: de hoeveelheid uit het veld, in het veld dat het scherm toonde. */
-function terugHoeveel(o) {
-  const delen = hoeveelVeldLezen(artikelBewerk.hoeveel).delen;
-  return hoeveelVeld(o, artikelBewerk.soort) === 'hoeveelEigen' ? { ophoeveel: opHoeveelWaarde(o, delen) } : { hoeveel: delen };
+const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', verp: '', plekken: new Map(), nm: null, dk: null };
+/* Twee kladjes met aantal en hoeveelheid (tekst): nm = wat je normaal koopt (eenmalig niet op de lijst: het aantal),
+   dk = deze keer (alleen op de lijst; aantal 0 = "?"). Bij = zoals het artikel nu is: zo zie je of je iets veranderde, en
+   volgt een kladje dat je niet veranderde het artikel (sync, samenvoegen, intussen gekocht). */
+const nieuwKlad = () => ({ aantal: 1, hoeveel: '', aantalBij: null, hoeveelBij: null });
+function kladVullen(k, aantal, hoeveel) {
+  if (k.aantalBij === null || !kladGewijzigd(k)) Object.assign(k, { aantal, hoeveel });
+  Object.assign(k, { aantalBij: aantal, hoeveelBij: hoeveel });
 }
-/* Welke hoeveelheid het bewerkscherm toont en bewaart, bij de soort in het scherm: eenmalig op de lijst die van deze
-   keer, anders wat je normaal koopt. Eén regel voor openen, soortwissel, opslaan en terugzetten. */
-function hoeveelVeld(a, soort) { return soort === 'E' && a.op ? 'hoeveelEigen' : 'hoeveelNormaal'; }
-/* Het veld Hoeveelheid (opnieuw) vullen uit het artikel zoals het nu is, als je er zelf niets aan veranderde: bij
-   openen, een andere soort kiezen, samenvoegen, of als het intussen gekocht is. */
-function hoeveelVeldVullen(a) {
-  const tekst = hoeveelAlsTekst(a[hoeveelVeld(a, artikelBewerk.soort)]);
-  if (artikelBewerk.hoeveelBij === null || schoonTekst(artikelBewerk.hoeveel) === artikelBewerk.hoeveelBij) {
-    artikelBewerk.hoeveel = tekst;
-    if ($('artikelHoeveel')) $('artikelHoeveel').value = tekst;
-  }
-  artikelBewerk.hoeveelBij = tekst;
+function kladGewijzigd(k) { return k.aantal !== k.aantalBij || schoonTekst(k.hoeveel) !== k.hoeveelBij; }
+function aantalKladVullen(a) {
+  const { nm, dk } = artikelBewerk;
+  /* Eenmalig intussen gekocht: wat je typte (deze keer) gaat niet stil weg, het wordt normaal. */
+  const gekocht = artikelBewerk.opBij && !a.op && artikelBewerk.soort === 'E';
+  if (gekocht && kladGewijzigd(dk)) Object.assign(nm, { aantal: dk.aantal || nm.aantal, hoeveel: dk.hoeveel });
+  artikelBewerk.opBij = !!a.op;
+  kladVullen(nm, +a.aantal || 1, hoeveelAlsTekst(a.hoeveelNormaal));
+  kladVullen(dk, a.op ? a.eigen : +a.aantal || 1, a.op ? hoeveelAlsTekst(a.hoeveelEigen) : '');
 }
+/* Het artikel zoals het nu is (bij opslaan of na een sync), anders zoals bij openen. */
+const bwArtikel = () => artikelOpId.get(artikelBewerk.id) || artikelBewerk.oud;
+/* Het blok Deze keer bovenaan: wekelijks of regelmatig (zoals gekozen in het scherm) op de lijst. */
+const metDezeKeer = () => !!bwArtikel().op && artikelBewerk.soort !== 'E';
+/* Het tweede blok (met de verpakking): eenmalig op de lijst is dat deze keer, anders normaal. Kies je een andere soort,
+   dan gaat deze keer mee: wekelijks → eenmalig wordt deze keer het aantal, eenmalig → wekelijks staat het bij Deze keer. */
+const tweedeKlad = () => (artikelBewerk.soort === 'E' && bwArtikel().op ? artikelBewerk.dk : artikelBewerk.nm);
 function bwGewijzigd() {
   const o = artikelBewerk.oud;
   if (!o) return false;
   /* Alleen winkels die nog bestaan (verwijdert de ander er een, dan is dat geen wijziging van jou). */
   const oudPlek = o.plekken.filter((p) => winkelOpId.has(p.winkel));
-  if (artikelBewerk.aantal !== artikelBewerk.aantalBij || artikelBewerk.verp !== o.verp ||
-    schoonTekst(artikelBewerk.hoeveel) !== artikelBewerk.hoeveelBij) return true;
+  if (kladGewijzigd(artikelBewerk.nm) || (bwArtikel().op && kladGewijzigd(artikelBewerk.dk)) || artikelBewerk.verp !== o.verp) return true;
   if (schoonTekst(artikelBewerk.naam) !== o.naam || schoonNotitie(artikelBewerk.notitie) !== o.notitie || artikelBewerk.link.trim() !== linkTekst(o.link) ||
     artikelBewerk.soort !== o.letter || artikelBewerk.plekken.size !== oudPlek.length) return true;
-  if ((artikelBewerk.gekochtWeg && artikelBewerk.gekochtWeg.size) || dezeKeerGewijzigd()) return true;
+  if (artikelBewerk.gekochtWeg && artikelBewerk.gekochtWeg.size) return true;
   return oudPlek.some((p) => artikelBewerk.plekken.get(p.winkel) !== p.afd);
 }
 
@@ -10135,10 +10162,12 @@ function artikelSchermHtml() {
     '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="done"></textarea></div>' +
-    '<div class="blok dkblok kader" id="artikelDezeKeer" data-kl="E" hidden><div class="kopbalk"><h3>Deze keer</h3></div><div class="dkvelden">' +
+    '<div class="blok dkblok kader" id="artikelDezeKeer" data-kl="E" role="group" aria-labelledby="artikelDezeKeerTitel" hidden><div class="kopbalk">' +
+      '<h3 id="artikelDezeKeerTitel">Deze keer</h3></div><div class="dkvelden">' +
       '<div class="veld" id="artikelOpAantalPlek"></div><div class="veld"><label for="artikelOpHoeveel">Hoeveelheid</label><textarea id="artikelOpHoeveel" ' +
       'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div></div></div>' +
-    '<div class="blok dkblok"><div class="kopbalk" id="artikelNormaalKop" hidden><h3>Normaal</h3></div><div class="dkvelden">' +
+    '<div class="blok dkblok" role="group"><div class="kopbalk" id="artikelNormaalKop" hidden><h3 id="artikelNormaalTitel">Normaal</h3></div>' +
+      '<div class="dkvelden">' +
       '<div class="veld" id="artikelAantalPlek"></div><div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><textarea id="artikelHoeveel" ' +
       'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div></div></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
@@ -10172,15 +10201,9 @@ function artikelTekstvakken() {
 function artikelOpenen(id) {
   const a = artikelOpId.get(id);
   if (!a) return;
-  /* Eenmalig op de lijst: het aantal is deze keer (0 = "?", alleen voor recepten). */
-  const aantal = a.op && a.letter === 'E' ? a.eigen : a.aantal;
-  Object.assign(artikelBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, aantal, aantalBij: aantal,
-    verp: a.verp, plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false });
-  /* Eenmalig op de lijst: het veld Hoeveelheid is die van deze keer ("4l melk"), net als het aantal; anders normaal. */
-  artikelBewerk.hoeveelBij = null;
-  hoeveelVeldVullen(a);
-  artikelBewerk.dk = null;
-  dezeKeerVullen(a);
+  Object.assign(artikelBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), soort: a.letter, verp: a.verp,
+    plekken: new Map(a.plekken.map((p) => [p.winkel, p.afd])), gekochtWeg: new Set(), gekochtOpen: false, nm: nieuwKlad(), dk: nieuwKlad() });
+  aantalKladVullen(a);
   artikelBewerk.laag = laagOpen(() => {
     if (!artikelBewerk.id) return true;
     /* Terugknop met wijzigingen: blijven staan en vragen. */
@@ -10215,29 +10238,29 @@ function artikelOpenen(id) {
   bewerkFocus(doel, 'artikelNaam');
 }
 
-/* Aantal en hoeveelheid in Artikel bewerken: wat je normaal koopt (het vaste aantal, eenmalig: het aantal) en, bij
-   Wekelijks en Regelmatig op de lijst, wat je deze keer koopt (het blok Deze keer; daar geen verpakking: die geldt
-   voor allebei). Een tik op het icoon op de lijst doet bij die soorten niets: deze keer wijzig je hier. */
+/* Aantal en hoeveelheid in Artikel bewerken, in kaders (zie blokkenTonen). Het eerste blok (Deze keer bij wekelijks
+   en regelmatig op de lijst) heeft geen verpakking (die geldt voor allebei); op die plek de knop normaal. Het tweede
+   blok heeft de verpakking en hoort bij tweedeKlad(). */
 function artikelAantalVelden() {
-  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', artikelBewerk.aantal, (n) => {
-    artikelBewerk.aantal = n;
-    naarNormaalTonen();
-  }, 'Aantal', artikelBewerk.verp, (v) => { artikelBewerk.verp = v; dezeKeerTonen(); }));
-  const a = artikelOpId.get(artikelBewerk.id);
-  $('artikelAantal').vanaf = (a && a.letter === 'E' && +a.rec.opvraag) || 1;
-  const opNieuw = (n) => { artikelBewerk.dk.aantal = n; naarNormaalTonen(); };
-  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', artikelBewerk.dk.aantal, opNieuw, 'Aantal'));
-  $('artikelOpAantal').vanaf = artikelBewerk.vanaf;
+  const { dk, nm } = artikelBewerk;
+  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', tweedeKlad().aantal, (n) => { tweedeKlad().aantal = n; naarNormaalTonen(); }, 'Aantal',
+    artikelBewerk.verp, (v) => {
+      artikelBewerk.verp = v;
+      /* Half of heel: altijd 1, ook deze keer ("?" blijft "?"). */
+      if (ZONDER_GETAL.has(v)) for (const k of [nm, dk]) k.aantal = Math.min(k.aantal, 1);
+      blokkenTonen();
+    }));
+  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', dk.aantal, (n) => { dk.aantal = n; naarNormaalTonen(); }, 'Aantal'));
   const nn = document.createElement('button');
   Object.assign(nn, { id: 'artikelNaarNormaal', type: 'button' });
+  nn.setAttribute('aria-label', 'Deze keer zoals normaal');
   nn.appendChild(document.createElement('b')).textContent = 'normaal';
   nn.addEventListener('click', naarNormaal);
   $('artikelOpAantal').appendChild(nn);
-  for (const [id, klad, veld] of [['artikelHoeveel', artikelBewerk, 'hoeveel'], ['artikelOpHoeveel', artikelBewerk.dk, 'hoeveel']]) {
+  for (const [id, klad] of [['artikelHoeveel', tweedeKlad], ['artikelOpHoeveel', () => dk]]) {
     const hv = $(id);
     eenRegel(hv);
-    hv.value = klad[veld];
-    hv.addEventListener('input', () => { klad[veld] = hv.value; naarNormaalTonen(); });
+    hv.addEventListener('input', () => { klad().hoeveel = hv.value; naarNormaalTonen(); });
     hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
     hoeveelHulp(hv);
   }
@@ -10245,74 +10268,59 @@ function artikelAantalVelden() {
 /* De knop normaal bij Deze keer: aantal en hoeveelheid van deze keer weer als normaal (zoals nu in het scherm); bewaard
    bij Opslaan. Uit als ze al gelijk zijn. */
 function naarNormaal() {
-  const dk = artikelBewerk.dk;
-  dk.aantal = artikelBewerk.aantal;
-  dk.hoeveel = artikelBewerk.hoeveel;
-  $('artikelOpAantal').zet(dk.aantal);
-  $('artikelOpHoeveel').value = dk.hoeveel;
-  naarNormaalTonen();
+  Object.assign(artikelBewerk.dk, { aantal: artikelBewerk.nm.aantal, hoeveel: artikelBewerk.nm.hoeveel });
+  blokkenTonen();
 }
 function naarNormaalTonen() {
-  const dk = artikelBewerk.dk, k = $('artikelNaarNormaal');
-  if (k && dk) k.disabled = dk.aantal === artikelBewerk.aantal && schoonTekst(dk.hoeveel) === schoonTekst(artikelBewerk.hoeveel);
+  const { dk, nm } = artikelBewerk, k = $('artikelNaarNormaal');
+  if (k) k.disabled = dk.aantal === nm.aantal && schoonTekst(dk.hoeveel) === schoonTekst(nm.hoeveel);
 }
-/* Het blok Deze keer: alleen bij Wekelijks of Regelmatig dat op de lijst staat (ook in het scherm zo gekozen). */
-function metDezeKeer(a) { return !!(a && a.op && a.letter !== 'E' && artikelBewerk.soort !== 'E'); }
-/* Deze keer (opnieuw) vullen uit het artikel zoals het nu is, als je er zelf niets aan veranderde (zoals
-   hoeveelVeldVullen). Het aantal 0 = "?" (alleen voor recepten). */
-function dezeKeerVullen(a) {
-  const nu = { aantal: a.op ? a.eigen : 0, hoeveel: a.op ? hoeveelAlsTekst(a.hoeveelEigen) : '' };
-  const dk = artikelBewerk.dk;
-  artikelBewerk.vanaf = (a.rec && +a.rec.opvraag) || a.aantal;
-  if ($('artikelOpAantal')) $('artikelOpAantal').vanaf = artikelBewerk.vanaf;
-  if (!dk || (dk.aantal === dk.aantalBij && schoonTekst(dk.hoeveel) === dk.hoeveelBij)) {
-    /* Hetzelfde object (de velden houden het vast). */
-    artikelBewerk.dk = Object.assign(dk || {}, { aantal: nu.aantal, aantalBij: nu.aantal, hoeveel: nu.hoeveel, hoeveelBij: nu.hoeveel });
-    if ($('artikelOpAantal')) { $('artikelOpAantal').zet(nu.aantal); $('artikelOpHoeveel').value = nu.hoeveel; }
-  } else Object.assign(dk, { aantalBij: nu.aantal, hoeveelBij: nu.hoeveel });
-  naarNormaalTonen();
-}
-/* Het aantal bij opslaan: eenmalig op "?" wordt je eigen keuze (bouwAantalUitVraag), anders het aantal zelf. */
-function artikelAantalOpslaan(o, nu) {
-  const vraag = nu.op && nu.letter === 'E' && artikelBewerk.soort === 'E' && nu.eigen === 0;
-  if (vraag) return bouwAantalUitVraag(nu, artikelBewerk.aantal, tijdstipTekst(new Date())); // kern
-  return [zetAantal(o.id, o.aantal, artikelBewerk.aantal)];
-}
-function dezeKeerGewijzigd() {
-  const dk = artikelBewerk.dk;
-  return metDezeKeer(artikelOpId.get(artikelBewerk.id)) && (dk.aantal !== dk.aantalBij || schoonTekst(dk.hoeveel) !== dk.hoeveelBij);
-}
-/* Wat er bij opslaan voor deze keer verandert (aantal en hoeveelheid), op het artikel zoals het nu is. */
-function dezeKeerOpslaan(a, t) {
-  const dk = artikelBewerk.dk, hs = [];
-  if (!metDezeKeer(a)) return hs;
-  const v = hoeveelVeldUitkomst(dk.hoeveel, dk.hoeveelBij), n = v && v.aantal ? v.aantal : dk.aantal;
-  if (v) hs.push(...bouwHoeveelDezeKeer(a, v.delen));
-  if (n !== dk.aantalBij && n > 0) hs.push(...(a.eigen === 0 ? bouwAantalUitVraag(a, n, t) : bouwAantalDezeKeer(a, n, a.op)));
-  return hs;
+/* Wat het scherm wil, voor bouwAantalHoeveel. Een aantal of verpakking in een veld Hoeveelheid telt mee: in het tweede
+   blok (met de verpakkingsknop) overschrijft de verpakking, bij Deze keer alleen als het artikel er nog geen heeft. */
+function artikelWens() {
+  const { dk, nm } = artikelBewerk, tw = tweedeKlad(), op = !!bwArtikel().op;
+  let verp = artikelBewerk.verp;
+  const v2 = hoeveelVeldUitkomst(tw.hoeveel, tw.hoeveelBij);
+  if (v2 && v2.aantal) { tw.aantal = v2.aantal; verp = v2.verp; }
+  const v1 = metDezeKeer() ? hoeveelVeldUitkomst(dk.hoeveel, dk.hoeveelBij) : null;
+  if (v1 && v1.aantal) { dk.aantal = v1.aantal; if (v1.verp && !verp) verp = v1.verp; }
+  const delen = (v) => (v ? v.delen : null);
+  return { soort: artikelBewerk.soort, verp, aantal: nm.aantal, hoeveel: tw === nm ? delen(v2) : null,
+    dkAantal: op ? dk.aantal : 0, dkNieuw: op && dk.aantal !== dk.aantalBij, dkHoeveel: !op ? null : tw === dk ? delen(v2) : delen(v1) };
 }
 /* De kaders: Deze keer (kleur van eenmalig) alleen bij Wekelijks of Regelmatig op de lijst; het tweede blok is Normaal
-   (kleur van de soort), of bij eenmalig op de lijst Deze keer. Eenmalig niet op de lijst: geen kader. */
-function dezeKeerTonen() {
+   (kleur van de soort), of bij eenmalig op de lijst Deze keer. Eenmalig niet op de lijst: geen kader. De velden tonen
+   de kladjes (ook na een andere soort of een sync). */
+function blokkenTonen() {
   if (!$('artikelDezeKeer')) return;
-  const a = artikelOpId.get(artikelBewerk.id), soort = artikelBewerk.soort;
-  $('artikelDezeKeer').hidden = !metDezeKeer(a);
-  $('artikelOpAantal').hidden = ZONDER_GETAL.has(artikelBewerk.verp);
-  const kop = soort !== 'E' ? 'Normaal' : a && a.op ? 'Deze keer' : '', k = $('artikelNormaalKop');
+  const a = bwArtikel(), soort = artikelBewerk.soort, { dk } = artikelBewerk, tw = tweedeKlad();
+  $('artikelDezeKeer').hidden = !metDezeKeer();
+  const kop = soort !== 'E' ? 'Normaal' : a.op ? 'Deze keer' : '', k = $('artikelNormaalKop');
   k.hidden = !kop;
   k.querySelector('h3').textContent = kop;
   k.parentElement.classList.toggle('kader', !!kop);
   k.parentElement.dataset.kl = soort;
+  if (kop) k.parentElement.setAttribute('aria-labelledby', 'artikelNormaalTitel'); else k.parentElement.removeAttribute('aria-labelledby');
+  /* + vanaf "?": wat het was, anders de standaard (wekelijks het vaste aantal, eenmalig 1). */
+  const was = +(a.rec && a.rec.opvraag) || 0;
+  $('artikelOpAantal').vanaf = was || artikelBewerk.nm.aantal;
+  $('artikelAantal').vanaf = tw === dk ? was || 1 : 1;
+  $('artikelOpAantal').zet(dk.aantal);
+  $('artikelOpHoeveel').zetTekst(dk.hoeveel);
+  $('artikelAantal').zet(tw.aantal);
+  $('artikelHoeveel').zetTekst(tw.hoeveel);
+  $('artikelOpAantal').hidden = ZONDER_GETAL.has(artikelBewerk.verp);
+  naarNormaalTonen();
 }
 function tekenSoorten() {
   const doel = $('artikelScherm').querySelector('.soorten');
   doel.innerHTML = '';
   /* Het icoon in de kop volgt de gekozen soort. */
   if ($('artikelKopIcoon')) $('artikelKopIcoon').innerHTML = svgIcoon(PADEN[artikelBewerk.soort], KLEUR[artikelBewerk.soort], 24);
-  dezeKeerTonen();
+  blokkenTonen();
   for (const k of ['E', 'W', 'R']) {
     const b = keuzeKnop({ pad: PADEN[k], kleur: KLEUR[k], aan: artikelBewerk.soort === k, naam: SOORTNAAM[k], rol: 'radio' });
-    b.addEventListener('click', () => { artikelBewerk.soort = k; hoeveelVeldVullen(artikelOpId.get(artikelBewerk.id) || artikelBewerk.oud); tekenSoorten(); });
+    b.addEventListener('click', () => { artikelBewerk.soort = k; tekenSoorten(); });
     doel.appendChild(b);
   }
 }
@@ -10358,10 +10366,11 @@ function artikelWasWeg() {
   const ligt = {};
   for (const [w, afd] of artikelBewerk.plekken) if (winkelOpId.has(w)) ligt[w] = afd;
   /* Ook wat het scherm niet toont blijft (o.rec). */
+  /* Aantal, verpakking en hoeveelheid (normaal en deze keer) zoals Opslaan ze zou bewaren. */
+  const aantal = {};
+  for (const z of bouwAantalHoeveel(o, artikelWens(), tijdstipTekst(new Date()))) aantal[z.veld] = z.nieuw; // kern
   const record = recordMetWijzigingen('artikel', o.rec, { naam: schoonTekst(artikelBewerk.naam) || o.naam, soort: LETTER_SOORT[artikelBewerk.soort],
-    notitie: schoonNotitie(artikelBewerk.notitie), link: linkVanInvoer(artikelBewerk.link) || '', ligt,
-      aantal: artikelBewerk.aantal > 1 ? String(artikelBewerk.aantal) : '',
-    verp: artikelBewerk.verp, ...terugHoeveel(o) });
+    notitie: schoonNotitie(artikelBewerk.notitie), link: linkVanInvoer(artikelBewerk.link) || '', ligt, ...aantal });
   artikelDicht();
   weerTerugMelding(o.id, 'artikel', record);
 }
@@ -10371,24 +10380,20 @@ function artikelBijwerken() {
     const oudePlekken = new Map(artikelBewerk.oud.plekken.map((p) => [p.winkel, p.afd]));
     const plekkenGelijk = artikelBewerk.plekken.size === oudePlekken.size && Array.from(artikelBewerk.plekken).every(([w, d]) => oudePlekken.get(w) === d);
     herbasis(artikelBewerk, artikelBewerk.oud, a,
-      [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter'], ['aantal', 'aantal'], ['verp', 'verp']]);
+      [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['soort', 'letter'], ['verp', 'verp']]);
     if (plekkenGelijk) artikelBewerk.plekken = new Map(a.plekken.map((p) => [p.winkel, p.afd]));
     if ($('artikelNaam')) { $('artikelNaam').value = artikelBewerk.naam; }
     if ($('artikelNotitie')) { $('artikelNotitie').value = artikelBewerk.notitie; }
     if ($('artikelLink')) { $('artikelLink').value = artikelBewerk.link; }
-    if ($('artikelHoeveel')) {
-      $('artikelAantal').zet(artikelBewerk.aantal);
-      $('artikelAantal').zetVerp(artikelBewerk.verp);
-    }
+    if ($('artikelAantal')) $('artikelAantal').zetVerp(artikelBewerk.verp);
     /* Samengevoegd met een ander artikel (andere id) en daardoor een andere soort: knoppen en kopicoon mee. */
     if ($('artikelScherm').querySelector('.soorten')) tekenSoorten();
   }
   /* Intussen verwijderd (door de ander of Niet op de lijst): niet stil sluiten. */
   if (!a) { artikelWasWeg(); return; }
-  /* Samengevoegd, of intussen gekocht (eenmalig: dan niet meer deze keer): het veld volgt, als je het niet veranderde. */
-  hoeveelVeldVullen(a);
-  dezeKeerVullen(a);
-  dezeKeerTonen();
+  /* Samengevoegd, of intussen gekocht (dan niet meer deze keer): de kladjes volgen, als je ze niet veranderde. */
+  aantalKladVullen(a);
+  blokkenTonen();
   for (const w of Array.from(artikelBewerk.plekken.keys())) if (!winkelOpId.has(w)) artikelBewerk.plekken.delete(w);
   const doel = $('plekken');
   doel.innerHTML = '';
@@ -10535,18 +10540,12 @@ function artikelOpslaan() {
   if (nf) { foutMelding(nf); return; }
   const link = linkVanInvoer(artikelBewerk.link);
   if (link === null) { foutMelding(LINK_FOUT); return; }
-  /* Het veld Hoeveelheid weigert niets: een verpakking wordt het aantal, wat de app niet kent blijft als tekst staan. */
-  /* Niet gewijzigd (zelfde tekst als bij openen): de hoeveelheid zoals hij was, ook als het veld hem netter schrijft. */
-  /* Eenmalig op de lijst (zoals het artikel nu is): de hoeveelheid van deze keer; anders wat je normaal koopt. */
-  const nu = artikelOpId.get(o.id) || o, hv = hoeveelVeldUitkomst(artikelBewerk.hoeveel, artikelBewerk.hoeveelBij);
-  if (hv && hv.aantal) { artikelBewerk.aantal = hv.aantal; artikelBewerk.verp = hv.verp; }
+  /* De velden Hoeveelheid weigeren niets: een verpakking wordt het aantal, wat de app niet kent blijft als tekst staan.
+     Niet gewijzigd (zelfde tekst als bij openen): de hoeveelheid zoals hij was, ook als het veld hem netter schrijft.
+     Aantal, verpakking en hoeveelheid (normaal en deze keer) in één keer, op het artikel zoals het nu is. */
+  const wens = artikelWens();
   foutWeg();
-  const h = [];
-  if (artikelBewerk.aantal !== artikelBewerk.aantalBij) h.push(...artikelAantalOpslaan(o, nu));
-  if (hv && hoeveelVeld(nu, artikelBewerk.soort) === 'hoeveelEigen') h.push(...bouwHoeveelDezeKeer(nu, hv.delen));
-  else if (hv && hv.delen !== o.hoeveelNormaal) h.push(zetA(o.id, 'hoeveel', o.hoeveelNormaal, hv.delen));
-  if (artikelBewerk.verp !== o.verp) h.push(zetA(o.id, 'verp', o.verp, artikelBewerk.verp));
-  h.push(...dezeKeerOpslaan(nu, tijdstipTekst(new Date()))); // kern
+  const h = bouwAantalHoeveel(bwArtikel(), wens, tijdstipTekst(new Date())); // kern
   if (naam !== o.naam) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'naam', oud: o.naam, nieuw: naam });
   if (link !== o.link) h.push({ actie: 'zet', soort: 'artikel', id: o.id, veld: 'link', oud: o.link, nieuw: link });
   const notitie = schoonNotitie(artikelBewerk.notitie);
@@ -10729,7 +10728,7 @@ function actieRijUitGeheugen(a, vandaag, groep) {
   const g = actieGeheugen.get(a.id);
   if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
   const rij = actieRij(a, vandaag, groep);
-  actieGeheugen.set(a.id, { sleutel, rij, pas: rij.querySelector ? rij.querySelector('.pas') : null });
+  actieGeheugen.set(a.id, { sleutel, rij, pas: rij.querySelector('.pas') });
   return rij;
 }
 /* Een inklapbare kop (knop) in een echte kop, zodat een schermlezer van kop naar kop kan springen. */

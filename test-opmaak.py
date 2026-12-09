@@ -933,7 +933,7 @@ async def main():
             kg += await kopgaten(js)
         check('koppen met knoppen: aantal, knoppen en pijltje 19-23 px uit elkaar, de pijltjes recht onder elkaar',
               len(kg) >= 4 and all(g and all(19 <= x <= 23 for x in g) for _, g, _ in kg) and len({p for _, _, p in kg}) == 1, kg)
-        # Tekstvakken van één regel: de tekst staat in het midden (teller, Artikel bewerken, Instellingen).
+        # Tekstvakken van één regel: de tekst staat in het midden (Artikel bewerken, Instellingen).
         await q3.evaluate("""() => { sluitKeuze(); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'tvm01', velden: { naam: 'Melk', soort: 'wekelijks',
           op: datumTekst(new Date()) + 'T10:00', ophoeveel: '4 l', link: 'https://ah.nl' } }]); }""")
         scheef = []

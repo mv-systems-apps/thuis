@@ -4,6 +4,10 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 9 december 2026
+- Artikel bewerken na een review: normaal en deze keer samen opslaan gaat goed (deze keer tegen het nieuwe normaal);
+  eenmalig "?" met een hoeveelheid; half/heel ↔ pak; een andere soort laat deze keer meegaan; geen onterechte vraag na
+  samenvoegen; Terugzetten houdt ook deze keer; de kaders en de knop normaal zijn benoemd voor een schermlezer.
+- Een tik op het soorticoon doet hetzelfde als een tik op de naam.
 - Artikel bewerken, Deze keer: knop "normaal" naast het aantal zet aantal en hoeveelheid van deze keer terug op normaal.
 - Laptop: panelen (keuzes, Ingrediënt, notitie, vragen) zijn niet breder dan de schermen zelf (640 px), in het midden.
 - Geen teller meer onder een artikelregel: het soorticoon is alleen een teken. Aantal en hoeveelheid wijzig je in

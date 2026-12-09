@@ -864,21 +864,23 @@ const BEGIN = [
     controle('instelling Niet op de lijst: 3 mnd in het bestand', /^instelling;nietOpLijst;bewaren=3m$/m.test(R(od7.bestanden['thuis.json'].tekst)), R(od7.bestanden['thuis.json'].tekst));
   }
 
-  /* 5i. Aantal: tik op het icoon opent de teller; "2×" achter de naam; blijft staan na kopen. */
-  if (deel('5i artikelen: Aantal: tik op het icoon opent de teller; "2×" achter de naam; blijft staan na k')) {
+  /* 5i. Aantal: het icoon doet wat de naam doet (Artikel bewerken); "2×" achter de naam, ook in de winkel. */
+  if (deel('5i artikelen: Aantal: het icoon opent het artikel, zoals de naam; "2×" achter de naam, ook in de winkel')) {
     const od8 = onedrive('winkel;Plus\nartikel;Melk;soort=wekelijks;ligt=Plus;op=2026-11-20T10:00\nartikel;Koek;ligt=Plus;op=2026-11-20T10:00\n');
     const w8 = await start(od8);
     await rust(800);
     const d8 = w8.document;
     const rijVan = (n) => () => [...d8.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === n);
     const melk = rijVan('Melk'), koek = rijVan('Koek');
-    /* Het icoon is geen knop meer (geen teller): aantal en hoeveelheid in Artikel bewerken. */
+    /* Een tik op het icoon = een tik op de naam (Artikel bewerken); aantal en hoeveelheid wijzig je daar. */
     for (const f of ['L', 'W', 'E']) {
       w8.eval("scherm.filter = '" + f + "'; tekenArtikelen()"); await slaap(20);
       const r = f === 'E' ? koek() : melk();
       r.querySelector('.icoon').click(); await slaap(20);
-      controle('aantal: het icoon is geen knop en opent niets (' + f + ')', !d8.querySelector('.teller') && d8.getElementById('artikelScherm').hidden &&
-        r.querySelector('.icoon').tagName === 'SPAN' && r.querySelector('.icoon').getAttribute('aria-label') === (f === 'E' ? 'Eenmalig' : 'Wekelijks'));
+      controle('aantal: een tik op het icoon doet hetzelfde als op de naam (Artikel bewerken van dit artikel; geen teller) (' + f + ')', !d8.querySelector('.teller') &&
+        !d8.getElementById('artikelScherm').hidden && w8.eval('artikelBewerk.id') === r.dataset.id && r.querySelector('.icoon').tagName === 'SPAN' &&
+        r.querySelector('.icoon').getAttribute('aria-label') === (f === 'E' ? 'Eenmalig' : 'Wekelijks'));
+      d8.getElementById('artikelDicht').click(); await slaap(20);
     }
     controle('aantal: bij 1 geen "×"', !koek().querySelector('.aantal'));
     koek().querySelector('.tekst').click(); await slaap(20);
@@ -2478,7 +2480,8 @@ const BEGIN = [
     open('Plus'); await slaap(30); kop('Zuivel').click(); await slaap(20);
     const kaasRij = () => rijA('Kaas');
     kaasRij().querySelector('.icoon').click(); await slaap(30);
-    controle('tik op het icoon in de afdeling: geen teller, geen editor', !dW.querySelector('#winkelDetail .teller') && dW.getElementById('artikelScherm').hidden && scherm() === 'Zuivel/Plus', scherm());
+    controle('tik op het icoon in de afdeling: Artikel bewerken (zoals de naam), geen teller', !dW.querySelector('#winkelDetail .teller') && !dW.getElementById('artikelScherm').hidden, scherm());
+    dW.getElementById('artikelDicht').click(); await slaap(30);
     /* typen in de afdeling: artikelen van deze winkel die elders liggen, en + Artikel */
     const vak = dW.getElementById('winkelsTekst');
     const typ = async (t) => { vak.focus(); vak.value = t; vak.dispatchEvent(new wW.Event('input')); await slaap(20); };
@@ -2835,7 +2838,7 @@ const BEGIN = [
     controle('ongedaan: de twee weer eraf, Kaas weer 2', st() === 'Brood:-,Kaas:2,Melk:-' && knop.getAttribute('aria-pressed') === 'false', st());
     knop.click(); await slaap(30);
     /* Brood krijgt een recept en daarna zelf een aantal (geen "?"): eraf en Ongedaan maken mag dat niet in "?" veranderen. */
-    wA.eval("(() => { const a = artikelen.find((x) => x.naam === 'Brood'); handelen([{ actie: 'nieuw', soort: 'recept', id: 'ton01', velden: { naam: 'Tosti' } }, { actie: 'voor', soort: 'artikel', id: a.id, recept: 'ton01', naam: 'Tosti', aantal: '2' }]); const b = artikelen.find((x) => x.naam === 'Brood'); handelen(bouwAantalUitVraag(b, +b.rec.opvraag || b.aantal, tijdstipTekst(new Date()))); })()"); await slaap(30);
+    wA.eval("(() => { const a = artikelen.find((x) => x.naam === 'Brood'); handelen([{ actie: 'nieuw', soort: 'recept', id: 'ton01', velden: { naam: 'Tosti' } }, { actie: 'voor', soort: 'artikel', id: a.id, recept: 'ton01', naam: 'Tosti', aantal: '2' }]); const b = artikelen.find((x) => x.naam === 'Brood'); handelen(bouwAantalHoeveel(b, { soort: b.letter, verp: b.verp, aantal: b.aantal, hoeveel: null, dkAantal: +b.rec.opvraag || b.aantal, dkNieuw: true, dkHoeveel: null }, tijdstipTekst(new Date()))); })()"); await slaap(30);
     controle('Brood: recept erbij en zelf gekozen (1, geen "?")', st() === 'Brood:1,Kaas:1,Melk:3', st());
     knop.click(); await slaap(30);
     controle('volgende tik (alles stond erop): alle wekelijkse van de lijst, met Ongedaan maken', st() === 'Brood:-,Kaas:-,Melk:-' && knop.getAttribute('aria-pressed') === 'false' &&
@@ -4663,17 +4666,17 @@ const BEGIN = [
     d.getElementById('artikelOpslaan').click(); await slaap(30);
     const fout = !d.getElementById('artikelNaam') && w.eval("model.artikelen.get('pds09').hoeveel") === 'een beetje';
     w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: 'pds09', veld: 'hoeveel', oud: 'een beetje', nieuw: '250 g' }])"); await slaap(20);
-    /* Op de lijst: de hoeveelheid normaal; in de teller leegmaken = deze keer geen. */
+    /* Op de lijst: de hoeveelheid normaal; bij Deze keer leegmaken = deze keer geen. */
     await typEnter(w, d.getElementById('invoerTekst'), 'Poedersuiker'); d.getElementById('invoerTekst').blur(); await slaap(30);
     const rij = () => [...d.querySelectorAll('#lijst .item')].find((r) => r.querySelector('.naam > span').textContent === 'Poedersuiker');
     const lijst = rij() && rij().querySelector('.hoeveel') ? rij().querySelector('.hoeveel').textContent : 'geen';
     rij().querySelector('.tekst').click(); await slaap(20);
-    const veld = d.getElementById('artikelOpHoeveel'), inTeller = veld.value;
+    const veld = d.getElementById('artikelOpHoeveel'), dezeKeerVeld = veld.value;
     veld.value = ''; veld.dispatchEvent(new w.Event('input')); d.getElementById('artikelOpslaan').click(); await slaap(30);
     const geen = w.eval("model.artikelen.get('pds09').ophoeveel") + '/' + (rij().querySelector('.hoeveel') ? 'regel' : 'geen regel');
     controle('Artikel bewerken: Naam, kader Normaal (kleur wekelijks) met Aantal, Hoeveelheid, dan Notitie (eenmalig niet op de lijst: geen kader); aantal 2 en "1/4 kg" = 250 g bewaard (normaal); "een beetje" bewaard als tekst (geen fout); op de lijst 250 g, bij Deze keer "250 g"; leegmaken = deze keer geen',
-      volg === 'Naam,Aantal,Hoeveelheid,Notitie/Normaal:W' && eenmalig === 'Naam,Aantal,Hoeveelheid,Notitie/-' && rec === '2,250 g' && terug === '250 g/2' && fout && lijst === '250 g' && inTeller === '250 g' && geen === '-/geen regel',
-      [volg, eenmalig, rec, terug, fout, lijst, inTeller, geen].join(' | '));
+      volg === 'Naam,Aantal,Hoeveelheid,Notitie/Normaal:W' && eenmalig === 'Naam,Aantal,Hoeveelheid,Notitie/-' && rec === '2,250 g' && terug === '250 g/2' && fout && lijst === '250 g' && dezeKeerVeld === '250 g' && geen === '-/geen regel',
+      [volg, eenmalig, rec, terug, fout, lijst, dezeKeerVeld, geen].join(' | '));
   }
   if (deel('5z66x artikelen: typen in Wekelijks = normaal')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -5300,7 +5303,7 @@ const BEGIN = [
     controle('Boodschappen: Gehakt (zelf 1, recepten niet opgeteld): geen getal, geen "?×"', !!wrij('Gehakt') && !wrij('Gehakt').querySelector('.aantal'));
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Gehakt'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'opvoor', oud: '', nieuw: '1' }]); })()"); await slaap(30);
     controle('Boodschappen: Gehakt (eenmalig, alleen voor het recept) oranje "?×"', !!wrij('Gehakt') && !!wrij('Gehakt').querySelector('.aantal.onbekend') && wrij('Gehakt').querySelector('.aantal.onbekend').textContent === '?×');
-    wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Gehakt'); handelen(bouwAantalUitVraag(a, 1, tijdstipTekst(new Date()))); })()"); await slaap(30);
+    wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Gehakt'); handelen(bouwAantalHoeveel(a, { soort: a.letter, verp: a.verp, aantal: a.aantal, hoeveel: null, dkAantal: 1, dkNieuw: true, dkHoeveel: null }, tijdstipTekst(new Date()))); })()"); await slaap(30);
     controle('Boodschappen: Melk "?×" (recepten niet opgeteld) met het regeltje', !!wrij('Melk') && wrij('Melk').querySelector('.aantal.onbekend').textContent === '?×' && rr2(wrij('Melk')) === 'Lasagne\u00A05×');
     wrij('Melk').querySelector('.vink').click(); await slaap(30);
     controle('afgevinkt: recepten eraf', wR.eval("artikelen.find((a) => a.naam === 'Melk').voor.length") === 0);
@@ -5407,15 +5410,15 @@ const BEGIN = [
     wR.close();
   }
 
-  if (deel('5z44d recepten: teller en lijstaantal')) {
+  if (deel('5z44d recepten: Deze keer en lijstaantal')) {
     const wR = await receptStart(false); const dR = wR.document;
     const { filters, sug, rec, vak, rijR, regels, melk, keuze, rijL, rijW, geh, wrij, balk, melkRij, tel, mk, wm, lamp, sto, prei, kaas } = receptHulp(wR);
-    /* Teller, lijstaantal, eenmalig */
+    /* Deze keer, lijstaantal, eenmalig */
     /* Beginsituatie: recept Pasta verde. */
     wR.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'pas01', velden: { naam: 'Pasta verde' } }])"); await slaap(30);
     wR.eval('winkelSluiten()'); dR.getElementById('tab-artikelen').click(); await slaap(20);
-    /* Teller bij een wekelijks artikel alleen voor een recept: "?", "normaal 3×"; − tot "?" met recepten */
-    dR.getElementById('tab-artikelen').click(); wR.eval("scherm.filter = 'L'; scherm.teller = ''; tekenArtikelen()"); await slaap(20);
+    /* Wekelijks alleen voor een recept: Deze keer "?", Normaal 3 */
+    dR.getElementById('tab-artikelen').click(); wR.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(20);
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'op', oud: a.op, nieuw: '' }]); handelen([{ actie: 'voor', soort: 'artikel', id: a.id, recept: 'pas01', naam: 'Pasta verde', aantal: '1' }]); })()"); await slaap(30);
     const mt = () => wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); return a.eigen + '|' + a.aantal + '|' + a.opvoor; })()");
     /* Wekelijks: geen teller; deze keer in Artikel bewerken (het blok Deze keer). */
@@ -5492,12 +5495,12 @@ const BEGIN = [
     await dkKlik('meer');
     controle('terug op het vaste aantal: lijstaantal weer leeg, niets doorgestreept', mk() === '3||3|' && !melkRij().querySelector('.normaal'), mk());
     await dkKlik('min');
-    wR.eval("scherm.teller = ''; scherm.filter = 'W'; tekenArtikelen()"); await slaap(20);
+    wR.eval("scherm.filter = 'W'; tekenArtikelen()"); await slaap(20);
     controle('Wekelijks: het vaste aantal (3×), niets doorgestreept', melkRij().querySelector('.aantal').textContent === '3×' && !melkRij().querySelector('.normaal'));
     melkRij().querySelector('.tekst').click(); await slaap(20);
     dR.querySelector('#artikelAantal .meer').click(); dR.getElementById('artikelOpslaan').click(); await slaap(30);
     controle('Normaal in Artikel bewerken wijzigt het vaste aantal (4), het lijstaantal blijft 2', mk() === '4|2|2|', mk());
-    wR.eval("scherm.teller = ''; scherm.filter = 'L'; tekenArtikelen()"); await slaap(20);
+    wR.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(20);
     dR.getElementById('tab-boodschappen').click(); await slaap(30);
     controle('Boodschappen: 4× doorgestreept, 2×', wm().querySelector('.aantal').textContent === '2×' && wm().querySelector('.normaal').textContent === 'normaal 4×');
     wm().querySelector('.vink').click(); await slaap(30);
@@ -5927,6 +5930,116 @@ const BEGIN = [
     const half = d.getElementById('artikelOpAantal').hidden;
     w.eval('artikelDicht()'); await slaap(20);
     controle('intussen gekocht: Deze keer weg; verpakking half: geen aantal bij Deze keer', gekocht === 'Normaal,Aantal,Hoeveelheid' && half, gekocht + ' | ' + half);
+  }
+  if (deel('5z9n artikelen: Artikel bewerken, randgevallen (opslaan, soortwissel, half/heel, sync, terugzetten, schermlezer)')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const rec = (id) => w.eval(`(() => { const r = model.artikelen.get('${id}'); return r ? [r.aantal || '1', r.opaantal || '-', r.ophoeveel || '-', r.hoeveel || '-', r.verp || '-',
+      r.opvoor ? 'voor' : '-', r.opvraag || '-', r.soort].join() : 'weg'; })()`);
+    const zv = (id, v) => { const e = d.getElementById(id); e.value = v; e.dispatchEvent(new w.Event('input')); };
+    const open = async (id) => { w.eval("artikelOpenen('" + id + "')"); await slaap(20); };
+    const opslaan = async () => { d.getElementById('artikelOpslaan').click(); await slaap(30); };
+    const soort = async (i) => { [...d.querySelectorAll('#artikelScherm .soorten button')][i].click(); await slaap(20); };
+    const n = (id) => d.querySelector('#' + id + ' .n').textContent;
+    const nu = w.eval('tijdstipTekst(new Date())');
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc9n1', velden: { naam: 'Rec9n' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'w9n01', velden: { naam: 'W9n1', soort: 'wekelijks', aantal: '3', hoeveel: '500 g', op: '${nu}', opaantal: '5', ophoeveel: '1 l' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'e9n02', velden: { naam: 'E9n2', soort: 'eenmalig', op: '${nu}', opvoor: '1' } },
+      { actie: 'voor', soort: 'artikel', id: 'e9n02', recept: 'rc9n1', naam: 'Rec9n', aantal: '2' },
+      { actie: 'nieuw', soort: 'artikel', id: 'w9n03', velden: { naam: 'W9n3', soort: 'wekelijks', verp: 'half', op: '${nu}' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'w9n04', velden: { naam: 'W9n4', soort: 'wekelijks', op: '${nu}', opaantal: '3' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'e9n05', velden: { naam: 'E9n5', soort: 'eenmalig', aantal: '3', op: '${nu}', opvoor: '1' } },
+      { actie: 'voor', soort: 'artikel', id: 'e9n05', recept: 'rc9n1', naam: 'Rec9n', aantal: '1' },
+      { actie: 'nieuw', soort: 'artikel', id: 'w9n06', velden: { naam: 'W9n6', soort: 'wekelijks', aantal: '2', op: '${nu}', opaantal: '5', ophoeveel: '1 l' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'w9n07', velden: { naam: 'W9n7', soort: 'wekelijks', op: '${nu}' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'e9n08', velden: { naam: 'E9n8', soort: 'eenmalig', aantal: '3', op: '${nu}', opvraag: '3' } }])`); await slaap(30);
+    /* 1. Normaal en deze keer samen: deze keer tegen het nieuwe normaal. Bij openen tonen de eenheidknoppen de eenheid
+       uit hun veld; ook na een andere soort. */
+    await open('w9n01');
+    const eh = () => d.getElementById('artikelHoeveelEenheid').textContent + '/' + d.getElementById('artikelOpHoeveelEenheid').textContent;
+    const ehOpen = eh(); await soort(0); const ehE = eh(); await soort(1);
+    controle('bewerken: eenheidknoppen volgen hun veld (openen: g en l; eenmalig gekozen: het tweede blok l)', ehOpen === 'g/l' && ehE.startsWith('l/'), ehOpen + ' ' + ehE);
+    d.querySelector('#artikelAantal .min').click();
+    d.querySelector('#artikelOpAantal .min').click(); d.querySelector('#artikelOpAantal .min').click();
+    zv('artikelHoeveel', '1 l'); zv('artikelOpHoeveel', '500 g');
+    await opslaan();
+    controle('bewerken: normaal 2 en 1 l, deze keer 3 en 500 g in één keer: allebei bewaard', rec('w9n01') === '2,3,500 g,1000 ml,-,-,-,wekelijks', rec('w9n01'));
+    /* 2. Eenmalig alleen voor een recept: + en een hoeveelheid samen. */
+    await open('e9n02');
+    d.querySelector('#artikelAantal .meer').click(); zv('artikelHoeveel', '2 l');
+    await opslaan();
+    controle('bewerken: eenmalig "?": + en 2 l samen, de hoeveelheid blijft (zelf op de lijst)', rec('e9n02') === '1,-,2000 ml,-,-,-,-,eenmalig', rec('e9n02'));
+    /* 3. Half → pak, deze keer 3. */
+    await open('w9n03');
+    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'pak').click(); await slaap(20);
+    d.querySelector('#artikelOpAantal .meer').click(); d.querySelector('#artikelOpAantal .meer').click();
+    await opslaan();
+    controle('bewerken: half → pak met deze keer 3: niet afgekapt', rec('w9n03') === '1,3,-,-,pak,-,-,wekelijks', rec('w9n03'));
+    /* 4. Deze keer 3 → half: deze keer 1, geen lijstaantal. */
+    await open('w9n04');
+    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'half').click(); await slaap(20);
+    const verborgen = d.getElementById('artikelOpAantal').hidden + '/' + n('artikelOpAantal');
+    await opslaan();
+    controle('bewerken: half kiezen bij deze keer 3: deze keer 1 (verborgen), geen lijstaantal', verborgen === 'true/1' && rec('w9n04') === '1,-,-,-,half,-,-,wekelijks', verborgen + ' ' + rec('w9n04'));
+    /* 5. Eenmalig "?" → Wekelijks in het scherm. */
+    await open('e9n05');
+    await soort(1);
+    const vijf = [d.getElementById('artikelNormaalKop').textContent, n('artikelAantal'), d.getElementById('artikelDezeKeer').hidden, n('artikelOpAantal')].join();
+    await opslaan();
+    controle('bewerken: eenmalig "?" → wekelijks: Normaal het vaste aantal 3, Deze keer "?"; opgeslagen: aantal 3 blijft', vijf === 'Normaal,3,false,?' && rec('e9n05') === '3,-,-,-,-,voor,-,wekelijks', vijf + ' ' + rec('e9n05'));
+    /* 6. Wekelijks (normaal 2, deze keer 5) → Eenmalig: deze keer gaat mee. */
+    await open('w9n06');
+    await soort(0);
+    const zes = d.getElementById('artikelNormaalKop').textContent + ',' + n('artikelAantal') + ',' + d.getElementById('artikelHoeveel').value;
+    await opslaan();
+    controle('bewerken: wekelijks → eenmalig: Deze keer toont 5 en 1 l; opgeslagen: aantal 5, geen lijstaantal, 1 l blijft', zes === 'Deze keer,5,1 l' && rec('w9n06') === '5,-,1 l,-,-,-,-,eenmalig', zes + ' ' + rec('w9n06'));
+    /* 9. Verpakking in de hoeveelheid van deze keer: als het artikel er nog geen heeft. */
+    await open('w9n07');
+    zv('artikelOpHoeveel', '250 g + 3 pakjes');
+    await opslaan();
+    controle('bewerken: "250 g + 3 pakjes" bij deze keer: aantal 3 en verpakking pakje', rec('w9n07') === '1,3,250 g,-,pakje,-,-,wekelijks', rec('w9n07'));
+    /* 10. Schermlezer: de kaders zijn benoemde groepen, de knop voluit. */
+    await open('w9n01');
+    const groep = (b) => b.getAttribute('role') + ':' + (b.getAttribute('aria-labelledby') ? d.getElementById(b.getAttribute('aria-labelledby')).textContent : '-');
+    const tien = [...d.querySelectorAll('#artikelScherm .dkblok')].map(groep).join() + ',' + d.getElementById('artikelNaarNormaal').getAttribute('aria-label');
+    w.eval('artikelDicht()'); await slaap(20);
+    controle('bewerken: kaders als groep met hun kop, knop "Deze keer zoals normaal"', tien === 'group:Deze keer,group:Normaal,Deze keer zoals normaal', tien);
+    /* 11. + vanaf "?" volgt een sync (wat het was). */
+    await open('e9n08');
+    const voor = w.eval("$('artikelAantal').vanaf");
+    w.eval("handelen([zetA('e9n08', 'opvraag', '3', '2')])"); w.eval('artikelBijwerken()'); await slaap(20);
+    const na11 = w.eval("$('artikelAantal').vanaf");
+    controle('bewerken: + vanaf "?" volgt een sync (3 → 2)', voor === 3 && na11 === 2, voor + ' ' + na11);
+    /* 8. Intussen verwijderd, terugzetten: het aantal (eenmalig "?") en je wijzigingen bij Deze keer blijven. */
+    w.eval("handelen([zetA('e9n08', 'opvraag', '2', '3')])"); w.eval('artikelBijwerken()'); await slaap(20);
+    w.eval("handelen([{ actie: 'weg', soort: 'artikel', id: 'e9n08' }])"); await slaap(30);
+    const tz = [...d.querySelectorAll('#meldingen .melding button')].find((b) => b.textContent === 'Terugzetten');
+    if (tz) { tz.click(); await slaap(30); }
+    controle('bewerken: eenmalig "?" intussen verwijderd, terugzetten: aantal 3 en "?" blijven', !!tz && rec('e9n08') === '3,-,-,-,-,-,3,eenmalig', rec('e9n08'));
+    await open('w9n06'); w.eval('artikelDicht()');
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'w9n10', velden: { naam: 'W9n10', soort: 'wekelijks', aantal: '2', op: '${nu}' } }])`); await slaap(20);
+    await open('w9n10');
+    d.querySelector('#artikelOpAantal .meer').click(); d.querySelector('#artikelOpAantal .meer').click();
+    w.eval("handelen([{ actie: 'weg', soort: 'artikel', id: 'w9n10' }])"); await slaap(30);
+    const tz2 = [...d.querySelectorAll('#meldingen .melding button')].find((b) => b.textContent === 'Terugzetten');
+    if (tz2) { tz2.click(); await slaap(30); }
+    controle('bewerken: wekelijks met deze keer 4, intussen verwijderd, terugzetten: deze keer 4 blijft', !!tz2 && rec('w9n10') === '2,4,-,-,-,-,-,wekelijks', rec('w9n10'));
+  }
+  if (deel('5z9o artikelen: samenvoegen terwijl Artikel bewerken open staat vraagt niet om opslaan')) {
+    const odM = onedrive('artikel;Kaas;soort=eenmalig\n');
+    const echt = odM.fetch; let offline = false;
+    odM.fetch = async (u, i) => { if (offline) throw new TypeError('Failed to fetch'); return echt(u, i); };
+    const wM = await start(odM); await rust(800);
+    offline = true;
+    wM.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'lok01', velden: { naam: 'Melk', soort: 'wekelijks', aantal: '2' } }])`); await slaap(300);
+    const j = JSON.parse(odM.bestanden['thuis.json'].tekst); j.artikelen.mlk99 = { naam: 'Melk', soort: 'wekelijks', aantal: '3', notitie: 'van de ander' }; odM.zet('thuis.json', JSON.stringify(j));
+    wM.eval("artikelOpenen('lok01')");
+    offline = false; wM.eval('planSync(0)'); await slaap(1500);
+    const st = [wM.eval('artikelBewerk.oud.id') !== 'lok01', wM.eval('artikelBewerk.nm.aantal'), wM.eval('bwGewijzigd()'), wM.document.querySelector('#artikelAantal .n').textContent].join();
+    controle('bewerken: samengevoegd (andere id): aantal 3 van het samengevoegde, niets gewijzigd', st === 'true,3,false,3', st);
+    wM.close();
   }
   if (deel('5z9l app: zoekvelden en tekstvakken zonder automatisch invullen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
