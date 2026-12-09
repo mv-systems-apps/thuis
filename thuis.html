@@ -679,6 +679,9 @@ try {
      aan de kop sluit (paneelVegen). */
   #keuze .paneel{position:relative;background:var(--vlak);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);
     transition:transform .15s ease-out}
+  /* Op een breed scherm (laptop) niet breder dan de schermen zelf: in het midden, met ronde bovenhoeken. */
+  #keuze .paneel{width:100%;max-width:640px;margin:0 auto}
+  @media (min-width:641px){#keuze .paneel{border-radius:var(--rk) var(--rk) 0 0}}
   #keuze .paneel::before{content:'';position:absolute;top:4px;left:calc(50% - 20px);width:40px;height:5px;border-radius:3px;background:var(--veldrand)}
   #keuze .kop{display:flex;align-items:center;gap:8px;padding:10px 6px 8px 16px;box-shadow:0 1px 0 var(--lijn);position:relative;touch-action:none}
   #keuze h3{flex:1;min-width:0;margin:0;font-size:18px;color:var(--paars)}
@@ -1026,7 +1029,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352959-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352959-003</div>
   </section>
 </main>
 

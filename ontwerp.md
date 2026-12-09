@@ -1191,7 +1191,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Afgeronde hoeken op één plek in de CSS: knoppen en velden `--r` (6px), kaarten, lijsten en meldingen `--rk`
   (10px), het paneel van onderen 14px boven, schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
   (iOS 15.0–15.3) dezelfde vormen via klassen (`metmveld`, `metsub`, `kopAlleen`).
-- Het paneel van onderen (keuzes, bewerken, het leesvenster): een greepje bovenaan; omlaag vegen aan de titelbalk sluit
+- Het paneel van onderen (keuzes, bewerken, het leesvenster): op een telefoon de hele breedte, op een breed scherm
+  (laptop) hooguit 640 px zoals de schermen, in het midden met ronde bovenhoeken. Een greepje bovenaan; omlaag vegen aan de titelbalk sluit
   het voorbij 80 px, zoals het kruisje; omhoog veert het een kwart mee, hooguit 16 px, en terug. De titel 21 px in de
   tekstkleur, een lijn onder de titelbalk, niet hoger dan zonder; invoervelden in de vlakkleur van de app. In donker een
   sterkere waas (zwart 60%), het paneel een tint lichter (ook de velden en het leesvenster), een lila lijn langs de

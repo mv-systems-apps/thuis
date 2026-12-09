@@ -945,6 +945,15 @@ async def main():
               .filter(([, ruimte, pad, verschil]) => Math.abs(ruimte - pad) > 2 || Math.abs(verschil) > 2)""")
         check('tekstvakken van één regel: de tekst in het midden (ook in de kaders Deze keer en Normaal)', scheef == [], scheef)
         # Artikel bewerken, Wekelijks op de lijst: de tellers van Deze keer en Normaal recht onder elkaar, de velden even breed.
+        # Panelen: op een telefoon de hele breedte, op een laptop hooguit 640 px en in het midden (zoals de schermen).
+        pb = []
+        for breed in (360, 1280):
+          await q3.set_viewport_size({'width': breed, 'height': 700})
+          pb.append(await q3.evaluate("""() => { toonScherm('artikelen'); groepKeuze({ titel: 'Verpakking', knop: document.body, huidig: '', kies: () => {}, onbekend: true, groepen: verpGroepen() });
+            const r = document.querySelector('#keuze .paneel').getBoundingClientRect(), w = document.documentElement.clientWidth; sluitKeuze();
+            return [Math.round(r.width), Math.round(r.left), Math.round(w - r.right)].join(); }"""))
+        await q3.set_viewport_size({'width': 360, 'height': 700})
+        check('panelen: telefoon de hele breedte, laptop 640 px in het midden', pb[0] == '360,0,0' and pb[1].split(',')[0] == '640' and pb[1].split(',')[1] == pb[1].split(',')[2], pb)
         rk = []
         for breed in (360, 390, 430):
           await q3.set_viewport_size({'width': breed, 'height': 700})
