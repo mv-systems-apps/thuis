@@ -3,6 +3,9 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 9 december 2026
+- Teller: de hoeveelheid ("4 l") staat weer midden in het veld, niet bovenin.
+
 ## 7 december 2026
 - Zoeken met een teken vooraan is weg, behalve #: geen @Winkel (Artikelen), @Recept (Recepten) en "/" (kaarten) meer;
   @, /, = enz. zijn gewone tekst. Te ingewikkeld; wat in een winkel te koop is staat in Winkels, de rest in het paneel.

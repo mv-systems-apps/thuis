@@ -935,6 +935,18 @@ async def main():
             kg += await kopgaten(js)
         check('koppen met knoppen: aantal, knoppen en pijltje 19-23 px uit elkaar, de pijltjes recht onder elkaar',
               len(kg) >= 4 and all(g and all(19 <= x <= 23 for x in g) for _, g, _ in kg) and len({p for _, _, p in kg}) == 1, kg)
+        # Tekstvakken van één regel: de tekst staat in het midden (teller, Artikel bewerken, Instellingen).
+        await q3.evaluate("""() => { sluitKeuze(); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'tvm01', velden: { naam: 'Melk', soort: 'wekelijks',
+          op: datumTekst(new Date()) + 'T10:00', ophoeveel: '4 l', link: 'https://ah.nl' } }]); }""")
+        scheef = []
+        for js in ["toonScherm('artikelen'); scherm.filter = 'L'; scherm.teller = 'tvm01'; tekenArtikelen()",
+                   "scherm.teller = ''; tekenArtikelen(); artikelOpenen('tvm01')", "artikelDicht(); toonScherm('instellingen')"]:
+            await q3.evaluate("() => { " + js + " }"); await q3.wait_for_timeout(250)
+            scheef += await q3.evaluate("""() => [...document.querySelectorAll('textarea.eenregel')].filter((e) => e.offsetParent).map((e) => {
+              const c = getComputedStyle(e), h = e.getBoundingClientRect().height, n = (k) => parseFloat(c[k]);
+              return [e.id, h - n('borderTopWidth') - n('borderBottomWidth') - n('lineHeight'), n('paddingTop') + n('paddingBottom'), n('paddingTop') - n('paddingBottom')]; })
+              .filter(([, ruimte, pad, verschil]) => Math.abs(ruimte - pad) > 2 || Math.abs(verschil) > 2)""")
+        check('tekstvakken van één regel: de tekst in het midden (ook de hoeveelheid in de teller)', scheef == [], scheef)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)
