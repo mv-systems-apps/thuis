@@ -598,7 +598,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   teller in Artikel bewerken, het lijstje staat dan rechts; typen "half brood", "een heel brood", "brood half"; niet
   voor een maat: "een half pond kaas" blijft 250 g kaas), pak, pakje, zak, zakje, fles, flesje, blik, blikje, doos,
   doosje, pot, potje, bak, bakje, bos, bosje, tray, krat; leeg = onbekend (op de knop "?"). Kiezen met een knop rechts van de teller (even breed als de eenheidknop eronder)
-  (Artikel bewerken, paneel Ingrediënt) die een eigen keuze opent (geen uitklapmenu): onbekend bovenaan, dan
+  (Artikel bewerken, paneel Ingrediënt) die een eigen keuze opent (geen uitklapmenu): "?" (onbekend; voor een schermlezer "onbekend") bovenaan, dan
   inklapbare koppen (met aantal; open of dicht blijft zolang de app open is) Deel (half | heel), Verpakking (groot en
   klein naast elkaar: bak | bakje, …) en Groot (krat, tray), elk op alfabet; een tik kiest en sluit. Over
   het paneel Ingrediënt: dat wacht verborgen en komt terug. (el, tl, g en ml zijn geen verpakking maar eenheden van de

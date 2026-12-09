@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-5SIvGLtPTdrQCk+HZo7LRkyueHRo1CUBT2JFHAMgBuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ahN5Ypj/uOswb35/RpR+aXmCz/OckaLTbKl0lyxe0Ak='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 1352959-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352959-007</div>
   </section>
 </main>
 
@@ -9350,14 +9350,16 @@ function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen }) {
     b.type = 'button';
     if (w === huidig) b.setAttribute('aria-current', 'true');
     b.className = 'optie' + (w === huidig ? ' actief' : '') + (w ? '' : ' onbekend');
-    b.textContent = w || 'onbekend';
+    /* Geen keuze: "?", zoals op de knop; voor een schermlezer "onbekend". */
+    b.textContent = w || '?';
+    if (!w) b.setAttribute('aria-label', 'onbekend');
     b.addEventListener('click', () => { sluitKeuze(); kies(w); });
     return b;
   };
   const teken = () => {
     const q = inp.value.trim().toLowerCase(), past = (t) => t.toLowerCase().includes(q);
     lijst.innerHTML = '';
-    if (onbekend && (!q || past('onbekend'))) lijst.appendChild(optie(''));
+    if (onbekend && (!q || past('? onbekend'))) lijst.appendChild(optie(''));
     const koppen = groepenTekenen(lijst, groepen, q ? past : null, optie, teken);
     if (!q) allesKlappen(koppen, teken);
     links.innerHTML = q ? TERUG_PIJL : LOEP;

@@ -214,10 +214,10 @@ async function typ(w, tekst) {
 async function plus(w) { w.document.getElementById('invoerPlus').click(); }
 
 const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT, typEnter, meldingTekst, nieuweWinkel } = require('./test-hulp.cjs');
-/* De verpakking kiezen met de eigen keuze: knop open, de optie met die tekst ('onbekend' = geen). */
+/* De verpakking kiezen met de eigen keuze: knop open, de optie met die tekst ('?' = geen). */
 function kiesVerp(d, id, w) {
   d.getElementById(id).click();
-  [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === (w || 'onbekend')).click();
+  [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === (w || '?')).click();
 }
 const BEGIN = [
   'artikel;Bananen;soort=wekelijks;gekocht=2000-01-01',
@@ -4724,7 +4724,7 @@ const BEGIN = [
     w.eval("receptDicht(true)"); await slaap(20);
     controle('verpakking: "twee pakken havermelk" = havermelk, 2, pak, getoond "2 pakken"', m1 === 'havermelk,2,pak/2 pakken', m1);
     controle('verpakking: Cola (fles) blijft fles bij "3 blikken cola"; Drop (zonder) krijgt zak bij "drie zakken drop"', c1 === 'fles/3 flessen/3 zakken', c1);
-    controle('verpakking: in Artikel bewerken een eigen keuze naast de teller (onbekend, half, heel, bak, bakje …)', opties === 'onbekend,half,heel,bak,bakje', opties);
+    controle('verpakking: in Artikel bewerken een eigen keuze naast de teller (?, half, heel, bak, bakje …)', opties === '?,half,heel,bak,bakje', opties);
     controle('verpakking: pakje gekozen en aantal 1 = "1 pakje" op de lijst', m2 === '1 pakje', m2);
     controle('verpakking: recept "1 pak lasagnebladen" = ingrediënt 1 pak (geen stuks)', i1 === 'lasagnebladen:1:pak:-/1 pak', i1);
     controle('verpakking: het rondje maakt het artikel met verpakking pak, receptregel "Lasagne 1 pak"', a1 === 'pak/Lasagne 1 pak', a1);
@@ -4761,9 +4761,9 @@ const BEGIN = [
     const olie = [...d.querySelectorAll('#ingredienten .item')].find((x) => x.querySelector('.naam > span').textContent === 'olie');
     const el = olie && olie.querySelector('.hoeveel') ? olie.querySelector('.hoeveel').textContent : 'geen';
     controle('recept: "olie 1 el" = olie met hoeveelheid 1 el', el === '1 el', el);
-    controle('verpakking: eigen keuze (geen uitklapmenu), knop toont ? als hij onbekend is; onbekend bovenaan, dan inklapbare koppen Deel, Verpakking (groot en klein naast elkaar) en Groot, elk op alfabet, elk een benoemde groep (schermlezer); over het paneel Ingrediënt, dat terugkomt (ook na het kruisje); gekozen pakje wordt bewaard',
-      voor === '?' && regels === 'onbekend,[Deel 2],half|heel,[Verpakking 16],bak|bakje,blik|blikje,bos|bosje,doos|doosje,fles|flesje,pak|pakje,pot|potje,zak|zakje,[Groot 2],krat,tray'
-      && dicht === 'onbekend,[Deel 2],half|heel,[Verpakking 16],[Groot 2],krat,tray' && groepen === 'Deel:true,Verpakking:true,Groot:true/true' && ingVerborgen && terug === 'pakje' && actief === 'pakje' && naKruis && verp === 'pakje',
+    controle('verpakking: eigen keuze (geen uitklapmenu), knop toont ? als hij onbekend is; ? bovenaan (ook in de lijst), dan inklapbare koppen Deel, Verpakking (groot en klein naast elkaar) en Groot, elk op alfabet, elk een benoemde groep (schermlezer); over het paneel Ingrediënt, dat terugkomt (ook na het kruisje); gekozen pakje wordt bewaard',
+      voor === '?' && regels === '?,[Deel 2],half|heel,[Verpakking 16],bak|bakje,blik|blikje,bos|bosje,doos|doosje,fles|flesje,pak|pakje,pot|potje,zak|zakje,[Groot 2],krat,tray'
+      && dicht === '?,[Deel 2],half|heel,[Verpakking 16],[Groot 2],krat,tray' && groepen === 'Deel:true,Verpakking:true,Groot:true/true' && ingVerborgen && terug === 'pakje' && actief === 'pakje' && naKruis && verp === 'pakje',
       [voor, regels, dicht, groepen, ingVerborgen, terug, actief, naKruis, verp].join(' | '));
   }
   if (deel('5z96 app: alles in- en uitklappen in de bovenste kop (Artikelen, Winkels, Doen, Logboek, keuzes)')) {
@@ -6069,11 +6069,14 @@ const BEGIN = [
     veld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await slaap(20);
     controle('Eenheid: Enter kiest de bovenste treffer (pond)', !d.getElementById('keuze') && /pond/.test(d.getElementById('artikelHoeveel').value), d.getElementById('artikelHoeveel').value);
     d.getElementById('artikelAantalVerp').click(); await slaap(20);
-    const vleeg = zicht().startsWith('onbekend ');
+    const vleeg = zicht().startsWith('? ');
     await zoek('fl'); const fl = zicht();
     await zoek('onb'); const onb = zicht();
+    await zoek('?'); const vraag = zicht();
+    const lab = d.querySelector('#keuze .groeplijst > .optie.onbekend').getAttribute('aria-label');
     w.eval('sluitKeuze()'); w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
-    controle('Verpakking: ook een zoekbalk; "fl" = fles en flesje (onbekend weg); "onb" = onbekend', vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === 'onbekend', [vleeg, fl, onb].join(' | '));
+    controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
+      vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));
   }
   if (deel('5z9l app: zoekvelden en tekstvakken zonder automatisch invullen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);

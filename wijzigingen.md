@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 9 december 2026
+- Verpakking kiezen: geen verpakking heet "?", zoals op de knop (zoeken op "?" of "onb").
 - Eenheid en Verpakking kiezen: een zoekbalk onderin die filtert, ook op een deel van de naam ("wicht" = Gewicht).
 - Artikel bewerken na een review: normaal en deze keer samen opslaan gaat goed (deze keer tegen het nieuwe normaal);
   eenmalig "?" met een hoeveelheid; half/heel ↔ pak; een andere soort laat deze keer meegaan; geen onterechte vraag na
