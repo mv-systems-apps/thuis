@@ -4,6 +4,9 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 9 december 2026
+- Artikel bewerken, wekelijks of regelmatig op de lijst: twee blokken, Deze keer (aantal, hoeveelheid) en Normaal
+  (aantal met verpakking, hoeveelheid). Een tik op het icoon opent bij die soorten geen teller meer; alleen eenmalig
+  heeft er een. Zo is altijd duidelijk wat normaal is en wat deze keer.
 - Teller: de hoeveelheid ("4 l") staat weer midden in het veld, niet bovenin.
 
 ## 7 december 2026

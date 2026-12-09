@@ -577,7 +577,7 @@ async def main():
           return JSON.stringify(uit); }""")
         # Aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met het veld (Artikel bewerken en paneel Ingrediënt);
         # het veld Hoeveelheid in de teller op de lijst past binnen de teller.
-        ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'regelmatig', op: '2026-12-01T10:00', hoeveel: '250 g' } }]);
+        ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'eenmalig', op: '2026-12-01T10:00', hoeveel: '250 g' } }]);
           const lijn = (naam, label, plus, veld) => { const n = document.querySelector(naam).getBoundingClientRect(), l = document.querySelector(label).getBoundingClientRect(), p = document.querySelector(plus).getBoundingClientRect(), v = document.querySelector(veld).getBoundingClientRect();
             return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right) + '/' + Math.round(p.width - v.width) + '/' + Math.round(p.left - document.querySelector(plus.replace('.keuzeknop', '.meer')).getBoundingClientRect().right); };
           artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .keuzeknop', '#artikelHoeveelEenheid'); artikelDicht();
@@ -947,6 +947,20 @@ async def main():
               return [e.id, h - n('borderTopWidth') - n('borderBottomWidth') - n('lineHeight'), n('paddingTop') + n('paddingBottom'), n('paddingTop') - n('paddingBottom')]; })
               .filter(([, ruimte, pad, verschil]) => Math.abs(ruimte - pad) > 2 || Math.abs(verschil) > 2)""")
         check('tekstvakken van één regel: de tekst in het midden (ook de hoeveelheid in de teller)', scheef == [], scheef)
+        # Artikel bewerken, Wekelijks op de lijst: de tellers van Deze keer en Normaal recht onder elkaar, de velden even breed.
+        rk = []
+        for breed in (360, 390, 430):
+          await q3.set_viewport_size({'width': breed, 'height': 700})
+          await q3.evaluate("() => { artikelDicht(); artikelOpenen('tvm01'); }"); await q3.wait_for_timeout(200)
+          rk += await q3.evaluate("""() => { const r = (s) => { const x = document.querySelector(s).getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; };
+          const uit = [r('#artikelOpAantal .min'), r('#artikelAantal .min'), r('#artikelOpAantal .meer'), r('#artikelAantal .meer'), r('#artikelOpHoeveel'), r('#artikelHoeveel'),
+            r('#artikelOpAantal .vlabel'), r('#artikelAantal .vlabel')].map(String);
+            /* De lege plek rechts (in plaats van de verpakking) even breed als de verpakkingsknop: dezelfde letterbreedte (ch). */
+            const plek = parseFloat(getComputedStyle(document.getElementById('artikelOpAantal'), '::after').width), knop = document.querySelector('#artikelAantal .keuzeknop').getBoundingClientRect().width;
+            uit.push(String(Math.abs(plek - knop) < 1)); artikelDicht(); return [uit]; }""")
+        await q3.set_viewport_size({'width': 360, 'height': 700})
+        check('Deze keer en Normaal: tellers recht onder elkaar, velden en labels gelijk (360, 390, 430 px breed)',
+              all(x[0] == x[1] and x[2] == x[3] and x[4] == x[5] and x[6].split(',')[0] == x[7].split(',')[0] and x[8] == 'true' for x in rk), rk)
         met = await radii(await vers(None))
         zonder = await radii(await vers("CSS.supports = () => false;"))
         check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)
