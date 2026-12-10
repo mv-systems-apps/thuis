@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-OxB5TO6+4T0vcNu0Lv1YyJD3yhrStjHQbaStLK0Ahdo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-oUMBr0iQsten1ReX+NuQJbfrCXPBbDvW5+dw9//NyI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-007</div>
   </section>
 </main>
 
@@ -4674,33 +4674,28 @@ async function afmelden(toch) {
 /* ---------- gedeelde map koppelen ---------- */
 async function mapKoppelen(toch) {
   const link = $('deellink').value.trim();
-  /* Wijzigingen die nog niet in OneDrive staan, horen bij de oude map: niet
-     meenemen naar een andere. Nog geen map: gewoon meenemen naar de eerste. */
-  const vorigeMap = await kvGet('map');
-  if ((wachtrij.length || terugWacht) && vorigeMap && toch !== true) {
-    melding(M.koppelen, verlorenTekst('koppelen'), [
-      { tekst: 'Toch koppelen', actie: () => { meldingWeg(M.koppelen); mapKoppelen(true); } },
-      { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg(M.koppelen) }
-    ]);
-    return;
-  }
   /* Niet tijdens een lopende synchronisatie: die zou de oude map blijven gebruiken. */
   if (sync.bezig) { sluitMelding(M.map, 'Even geduld: de app is aan het synchroniseren. Probeer het zo opnieuw.'); return; }
   if (!/^https:\/\//.test(link)) { sluitMelding(M.map, 'Plak een deellink die met https:// begint.'); return; }
+  const vorigeMap = await kvGet('map');
   const klaarMap = bezigKnop($('btnMap'), 'Koppelen…');
   /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. */
   sync.bezig = true;
   try {
-    await kvSet('map', await OPSLAG.koppel(link));
-    /* Alles van de vorige map weg: kopie, wachtrij, mandje en keuzes. Was er nog geen
-       map, dan blijft wat je al deed (de wachtrij gaat naar de nieuwe map). */
-    if (vorigeMap) {
-      for (const k of ['kopie', 'wachtrij', 'backupDag', 'terugWacht']) await kvDel(k);
-      await keuzesWissen(true);
-      lijstLeeg();
-    } else { await kvDel('kopie'); await kvDel('backupDag'); kopie = null; }
-    bouwModel();
-    tekenAlles();
+    const nieuw = await OPSLAG.koppel(link);
+    /* Dezelfde map opnieuw (bv. na "Geen toegang"): niets wissen, de wachtrij gaat gewoon mee. */
+    const zelfde = !!vorigeMap && nieuw.driveId === vorigeMap.driveId && nieuw.itemId === vorigeMap.itemId;
+    /* Wijzigingen die nog niet in OneDrive staan, horen bij de oude map: niet
+       meenemen naar een andere. Nog geen map: gewoon meenemen naar de eerste. */
+    if (!zelfde && (wachtrij.length || terugWacht) && vorigeMap && toch !== true) {
+      melding(M.koppelen, verlorenTekst('koppelen'), [
+        { tekst: 'Toch koppelen', actie: () => { meldingWeg(M.koppelen); mapKoppelen(true); } },
+        { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg(M.koppelen) }
+      ]);
+      return;
+    }
+    await kvSet('map', nieuw);
+    if (!zelfde) await vorigeMapWissen(vorigeMap);
     $('deellink').value = '';
     meldingWeg(M.map);
   } catch (e) {
@@ -4711,6 +4706,17 @@ async function mapKoppelen(toch) {
     klaarMap();
     await toonStatus();
   }
+}
+/* Alles van de vorige map weg: kopie, wachtrij, mandje en keuzes. Was er nog geen
+   map, dan blijft wat je al deed (de wachtrij gaat naar de nieuwe map). */
+async function vorigeMapWissen(vorigeMap) {
+  if (vorigeMap) {
+    for (const k of ['kopie', 'wachtrij', 'backupDag', 'terugWacht']) await kvDel(k);
+    await keuzesWissen(true);
+    lijstLeeg();
+  } else { await kvDel('kopie'); await kvDel('backupDag'); kopie = null; }
+  bouwModel();
+  tekenAlles();
 }
 
 /* ---------- status in beeld ---------- */
@@ -5327,7 +5333,9 @@ const ONEDRIVE = {
       /* Niet gevonden of geen toegang: is de map zelf nog bereikbaar? Zo niet, dan is
          het delen gestopt; dat is iets anders dan een verdwenen bestand. */
       const m = await graph(this.pad.map(map) + '?$select=id');
-      if (!m.ok) return { geenToegang: true };
+      /* Alleen 403/404 betekent geen toegang; een storing, 429 of 401 is een gewone fout (later opnieuw). */
+      if (m.status === 403 || m.status === 404) return { geenToegang: true };
+      if (!m.ok) throw new Error('lezen: ' + codeTekst(m.status));
       if (res.status === 404) return { weg: true };
     }
     if (!res.ok) throw new Error('lezen: ' + codeTekst(res.status));

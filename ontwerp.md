@@ -63,10 +63,11 @@ scripts; de app gebruikt het systeemlettertype.
   `GET /shares/u!{base64url}/driveItem` naar driveId en itemId en bewaart die
   lokaal. Daarna altijd `/drives/{driveId}/items/{id}`. (`sharedWithMe` werkt
   sinds november 2026 niet meer.) Geeft het bestand 403 of 404, dan kijkt de
-  app of de map zelf nog bereikbaar is. Zo niet: "Geen toegang meer tot de
+  app of de map zelf nog bereikbaar is. Geeft ook de map 403 of 404: "Geen toegang meer tot de
   gedeelde map" met "Andere map koppelen" (Instellingen, deellinkvak); de lijst
   op de telefoon blijft staan. Is de map er wel en het bestand niet: de melding
-  dat het bestand weg is, met terugzetten vanaf deze telefoon.
+  dat het bestand weg is, met terugzetten vanaf deze telefoon. Een andere fout bij die controle (storing,
+  429, 401) is een gewone fout: later opnieuw.
 - **Lezen:** eerst het item (eTag, lastModifiedDateTime en de downloadUrl). Pas
   bij een andere eTag wordt de inhoud gedownload. Is het bestand gelijk, de
   wachtrij leeg en de dag dezelfde, dan wordt
@@ -972,6 +973,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   niet gelukt" met "Opnieuw proberen", tot het weer lukt.
 - Een andere map koppelen met wijzigingen in de wachtrij: eerst bevestigen; de
   wachtrij, kopie, het mandje en de keuzes horen bij de oude map en gaan weg.
+  Dezelfde map opnieuw koppelen (zelfde driveId en itemId) wist niets en vraagt niets.
 
 - Extra vangnet: OneDrive bewaart zelf eerdere versies van thuis.json (Versiegeschiedenis in OneDrive).
 

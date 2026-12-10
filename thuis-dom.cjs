@@ -601,7 +601,11 @@ const BEGIN = [
 
   /* andere map koppelen met wijzigingen in de wachtrij: eerst bevestigen */
   w.eval("wachtrij.push({ actie: 'zet', soort: 'artikel', id: 'nietbestaand', veld: 'op', oud: '', nieuw: 'x' })");
+  const echtF = od.fetch;
+  od.fetch = async (u, i) => (u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'thuis2', folder: {}, parentReference: { driveId: 'D2' } }) } : echtF(u, i));
+  d.getElementById('deellink').value = 'https://1drv.ms/f/s!ander';
   await w.mapKoppelen(false);
+  od.fetch = echtF; d.getElementById('deellink').value = '';
   controle('andere map koppelen met openstaande wijzigingen: eerst een vraag', !!d.getElementById('m-koppelen') && /1 wijziging staat nog niet in OneDrive/.test(d.getElementById('m-koppelen').textContent));
   w.meldingWeg('m-koppelen');
   w.eval('wachtrij.pop()');
@@ -1374,6 +1378,35 @@ const BEGIN = [
     if (knopT) knopT.click(); await slaap(100);
     controle('geen toegang: Andere map koppelen opent Instellingen met het deellinkvak', !dT.getElementById('scherm-instellingen').hidden && !dT.getElementById('mapVeld').hidden);
     wT.close();
+  }
+
+  /* 5z4b. Bestand niet te vinden en de controle van de map mislukt door een storing (503): geen "Geen toegang". */
+  if (deel('5z4b sync: map-controle mislukt door een storing → gewone fout, geen "Geen toegang"')) {
+    const od = onedrive('artikel;Melk\n');
+    const w = await start(od), d = w.document; await rust(800);
+    const echt = od.fetch;
+    od.fetch = async (u, i) => (/\/items\/MAP\?\$select=id/.test(u) ? { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}) } : echt(u, i));
+    delete od.bestanden['thuis.json'];
+    w.eval('planSync(0)'); await rust(800);
+    controle('storing bij de controle van de map: geen melding Geen toegang, de lijst blijft', !d.getElementById('m-toegang') && !w.eval('sync.geenToegang') && w.eval("artikelen.some((a) => a.naam === 'Melk')"),
+      [!!d.getElementById('m-toegang'), w.eval('sync.fout')].join(' | '));
+    w.close();
+  }
+  /* 5z4c. Dezelfde map opnieuw koppelen (na "Geen toegang"): geen vraag, niets gewist, de wachtrij gaat gewoon mee. */
+  if (deel('5z4c sync: dezelfde map opnieuw koppelen wist niets')) {
+    const od = onedrive('artikel;Melk\n');
+    const echt = od.fetch;
+    od.fetch = async (u, i) => (u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP', name: 'thuis', folder: {}, parentReference: { driveId: 'D' } }) } : echt(u, i));
+    const w = await start(od, { favorieten: ['abc12'] }), d = w.document; await rust(800);
+    od.geenToegang = true;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'brd01', velden: { naam: 'Brood', soort: 'eenmalig' } }])"); await rust(1500);
+    od.geenToegang = false;
+    d.getElementById('deellink').value = 'https://1drv.ms/f/s!zelfde';
+    await w.eval('mapKoppelen(false)'); await rust(2500);
+    controle('dezelfde map opnieuw koppelen: geen vraag, keuzes blijven, de wachtende wijziging staat in het bestand',
+      !d.getElementById('m-koppelen') && w.eval('winkelsStand.favorieten.join()') === 'abc12' && /^artikel;Brood/m.test(R(od.bestanden['thuis.json'].tekst)),
+      [!!d.getElementById('m-koppelen'), w.eval('winkelsStand.favorieten.join()'), R(od.bestanden['thuis.json'].tekst)].join(' | '));
+    w.close();
   }
 
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
@@ -4047,7 +4080,9 @@ const BEGIN = [
       w.close();
     }
     { /* B2: een wachtende backup: waarschuwen bij afmelden, een andere map en leeg beginnen. */
-      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const echtB2 = od.fetch;
+      od.fetch = async (u, i) => (u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'thuis2', folder: {}, parentReference: { driveId: 'D2' } }) } : echtB2(u, i));
+      const w = await start(od); await rust(1500); const d = w.document;
       Object.defineProperty(w.navigator, 'onLine', { get: () => false, configurable: true });
       w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
       d.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(80);
