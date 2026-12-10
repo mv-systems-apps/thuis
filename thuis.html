@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-AE2/wTT4IVp+jw7WPXOcz42aE5Mm2YhqWYoNY58aaxk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-OxB5TO6+4T0vcNu0Lv1YyJD3yhrStjHQbaStLK0Ahdo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-006</div>
   </section>
 </main>
 
@@ -5538,11 +5538,10 @@ async function bestandTerugVanTelefoon(map) {
   if (!kopie || !leesBestand(kopie.tekst).ok) { fout('De lijst op deze telefoon is niet te lezen.'); return; }
   try {
     const res = await OPSLAG.maken(map, BESTAND, kopie.tekst);
-    /* bestond: intussen staat er weer een bestand (bv. de andere telefoon); gewoon verder synchroniseren. */
     if (res.fout) { fout('Terugzetten niet gelukt' + foutUitleg(res.fout)); return; }
-    if (res.item) kopie = Object.assign({}, kopie, { eTag: res.item.eTag, fileId: res.item.id });
-    else kopie = Object.assign({}, kopie, { fileId: '' });
-    await bewaar('kopie', kopie);
+    /* Bestond er intussen weer een bestand (bv. van de andere telefoon), dan blijft de oude fileId staan: de volgende
+       ronde ziet een nieuw bestand en vraagt welke lijst (de eigen wordt apart bewaard). */
+    if (res.item) { kopie = Object.assign({}, kopie, { eTag: res.item.eTag, fileId: res.item.id }); await bewaar('kopie', kopie); }
     meldingWeg(M.weg);
     planSync(0);
   } catch (e) { fout('Terugzetten niet gelukt (' + e.message + ').'); }

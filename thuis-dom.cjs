@@ -2180,6 +2180,22 @@ const BEGIN = [
   }
 
   /* 5x. 005: bestand weg = terugzetten vanaf deze telefoon; aankopen bewaren verlagen vraagt eerst (K9). */
+  /* 5x2. Terugzetten vanaf deze telefoon terwijl de ander net een nieuwe lijst maakte: de vraag, niet stil overnemen. */
+  if (deel('5x2 sync: terugzetten vanaf deze telefoon, intussen een nieuw bestand → de vraag, eigen lijst apart bewaard')) {
+    const od = onedrive('artikel;Melk\nartikel;Brood\n');
+    const w = await start(od), d = w.document; await rust(800);
+    delete od.bestanden['thuis.json'];
+    w.eval('planSync(0)'); await rust(1500);
+    const m = d.getElementById('m-weg');
+    od.nieuweIds = true; od.zet('thuis.json', J('artikel;Kaas\n'));
+    [...m.querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click();
+    await rust(2500);
+    const mO = d.getElementById('m-bestandnieuw'), apart = od.bestanden['thuis_van_deze_telefoon.json'];
+    controle('terugzetten, intussen een nieuw bestand: de vraag, niets overgenomen, eigen lijst apart bewaard',
+      !!mO && /Mijn lijst terugzetten/.test(mO.textContent) && !w.eval("artikelen.some((a) => a.naam === 'Kaas')") && !!apart && /Brood/.test(R(apart.tekst)),
+      [mO && mO.textContent, w.eval("artikelen.map((a) => a.naam).join()"), Object.keys(od.bestanden).join()].join(' | '));
+    w.close();
+  }
   if (deel('5x sync: bestand weg = terugzetten vanaf deze telefoon; aankopen bewaren verlag')) {
     const odB = onedrive('artikel;Melk;op=2026-11-20T10:00\nartikel;Brood\n');
     const wB = await start(odB);

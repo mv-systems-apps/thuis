@@ -988,7 +988,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   klopt niet en wordt overgeslagen (blijft wel in het bestand)" en de details in het logboek. Een heel deel of een
   instelling die niet klopt, maakt het bestand nog steeds onleesbaar (zie hierboven).
 - Bestand weg: niet elke ronde opnieuw zoeken (niet bij de vaste ronde, in de winkel of bij weer online); wel bij openen,
-  terugkomen, Nu synchroniseren en een eigen wijziging. "Terugzetten vanaf deze telefoon" (de kopie wordt het nieuwe bestand) of "Leeg beginnen"
+  terugkomen, Nu synchroniseren en een eigen wijziging. "Terugzetten vanaf deze telefoon" (de kopie wordt het nieuwe bestand; staat er intussen al een
+  nieuw, dan dezelfde vraag als bij opnieuw aangemaakt) of "Leeg beginnen"
   na bevestiging (wist ook de wachtrij; daarna niet nog eens vragen). Niet gevonden op id: eerst op naam zoeken.
   Opnieuw aangemaakt (andere id) terwijl de telefoon een eigen lijst heeft: die eerst bewaren als
   `thuis_van_deze_telefoon.json`, dan vragen "Mijn lijst terugzetten" of "Nieuwe lijst gebruiken"; tot de keuze

@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Terugzetten vanaf deze telefoon terwijl de ander net een nieuwe lijst maakte: nu de vraag welke lijst, in plaats
+  van de nieuwe stil over te nemen.
 - Vastgelegd en bewaakt: een verandering van de toegestane waarden vraagt een nieuw FORMAAT (een oudere app maakt
   een onbekende waarde anders leeg).
 - Een klok die pas bij het schrijven meer dan een dag blijkt af te wijken, maakt in die ronde geen dagbackup en wist
