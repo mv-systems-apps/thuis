@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-cMp7DrpSorIh9TQE/kteYs/bJEdfENHHoCP4q6QPYu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-vB8jNXHpZBcLw7iMaAZhVb3F3GuX4BQ3GUod5ZqUig8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1038,7 +1038,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-019</div>
   </section>
 </main>
 
@@ -7577,10 +7577,10 @@ function ingredientToevoegen() {
   const u = ingredientUitlezen(v);
   const nn = normNaam(u.naam); // één keer, niet per element
   const er = r.ingredienten.find((x) => x.sleutel === nn);
-  /* Staat het er al in: met een hoeveelheid erachter ("bakpoeder 7g") worden aantal en hoeveelheid wat je typte;
-     alleen de naam: oplichten. */
+  /* Staat het er al in: met een hoeveelheid erachter ("bakpoeder 7g") worden aantal en hoeveelheid wat je typte (de
+     verpakking alleen als je er een typte); alleen de naam: oplichten. */
   if (er && (u.hoeveel || u.verp || u.aantal > 1)) {
-    ingredientWijzigen(r, er, er.naam, { notitie: er.notitie, aantal: u.aantal, hoeveel: u.hoeveel, verp: u.verp });
+    ingredientWijzigen(r, er, er.naam, { notitie: er.notitie, aantal: u.aantal, hoeveel: u.hoeveel, verp: u.verp || er.verp });
   }
   if (er) { tekenArtikelen(); ingredientOplichten(er.id); return; }
   const a = artikelOpNaam.get(nn);

@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Een ingrediënt opnieuw typen met alleen een hoeveelheid laat de verpakking staan.
 - Eenmalig: de hoeveelheid blijft na het kopen staan, net als het aantal (geen aparte hoeveelheid voor deze keer meer).
 - Artikel bewerken met half of heel: bij Deze keer blijft de knop normaal staan (alleen de teller gaat weg).
 - "half brood" typen bij een Brood op de lijst geeft geen "2× half" meer.

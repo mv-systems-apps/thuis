@@ -1489,6 +1489,19 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4i. Een ingrediënt opnieuw typen met alleen een hoeveelheid: de verpakking blijft. */
+  if (deel('5z4i recepten: ingrediënt opnieuw typen met een hoeveelheid laat de verpakking staan')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rci01', velden: { naam: 'Lasagne' } },
+      { actie: 'ingredient', soort: 'recept', id: 'rci01', ingredient: 'ingi1', naam: 'Lasagnebladen', aantal: '1', verp: 'pak' }])`); await slaap(30);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval("receptOpenen('rci01')"); await slaap(30);
+    const i = d.getElementById('invoerTekst'); i.value = 'lasagnebladen 500g'; i.dispatchEvent(new w.Event('input')); d.getElementById('invoerPlus').click(); await slaap(80);
+    const x = w.eval("JSON.stringify((({ hoeveel, verp }) => [hoeveel || '', verp || ''])(receptOpId.get('rci01').ingredienten[0]))");
+    controle('"lasagnebladen 500g" bij Lasagnebladen (1 pak): 500 g erbij, pak blijft', x === '["500 g","pak"]', x);
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');
