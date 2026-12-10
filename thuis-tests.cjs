@@ -808,6 +808,13 @@ controle('verwerkt: verloren antwoord + wijziging van de ander → niet opnieuw 
   const r2 = K.synchroniseer(K.schrijfBestand(K.leesBestand(JSON.stringify(j)).model), [zet], NU, null, 'tel1');
   return gelijk([JSON.parse(r1.tekst).verwerkt.tel1.h.join(), JSON.parse(r2.tekst).artikelen.mel01.notitie, r2.resultaten.map((x) => x.status + ':' + (x.reden || '')).join(), r2.gewijzigd].join('|'), 'h0000001|C|al:verwerkt|false');
 });
+controle('verwerkt: dezelfde wachtrij later nog eens (antwoord kwijt) → niets te schrijven, ook niet het tijdstip', () => {
+  const begin = B({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', notitie: 'A' } } });
+  const zet = H({ hid: 'h0000001', actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'notitie', oud: 'A', nieuw: 'B' });
+  const r1 = K.synchroniseer(begin, [zet], NU, null, 'tel1');
+  const r2 = K.synchroniseer(r1.tekst, [zet], new Date(NU.getTime() + 5 * 60000), null, 'tel1');
+  return gelijk([r2.gewijzigd, r2.tekst === r1.tekst].join(), 'false,true');
+});
 controle('verwerkt: wat erna kwam wordt wel toegepast, en de laatste hid onthouden', () => {
   const begin = B({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', notitie: 'A' } }, verwerkt: { tel1: { h: ['h0000001'], t: '2026-11-21T09:00' }, tel2: { h: ['x9'], t: '2026-11-20T10:00' } } });
   const r = K.synchroniseer(begin, [H({ hid: 'h0000001', actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'notitie', oud: 'A', nieuw: 'B' }), H({ hid: 'h0000002', actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU, null, 'tel1');

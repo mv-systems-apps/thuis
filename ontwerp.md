@@ -172,7 +172,7 @@ om met de hand te bewerken.
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id), `hoeveel` (de hoeveelheid van die keer, zoals `ophoeveel`) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
 | `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). |
-| `verwerkt` | per telefoon (de vaste id, `telId`) de `hid` van de laatste handeling die in het bestand staat (optioneel deel, een oudere app laat het staan). Komt dezelfde wachtrij nog eens (antwoord op een upload kwijt), dan slaat de kern over wat er al in staat (`alVerwerkt`) |
+| `verwerkt` | per telefoon (de vaste id, `telId`) de `hid` van de laatste handeling die in het bestand staat (optioneel deel, een oudere app laat het staan). Komt dezelfde wachtrij nog eens (antwoord op een upload kwijt), dan slaat de kern over wat er al in staat (`alVerwerkt`); was alles al verwerkt, dan wordt er niets geschreven |
 
 Datums: dag `2026-11-19`, maand `2026-12`, kwartaal `2027-K1`, jaar `2027`;
 tijdstippen `2026-11-21T10:12` in lokale tijd (Europe/Amsterdam).

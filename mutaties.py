@@ -208,6 +208,7 @@ MUTATIES = [
   ("dezelfde map opnieuw koppelen wist alles", "@mapKoppelen", "const zelfde = !!vorigeMap && nieuw.driveId === vorigeMap.driveId && nieuw.itemId === vorigeMap.itemId;", "const zelfde = false;", 'dom:5z4c'),
   ("aanmelding verlopen: toch steeds een tokenaanvraag", "@toegang", "  if (auth.verlopen) { verlopenMelden(); throw Object.assign(new Error('invalid_grant'), { opnieuwAanmelden: true }); }\n", "", 'dom:5z4d'),
   ("aanmelding verlopen: melding steeds terug", "@verlopenMelden", "  if (toegang.gemeld) return;\n", "", 'dom:5z4d'),
+  ("verwerkt: tijdstip ook bij alles al verwerkt", "@synchroniseer", "  if (reeks.length) verwerktZetten(model, wachtrij, telId, nu);", "  verwerktZetten(model, wachtrij, telId, nu);"),
   ("opslag: afbreken zonder fout blijft hangen", "@foutBij", "  t.onabort = () => reject(t.error || new Error('afgebroken'));\n", "", 'dom:5z9r'),
   ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
   ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
