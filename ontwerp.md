@@ -820,7 +820,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   volle breedte).
 - Wekelijks terug op de lijst gaat alleen met de hand (de kern kent geen automatisch moment). Op Artikelen, filter Wekelijks, staat in de kop een toggle: uit (vinkjeslijst met +) = één tik zet alle
   wekelijkse op de lijst met het vaste aantal (wat er al op stond gaat terug naar de standaard: geen lijstaantal,
-  geen "?", niet meer alleen voor recepten); staan ze er allemaal op, dan is de knop aan (paars, vinkjeslijst met
+  geen eigen hoeveelheid voor deze keer, geen "?", niet meer alleen voor recepten); staan ze er allemaal op, dan is de knop aan (paars, vinkjeslijst met
   een dikke −) en haalt een tik
   ze allemaal eraf. Beide met Ongedaan maken (eraf: ook de recepten, het lijstaantal en "?" terug).
 - Gegevens › Backups: lijst (laatste 14 dagen, eerste van de maand) met datum

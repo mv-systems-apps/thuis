@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-/j1kiDdH4bhNBuonNjt2RCHjxJuyFOf9RXuLJSYiJbs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-DW5EqJ4GBBPtgp66GZ3+YsSwPFcW4FI86ODdrvMmR1o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-015</div>
   </section>
 </main>
 
@@ -3576,12 +3576,13 @@ function bouwWekelijks(wek, t) {
       n++;
       continue;
     }
-    /* Al op de lijst: terug naar de standaard. */
+    /* Al op de lijst: terug naar de standaard (aantal en hoeveelheid). */
     if (a.opvoor) { hs.push(zetA(a.id, 'opvoor', '1', '')); terug.push(zetA(a.id, 'opvoor', '', '1')); }
     if (a.rec.opvraag) { hs.push(zetA(a.id, 'opvraag', a.rec.opvraag, '')); terug.push(zetA(a.id, 'opvraag', '', a.rec.opvraag)); }
-    if (a.rec.opaantal) {
-      hs.push(zetA(a.id, 'opaantal', a.rec.opaantal, '', { keer: a.op }));
-      terug.push(zetA(a.id, 'opaantal', '', a.rec.opaantal, { keer: a.op }));
+    for (const veld of ['opaantal', 'ophoeveel']) {
+      if (!a.rec[veld]) continue;
+      hs.push(zetA(a.id, veld, a.rec[veld], '', { keer: a.op }));
+      terug.push(zetA(a.id, veld, '', a.rec[veld], { keer: a.op }));
     }
   }
   return { eraf: false, hs, terug, n };

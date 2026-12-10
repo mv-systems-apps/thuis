@@ -1569,6 +1569,16 @@ controle('3.1 wekelijks: alles erop (wat er al op staat terug naar het vaste aan
     return gelijk([erop.eraf, erop.n, na1.bro01.op, na1.mel01.opaantal || '', eraf.eraf, na2.mel01.op || '', na2.bro01.op || '', na3.mel01.op, na3.bro01.op].join('|'),
       'false|1|2026-11-21T10:00||true|||2026-11-20T10:00|2026-11-21T10:00');
   }));
+controle('wekelijks: al op de lijst → ook de hoeveelheid van deze keer terug naar normaal; Ongedaan maken zet hem terug', () => bouwTest(
+  { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', hoeveel: '3 l', op: '2026-11-20T10:00', opaantal: '5', ophoeveel: '-' },
+    bro01: { naam: 'Brood', soort: 'wekelijks' } } }, (k, m, A) => {
+    const w = k.bouwWekelijks(k.artikelLijst(m).filter((a) => a.letter === 'W'), '2026-11-21T10:00');
+    pas(k, m, w.hs);
+    const na = A('Melk'), naRec = uit(k, m).artikelen.mel01;
+    pas(k, m, w.terug);
+    const terug = uit(k, m).artikelen.mel01;
+    return gelijk([na.hoeveelTotaal, naRec.opaantal || '', naRec.ophoeveel || '', terug.opaantal, terug.ophoeveel].join('|'), '3 l|||5|-');
+  }));
 controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
   { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' }, a2222: { naam: 'Bellen' } } }, (k, m) => {
     const L = k.actieLijst(m);
