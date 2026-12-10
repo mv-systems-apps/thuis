@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Een klok die pas bij het schrijven meer dan een dag blijkt af te wijken, maakt in die ronde geen dagbackup en wist
+  dus geen backups.
 - Opslaan op de telefoon dat afbreekt (volle schijf) geeft nu de melding "Opslaan niet gelukt" in plaats van de sync
   stil te laten hangen.
 - Overgangscode opgeruimd (beide telefoons bijgewerkt): oud wekelijks moment, hoeveelWeg, proefsleutels, gekocht zonder

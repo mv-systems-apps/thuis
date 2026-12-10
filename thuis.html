@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-6eOIpHttmIdol+2/DuJwYg/1KXuj3bamNNMpCjTMXI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-AE2/wTT4IVp+jw7WPXOcz42aE5Mm2YhqWYoNY58aaxk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-005</div>
   </section>
 </main>
 
@@ -2540,13 +2540,15 @@ function klokIsVerdacht(klok, model, nu) {
   /* Een gemeten afwijking is van toen; springt de klok daarna (met de hand, na een herstart), dan ook verdacht als
      vandaag een maand na of meer dan een dag vóór de servertijd van het bestand ligt. */
   if (klok && typeof klok === 'object' && typeof klok.scheef === 'number') {
-    if (Math.abs(klok.scheef) > 86400000) return true;
+    if (scheefVerdacht(klok.scheef)) return true;
     if (!dag) return false;
     const voor = datumTekst(new Date(+dag.slice(0, 4), +dag.slice(5, 7) - 1, +dag.slice(8, 10) - 1));
     return klokVerdacht(dag, nu) || datumTekst(nu) < voor;
   }
   return klokVerdacht(dag || nieuwsteDatum(model), nu);
 }
+/* Een gemeten afwijking van meer dan een dag, voor of achter. */
+function scheefVerdacht(scheef) { return typeof scheef === 'number' && Math.abs(scheef) > 86400000; }
 function klokVerdacht(nieuwste, nu) {
   if (!nieuwste) return false;
   return datumTekst(nu) > datumTekst(new Date(+nieuwste.slice(0, 4), +nieuwste.slice(5, 7) - 1, +nieuwste.slice(8, 10) + 31));
@@ -5803,8 +5805,9 @@ async function rondeVerwerken(map, opgehaald, klaar, st) {
     if (res.botsing) return 'verder'; // intussen gewijzigd: opnieuw lezen en toepassen
     if (res.fout) throw new Error('schrijven: ' + codeTekst(res.fout));
     kopie = nieuweKopie(ronde.tekst, res.item);
-    /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. */
-    if (!ronde.klokVerdacht) backupNaSchrijven(map, remoteTekst);
+    /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. Ook niet als pas het antwoord
+       op dit schrijven toont dat de klok meer dan een dag afwijkt. */
+    if (!ronde.klokVerdacht && !scheefVerdacht(kopie.scheef)) backupNaSchrijven(map, remoteTekst);
   }
   rondeKlaar(ronde, inBehandeling, st.verstuurd);
   meldResultaten(ronde.resultaten);

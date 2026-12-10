@@ -1317,6 +1317,27 @@ const BEGIN = [
       && [...wK.document.querySelectorAll('#meldingen .melding')].some((m) => /datum van deze telefoon/.test(m.textContent)), backups.join());
   }
 
+  /* 5z2b. Klok loopt 10 dagen voor, nog niet als verdacht bekend: pas het antwoord op het schrijven toont het. */
+  if (deel('5z2b sync: klok 10 dagen voor, pas bij het schrijven gemeten → geen dagbackup, geen backups gewist')) {
+    const odK = onedrive('artikel;Melk;soort=wekelijks\n');
+    const wK = await start(odK); await rust(800);
+    const vandaag = wK.eval('new Date()'), serverNu = new Date(vandaag.getTime() - 10 * 864e5);
+    odK.serverNu = serverNu.toISOString();
+    odK.zet('thuis.json', odK.bestanden['thuis.json'].tekst);
+    const namen = [];
+    for (let i = 0; i < 30; i++) {
+      const dt = new Date(serverNu.getFullYear(), serverNu.getMonth(), serverNu.getDate() - i);
+      const n = 'backups/thuis_backup_' + dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, '0') + String(dt.getDate()).padStart(2, '0') + '.json';
+      odK.zet(n, '{}'); namen.push(n);
+    }
+    wK.eval("kopie.scheef = null; bewaar('kopie', kopie); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa02', velden: { naam: 'Kaas', soort: 'eenmalig' } }])");
+    await rust(3000);
+    const nu = Object.keys(odK.bestanden).filter((n) => /^backups\/thuis_backup_/.test(n)).sort();
+    controle('klok 10 dagen voor: Kaas opgeslagen, geen nieuwe dagbackup en geen enkele backup gewist',
+      /Kaas/.test(R(odK.bestanden['thuis.json'].tekst)) && nu.join() === namen.slice().sort().join(), nu.length + ' backups: ' + nu.slice(-3).join());
+    wK.close();
+  }
+
   /* 5z3. M3: twee vensters (PWA en browsertab) op dezelfde opslag: het venster dat in beeld komt, leest de wachtrij opnieuw. */
   if (deel('5z3 sync: twee vensters (PWA en browsertab) op dezelfde opslag: het venster dat in bee')) {
     const odV = onedrive('artikel;Melk;soort=wekelijks\n');

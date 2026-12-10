@@ -1049,6 +1049,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Na elke eigen schrijfactie geeft de opslag de servertijd; de app bewaart de afwijking van de
   telefoonklok (`kopie.scheef`). Meer dan een dag voor of achter = verdacht: wijzigingen worden
   opgeslagen, maar geen opruimen, geen dagbackup en geen terugzetten (melding).
+  Blijkt de afwijking pas uit het antwoord op dit schrijven, dan ook in die ronde geen dagbackup (en dus geen
+  opruimen van backups).
 - Nog niets gemeten: verdacht als de telefoon meer dan een maand na de laatste wijziging van het bestand
   staat; dan meet de app één keer met het eigen klokbestandje (thuis_klok_<telefoon-id>.json, leeg), niet door
   thuis.json opnieuw te schrijven (een upload, en de ander downloadt hem weer); de dag volgens de server telt dan als
