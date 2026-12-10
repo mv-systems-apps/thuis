@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Artikel bewerken met half of heel: bij Deze keer blijft de knop normaal staan (alleen de teller gaat weg).
 - "half brood" typen bij een Brood op de lijst geeft geen "2× half" meer.
 - De knop wekelijks zet bij wat er al op staat ook de hoeveelheid van deze keer terug naar normaal.
 - Het aantal of de naam van een ingrediënt wijzigen terwijl de ander het net kocht, zet het niet meer terug op de lijst.

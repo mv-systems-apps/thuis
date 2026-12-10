@@ -222,6 +222,7 @@ MUTATIES = [
   ("ingrediënt: aantal zonder keer", "@ingredientWijzigen", "ing: x.id, keer: a.op\n", "ing: x.id\n", 'dom:5z4g'),
   ("ingrediënt: nieuwe naam zonder keer", "@ingredientWijzigen", "Object.assign(naar[naar.length - 1], { keer: a.op, bron: a.id });", "", 'dom:5z4g'),
   ("typen: getypte verpakking telt niet voor de grens", "@toevoegen", ", verpErbij.length ? { verp: metAantal.verp } : {});", ");", 'dom:5z4h'),
+  ("half: ook de knop normaal weg", "@blokkenTonen", "for (const e of $('artikelOpAantal').querySelectorAll('.vlabel, .aantalknoppen')) e.hidden", "$('artikelOpAantal').hidden", 'dom:5z9m'),
   ("opslag: afbreken zonder fout blijft hangen", "@foutBij", "  t.onabort = () => reject(t.error || new Error('afgebroken'));\n", "", 'dom:5z9r'),
   ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
   ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),

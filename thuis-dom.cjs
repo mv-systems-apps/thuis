@@ -6110,9 +6110,10 @@ const BEGIN = [
     w.eval("artikelOpenen('mlk9m')"); await slaap(20);
     d.getElementById('artikelAantalVerp').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'half').click(); await slaap(20);
-    const half = d.getElementById('artikelOpAantal').hidden;
+    const rij = d.getElementById('artikelOpAantal'), zichtbaar = (e) => !!e && !e.closest('[hidden]');
+    const half = !zichtbaar(rij.querySelector('.aantalknoppen')) && !zichtbaar(rij.querySelector('.vlabel')) && zichtbaar(d.getElementById('artikelNaarNormaal'));
     w.eval('artikelDicht()'); await slaap(20);
-    controle('intussen gekocht: Deze keer weg; verpakking half: geen aantal bij Deze keer', gekocht === 'Normaal,Aantal,Hoeveelheid' && half, gekocht + ' | ' + half);
+    controle('intussen gekocht: Deze keer weg; verpakking half: geen aantal bij Deze keer, de knop normaal blijft', gekocht === 'Normaal,Aantal,Hoeveelheid' && half, gekocht + ' | ' + half);
   }
   if (deel('5z9n artikelen: Artikel bewerken, randgevallen (opslaan, soortwissel, half/heel, sync, terugzetten, schermlezer)')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);

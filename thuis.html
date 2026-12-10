@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-BpkdPk2ySv652BvTh/LhZdtyG+rN9yi+Wufp48h08VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-VWIyi+omXILW2q+VoOS0n+70Zng0jgepSc0JVTnatK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -147,7 +147,7 @@ try {
   #artikelScherm .dkblok.kader > .kopbalk h3{color:var(--vlak)}
   /* Deze keer heeft geen verpakking; op die plek de knop normaal (deze keer weer als normaal), zodat de teller recht boven
      die van Normaal blijft. Uit als deze keer al normaal is. */
-  #artikelNaarNormaal{flex:none;width:var(--keuzebreed);height:44px;margin-left:8px;padding:0;border:2px solid var(--eenmalig);border-radius:var(--r);
+  #artikelNaarNormaal{flex:none;width:var(--keuzebreed);height:44px;margin-left:auto;padding:0;border:2px solid var(--eenmalig);border-radius:var(--r);
     background:var(--vlak);color:var(--eenmalig);font:inherit;font-size:17px}
   /* Vet alleen de tekst: de breedte (in ch) is die van gewone letters, zoals bij de verpakkingsknop. */
   #artikelNaarNormaal b{font-weight:700}
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-016</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-017</div>
   </section>
 </main>
 
@@ -10411,7 +10411,8 @@ function blokkenTonen() {
   $('artikelOpHoeveel').zetTekst(dk.hoeveel);
   $('artikelAantal').zet(tw.aantal);
   $('artikelHoeveel').zetTekst(tw.hoeveel);
-  $('artikelOpAantal').hidden = ZONDER_GETAL.has(artikelBewerk.verp);
+  /* Half of heel: geen teller bij Deze keer; de knop normaal blijft (voor de hoeveelheid). */
+  for (const e of $('artikelOpAantal').querySelectorAll('.vlabel, .aantalknoppen')) e.hidden = ZONDER_GETAL.has(artikelBewerk.verp);
   naarNormaalTonen();
 }
 function tekenSoorten() {
