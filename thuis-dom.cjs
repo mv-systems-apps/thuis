@@ -5881,10 +5881,13 @@ const BEGIN = [
     const nkVolgt = nk().disabled;
     d.querySelector('#artikelAantal .meer').click();
     const nkGelijk = nk().disabled;
+    hn0.value = '5 l'; hn0.dispatchEvent(new w.Event('input'));
+    const nkHoeveel = nk().disabled;
     w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
     controle('knop normaal: aan bij 3 en 4 l; tik = 2 en leeg, knop uit, nog niets bewaard; sluiten zonder opslaan laat het staan; ' +
-      'normaal ook 4 l maar aantal anders = aan; normaal + (3) = uit', nkAan && nkNa === '2//2//true/2,3,4 l,-' && nkNiet === '3/4 l/2/' && !nkVolgt && nkGelijk,
-      [nkAan, nkNa, nkNiet, nkVolgt, nkGelijk].join(' | '));
+      'normaal ook 4 l maar aantal anders = aan; normaal + (3) = uit; dan normaal 5 l (aantal gelijk, hoeveelheid anders) = aan',
+      nkAan && nkNa === '2//2//true/2,3,4 l,-' && nkNiet === '3/4 l/2/' && !nkVolgt && nkGelijk && !nkHoeveel,
+      [nkAan, nkNa, nkNiet, nkVolgt, nkGelijk, nkHoeveel].join(' | '));
     w.eval("artikelOpenen('mlk9m')"); await slaap(20);
     nk().click(); d.getElementById('artikelOpslaan').click(); await slaap(30);
     controle('knop normaal en Opslaan: deze keer weer normaal (geen lijstaantal, geen eigen hoeveelheid)', rec('mlk9m') === '2,-,-,-', rec('mlk9m'));
@@ -5992,9 +5995,11 @@ const BEGIN = [
     /* 6. Wekelijks (normaal 2, deze keer 5) → Eenmalig: deze keer gaat mee. */
     await open('w9n06');
     await soort(0);
-    const zes = d.getElementById('artikelNormaalKop').textContent + ',' + n('artikelAantal') + ',' + d.getElementById('artikelHoeveel').value;
+    const zes = d.getElementById('artikelNormaalKop').textContent + ',' + n('artikelAantal') + ',' + d.getElementById('artikelHoeveel').value +
+      ',' + d.getElementById('artikelDezeKeer').hidden;
     await opslaan();
-    controle('bewerken: wekelijks → eenmalig: Deze keer toont 5 en 1 l; opgeslagen: aantal 5, geen lijstaantal, 1 l blijft', zes === 'Deze keer,5,1 l' && rec('w9n06') === '5,-,1 l,-,-,-,-,eenmalig', zes + ' ' + rec('w9n06'));
+    controle('bewerken: wekelijks → eenmalig: alleen het blok Deze keer met 5 en 1 l (geen tweede Deze keer bovenaan); opgeslagen: aantal 5, geen lijstaantal, 1 l blijft',
+      zes === 'Deze keer,5,1 l,true' && rec('w9n06') === '5,-,1 l,-,-,-,-,eenmalig', zes + ' ' + rec('w9n06'));
     /* 9. Verpakking in de hoeveelheid van deze keer: als het artikel er nog geen heeft. */
     await open('w9n07');
     zv('artikelOpHoeveel', '250 g + 3 pakjes');
@@ -6073,7 +6078,8 @@ const BEGIN = [
     await zoek('fl'); const fl = zicht();
     await zoek('onb'); const onb = zicht();
     await zoek('?'); const vraag = zicht();
-    const lab = d.querySelector('#keuze .groeplijst > .optie.onbekend').getAttribute('aria-label');
+    /* Zonder treffer is er geen "?": dan rood in de controle hieronder, niet een vastgelopen test. */
+    const onbOptie = d.querySelector('#keuze .groeplijst > .optie.onbekend'), lab = onbOptie && onbOptie.getAttribute('aria-label');
     w.eval('sluitKeuze()'); w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
     controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
       vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));

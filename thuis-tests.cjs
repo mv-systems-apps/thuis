@@ -1019,6 +1019,14 @@ controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; erbi
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '', nieuw: '2026-11-28T09:00' }));
   return gelijk([begin, volgt, erbij, gelijkNormaal, geen, naGeen, a().hoeveelTotaal].join('|'), '250 g|300 g|300 g; 250 g||-|/|300 g');
 });
+/* Typen bij een artikel dat niet op de lijst staat (opHoeveelWaarde): gelijk aan normaal = leeg, leeg = geen ("-")
+   als er een normaal is; alleen voor recepten telt normaal niet. */
+controle('ophoeveel bij typen: gelijk aan normaal = leeg, anders wat je typt; leeg = "-" (met normaal) of leeg; alleen voor recepten telt normaal niet', () => {
+  const k = kern(), w = (a, delen) => k.opHoeveelWaarde(a, delen) || '·';
+  const n = { hoeveelNormaal: '300 g' };
+  return gelijk([w(n, '300 g'), w(n, '500 g'), w(n, ''), w({ hoeveelNormaal: '' }, ''), w({ hoeveelNormaal: '300 g', opvoor: '1' }, '300 g'),
+    w({ hoeveelNormaal: '300 g', opvoor: '1' }, '')].join('|'), '·|500 g|-|·|300 g|·');
+});
 controle('hoeveelheid uit een recept: het ingrediënt maal het aantal voor dat recept telt op de lijst mee en volgt het recept; alleen voor recepten telt normaal niet', () => {
   const k = kern();
   const m = lees({ recepten: { las01: { naam: 'Lasagne', ingredienten: { bot01: { naam: 'Boter', aantal: '2', hoeveel: '250 g' } } } },
