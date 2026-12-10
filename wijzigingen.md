@@ -4,6 +4,9 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Overgangscode opgeruimd (beide telefoons bijgewerkt): oud wekelijks moment, hoeveelWeg, proefsleutels, gekocht zonder
+  tijd in een handeling, Afgerond-regel zoeken op naam en tijd. Oude aankoopdagen zonder tijd worden eenmalig 00:00
+  (overgang datumtijd; die gaat over een paar dagen ook weg).
 - Geen menu van de browser meer bij de rechtermuisknop (laptop) of lang drukken buiten een tekstvak (telefoon).
 - Nieuw (van de ander op de lijst gezet) is weer het label met het woord "nieuw" (lichtteal) in plaats van het stipje.
 

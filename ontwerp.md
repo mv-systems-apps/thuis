@@ -1305,9 +1305,16 @@ werken (plakken, selecteren), elders niet. De rechtsklik op een rij (de notitie)
 
 ### Overgangscode
 Een overgang voor een oudere versie (handelingen uit een wachtrij, een oude opslagvorm) krijgt in het commentaar het
-kenmerk `overgang <naam>:` en staat hier met wanneer hij weg kan; de kerntest houdt deze lijst en de code gelijk. Nu
-staat er geen overgangscode, ook niet de omzetting van oude bestandsvormen: een backup van
-vóór de huidige vorm is niet meer terug te zetten ("onbekend formaat").
+kenmerk `overgang <naam>:` en staat hier met wanneer hij weg kan; de kerntest houdt deze lijst en de code gelijk. Een
+backup van vóór de huidige bestandsvorm is niet meer terug te zetten ("onbekend formaat").
+
+- **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van vóór 1352908, worden bij het lezen die dag om 00:00 en het
+  bestand wordt dan geschreven. Weg (samen met het lezen van een datum zonder tijd) zodra beide telefoons het bestand
+  daarna hebben gelezen en geschreven: een paar dagen na 10 december 2026.
+
+Opgeruimd op 10 december 2026 (beide telefoons op de nieuwe versie): het oude wekelijkse moment in de instellingen,
+de handeling `hoeveelWeg`, het opruimen van de proefsleutels, `gekocht` zonder tijd in een handeling, en het zoeken
+van de Afgerond-regel op naam en tijd bij een oude kopie (zo'n regel blijft nu staan bij terugtikken).
 
 ### Eén bestand
 De app blijft één bestand `thuis.html`, ook de kern. Een aparte `thuis-kern.js` zou het knippen in de tests en een deel

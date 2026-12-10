@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WZdCYXayoZ82fdBJG1qj05KiWSs4FaeeDZmtopQFz+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ADRi34Wxrxr0NwZcWcURz9ZxaGTW7fF9Nu8AaU8OBQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-003</div>
   </section>
 </main>
 
@@ -1473,7 +1473,7 @@ const SCHEMA = {
       rechtzet: (a) => (a.opaantal && !RECEPT_AANTAL.test(a.opaantal) ? ((a.opaantal = ''), 1) : 0) },
     /* Hoeveelheid deze keer: delen gescheiden door "; ", elk een maat ("250 g", "1500 ml", "2× 250 g", "2 teen")
        of tekst die geen maat is ("een beetje"); leeg = de hoeveelheid normaal (hoeveel), HOEVEEL_GEEN = deze keer geen. Alleen op de lijst; gaat weg als het
-          van de lijst gaat. Erbij en eraf met eigen handelingen (hoeveelErbij, hoeveelWeg), zodat
+          van de lijst gaat. Erbij met een eigen handeling (hoeveelErbij), zodat
        twee telefoons tegelijk iets kunnen toevoegen. */
     ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === HOEVEEL_GEEN || hoeveelGeldig(v)), samen: 'stil',
       voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))), rechtzet: leegAlsOngeldig('ophoeveel') },
@@ -1667,7 +1667,8 @@ const VELDTYPEN = {
   },
   /* gekocht: de laatste datums. */
   datums: {
-    /* Sinds 1352908: met tijd (JJJJ-MM-DDTUU:MM); oude datums zonder tijd blijven geldig. */
+    /* Met tijd (JJJJ-MM-DDTUU:MM). overgang datumtijd: een datum zonder tijd (van vóór 1352908) wordt bij het lezen
+       die dag om 00:00 (rechtzetten), zodat het bestand het daarna met tijd bewaart. */
     lees: (v, k, fout) => {
       if (v !== undefined && (!Array.isArray(v) || v.some((d) => !isTekst(d) || !(DATUM.test(d) || TIJDSTIP.test(d))))) fout('ongeldige aankoopdatums');
       return (v || []).slice();
@@ -1822,9 +1823,6 @@ function leesDelen(data, model) {
     if (k === 'instellingen') {
       if (!isObject(deel)) throw new Error('instellingen is geen object');
       for (const n of Object.keys(deel)) {
-        /* Het oude wekelijkse moment (automatisch terug op de lijst, tot 1352908) bestaat niet meer: negeren (ook
-           als het niet klopt), bij het volgende schrijven verdwijnt het uit het bestand. */
-        if (n === 'wekelijks') continue;
         if (!isObject(deel[n])) throw new Error('instelling ' + n + ' is geen object');
         model.instellingen[n] = kloon(deel[n]);
       }
@@ -1884,6 +1882,8 @@ function rechtzetten(model) {
   }
   /* "voor" zonder "op" (of "opvoor" zonder "voor") kan niet: rechtzetten. */
   for (const a of model.artikelen.values()) {
+    /* overgang datumtijd: aankoopdagen zonder tijd krijgen 00:00. */
+    if (a.gekocht.some((d) => DATUM.test(d))) { a.gekocht = a.gekocht.map((d) => (DATUM.test(d) ? d + 'T00:00' : d)); model.rechtgezet++; }
     if (!a.op && heeftDezeKeer(a)) { leegDezeKeer(a); model.rechtgezet++; }
     /* De regels per veld uit SCHEMA (rechtzet), in deze volgorde (de ene combinatie hangt af van de andere). */
     for (const k of ARTIKEL_RECHTZET) model.rechtgezet += SCHEMA.artikel[k].rechtzet(a);
@@ -2006,8 +2006,7 @@ const HANDELINGEN = {
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id', 'winkel'] },
   ingredient: { soort: 'recept', bestaand: true, doe: handelIngredient, ids: ['id', 'ingredient'], nieuweId: (h) => h.ingredient },
   voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing'] },
-  hoeveelErbij: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] },
-  hoeveelWeg: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] }
+  hoeveelErbij: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] }
 };
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
@@ -2244,7 +2243,7 @@ function handelLogZet(model, h, verz, r) {
 }
 
 function handelGekocht(model, h, verz, r) {
-  if (!isTekst(h.datum) || !(DATUM.test(h.datum) || TIJDSTIP.test(h.datum))) return { status: 'vervallen', reden: 'ongeldig' };
+  if (!isTekst(h.datum) || !TIJDSTIP.test(h.datum)) return { status: 'vervallen', reden: 'ongeldig' };
   /* Hoort bij het wijzigen van een aankoop (logZet): bestaat die aankoop niet meer (de ander verwijderde hem), dan
      ook de aankoopdag niet verhuizen. */
   if (isTekst(h.naAankoop)) {
@@ -2371,14 +2370,14 @@ function vraagWordt(r) {
   if (!r.opvraag) r.opvraag = String(r.soort === 'eenmalig' ? (+r.aantal || 1) : (+r.opaantal || +r.aantal || 1));
   r.opaantal = '';
 }
-/* Een deel van de hoeveelheid erbij of eraf (alleen op de lijst, voor deze keer; vanaf de hoeveelheid normaal als er
-   voor deze keer nog niets is). Erbij: achteraan; eraf: het eerste gelijke deel. Zo tellen twee telefoons die tegelijk iets toevoegen allebei mee. */
+/* Een deel van de hoeveelheid erbij (alleen op de lijst, voor deze keer; vanaf de hoeveelheid normaal als er voor deze
+   keer nog niets is), achteraan. Zo tellen twee telefoons die tegelijk iets toevoegen allebei mee. */
 function handelHoeveel(model, h, verz, r) {
   if (!isTekst(h.deel) || !DEEL_HOEVEEL.test(h.deel)) return { status: 'vervallen', reden: 'ongeldig' };
   if (!r.op || (isTekst(h.keer) && h.keer !== r.op)) return { status: 'al' };
   const delen = hoeveelDelen(eigenHoeveel(r));
-  if (h.actie === 'hoeveelErbij') { if (delen.length >= HOEVEEL_MAX) return { status: 'al' }; delen.push(h.deel); }
-  else { const i = delen.indexOf(h.deel); if (i < 0) return { status: 'al' }; delen.splice(i, 1); }
+  if (delen.length >= HOEVEEL_MAX) return { status: 'al' };
+  delen.push(h.deel);
   r.ophoeveel = delen.join('; ');
   return { status: 'ok' };
 }
@@ -3605,19 +3604,15 @@ function bouwAfronden(a, record, t, vandaag, afgerondId, kopieId) {
 function bouwTerugGedaan(a, record, herhalend, afgerond) {
   if (a.van && herhalend && herhalend.klaar && herhalend.klaar === record.klaar) {
     const hs = [];
-    /* De eigen regel in Afgerond (gedaan = zijn id); een oudere kopie zonder: op naam en tijd. */
+    /* De eigen regel in Afgerond (afgerond = zijn id; zonder: Afgerond werd niet bijgehouden). */
     if (record.afgerond && afgerond && afgerond.has(record.afgerond)) hs.push({ actie: 'weg', soort: 'afgerond', id: record.afgerond });
-    else if (afgerond) for (const [id, g] of afgerond) if (g.tijd === record.klaar && g.naam === record.naam) {
-      hs.push({ actie: 'weg', soort: 'afgerond', id });
-      break;
-    }
     if (herhalend.datum !== record.datum && record.datum) hs.push({
       actie: 'zet', soort: 'actie', id: herhalend.id, veld: 'datum', oud: herhalend.datum || '', nieuw: record.datum
     });
     if ((herhalend.maanddag || '') !== (record.maanddag || '')) hs.push({
       actie: 'zet', soort: 'actie', id: herhalend.id, veld: 'maanddag', oud: herhalend.maanddag || '', nieuw: record.maanddag || ''
     });
-    /* Terug naar wanneer hij daarvoor gedaan was (een oudere kopie zonder voorklaar: leeg). */
+    /* Terug naar wanneer hij daarvoor gedaan was (zonder voorklaar: nog nooit, dus leeg). */
     hs.push({ actie: 'zet', soort: 'actie', id: herhalend.id, veld: 'klaar', oud: herhalend.klaar, nieuw: record.voorklaar || '' });
     hs.push({ actie: 'weg', soort: 'actie', id: a.id });
     return hs;
@@ -3966,11 +3961,6 @@ async function kvDel(sleutel) {
   });
 }
 
-/* De proef bewaarde de aanmelding en de map in localStorage;
-   die resten ruimen we hier op. */
-['thuis-proef-pkce', 'thuis-proef-token', 'thuis-proef-map'].forEach((k) => {
-  try { localStorage.removeItem(k); } catch (e) { /* geen localStorage: niets op te ruimen */ }
-});
 
 /* ---------- meldingen ---------- */
 /* doel: waar de melding komt; standaard bovenaan het scherm, in een paneel bovenin dat paneel. */
@@ -4626,8 +4616,7 @@ const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
 const SCHAKELAARS = [['swWinkelTal', 'winkelTal'], ['swSuggesties', 'suggesties'], ['swAankoopWinkel', 'aankoopWinkel'], ['swSchermAan', 'schermAan'],
   ['swTrillen', 'trillen']];
 
-/* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. (Winkels bij artikel is vervallen: de winkels
-   staan in het paneel van het artikel (vegen); een oude waarde wordt bij het lezen genegeerd.) */
+/* Standaard: aantallen bij winkel uit, winkel bij aankoop aan. */
 /* Suggesties: het blok onder Op de lijst, standaard aan. Scherm aan in de winkel en trillen bij afvinken: standaard uit. */
 const WEERGAVE_STANDAARD = { winkelTal: false, aankoopWinkel: true, suggesties: true, schermAan: false, trillen: false };
 const weergave = Object.assign({}, WEERGAVE_STANDAARD);

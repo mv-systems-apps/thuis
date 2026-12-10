@@ -220,7 +220,7 @@ function kiesVerp(d, id, w) {
   [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === (w || '?')).click();
 }
 const BEGIN = [
-  'artikel;Bananen;soort=wekelijks;gekocht=2000-01-01',
+  'artikel;Bananen;soort=wekelijks;gekocht=2000-01-01T09:00',
   'artikel;Koffie;soort=regelmatig',
   'artikel;Melk;soort=wekelijks;op=2026-11-14T06:00'
 ].join('\n') + '\n';
@@ -431,12 +431,12 @@ const BEGIN = [
   await rust(2500);
   const vandaag = new Date(); const dstr = vandaag.getFullYear() + '-' + String(vandaag.getMonth() + 1).padStart(2, '0') + '-' + String(vandaag.getDate()).padStart(2, '0');
   const t5d = R(od.bestanden['thuis.json'].tekst);
-  controle('winkel: in OneDrive van de lijst, met de aankoopdatum', new RegExp('^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;gekocht=2000-01-01\\|' + dstr + 'T\\d{2}:\\d{2}$', 'm').test(t5d), t5d);
+  controle('winkel: in OneDrive van de lijst, met de aankoopdatum', new RegExp('^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;gekocht=2000-01-01T09:00\\|' + dstr + 'T\\d{2}:\\d{2}$', 'm').test(t5d), t5d);
   [...d.querySelectorAll('#winkelLijst .wrij.gedaan .vink')].find((b) => b.textContent.includes('Bananen')).click();
   await rust(2500);
   const t5e = R(od.bestanden['thuis.json'].tekst);
   controle('winkel: terugtikken zet hem terug op de lijst, zonder de aankoopdatum',
-    /^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;op=[^;]+;(opu=[^;]*;)?gekocht=2000-01-01$/m.test(t5e), t5e);
+    /^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;op=[^;]+;(opu=[^;]*;)?gekocht=2000-01-01T09:00$/m.test(t5e), t5e);
   rijVan('Bananen').querySelector('.vink').click();
   await rust(1800);
   /* mandje per winkel: in een andere winkel begint de teller op 0 en is het mandje leeg */
@@ -677,7 +677,7 @@ const BEGIN = [
     const od5 = onedrive([
       'winkel;Albert Heijn;route=Zuivel|Brood',
       'winkel;Plus;route=Koeling',
-      'artikel;Melk;soort=wekelijks;ligt=Albert Heijn:Zuivel|Plus;op=2026-11-14T06:00;gekocht=2026-10-25|2026-11-01|2026-11-08|2026-11-15',
+      'artikel;Melk;soort=wekelijks;ligt=Albert Heijn:Zuivel|Plus;op=2026-11-14T06:00;gekocht=2026-10-25T09:00|2026-11-01T09:00|2026-11-08T09:00|2026-11-15T09:00',
       'artikel;Kaas;soort=wekelijks;op=2026-11-14T06:00'
     ].join('\n') + '\n');
     const w5 = await start(od5);
@@ -817,7 +817,7 @@ const BEGIN = [
 
   /* 5h. Niet op de lijst: eenmalig gekocht of van de lijst → Niet op de lijst; instelling bewaren. */
   if (deel('5h artikelen: Niet op de lijst: eenmalig gekocht of van de lijst → Niet op de lijst; instelling bewaren.')) {
-    const od7 = onedrive('artikel;Pesto;op=2026-11-20T10:00\nartikel;Hummus;gekocht=2026-11-19\nartikel;Zonnebrand;weg=2026-11-10\nartikel;Melk;soort=wekelijks\n');
+    const od7 = onedrive('artikel;Pesto;op=2026-11-20T10:00\nartikel;Hummus;gekocht=2026-11-19T09:00\nartikel;Zonnebrand;weg=2026-11-10\nartikel;Melk;soort=wekelijks\n');
     const w7 = await start(od7);
     await rust(800);
     const d7 = w7.document;
@@ -1413,7 +1413,7 @@ const BEGIN = [
   /* 5z7. L3: Niet op de lijst korter bewaren vraagt eerst, met het aantal. */
   if (deel('5z7 instellingen: Niet op de lijst korter bewaren vraagt eerst, met het aantal.')) {
     const oud = datumTekstT(-20);
-    const odA2 = onedrive('artikel;Lampje;soort=eenmalig;gekocht=' + oud + '\nartikel;Kaars;soort=eenmalig;gekocht=' + datumTekstT(-2) + '\n');
+    const odA2 = onedrive('artikel;Lampje;soort=eenmalig;gekocht=' + oud + 'T09:00\nartikel;Kaars;soort=eenmalig;gekocht=' + datumTekstT(-2) + 'T09:00\n');
     const wA2 = await start(odA2); await rust(800); const dA2 = wA2.document;
     dA2.getElementById('tab-instellingen').click(); await slaap(50);
     dA2.getElementById('nietOpLijstBewaren').click(); await slaap(20);
@@ -1723,7 +1723,7 @@ const BEGIN = [
 
   /* 5z16. M3 ronde 4: na lang niet gebruiken één keer peilen; daarna gewoon (geen melding, wekelijks terug). */
   if (deel('5z16 sync: na lang niet gebruiken één keer peilen; daarna gewoon (geen melding,')) {
-    const odV2 = onedrive('artikel;Melk;soort=wekelijks;gekocht=' + datumTekstT(-40) + '\n');
+    const odV2 = onedrive('artikel;Melk;soort=wekelijks;gekocht=' + datumTekstT(-40) + 'T09:00\n');
     odV2.serverNu = new Date(Date.now() - 40 * 864e5).toISOString();
     odV2.zet('thuis.json', odV2.bestanden['thuis.json'].tekst);
     odV2.serverNu = undefined;
@@ -2672,7 +2672,7 @@ const BEGIN = [
   if (deel('5z37 artikelen: filter uit: alle artikelen')) {
     const t = datumTekstT(0) + 'T09:00';
     const odF = onedrive('' +
-      'artikel;Appels;soort=wekelijks;op=' + t + '\nartikel;Bananen;soort=wekelijks\nartikel;Kaas;soort=regelmatig\nartikel;Lamp;op=' + t + '\nartikel;Schroeven;gekocht=' + datumTekstT(-2) + '\n');
+      'artikel;Appels;soort=wekelijks;op=' + t + '\nartikel;Bananen;soort=wekelijks\nartikel;Kaas;soort=regelmatig\nartikel;Lamp;op=' + t + '\nartikel;Schroeven;gekocht=' + datumTekstT(-2) + 'T09:00\n');
     const wF = await start(odF); await rust(1500); const dF = wF.document;
     const knop = (i) => [...dF.querySelectorAll('#filters .filter')][i];
     const namen = () => [...dF.querySelectorAll('#lijst .item')].map((r) => naamVanRij(r)).join();
@@ -2853,7 +2853,7 @@ const BEGIN = [
     const dg = (n) => datumTekstT(-n);
     const od = onedrive('winkel;Plus\n' +
       'artikel;Melk;soort=wekelijks;aantal=3;ligt=Plus;op=' + dg(1) + 'T09:00\nartikel;Gehakt;ligt=Plus\nartikel;Eieren;soort=regelmatig\n' +
-      'artikel;Koffie;soort=regelmatig;gekocht=' + [dg(40), dg(30), dg(20), dg(10)].join('|') + '\n');
+      'artikel;Koffie;soort=regelmatig;gekocht=' + [dg(40), dg(30), dg(20), dg(10)].map((x) => x + 'T09:00').join('|') + '\n');
     const w = await start(od); await rust(1500);
     if (lasagne) w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'las01', velden: { naam: 'Lasagne', notitie: '#pasta' } }, { actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'ime01', naam: 'Melk', aantal: '4' }, { actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'igh01', naam: 'Gehakt', aantal: '2' }])");
     await slaap(50);
@@ -3085,7 +3085,7 @@ const BEGIN = [
   /* 5z48. Gisteren/vandaag/morgen (11): met de datum erachter als het past (gemeten), anders alleen het woord. */
   if (deel('5z48 app: gisteren, vandaag, morgen')) {
     const g = datumTekstT(-1), v = datumTekstT(0), m = datumTekstT(1);
-    const odD = onedrive('artikel;Pindakaas;gekocht=' + datumTekstT(-8) + '|' + g + '\nartikel;Theezakjes;gekocht=' + datumTekstT(-30) + '\n' +
+    const odD = onedrive('artikel;Pindakaas;gekocht=' + datumTekstT(-8) + 'T09:00|' + g + 'T09:00\nartikel;Theezakjes;gekocht=' + datumTekstT(-30) + 'T09:00\n' +
       'actie;Fiets;datum=' + v + '\nactie;Band;datum=' + m + '\nactie;Lamp;klaar=' + g + 'T10:00\n');
     const wD = await start(odD); await rust(1200); const dD = wD.document;
     const kort = (d) => wD.eval("(() => { const x = dagVan('" + d + "'); return x.getDate() + ' ' + MAANDEN[x.getMonth()]; })()");
@@ -5233,7 +5233,7 @@ const BEGIN = [
   }
   if (deel('5z55 boodschappen: mand zonder winkel')) {
     const v = datumTekstT(0);
-    let tekst = 'winkel;Plus;route=Zuivel|Brood;notitie=#dichtbij\nartikel;Melk;ligt=Plus:Zuivel;op=' + v + 'T08:00\nartikel;Zeldzaam;gekocht=' + datumTekstT(-330) + '\n';
+    let tekst = 'winkel;Plus;route=Zuivel|Brood;notitie=#dichtbij\nartikel;Melk;ligt=Plus:Zuivel;op=' + v + 'T08:00\nartikel;Zeldzaam;gekocht=' + datumTekstT(-330) + 'T09:00\n';
     for (let i = 0; i < 80; i++) tekst += 'artikel;Oud ' + String(i).padStart(3, '0') + ';gekocht=2026-1' + (i % 2) + '-0' + (1 + i % 9) + '\n';
     const odE = onedrive(tekst);
     const wE = await start(odE); await rust(1500); const dE = wE.document;
