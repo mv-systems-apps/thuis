@@ -624,6 +624,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Eenheid van de hoeveelheid: naast elk hoeveelheidsveld (paneel Ingrediënt, Artikel bewerken)
   een knop met de eenheid van het laatste deel ("eenheid" als er geen is). Die opent een keuze in inklapbare koppen
   Lepels (tl, el), Gewicht (g, ons, pond, kg) en Inhoud (ml, cl, dl, l), van klein naar groot, en Overig op alfabet;
+  bij een afkorting in die drie koppen grijs de volledige naam tussen haakjes ("g (gram)"; uitleg in EENHEDEN), en de
+  zoekbalk vindt ook de volledige woorden ("gram", "kilo", "liter", "theelepel");
   kiezen zet de eenheid achter het getal van het laatste deel, ook bij "2 x 250 g" → "2 x 250 kg" (een eenheid die er
   stond vervalt). Zonder getal, of met een verpakking of ander woord erachter ("2 pakken", "snufje"), blijft dat staan en
   komt de eenheid erachter als nieuw deel met 1 ("2 pakken + 1 g"). Knop, kiezen en suggesties lezen het getal zoals bij

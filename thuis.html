@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-vB8jNXHpZBcLw7iMaAZhVb3F3GuX4BQ3GUod5ZqUig8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-JyqbudmgxHhc15lt31ter5tJo3VPkaf/9g9Gj1JWs/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -741,6 +741,7 @@ try {
   /* Lang indrukken: geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   #keuze .optie.nieuw{color:var(--paars);font-weight:700}
+  #keuze .optie[data-uitleg]::after{content:attr(data-uitleg);margin-left:6px;color:var(--dof);font-weight:400}
   #keuze .groeprij{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rij)}
   #keuze .groeprij .optie{border-top:0}
   #keuze .groeprij .optie + .optie{border-left:1px solid var(--rij)}
@@ -1038,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-019</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-020</div>
   </section>
 </main>
 
@@ -9398,11 +9399,18 @@ function verpKeuze(knop, huidig, kies) {
 }
 /* De eenheid van de hoeveelheid kiezen (Lepels, Gewicht, Inhoud, Overig). */
 function eenheidKeuze(knop, huidig, kies) {
-  groepKeuze({ titel: 'Eenheid', knop, huidig, kies, onbekend: false, groepen: eenheidGroepen() });
+  /* Per getoonde eenheid de volledige naam (tussen haakjes bij een afkorting) en de woorden om op te zoeken. */
+  const bij = new Map(EENHEDEN.map((e) => [eenheidNaam(e), e]));
+  groepKeuze({
+    titel: 'Eenheid', knop, huidig, kies, onbekend: false, groepen: eenheidGroepen(),
+    uitleg: (w) => { const e = bij.get(w); return e && e.groep && e.uitleg !== w ? e.uitleg : ''; },
+    woorden: (w) => { const e = bij.get(w); return e ? [e.uitleg].concat(e.woorden) : []; }
+  });
 }
 /* Een eigen keuze in groepen (geen uitklapmenu): koppen in te klappen (groepOpen), regels van één of twee naast elkaar.
    Staat er al een paneel (Ingrediënt), dan wacht dat verborgen en komt het terug als je kiest of sluit. */
-function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen }) {
+/* uitleg(w): grijs tussen haakjes achter de keuze (CSS, de tekst blijft w); woorden(w): ook daarop zoeken. */
+function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen, uitleg, woorden }) {
   const onder = $('keuze');
   if (onder) { onder.id = 'keuzeWacht'; onder.hidden = true; }
   /* Onderin een zoekbalk: filtert op de naam van een groep en van een keuze, ook op een deel ("wicht" = Gewicht). */
@@ -9425,11 +9433,14 @@ function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen }) {
     /* Geen keuze: "?", zoals op de knop; voor een schermlezer "onbekend". */
     b.textContent = w || '?';
     if (!w) b.setAttribute('aria-label', 'onbekend');
+    const u = w && uitleg ? uitleg(w) : '';
+    if (u) b.dataset.uitleg = '(' + u + ')';
     b.addEventListener('click', () => { sluitKeuze(); kies(w); });
     return b;
   };
   const teken = () => {
-    const q = inp.value.trim().toLowerCase(), past = (t) => t.toLowerCase().includes(q);
+    const q = inp.value.trim().toLowerCase(), los = (t) => t.toLowerCase().includes(q);
+    const past = (t) => los(t) || (!!woorden && woorden(t).some(los));
     lijst.innerHTML = '';
     if (onbekend && (!q || past('? onbekend'))) lijst.appendChild(optie(''));
     const koppen = groepenTekenen(lijst, groepen, q ? past : null, optie, teken);

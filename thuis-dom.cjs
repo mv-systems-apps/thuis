@@ -1502,6 +1502,18 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4j. Eenheid kiezen: de volledige naam tussen haakjes bij een afkorting; zoeken vindt ook het volledige woord. */
+  if (deel('5z4j eenheid: volledige naam bij de afkorting, zoeken op het volledige woord')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    w.eval("eenheidKeuze(document.body, '', () => {})"); await slaap(30);
+    const uitleg = (t) => { const o = [...d.querySelectorAll('#keuze .groeplijst .optie')].find((x) => x.textContent === t); return o ? o.dataset.uitleg || '-' : 'geen'; };
+    const namen = ['g', 'ons', 'tl'].map(uitleg).join();
+    const zoek = (q) => { const i = d.getElementById('groepZoek'); i.value = q; i.dispatchEvent(new w.Event('input')); return [...d.querySelectorAll('#keuze .groeplijst .optie')].map((o) => o.textContent).join(); };
+    const gevonden = ['gram', 'kilo', 'liter', 'theelepel'].map(zoek).join(' | ');
+    controle('eenheid: (gram) bij g, niets bij ons; zoeken op gram, kilo, liter, theelepel vindt ook het volledige woord (deel van een woord telt: gram = g en kg)', namen === '(gram),-,(theelepel)' && gevonden === 'g,kg | kg | ml,cl,dl,l | tl', namen + ' / ' + gevonden);
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');
