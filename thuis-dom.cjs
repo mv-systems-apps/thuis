@@ -6164,9 +6164,9 @@ const BEGIN = [
     await open('w9n04');
     d.getElementById('artikelAantalVerp').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'half').click(); await slaap(20);
-    const verborgen = d.getElementById('artikelOpAantal').hidden + '/' + n('artikelOpAantal');
+    const verborgen = d.querySelector('#artikelOpAantal .aantalknoppen').hidden + '/' + n('artikelOpAantal');
     await opslaan();
-    controle('bewerken: half kiezen bij deze keer 3: deze keer 1 (verborgen), geen lijstaantal', verborgen === 'true/1' && rec('w9n04') === '1,-,-,-,half,-,-,wekelijks', verborgen + ' ' + rec('w9n04'));
+    controle('bewerken: half kiezen bij deze keer 3: deze keer 1 (teller verborgen), geen lijstaantal', verborgen === 'true/1' && rec('w9n04') === '1,-,-,-,half,-,-,wekelijks', verborgen + ' ' + rec('w9n04'));
     /* 5. Eenmalig "?" → Wekelijks in het scherm. */
     await open('e9n05');
     await soort(1);

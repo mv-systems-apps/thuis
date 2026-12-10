@@ -147,10 +147,12 @@ try {
   #artikelScherm .dkblok.kader > .kopbalk h3{color:var(--vlak)}
   /* Deze keer heeft geen verpakking; op die plek de knop normaal (deze keer weer als normaal), zodat de teller recht boven
      die van Normaal blijft. Uit als deze keer al normaal is. */
-  #artikelNaarNormaal{flex:none;width:var(--keuzebreed);height:44px;margin-left:auto;padding:0;border:2px solid var(--eenmalig);border-radius:var(--r);
+  #artikelNaarNormaal{flex:none;width:var(--keuzebreed);height:44px;margin-left:8px;padding:0;border:2px solid var(--eenmalig);border-radius:var(--r);
     background:var(--vlak);color:var(--eenmalig);font:inherit;font-size:17px}
   /* Vet alleen de tekst: de breedte (in ch) is die van gewone letters, zoals bij de verpakkingsknop. */
   #artikelNaarNormaal b{font-weight:700}
+  /* Half of heel: geen teller, de knop rechts zoals anders. */
+  #artikelOpAantal .aantalknoppen[hidden] + #artikelNaarNormaal{margin-left:auto}
   #artikelNaarNormaal:disabled{border:1px solid var(--veldrand);color:var(--dof)}
   #artikelNaarNormaal:disabled b{font-weight:400}
   #artikelScherm #artikelLink{height:48px;border:2px solid var(--veldrand);padding:9px 12px;font-size:20px;width:100%;box-sizing:border-box;
