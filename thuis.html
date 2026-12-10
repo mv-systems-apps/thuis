@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-oUMBr0iQsten1ReX+NuQJbfrCXPBbDvW5+dw9//NyI0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-8sXNhkUVfqJBY5U9FQf7qNWZvrBsbKL5i+bX4t2Fja4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-008</div>
   </section>
 </main>
 
@@ -4343,16 +4343,25 @@ async function toegang() {
   const auth = await kvGet('auth');
   if (!auth || !auth.refresh) throw new Error('niet aangemeld');
   if (auth.access && auth.accessTot - Date.now() > 60000) return auth.access;
+  /* Verlopen (invalid_grant): tot opnieuw aanmelden geen aanvragen meer; een nieuwe aanmelding schrijft auth zonder
+     deze vlag. De melding één keer per keer openen, niet bij elke ronde terug. */
+  if (auth.verlopen) { verlopenMelden(); throw Object.assign(new Error('invalid_grant'), { opnieuwAanmelden: true }); }
   /* Eén vernieuwing tegelijk: gelijktijdige verzoeken wachten op dezelfde. */
   if (!toegang.bezig) toegang.bezig = tokenAanvraag({ grant_type: 'refresh_token', refresh_token: auth.refresh }).finally(() => { toegang.bezig = null; });
   try {
     return (await toegang.bezig).access;
   } catch (e) {
     if (e.opnieuwAanmelden) {
-      melding(M.aanmelden, 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
+      await kvSet('auth', Object.assign({}, auth, { access: '', accessTot: 0, verlopen: true }));
+      verlopenMelden();
     }
     throw e;
   }
+}
+function verlopenMelden() {
+  if (toegang.gemeld) return;
+  toegang.gemeld = true;
+  melding(M.aanmelden, 'De aanmelding bij Microsoft is verlopen.', [{ tekst: 'Opnieuw aanmelden', actie: aanmelden }]);
 }
 
 /* Foutcodes van OneDrive als gewone tekst, met het nummer erachter. */

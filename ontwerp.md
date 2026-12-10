@@ -57,7 +57,8 @@ scripts; de app gebruikt het systeemlettertype.
   zodat wifi met een inlogpagina of een dode verbinding de app niet steeds wegstuurt). Lukt dat niet (ook bij Microsoft afgemeld), dan geen foutmelding maar
   de gewone melding, en die dag niet nog eens stil. Geen iframe: dat vraagt een andere CSP dan de conventies.
   Verlopen is nooit een blokkade: er verschijnt een rustige balk "Opnieuw
-  aanmelden" en de wachtrij wacht.
+  aanmelden" en de wachtrij wacht. Weigert Microsoft de vernieuwing (`invalid_grant`), dan onthoudt de app dat
+  (`auth.verlopen`) en vraagt tot opnieuw aanmelden geen toegang meer aan; de melding één keer per keer openen.
 - **De gedeelde map:** één van beiden maakt de map `thuis` en in de app een deellink.
   De ander opent die link één keer; haar app zet hem om via
   `GET /shares/u!{base64url}/driveItem` naar driveId en itemId en bewaart die

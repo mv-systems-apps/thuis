@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Aanmelding verlopen: geen nieuwe tokenaanvragen meer tot opnieuw aanmelden; de melding komt niet bij elke ronde terug.
 - "Geen toegang" alleen nog bij 403/404 van de map; een storing is een gewone fout. Dezelfde map opnieuw koppelen
   wist niets meer.
 - Terugzetten vanaf deze telefoon terwijl de ander net een nieuwe lijst maakte: nu de vraag welke lijst, in plaats

@@ -1409,6 +1409,25 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4d. Aanmelding verlopen (invalid_grant): daarna geen tokenaanvragen meer tot opnieuw aanmelden; de melding komt niet steeds terug. */
+  if (deel('5z4d sync: aanmelding verlopen → geen nieuwe tokenaanvragen, melding niet steeds terug')) {
+    const od = onedrive('artikel;Melk\n');
+    const w = await start(od), d = w.document; await rust(800);
+    const echt = od.fetch;
+    let aanvragen = 0;
+    od.fetch = async (u, i) => (u.includes('/oauth2/') && u.includes('/token') ? (aanvragen++, { ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) }) : echt(u, i));
+    await w.eval("(async () => { const a = await kvGet('auth'); await kvSet('auth', Object.assign({}, a, { access: '', accessTot: 0 })); })()");
+    const tel = () => aanvragen, voor = 0;
+    w.eval('planSync(0, true)'); await rust(1500);
+    const m1 = !!d.getElementById('m-aanmelden');
+    if (m1) w.meldingWeg('m-aanmelden');
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa03', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(2500);
+    w.eval('planSync(0, true)'); await rust(1500);
+    controle('aanmelding verlopen: één tokenaanvraag, één keer de melding, de wijziging wacht', tel() - voor === 1 && m1 && !d.getElementById('m-aanmelden') && w.eval('wachtrij.length') === 1,
+      [tel() - voor, m1, !!d.getElementById('m-aanmelden'), w.eval('wachtrij.length')].join());
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');
