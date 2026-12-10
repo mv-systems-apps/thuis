@@ -202,6 +202,8 @@ MUTATIES = [
   ("geen verpakking heet weer onbekend", "@groepKeuze", "b.textContent = w || '?';", "b.textContent = w || 'onbekend';", 'dom:5z9p'),
   ("geen verpakking zonder naam voor de schermlezer", "@groepKeuze", "    if (!w) b.setAttribute('aria-label', 'onbekend');\n", "", 'dom:5z9p'),
   ("zoeken op ? vindt geen verpakking niet", "@groepKeuze", "past('? onbekend')", "past('onbekend')", 'dom:5z9p'),
+  ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
+  ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
   ("icoon opent niets", "@naamVanKlik", "return e.target.closest('.tekst') || (ic && ic.parentElement.querySelector('.tekst'));", "return e.target.closest('.tekst');", 'dom:5i'),
   ("kaders zonder naam voor de schermlezer", "@artikelSchermHtml", "role=\"group\" aria-labelledby=\"artikelDezeKeerTitel\" ", "", 'dom:5z9n'),
   ('CSV zonder hoeveelheid van een ingrediënt', "@backupCsv", "hoeveel: ing.hoeveel ? hoeveelTonen(ing.hoeveel).tekst : '', notitie: ing.notitie });", "hoeveel: '', notitie: ing.notitie });"),

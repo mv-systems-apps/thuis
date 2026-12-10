@@ -1298,6 +1298,11 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
 - "Gekocht vandaag" in plaats van de winkelmand: de mand wordt niet vanzelf leeg (een deel
   vrijdag, de rest zaterdag), dus "vandaag" past niet; de winkelmand blijft.
 
+### Geen browsermenu
+Alleen de menu's van de app: met een muis (laptop, `(hover: hover) and (pointer: fine)`) houdt de app het menu van de
+browser overal tegen, ook in een tekstvak (plakken met Ctrl+V); op de telefoon blijft lang drukken in een tekstvak
+werken (plakken, selecteren), elders niet. De rechtsklik op een rij (de notitie) en lang drukken blijven, zoals in Doen.
+
 ### Overgangscode
 Een overgang voor een oudere versie (handelingen uit een wachtrij, een oude opslagvorm) krijgt in het commentaar het
 kenmerk `overgang <naam>:` en staat hier met wanneer hij weg kan; de kerntest houdt deze lijst en de code gelijk. Nu

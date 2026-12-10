@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ahN5Ypj/uOswb35/RpR+aXmCz/OckaLTbKl0lyxe0Ak='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WZdCYXayoZ82fdBJG1qj05KiWSs4FaeeDZmtopQFz+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-002</div>
   </section>
 </main>
 
@@ -6637,6 +6637,13 @@ $('midden').addEventListener('contextmenu', (e) => {
   if (e.pointerType === 'touch' || e.pointerType === 'pen' || rijLang.rij) return;
   const act = veegActies(r);
   if (act.links) act.links();
+});
+/* Geen menu van de browser, alleen dat van de app (zoals in Doen): met een muis (laptop) nergens, ook niet in een
+   tekstvak (plakken met Ctrl+V); op de telefoon blijft lang drukken in een tekstvak werken (plakken, selecteren). De
+   eigen menu's (rijen, de sorteergreep) houden het al zelf tegen en doen hun eigen werk. */
+function metMuis() { return matchMedia('(hover: hover) and (pointer: fine)').matches; }
+document.addEventListener('contextmenu', (e) => {
+  if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();
 });
 /* Na vegen geen klik meer (anders opent het artikel of wordt het afgevinkt). */
 $('midden').addEventListener('click', (e) => {

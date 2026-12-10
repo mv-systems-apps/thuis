@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Geen menu van de browser meer bij de rechtermuisknop (laptop) of lang drukken buiten een tekstvak (telefoon).
 - Nieuw (van de ander op de lijst gezet) is weer het label met het woord "nieuw" (lichtteal) in plaats van het stipje.
 
 ## 9 december 2026

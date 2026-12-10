@@ -6084,6 +6084,25 @@ const BEGIN = [
     controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
       vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));
   }
+  if (deel('5z9q app: geen menu van de browser (laptop overal, telefoon behalve in een tekstvak); de eigen menu\'s blijven')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'cmn01', velden: { naam: 'Menutest', soort: 'eenmalig', notitie: 'Een notitie', op: tijdstipTekst(new Date()) } }])`);
+    d.getElementById('tab-artikelen').click(); await slaap(30);
+    const echt = w.matchMedia;
+    const als = (muis) => { w.matchMedia = (q) => ({ matches: /pointer: fine/.test(q) ? muis : echt(q).matches, addEventListener() {} }); };
+    const menu = (el) => { const e = new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; };
+    const plekken = () => [d.querySelector('header'), d.getElementById('tab-winkels'), d.getElementById('invoerTekst'), d.querySelector('#scherm-instellingen') || d.body];
+    als(true);
+    const laptop = plekken().map(menu).join();
+    const rij = [...d.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Menutest');
+    const eigen = menu(rij.querySelector('.tekst')) && !!d.getElementById('keuze');
+    w.eval('sluitKeuze()'); await slaap(20);
+    als(false);
+    const telefoon = plekken().map(menu).join();
+    w.matchMedia = echt;
+    controle('laptop: geen browsermenu (kop, tabblad, tekstvak, scherm), de rechtsklik op een rij opent de notitie; telefoon: alleen in een tekstvak het browsermenu',
+      laptop === 'true,true,true,true' && eigen && telefoon === 'true,true,false,true', [laptop, eigen, telefoon].join(' | '));
+  }
   if (deel('5z9l app: zoekvelden en tekstvakken zonder automatisch invullen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     const zoek = ['invoerTekst', 'logZoek', 'bzTekst', 'doenTekst', 'winkelsTekst'].filter((id) => d.getElementById(id).type !== 'search');
