@@ -5978,6 +5978,34 @@ const BEGIN = [
   }
   /* 5z9l. Geen balk met sleutel en betaalkaart boven het toetsenbord (Chrome op Android): zoekvelden zijn type=search,
      velden met één regel in de bewerkschermen tekstvakken (naam groeit mee, link en hoeveelheid scrollen opzij). */
+  /* 5z9s. Artikel bewerken: alleen Normaal veranderd, Deze keer niet aangeraakt en gelijk aan normaal: volgt in beeld mee. */
+  if (deel('5z9s artikelen: Artikel bewerken, Deze keer volgt Normaal zolang je het niet aanraakt')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'mlk9s', velden: { naam: 'Melk9s', soort: 'wekelijks', aantal: '3', hoeveel: '500 g', op: tijdstipTekst(new Date()) } },
+      { actie: 'nieuw', soort: 'artikel', id: 'kaa9s', velden: { naam: 'Kaas9s', soort: 'wekelijks', aantal: '3', op: tijdstipTekst(new Date()), opaantal: '5' } }])`);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    const waarden = () => [d.querySelector('#artikelOpAantal .n').textContent, d.getElementById('artikelOpHoeveel').value, d.querySelector('#artikelAantal .n').textContent,
+      d.getElementById('artikelHoeveel').value].join('/');
+    const hv = (id, x) => { const e = d.getElementById(id); e.value = x; e.dispatchEvent(new w.Event('input')); };
+    w.eval("artikelOpenen('mlk9s')"); await slaap(20);
+    d.querySelector('#artikelAantal .meer').click(); hv('artikelHoeveel', '1 kg'); await slaap(20);
+    const volgt = waarden();
+    w.eval('artikelDicht()'); await slaap(20);
+    if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')].find((b) => /Weggooien|Niet opslaan/.test(b.textContent)).click(); await slaap(20); }
+    /* Deze keer zelf aangeraakt, of afwijkend van normaal: blijft staan. */
+    w.eval("artikelOpenen('mlk9s')"); await slaap(20);
+    d.querySelector('#artikelOpAantal .meer').click(); d.querySelector('#artikelOpAantal .min').click(); d.querySelector('#artikelAantal .meer').click(); await slaap(20);
+    const aangeraakt = waarden();
+    w.eval('artikelDicht()'); await slaap(20);
+    if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')].find((b) => /Weggooien|Niet opslaan/.test(b.textContent)).click(); await slaap(20); }
+    w.eval("artikelOpenen('kaa9s')"); await slaap(20);
+    for (let i = 0; i < 3; i++) d.querySelector('#artikelAantal .meer').click();
+    await slaap(20);
+    const afwijkend = waarden();
+    controle('Deze keer volgt Normaal (4, 1 kg) zolang niet aangeraakt; aangeraakt of afwijkend (5) blijft het staan, ook als normaal er even gelijk aan was',
+      volgt === '4/1 kg/4/1 kg' && aangeraakt === '3/500 g/4/500 g' && afwijkend === '5//6/', [volgt, aangeraakt, afwijkend].join(' | '));
+    w.close();
+  }
   if (deel('5z9m artikelen: Artikel bewerken, Deze keer en Normaal bij Wekelijks en Regelmatig op de lijst')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'mlk9m', velden: { naam: 'Melk9', soort: 'wekelijks', aantal: '2', op: tijdstipTekst(new Date()), opaantal: '3', ophoeveel: '4 l' } },

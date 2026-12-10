@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ruTV96iPaJjba8DTfsCIMfxPKy1KePy87EnLFJ8FNf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-wVsYuq6ZcejwFO/yO9Qr5BghZS8wHqPOdx9IbI14e8g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-012</div>
   </section>
 </main>
 
@@ -10168,9 +10168,10 @@ for (const ev of ['pointerdown', 'mousedown']) $('winkelsPlus').addEventListener
    afdelingen die je hier maakt, bestaan meteen (ook als je daarna weggooit). */
 const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', verp: '', plekken: new Map(), nm: null, dk: null };
 /* Twee kladjes met aantal en hoeveelheid (tekst): nm = wat je normaal koopt (eenmalig niet op de lijst: het aantal),
-   dk = deze keer (alleen op de lijst; aantal 0 = "?"). Bij = zoals het artikel nu is: zo zie je of je iets veranderde, en
-   volgt een kladje dat je niet veranderde het artikel (sync, samenvoegen, intussen gekocht). */
-const nieuwKlad = () => ({ aantal: 1, hoeveel: '', aantalBij: null, hoeveelBij: null });
+   dk = deze keer (alleen op de lijst; aantal 0 = "?"; zelf = je raakte het aan). Bij = zoals het artikel nu is: zo zie
+   je of je iets veranderde, en volgt een kladje dat je niet veranderde het artikel (sync, samenvoegen, intussen
+   gekocht). */
+const nieuwKlad = () => ({ aantal: 1, hoeveel: '', aantalBij: null, hoeveelBij: null, zelf: false });
 function kladVullen(k, aantal, hoeveel) {
   if (k.aantalBij === null || !kladGewijzigd(k)) Object.assign(k, { aantal, hoeveel });
   Object.assign(k, { aantalBij: aantal, hoeveelBij: hoeveel });
@@ -10300,14 +10301,16 @@ function artikelOpenen(id) {
    blok heeft de verpakking en hoort bij tweedeKlad(). */
 function artikelAantalVelden() {
   const { dk, nm } = artikelBewerk;
-  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', tweedeKlad().aantal, (n) => { tweedeKlad().aantal = n; naarNormaalTonen(); }, 'Aantal',
+  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', tweedeKlad().aantal, (n) => {
+    const oud = tweedeKlad().aantal; tweedeKlad().aantal = n; volgNormaal('aantal', oud); naarNormaalTonen();
+  }, 'Aantal',
     artikelBewerk.verp, (v) => {
       artikelBewerk.verp = v;
       /* Half of heel: altijd 1, ook deze keer ("?" blijft "?"). */
       if (ZONDER_GETAL.has(v)) for (const k of [nm, dk]) k.aantal = Math.min(k.aantal, 1);
       blokkenTonen();
     }));
-  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', dk.aantal, (n) => { dk.aantal = n; naarNormaalTonen(); }, 'Aantal'));
+  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', dk.aantal, (n) => { dk.aantal = n; dk.zelf = true; naarNormaalTonen(); }, 'Aantal'));
   const nn = document.createElement('button');
   Object.assign(nn, { id: 'artikelNaarNormaal', type: 'button' });
   nn.setAttribute('aria-label', 'Deze keer zoals normaal');
@@ -10317,15 +10320,30 @@ function artikelAantalVelden() {
   for (const [id, klad] of [['artikelHoeveel', tweedeKlad], ['artikelOpHoeveel', () => dk]]) {
     const hv = $(id);
     eenRegel(hv);
-    hv.addEventListener('input', () => { klad().hoeveel = hv.value; naarNormaalTonen(); });
+    hv.addEventListener('input', () => {
+      const oud = klad().hoeveel; klad().hoeveel = hv.value;
+      if (klad() === dk) dk.zelf = true; else volgNormaal('hoeveel', oud);
+      naarNormaalTonen();
+    });
     hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
     hoeveelHulp(hv);
   }
 }
+/* Normaal veranderd (veld: aantal of hoeveel, oud: de vorige waarde): Deze keer volgt in beeld mee zolang je het niet
+   aanraakte en het gelijk was aan normaal, net als bij Opslaan (bouwAantalHoeveel). */
+function volgNormaal(veld, oud) {
+  const { dk, nm } = artikelBewerk;
+  if (!metDezeKeer() || tweedeKlad() !== nm || dk.zelf) return;
+  /* Alleen als deze keer in het artikel normaal volgde (geen eigen lijstaantal of hoeveelheid). */
+  if (veld === 'aantal' ? dk.aantalBij !== nm.aantalBij || dk.aantal !== oud
+    : dk.hoeveelBij !== nm.hoeveelBij || schoonTekst(dk.hoeveel) !== schoonTekst(oud)) return;
+  dk[veld] = nm[veld];
+  if (veld === 'aantal') $('artikelOpAantal').zet(dk.aantal); else $('artikelOpHoeveel').zetTekst(dk.hoeveel);
+}
 /* De knop normaal bij Deze keer: aantal en hoeveelheid van deze keer weer als normaal (zoals nu in het scherm); bewaard
-   bij Opslaan. Uit als ze al gelijk zijn. */
+   bij Opslaan. Uit als ze al gelijk zijn. Daarna volgt deze keer normaal weer. */
 function naarNormaal() {
-  Object.assign(artikelBewerk.dk, { aantal: artikelBewerk.nm.aantal, hoeveel: artikelBewerk.nm.hoeveel });
+  Object.assign(artikelBewerk.dk, { aantal: artikelBewerk.nm.aantal, hoeveel: artikelBewerk.nm.hoeveel, zelf: false });
   blokkenTonen();
 }
 function naarNormaalTonen() {

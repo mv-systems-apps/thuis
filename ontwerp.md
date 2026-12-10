@@ -577,7 +577,9 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   wordt vergeleken met het nieuwe normaal (gelijk = leeg, volgt normaal; leeg terwijl er normaal een is = deze keer
   geen); wat je niet veranderde blijft zoals het was. Van "?" naar een eigen aantal of een eigen hoeveelheid: alleen
   voor recepten wordt een nieuwe keer op de lijst, en de hoeveelheid van deze keer hoort daar ook bij. Hetzelfde bij
-  typen in het invoervak ("boter 2x", "boter 250g", "boter"): zelf op de lijst. Half of heel kiezen zet deze keer op 1
+  typen in het invoervak ("boter 2x", "boter 250g", "boter"): zelf op de lijst.
+  In beeld volgt Deze keer een wijziging van Normaal zolang je Deze keer niet aanraakte en het in het artikel normaal volgde
+  (zo zie je wat er wordt opgeslagen). Half of heel kiezen zet deze keer op 1
   (geen lijstaantal); van half of heel naar een verpakking met een getal telt deze keer gewoon mee.
 - Een andere soort kiezen terwijl het op de lijst staat: deze keer gaat mee. Wekelijks of regelmatig → eenmalig: het
   aantal en de hoeveelheid van deze keer worden die van het eenmalige (geen lijstaantal meer). Eenmalig → wekelijks
