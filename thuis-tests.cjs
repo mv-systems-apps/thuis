@@ -1507,6 +1507,17 @@ controle('bewerken: half/heel → pak met deze keer 3 (niet afgekapt); pak → h
 controle('bewerken: soort wekelijks → eenmalig: deze keer gaat mee (het aantal wordt 5, geen lijstaantal, de hoeveelheid blijft); eenmalig "?" → wekelijks: niets', () => gelijk([
   bewerkTest(MELK_DK, 'Melk', { soort: 'E' }), bewerkTest(VRAAG, 'Kaas', { soort: 'W' })].join(' / '),
   'ok|2026-11-20T10:00|5|-|500 g|-|1 l|- / ok|2026-11-20T10:00|3|-|-|-|-|-'));
+controle('recept verwijderen laat de lijst ongemoeid: hoeveelheid, verpakking en notitie van het ingrediënt blijven (ook na schrijven en lezen)', () => bouwTest(
+  { recepten: { tar01: { naam: 'Lasagne', ingredienten: { ing01: { naam: 'Boter', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'roomboter' } } } },
+    artikelen: { bot01: { naam: 'Boter', soort: 'wekelijks', hoeveel: '500 g', op: '2026-11-20T10:00', voor: { tar01: { naam: 'Lasagne', aantal: '1', ing: 'ing01' } } } } }, (k, m, A) => {
+    const toon = (a) => [a.hoeveelTotaal, a.voor.map((v) => [v.naam, v.aantal, v.hoeveel, v.verp, v.notitie].join(' ')).join()].join('|');
+    const voor = toon(A('Boter'));
+    const st = pas(k, m, [{ actie: 'weg', soort: 'recept', id: 'tar01' }]);
+    const na = toon(A('Boter'));
+    const m2 = lees(JSON.parse(k.schrijfBestand(m)));
+    const terug = toon(k.artikelLijst(m2).find((a) => a.naam === 'Boter'));
+    return gelijk([st, voor === na, na === terug, na].join(' / '), 'ok / true / true / 500 g; 250 g|Lasagne 1 250 g pak roomboter');
+  }));
 controle('3.1 afvinken en terugtikken: aankoop met winkel (? onder Elders), gekocht één keer per dag; terug haalt de dag weg tenzij er nog een aankoop die dag is', () => bouwTest(
   { winkels: { plu01: { naam: 'Plus' } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-20T10:00' } } }, (k, m, A) => {
     const nu = '2026-11-21T10:15';

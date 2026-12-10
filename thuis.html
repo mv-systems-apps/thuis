@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-wVsYuq6ZcejwFO/yO9Qr5BghZS8wHqPOdx9IbI14e8g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-k0exULlThV13B75aA3uZT+pJft3HikVyP7BFafIHhXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-013</div>
   </section>
 </main>
 
@@ -1627,6 +1627,8 @@ function extraVan(obj, bekend) {
 /* ---------- kern: lezen en schrijven ---------- */
 /* Hoe elk type wordt gelezen (uit JSON, met controle), geschreven (naar JSON;
    undefined = weglaten) en vergeleken voor het geheugen van de lijstregels. */
+/* De velden van een recept bij een artikel (voor) die deze versie kent. */
+const VOOR_VELDEN = ['naam', 'aantal', 'ing', 'hoeveel', 'verp', 'notitie'];
 const VELDTYPEN = {
   tekst: {
     lees: (v, k, fout) => { if (v !== undefined && !isTekst(v)) fout(k + ' is geen tekst'); return v || ''; },
@@ -1676,7 +1678,8 @@ const VELDTYPEN = {
     schrijf: (v) => (v.length ? v.slice() : undefined),
     sleutel: (v) => v.join(',')
   },
-  /* voor: recept-id → { naam, aantal, ing }; onbekende velden blijven bewaard (extra). */
+  /* voor: recept-id → { naam, aantal, ing, en na het verwijderen van het recept hoeveel, verp en notitie van het
+     ingrediënt }; onbekende velden blijven bewaard (extra). */
   voor: {
     lees: (v, k, fout) => {
       if (v !== undefined && !isObject(v)) fout('voor is geen object');
@@ -1688,7 +1691,9 @@ const VELDTYPEN = {
         /* ing: welk ingrediënt van het recept het was (zodat het recept het terugvindt, ook na hernoemen). */
         /* Velden die deze versie niet kent, blijven bewaard (extra), zodat een nieuw veld geen nieuw formaat nodig heeft. */
         m.set(id, {
-          naam: x.naam, aantal: x.aantal, ing: isTekst(x.ing) && ID_PATROON.test(x.ing) ? x.ing : '', extra: extraVan(x, ['naam', 'aantal', 'ing'])
+          naam: x.naam, aantal: x.aantal, ing: isTekst(x.ing) && ID_PATROON.test(x.ing) ? x.ing : '',
+          hoeveel: isTekst(x.hoeveel) && hoeveelGeldig(x.hoeveel) ? x.hoeveel : '', verp: isTekst(x.verp) && VERP[x.verp] ? x.verp : '',
+          notitie: isTekst(x.notitie) ? x.notitie : '', extra: extraVan(x, VOOR_VELDEN)
         });
       }
       return m;
@@ -1696,10 +1701,13 @@ const VELDTYPEN = {
     schrijf: (m) => {
       if (!m.size) return undefined;
       const o = {};
-      for (const [id, x] of m) o[id] = Object.assign({}, x.extra, { naam: x.naam, aantal: x.aantal }, x.ing ? { ing: x.ing } : {});
+      for (const [id, x] of m) {
+        o[id] = Object.assign({}, x.extra, { naam: x.naam, aantal: x.aantal });
+        for (const k of ['ing', 'hoeveel', 'verp', 'notitie']) if (x[k]) o[id][k] = x[k];
+      }
       return o;
     },
-    sleutel: (m) => Array.from(m, ([id, x]) => id + ':' + x.naam + ':' + x.aantal + ':' + (x.ing || '') + ':' + JSON.stringify(x.extra || {})).join(',')
+    sleutel: (m) => Array.from(m, ([id, x]) => id + ':' + JSON.stringify(VOOR_VELDEN.map((k) => x[k] || '')) + ':' + JSON.stringify(x.extra || {})).join(',')
   },
   /* ingrediënten van een recept: id → { naam, aantal ("1"–"99"), notitie, hoeveel (per stuk) en verp (mogen ontbreken) };
      velden die deze versie niet kent blijven bewaard (extra). */
@@ -2137,8 +2145,9 @@ function handelWeg(model, h, verz) {
   verz.delete(h.id);
   if (h.soort === 'winkel') for (const a of model.artikelen.values()) a.ligt.delete(h.id);
   /* Recepten staan los van artikelen: een artikel verwijderen raakt geen recept. Een verwijderd
-     recept laat de lijst ongemoeid ("voor" onthoudt de naam, de laatste: ook na hernoemen). */
-  if (h.soort === 'recept') for (const a of model.artikelen.values()) { const x = a.voor.get(h.id); if (x) x.naam = weg.naam; }
+     recept laat de lijst ongemoeid ("voor" onthoudt de naam, de laatste: ook na hernoemen, en hoeveelheid, verpakking
+     en notitie van het ingrediënt). */
+  if (h.soort === 'recept') for (const a of model.artikelen.values()) { const x = a.voor.get(h.id); if (x) voorOnthouden(x, weg); }
   return { status: 'ok' };
 }
 
@@ -2732,14 +2741,21 @@ function artikelLijst(model) {
 }
 /* De naam is die van het recept zelf (ook na hernoemen); bestaat het niet meer, dan de onthouden naam. */
 /* notitie: die van het ingrediënt in het recept (via ing, anders op naam); niet bij het artikel bewaard. */
+/* Een recept gaat weg: wat de lijst ervan toont, bij het artikel bewaren. */
+function voorOnthouden(x, recept) {
+  const ing = x.ing ? recept.ingredienten.get(x.ing) : null;
+  Object.assign(x, { naam: recept.naam, hoeveel: (ing && ing.hoeveel) || '', verp: (ing && ing.verp) || '',
+    notitie: (ing && ing.notitie) || '' });
+}
 function voorVan(r, model) {
   const voor = Array.from(r.voor, ([recept, x]) => {
     const rec = model && model.recepten.get(recept);
     let ing = rec && x.ing ? rec.ingredienten.get(x.ing) : null;
     if (rec && !ing && !x.ing) { const nn = normNaam(r.naam); for (const y of rec.ingredienten.values()) if (normNaam(y.naam) === nn) { ing = y; break; } }
+    /* Recept weg: wat bij het verwijderen bewaard is. */
+    const bron = rec ? ing || {} : x;
     return {
-      recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', notitie: (ing && ing.notitie) || '', hoeveel: (ing && ing.hoeveel) || '',
-        verp: (ing && ing.verp) || ''
+      recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', notitie: bron.notitie || '', hoeveel: bron.hoeveel || '', verp: bron.verp || ''
     };
   }).sort((a, b) => SORTEER.compare(a.naam, b.naam));
   const vast = +r.aantal || 1;

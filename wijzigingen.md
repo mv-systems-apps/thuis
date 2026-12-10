@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Een recept verwijderen laat de hoeveelheid op de lijst nu echt ongemoeid (ook verpakking en notitie van het
+  ingrediënt blijven).
 - Artikel bewerken: Deze keer volgt in beeld een wijziging van Normaal zolang je het niet aanraakte.
 - Typen of een hoeveelheid invullen bij een artikel dat alleen voor recepten op de lijst stond ("?"), zet het nu ook
   zelf op de lijst; het blijft staan als het recept uitgaat.
