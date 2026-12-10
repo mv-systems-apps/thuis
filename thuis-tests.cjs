@@ -1498,6 +1498,8 @@ controle('bewerken: van "?" naar een eigen aantal; eenmalig met hoeveelheid erbi
   bewerkTest(VRAAG, 'Melk', { dkAantal: 3, dkNieuw: true }), bewerkTest(VRAAG, 'Melk', { dkAantal: 2, dkNieuw: true }),
   bewerkTest(VRAAG, 'Kaas', { dkAantal: 2, dkNieuw: true, dkHoeveel: '2 l' }), bewerkTest(VRAAG, 'Zout', { dkAantal: 2, dkNieuw: true })].join(' / '),
   'ok|2026-11-21T10:00|3|-|-|-|-|- / ok|2026-11-21T10:00|3|-|-|2|-|- / ok|2026-11-21T10:00|2|-|-|-|2 l|- / ok|2026-11-20T10:00|1|-|-|2|-|-'));
+controle('bewerken: alleen voor recepten ("?"), alleen een hoeveelheid ingevuld: nu ook zelf op de lijst (nieuwe keer, het eigen aantal telt)', () => gelijk(
+  bewerkTest(VRAAG, 'Melk', { dkHoeveel: '250 g' }), 'ok|2026-11-21T10:00|3|-|-|-|250 g|-'));
 controle('bewerken: half/heel → pak met deze keer 3 (niet afgekapt); pak → half: deze keer weer 1 (geen lijstaantal)', () => gelijk([
   bewerkTest({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', verp: 'half', op: '2026-11-20T10:00' } } }, 'Melk', { verp: 'pak', dkAantal: 3, dkNieuw: true }),
   bewerkTest(MELK_DK, 'Melk', { verp: 'half' })].join(' / '),

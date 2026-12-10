@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Typen of een hoeveelheid invullen bij een artikel dat alleen voor recepten op de lijst stond ("?"), zet het nu ook
+  zelf op de lijst; het blijft staan als het recept uitgaat.
 - OneDrive vol bij het schrijven: de app uploadt niet meer vanzelf steeds opnieuw, alleen na een eigen actie of bij
   openen.
 - Kwam het antwoord op een upload niet aan, dan uploadt de volgende ronde niet nog eens het hele bestand.

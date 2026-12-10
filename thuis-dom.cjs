@@ -1444,6 +1444,25 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4f. Typen bij een artikel dat alleen voor een recept op de lijst staat ("?"): telt als zelf op de lijst zetten. */
+  if (deel('5z4f invoer: typen bij een artikel alleen voor recepten = zelf op de lijst; blijft als het recept uitgaat')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcz01', velden: { naam: 'Lasagne' } },
+      { actie: 'ingredient', soort: 'recept', id: 'rcz01', ingredient: 'ingz1', naam: 'Boter', aantal: '1', hoeveel: '250 g' },
+      { actie: 'nieuw', soort: 'artikel', id: 'botz1', velden: { naam: 'Boter', soort: 'wekelijks', aantal: '2', hoeveel: '500 g' } }])`); await slaap(30);
+    w.eval("handelen(voorHandelingen(receptOpId.get('rcz01'), receptOpId.get('rcz01').ingredienten[0], 1))"); await slaap(30);
+    const rec = () => w.eval("JSON.stringify((({ op, opvoor, opaantal, ophoeveel }) => ({ op: !!op, opvoor: opvoor || '', opaantal: opaantal || '', ophoeveel: ophoeveel || '' }))(artikelOpId.get('botz1').rec))");
+    const voor = rec();
+    const typ = async (x) => { const i = d.getElementById('invoerTekst'); i.value = x; i.dispatchEvent(new w.Event('input')); d.getElementById('invoerPlus').click(); await slaap(80); };
+    await typ('boter 3x');
+    const na = rec();
+    w.eval("ingredientRondje(receptOpId.get('rcz01'), receptOpId.get('rcz01').ingredienten[0])"); await slaap(50);
+    controle('alleen voor recepten, "boter 3x" getypt: zelf op de lijst met 3; het recept uit laat Boter staan',
+      voor === '{"op":true,"opvoor":"1","opaantal":"","ophoeveel":""}' && na === '{"op":true,"opvoor":"","opaantal":"3","ophoeveel":""}' && w.eval("!!artikelOpId.get('botz1').op"),
+      [voor, na, rec()].join(' | '));
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');

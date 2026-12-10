@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-01TtBSs4apCLwn21DeSYH8Exq2NEzL/8d8EdJftM3Fo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ruTV96iPaJjba8DTfsCIMfxPKy1KePy87EnLFJ8FNf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-011</div>
   </section>
 </main>
 
@@ -3482,12 +3482,11 @@ function bouwAantalHoeveel(a, w, t) {
   if (w.verp !== (a.verp || '')) hs.push(zetA(a.id, 'verp', a.verp || '', w.verp));
   if (H !== (a.hoeveelNormaal || '')) hs.push(zetA(a.id, 'hoeveel', a.hoeveelNormaal || '', H));
   if (!a.op) { if (N !== (+a.aantal || 1)) hs.push(zetAantal(a.id, +a.aantal || 1, N)); return hs; }
-  /* Van "?" naar een eigen aantal: wat het was vergeten; alleen voor recepten = nu ook zelf op de lijst (nieuwe keer). */
   let op = a.op, opvoor = a.opvoor;
-  if (a.eigen === 0 && dk > 0) {
-    if (+rec.opvraag) hs.push(zetA(a.id, 'opvraag', rec.opvraag, ''));
-    if (a.opvoor) { hs.push(zetA(a.id, 'op', a.op, t)); op = t; opvoor = false; }
-  }
+  /* Van "?" naar een eigen aantal: wat het was vergeten. */
+  if (a.eigen === 0 && dk > 0 && +rec.opvraag) hs.push(zetA(a.id, 'opvraag', rec.opvraag, ''));
+  /* Alleen voor recepten en een eigen aantal of een eigen hoeveelheid: nu ook zelf op de lijst (nieuwe keer). */
+  if (a.eigen === 0 && a.opvoor && (dk > 0 || w.dkHoeveel !== null)) { hs.push(zetA(a.id, 'op', a.op, t)); op = t; opvoor = false; }
   const aantal = eenmalig ? dk || N : N;
   if (aantal !== (+a.aantal || 1)) hs.push(zetAantal(a.id, +a.aantal || 1, aantal));
   const opaantalOud = rec.opaantal || '';
@@ -7752,8 +7751,11 @@ function toevoegen() {
   /* "2 pakken melk": de verpakking onthouden als het artikel er nog geen heeft (anders wijzig je die in Artikel bewerken). */
   const verpErbij = bouwVerpErbij(bestaand, metAantal.verp);
   if (bestaand) {
-    const hs = (bestaand.op ? [] : opDeLijst(bestaand, t)).concat(verpErbij,
-      normaalVak ? normaalErbij(bestaand, metAantal) : dezeKeerErbij(bestaand, metAantal, erbij, t));
+    /* Stond het er alleen voor recepten op ("?"): typen is zelf op de lijst zetten (nieuwe keer, het eigen aantal telt;
+       anders deed "boter 2x" niets en ging "boter 250g" weg met het recept). */
+    const alleenRecept = !!(bestaand.op && bestaand.opvoor), b = alleenRecept ? Object.assign({}, bestaand, { op: '', opvoor: false }) : bestaand;
+    const hs = (alleenRecept ? [zetA(id, 'op', bestaand.op, t)] : bestaand.op ? [] : opDeLijst(bestaand, t)).concat(verpErbij,
+      normaalVak ? normaalErbij(b, metAantal) : dezeKeerErbij(b, metAantal, erbij, t));
     if (hs.length) handelen(hs);
   } else handelen([nieuwArtikel(id, naam, metAantal, normaalVak, t)]);
   naToevoegen(id);
