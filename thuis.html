@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-VWIyi+omXILW2q+VoOS0n+70Zng0jgepSc0JVTnatK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-cMp7DrpSorIh9TQE/kteYs/bJEdfENHHoCP4q6QPYu0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1038,7 +1038,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-018</div>
   </section>
 </main>
 
@@ -1382,6 +1382,15 @@ const HOEVEEL_GEEN = '-';
    die per veld een eigen regel heeft). */
 const DEZE_KEER = ['opvoor', 'opaantal', 'opvraag', 'ophoeveel'];
 function heeftDezeKeer(r) { return r.voor.size > 0 || DEZE_KEER.some((k) => r[k]); }
+/* Eenmalig heeft geen "deze keer" naast "normaal": de hoeveelheid hoort bij het artikel en blijft na het kopen, zoals het
+   aantal. Wat als ophoeveel binnenkomt (typen, Artikel bewerken, erbij, soortwissel, een ouder bestand) wordt hoeveel;
+   "-" (deze keer geen) = leeg. Niet bij alleen voor recepten: dan is ophoeveel wat je bij de recepten typte. */
+function eenmaligHoeveel(r) {
+  if (r.soort !== 'eenmalig' || r.opvoor || !r.ophoeveel) return 0;
+  r.hoeveel = r.ophoeveel === HOEVEEL_GEEN ? '' : r.ophoeveel;
+  r.ophoeveel = '';
+  return 1;
+}
 function leegDezeKeer(r) { r.voor.clear(); for (const k of DEZE_KEER) r[k] = ''; }
 /* Wat er bewaard wordt als het van de lijst gaat (a: het afgeleide artikel). */
 function bewaarDezeKeer(a) { const o = { voor: voorBewaren(a) }; for (const k of DEZE_KEER) o[k] = a.rec[k] || ''; return o; }
@@ -1419,6 +1428,7 @@ const SCHEMA = {
       naZet: (r, h, nieuw) => {
         const dag = String(h.t || '').slice(0, 10);
         if (nieuw === 'eenmalig' && DATUM.test(dag) && dag > (r.weg || '')) { r.weg = dag; if (!r.op) wegTijd(r, h); }
+        eenmaligHoeveel(r);
       } },
     aantal: { type: 'aantal', zet: true, geldig: OOK_LEEG((v) => AANTAL.test(v)) },
     notitie: { type: 'tekst', zet: true },
@@ -1478,7 +1488,8 @@ const SCHEMA = {
           van de lijst gaat. Erbij met een eigen handeling (hoeveelErbij), zodat
        twee telefoons tegelijk iets kunnen toevoegen. */
     ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === HOEVEEL_GEEN || hoeveelGeldig(v)), samen: 'stil',
-      voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))), rechtzet: leegAlsOngeldig('ophoeveel') },
+      voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))), naZet: (r) => { eenmaligHoeveel(r); },
+      rechtzet: (a) => leegAlsOngeldig('ophoeveel')(a) + eenmaligHoeveel(a) },
     /* Hoeveelheid normaal (zoals het vaste aantal): wat je elke keer koopt ("250 g"); komt mee op de lijst. Deze keer
        anders: ophoeveel (leeg = normaal, HOEVEEL_GEEN = deze keer geen). */
     hoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG(hoeveelGeldig), rechtzet: leegAlsOngeldig('hoeveel') },
@@ -2390,6 +2401,7 @@ function handelHoeveel(model, h, verz, r) {
   if (delen.length >= HOEVEEL_MAX) return { status: 'al' };
   delen.push(h.deel);
   r.ophoeveel = delen.join('; ');
+  eenmaligHoeveel(r);
   return { status: 'ok' };
 }
 function handelVoor(model, h, verz, r) {

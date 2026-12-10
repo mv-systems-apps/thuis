@@ -420,7 +420,10 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   `bron`); intussen gekocht of eraf gehaald: dan komt het niet terug. Van de
   lijst (rondje op Artikelen) of afgevinkt: de recepten gaan eraf, het eigen aantal blijft (melk
   weer 3×); terugtikken in de winkelmand of onder "Van de lijst gehaald" zet ze terug. Zie ook het lijstaantal hieronder.
-- Eenmalig heeft geen lijstaantal: het aantal ís daar "deze keer"; Artikel bewerken wijzigt het overal zelf
+- Eenmalig heeft geen lijstaantal en geen eigen hoeveelheid voor deze keer: aantal en hoeveelheid (`hoeveel`) horen bij
+  het artikel en blijven allebei staan na het kopen. Wat als `ophoeveel` binnenkomt (typen, erbij, soortwissel, een ouder
+  bestand) zet de kern om naar `hoeveel` (`eenmaligHoeveel`; "-" = leeg); niet bij alleen voor recepten.
+- Eenmalig: het aantal ís daar "deze keer"; Artikel bewerken wijzigt het overal zelf
   (ook op Op de lijst), zodat je overal hetzelfde getal ziet. Zie hierboven: Recepten en het aantal. Recepten tellen niet op (ze staan
   eronder); "?" voor alleen de recepten werkt net zo.
 - Lijstaantal (wekelijks en regelmatig) (deze keer) en vast aantal: op Op de lijst (en Boodschappen) zie je wat je deze keer

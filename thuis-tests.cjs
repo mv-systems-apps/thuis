@@ -1497,7 +1497,7 @@ const VRAAG = { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: 
 controle('bewerken: van "?" naar een eigen aantal; eenmalig met hoeveelheid erbij (de nieuwe keer geldt ook voor de hoeveelheid)', () => gelijk([
   bewerkTest(VRAAG, 'Melk', { dkAantal: 3, dkNieuw: true }), bewerkTest(VRAAG, 'Melk', { dkAantal: 2, dkNieuw: true }),
   bewerkTest(VRAAG, 'Kaas', { dkAantal: 2, dkNieuw: true, dkHoeveel: '2 l' }), bewerkTest(VRAAG, 'Zout', { dkAantal: 2, dkNieuw: true })].join(' / '),
-  'ok|2026-11-21T10:00|3|-|-|-|-|- / ok|2026-11-21T10:00|3|-|-|2|-|- / ok|2026-11-21T10:00|2|-|-|-|2 l|- / ok|2026-11-20T10:00|1|-|-|2|-|-'));
+  'ok|2026-11-21T10:00|3|-|-|-|-|- / ok|2026-11-21T10:00|3|-|-|2|-|- / ok|2026-11-21T10:00|2|-|2 l|-|-|- / ok|2026-11-20T10:00|1|-|-|2|-|-'));
 controle('bewerken: alleen voor recepten ("?"), alleen een hoeveelheid ingevuld: nu ook zelf op de lijst (nieuwe keer, het eigen aantal telt)', () => gelijk(
   bewerkTest(VRAAG, 'Melk', { dkHoeveel: '250 g' }), 'ok|2026-11-21T10:00|3|-|-|-|250 g|-'));
 controle('bewerken: half/heel → pak met deze keer 3 (niet afgekapt); pak → half: deze keer weer 1 (geen lijstaantal)', () => gelijk([
@@ -1579,6 +1579,22 @@ controle('wekelijks: al op de lijst → ook de hoeveelheid van deze keer terug n
     const terug = uit(k, m).artikelen.mel01;
     return gelijk([na.hoeveelTotaal, naRec.opaantal || '', naRec.ophoeveel || '', terug.opaantal, terug.ophoeveel].join('|'), '3 l|||5|-');
   }));
+controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en blijft na het kopen; erbij telt daar ook; oud ophoeveel wordt hoeveel', () => {
+  const T = '2026-11-21T10:00';
+  const a = bouwTest({ artikelen: { mel01: { naam: 'Melk', soort: 'eenmalig' } } }, (k, m) => {
+    pas(k, m, [{ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '', nieuw: T }, { actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'ophoeveel', oud: '', nieuw: '1 l', keer: T },
+      { actie: 'hoeveelErbij', soort: 'artikel', id: 'mel01', deel: '500 ml', keer: T }]);
+    const op = uit(k, m).artikelen.mel01;
+    pas(k, m, [{ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: T, nieuw: '' }]);
+    const na = uit(k, m).artikelen.mel01;
+    return [op.hoeveel, op.ophoeveel || '-', na.hoeveel, na.ophoeveel || '-'].join('|');
+  });
+  const m2 = lees({ artikelen: { kaa01: { naam: 'Kaas', soort: 'eenmalig', op: T, ophoeveel: '2 l' }, bro01: { naam: 'Brood', soort: 'eenmalig', op: T, hoeveel: '1 kg', ophoeveel: '-' },
+    rec01: { naam: 'Room', soort: 'eenmalig', op: T, opvoor: '1', ophoeveel: '200 ml', voor: { tar01: { naam: 'Taart', aantal: '1' } } } } });
+  const j = JSON.parse(kern().schrijfBestand(m2)).artikelen;
+  const b = [j.kaa01.hoeveel, j.kaa01.ophoeveel || '-', j.bro01.hoeveel || '-', j.bro01.ophoeveel || '-', j.rec01.ophoeveel, m2.rechtgezet].join('|');
+  return gelijk(a + ' / ' + b, '1 l; 500 ml|-|1 l; 500 ml|- / 2 l|-|-|-|200 ml|2');
+});
 controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
   { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' }, a2222: { naam: 'Bellen' } } }, (k, m) => {
     const L = k.actieLijst(m);
@@ -2075,8 +2091,10 @@ controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn 
 if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) console.log('LET OP  overgangscode nog aanwezig (' + overgangInCode.join(', ') + '): opruimen als beide telefoons zijn bijgewerkt (ontwerp.md)');
 /* Toegestane waarden: een oudere app maakt een waarde die hij niet kent leeg (geldig/rechtzet) en schrijft dat terug.
    Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
-   Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. */
-const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: '799c3aebcd6a079f' };
+   Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. Verandert alleen een regel zonder dat er een
+   waarde bij komt die een oudere app niet kent (zoals eenmaligHoeveel: ophoeveel wordt hoeveel), dan alleen de
+   vingerafdruk. */
+const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: 'afbb4cd71a3004e3' };
 function toegestaanVingerafdruk() {
   const regels = [];
   for (const [soort, velden] of Object.entries(K.SCHEMA)) {
