@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Het aantal of de naam van een ingrediënt wijzigen terwijl de ander het net kocht, zet het niet meer terug op de lijst.
 - Een recept verwijderen laat de hoeveelheid op de lijst nu echt ongemoeid (ook verpakking en notitie van het
   ingrediënt blijven).
 - Artikel bewerken: Deze keer volgt in beeld een wijziging van Normaal zolang je het niet aanraakte.

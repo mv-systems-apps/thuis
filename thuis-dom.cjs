@@ -1463,6 +1463,22 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4g. Een ingrediënt wijzigen dat voor het recept op de lijst staat: de voor-handeling hoort bij die keer (keer, bron). */
+  if (deel('5z4g recepten: ingrediënt wijzigen op de lijst → voor met keer (en bron bij een nieuwe naam)')) {
+    const w = await start(onedrive('artikel;Melk\n')); await rust(800);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcg01', velden: { naam: 'Lasagne' } },
+      { actie: 'ingredient', soort: 'recept', id: 'rcg01', ingredient: 'ingg1', naam: 'Boter', aantal: '1' }])`); await slaap(30);
+    w.eval("handelen(voorHandelingen(receptOpId.get('rcg01'), receptOpId.get('rcg01').ingredienten[0], 1))"); await slaap(30);
+    const op = w.eval("artikelOpNaam.get(normNaam('Boter')).op");
+    const vang = (code) => w.eval(`(() => { const echt = handelen, uit = []; handelen = (hs) => { uit.push(...hs); }; try { ${code} } finally { handelen = echt; }
+      return JSON.stringify(uit.filter((h) => h.actie === 'voor' && h.aantal).map((h) => [h.keer || '', h.bron ? 'bron' : ''])); })()`);
+    const r = "receptOpId.get('rcg01')", x = "receptOpId.get('rcg01').ingredienten[0]";
+    const aantal = vang(`ingredientWijzigen(${r}, ${x}, 'Boter', { notitie: '', aantal: 2, hoeveel: '', verp: '' })`);
+    const naam = vang(`ingredientWijzigen(${r}, ${x}, 'Roomboter', { notitie: '', aantal: 1, hoeveel: '', verp: '' })`);
+    controle('ingrediënt wijzigen: aantal → voor met de keer; nieuwe naam → voor met keer en bron', aantal === JSON.stringify([[op, '']]) && naam === JSON.stringify([[op, 'bron']]), aantal + ' ' + naam);
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');

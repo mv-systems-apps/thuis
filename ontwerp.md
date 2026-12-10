@@ -415,7 +415,9 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   aantal, dus geen doorstreping). "?": zie Recepten en het aantal. Zonder recepten niet onder 1.
   Het vaste aantal wijzig je in
   Wekelijks en Regelmatig, het aantal van een ingrediënt in het recept.
-  Overal dezelfde regels: lijst, Boodschappen, paneel, notitiepaneel en bewerkscherm. Het aantal in een recept aanpassen verandert de receptregel. Van de
+  Overal dezelfde regels: lijst, Boodschappen, paneel, notitiepaneel en bewerkscherm. Het aantal in een recept aanpassen verandert de receptregel. Zo'n
+  wijziging (aantal of nieuwe naam van het ingrediënt) hoort bij die keer op de lijst (`keer`, bij een nieuwe naam ook
+  `bron`); intussen gekocht of eraf gehaald: dan komt het niet terug. Van de
   lijst (rondje op Artikelen) of afgevinkt: de recepten gaan eraf, het eigen aantal blijft (melk
   weer 3×); terugtikken in de winkelmand of onder "Van de lijst gehaald" zet ze terug. Zie ook het lijstaantal hieronder.
 - Eenmalig heeft geen lijstaantal: het aantal ís daar "deze keer"; Artikel bewerken wijzigt het overal zelf

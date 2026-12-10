@@ -1518,6 +1518,18 @@ controle('recept verwijderen laat de lijst ongemoeid: hoeveelheid, verpakking en
     const terug = toon(k.artikelLijst(m2).find((a) => a.naam === 'Boter'));
     return gelijk([st, voor === na, na === terug, na].join(' / '), 'ok / true / true / 500 g; 250 g|Lasagne 1 250 g pak roomboter');
   }));
+controle('recept wijzigt tegelijk met afvinken (aantal of nieuwe naam): het gekochte artikel komt niet terug; zonder afvinken gewoon', () => {
+  const T1 = '2026-11-20T10:00';
+  const begin = { recepten: { tar01: { naam: 'Lasagne', ingredienten: { ing01: { naam: 'Boter', aantal: '1' } } } },
+    artikelen: { bot01: { naam: 'Boter', soort: 'wekelijks', op: T1, opvoor: '1', voor: { tar01: { naam: 'Lasagne', aantal: '1', ing: 'ing01' } } },
+      bot02: { naam: 'Roomboter', soort: 'eenmalig' } } };
+  const aantal = [{ actie: 'voor', soort: 'artikel', id: 'bot01', recept: 'tar01', naam: 'Lasagne', aantal: '2', ing: 'ing01', keer: T1 }];
+  const naam = [{ actie: 'voor', soort: 'artikel', id: 'bot02', recept: 'tar01', naam: 'Lasagne', aantal: '1', ing: 'ing01', keer: T1, bron: 'bot01' },
+    { actie: 'voor', soort: 'artikel', id: 'bot01', recept: 'tar01', aantal: '' }];
+  const af = [{ actie: 'zet', soort: 'artikel', id: 'bot01', veld: 'op', oud: T1, nieuw: '' }];
+  const doe = (hs) => bouwTest(begin, (k, m) => { pas(k, m, hs); const j = uit(k, m).artikelen; return ['bot01', 'bot02'].map((id) => (j[id].op ? 'op' : '-') + (j[id].voor ? JSON.stringify(Object.values(j[id].voor).map((v) => v.aantal)) : '')).join(' '); });
+  return gelijk([doe(af.concat(aantal)), doe(af.concat(naam)), doe(aantal), doe(naam)].join(' | '), '- - | - - | op["2"] - | - op["1"]');
+});
 controle('3.1 afvinken en terugtikken: aankoop met winkel (? onder Elders), gekocht één keer per dag; terug haalt de dag weg tenzij er nog een aankoop die dag is', () => bouwTest(
   { winkels: { plu01: { naam: 'Plus' } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-20T10:00' } } }, (k, m, A) => {
     const nu = '2026-11-21T10:15';

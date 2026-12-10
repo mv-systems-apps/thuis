@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-k0exULlThV13B75aA3uZT+pJft3HikVyP7BFafIHhXc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-/j1kiDdH4bhNBuonNjt2RCHjxJuyFOf9RXuLJSYiJbs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-013</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-014</div>
   </section>
 </main>
 
@@ -2013,7 +2013,7 @@ const HANDELINGEN = {
   /* Een regel in Aankopen of Afgerond wijzigen: naam, tijd; bij een aankoop ook winkel en onzeker. */
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id', 'winkel'] },
   ingredient: { soort: 'recept', bestaand: true, doe: handelIngredient, ids: ['id', 'ingredient'], nieuweId: (h) => h.ingredient },
-  voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing'] },
+  voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing', 'bron'] },
   hoeveelErbij: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] }
 };
 function pasToe(model, h) {
@@ -2408,6 +2408,10 @@ function handelVoor(model, h, verz, r) {
     else if (r.op && !r.opvoor) vraagWordt(r);
     return { status: 'ok' };
   }
+  /* keer: een wijziging van het recept (aantal, nieuwe naam) hoort bij de keer dat het artikel (bron: bij een nieuwe naam
+     het oude) voor dit recept op de lijst stond; intussen gekocht of eraf gehaald: niet weer op de lijst. */
+  const bron = isTekst(h.bron) ? model.artikelen.get(h.bron) : r;
+  if (isTekst(h.keer) && (!bron || bron.op !== h.keer || !bron.voor.has(h.recept))) return { status: 'al' };
   const naam = schoonTekst(h.naam);
   const ing = isTekst(h.ing) && ID_PATROON.test(h.ing) ? h.ing : (nu ? nu.ing : '');
   if (nu && nu.aantal === n && nu.naam === naam && nu.ing === ing && r.op) return { status: 'al' };
@@ -7678,11 +7682,14 @@ function ingredientWijzigen(r, x, nieuw, extra) {
   if (!Object.keys(wijz).length) return;
   const hs = [Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, wat: x.naam }, wijz)];
   const a = voorAan(r, x);
+  /* Bij de keer dat het op de lijst staat (keer): is het intussen gekocht, dan niet weer op de lijst. Nieuwe naam: eerst
+     op het nieuwe artikel (zolang het oude er nog voor dit recept op staat), dan van het oude af. */
   if (a && normNaam(nieuw) !== x.sleutel) {
-    hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
-    hs.push(...voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, extra.aantal));
+    const naar = voorHandelingen(r, { id: x.id, naam: nieuw, sleutel: nn }, extra.aantal);
+    Object.assign(naar[naar.length - 1], { keer: a.op, bron: a.id });
+    hs.push(...naar, { actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
   } else if (a && 'aantal' in wijz) hs.push({
-    actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(extra.aantal), ing: x.id
+    actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(extra.aantal), ing: x.id, keer: a.op
   });
   handelen(hs);
 }
