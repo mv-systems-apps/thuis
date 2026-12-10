@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ADRi34Wxrxr0NwZcWcURz9ZxaGTW7fF9Nu8AaU8OBQg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-6eOIpHttmIdol+2/DuJwYg/1KXuj3bamNNMpCjTMXI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-004</div>
   </section>
 </main>
 
@@ -3882,6 +3882,12 @@ function standBij(store, sleutel) {
   store.put(s, 'stand');
   return s;
 }
+/* Mislukt opslaan geeft niet altijd 'error': bij een volle schijf breekt het vastleggen af met alleen 'abort'. Zonder
+   dat bleef de belofte open en hing elke volgende ronde. */
+function foutBij(t, reject) {
+  t.onerror = () => reject(t.error);
+  t.onabort = () => reject(t.error || new Error('afgebroken'));
+}
 async function kvSet(sleutel, waarde) {
   KV_GEHEUGEN.delete(sleutel);
   const d = await db();
@@ -3890,7 +3896,7 @@ async function kvSet(sleutel, waarde) {
     t.objectStore('kv').put(waarde, sleutel);
     const s = standBij(t.objectStore('kv'), sleutel);
     t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
-    t.onerror = () => reject(t.error);
+    foutBij(t, reject);
   });
 }
 /* De wachtrij samenvoegend opslaan: twee zichtbare vensters (laptop) overschreven elkaars wachtrij. In één
@@ -3946,7 +3952,7 @@ async function kvWachtrijSamenvoegen() {
     };
     /* uit: precies wat er nu opgeslagen staat; samen: er was iets van een ander venster. */
     t.oncomplete = () => { if (s) mijnStand = s; resolve({ uit, samen, gezien }); };
-    t.onerror = () => reject(t.error);
+    foutBij(t, reject);
   });
 }
 async function kvDel(sleutel) {
@@ -3957,7 +3963,7 @@ async function kvDel(sleutel) {
     t.objectStore('kv').delete(sleutel);
     const s = standBij(t.objectStore('kv'), sleutel);
     t.oncomplete = () => { if (s) mijnStand = s; resolve(); };
-    t.onerror = () => reject(t.error);
+    foutBij(t, reject);
   });
 }
 
@@ -5682,7 +5688,7 @@ async function kvNaRonde(kopieNu, verstuurd) {
       rw.onsuccess = () => schrijf((rw.result || []).filter((h) => !(h.hid && verstuurd.has(h.hid))));
     };
     t.oncomplete = () => { if (s) mijnStand = s; resolve(uit); };
-    t.onerror = () => reject(t.error);
+    foutBij(t, reject);
   });
 }
 async function syncRonde() {

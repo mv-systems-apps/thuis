@@ -6084,6 +6084,29 @@ const BEGIN = [
     controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
       vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));
   }
+  if (deel('5z9r opslag: afgebroken vastleggen (volle schijf, alleen abort) geeft de melding en laat de app niet hangen')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(800);
+    const dbv = await w.eval('db()'), echt = dbv.transaction.bind(dbv);
+    /* Na de laatste gelukte put breekt het vastleggen af: zoals bij een volle schijf alleen 'abort', geen 'error'. */
+    dbv.transaction = (naam, modus) => {
+      const t = echt(naam, modus);
+      if (modus !== 'readwrite') return t;
+      let open = 0;
+      const st = t.objectStore('kv'), put = st.put.bind(st);
+      st.put = (...a) => { open++; const r = put(...a); r.addEventListener('success', () => { if (--open === 0) t.abort(); }); return r; };
+      t.objectStore = () => st;
+      return t;
+    };
+    d.getElementById('tab-winkels').click(); await slaap(20);
+    d.getElementById('winkelsTekst').value = 'Afbreektest'; d.getElementById('winkelsPlus').click();
+    await slaap(300);
+    const m = d.getElementById('m-opslag');
+    dbv.transaction = echt;
+    controle('afgebroken opslaan: melding "Opslaan niet gelukt"', !!m && m.querySelector('p').textContent === 'Opslaan niet gelukt', m && m.textContent);
+    if (m) { m.querySelector('button').click(); await slaap(200); }
+    controle('daarna opnieuw proberen lukt: melding weg', !d.getElementById('m-opslag'));
+    w.close();
+  }
   if (deel('5z9q app: geen menu van de browser (laptop overal, telefoon behalve in een tekstvak); de eigen menu\'s blijven')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'cmn01', velden: { naam: 'Menutest', soort: 'eenmalig', notitie: 'Een notitie', op: tijdstipTekst(new Date()) } }])`);

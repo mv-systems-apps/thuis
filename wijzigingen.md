@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Opslaan op de telefoon dat afbreekt (volle schijf) geeft nu de melding "Opslaan niet gelukt" in plaats van de sync
+  stil te laten hangen.
 - Overgangscode opgeruimd (beide telefoons bijgewerkt): oud wekelijks moment, hoeveelWeg, proefsleutels, gekocht zonder
   tijd in een handeling, Afgerond-regel zoeken op naam en tijd. Oude aankoopdagen zonder tijd worden eenmalig 00:00
   (overgang datumtijd; die gaat over een paar dagen ook weg).

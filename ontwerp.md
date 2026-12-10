@@ -42,6 +42,9 @@ scripts; de app gebruikt het systeemlettertype.
   Komt een venster in beeld en is de stand anders, dan leest het kopie en
   wachtrij opnieuw: zo schrijft het geen oude wachtrij over die van het andere
   venster heen. Normaal is dat één kleine leesactie.
+- Mislukt opslaan in IndexedDB geeft de melding "Opslaan niet gelukt", ook als
+  het vastleggen alleen afbreekt (volle schijf: `abort` zonder `error`); anders
+  bleef het opslaan wachten en hing de sync.
 
 ### 2.3 OneDrive
 - **Aanmelden:** een eigen, kleine PKCE-flow tegen Microsoft (geen MSAL), met

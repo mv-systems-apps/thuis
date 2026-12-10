@@ -201,8 +201,9 @@ MUTATIES = [
   ("geen verpakking heet weer onbekend", "@groepKeuze", "b.textContent = w || '?';", "b.textContent = w || 'onbekend';", 'dom:5z9p'),
   ("geen verpakking zonder naam voor de schermlezer", "@groepKeuze", "    if (!w) b.setAttribute('aria-label', 'onbekend');\n", "", 'dom:5z9p'),
   ("zoeken op ? vindt geen verpakking niet", "@groepKeuze", "past('? onbekend')", "past('onbekend')", 'dom:5z9p'),
-  ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
-  ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
+  ("opslag: afbreken zonder fout blijft hangen", "@foutBij", "  t.onabort = () => reject(t.error || new Error('afgebroken'));\n", "", 'dom:5z9r'),
+  ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
+  ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
   ("overgang datumtijd: datum zonder tijd blijft", "@rechtzetten", "(DATUM.test(d) ? d + 'T00:00' : d)", "d"),
   ("overgang datumtijd: niet geschreven", "@rechtzetten", "(d) => (DATUM.test(d) ? d + 'T00:00' : d)); model.rechtgezet++; }", "(d) => (DATUM.test(d) ? d + 'T00:00' : d)); }"),
   ("gekocht zonder tijd weer toegestaan", "@handelGekocht", "!TIJDSTIP.test(h.datum)) return { status: 'vervallen'", "!(DATUM.test(h.datum) || TIJDSTIP.test(h.datum))) return { status: 'vervallen'"),
@@ -476,6 +477,8 @@ def plek(m):
         if len(BLOKKEN.get(blok, [])) != 1: return naam, f'blok {blok} niet (precies één keer) gevonden'
         b, e = BLOKKEN[blok][0]
     else: b, e = 0, len(t)
+    # Een losse vijfde tekst (bv. van twee keer) schuift alles op: naar wordt van en de mutatie verandert niets.
+    if len(rest) not in (2, 3) or (len(rest) == 3 and not rest[2].startswith('dom:')): return naam, 'verkeerde vorm'
     van, naar, *waar = rest
     # Witruimte binnen van mag in de code anders zijn (een regel afgebroken op een andere plek); een afgebroken string
     # ('…' + '…') telt ook. Witruimte aan begin en eind van van telt precies.
