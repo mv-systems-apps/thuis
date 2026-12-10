@@ -134,7 +134,9 @@ om met de hand te bewerken.
 - Afdelingen horen bij één winkel, als lijst op volgorde (de route).
 - De app schrijft één record per regel, op naam; wat leeg is, staat er niet.
   Onbekende delen en velden blijven bewaard (een oudere app op de andere
-  telefoon gooit niets weg). Namen mogen elk teken bevatten.
+  telefoon gooit niets weg). Een onbekende *waarde* in een bekend veld maakt een oudere app wel
+  leeg; daarom vraagt elke verandering van wat toegestaan is (soorten, eenheden, verpakkingen, grenzen) een nieuw
+  `FORMAAT`. Een kerntest bewaakt dat (vingerafdruk van de toegestane waarden). Namen mogen elk teken bevatten.
 - Onschuldige afwijkingen zet de app stil recht en logt ze (Instellingen →
   Logboek): een plek in een verwijderde winkel valt weg, een verwijderde
   afdeling wordt "onbekend".

@@ -2031,6 +2031,29 @@ controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn 
   return (!!blok && lijst.join() === overgangInCode.join()) || JSON.stringify({ code: overgangInCode, ontwerp: lijst });
 });
 if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) console.log('LET OP  overgangscode nog aanwezig (' + overgangInCode.join(', ') + '): opruimen als beide telefoons zijn bijgewerkt (ontwerp.md)');
+/* Toegestane waarden: een oudere app maakt een waarde die hij niet kent leeg (geldig/rechtzet) en schrijft dat terug.
+   Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
+   Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. */
+const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: '799c3aebcd6a079f' };
+function toegestaanVingerafdruk() {
+  const regels = [];
+  for (const [soort, velden] of Object.entries(K.SCHEMA)) {
+    for (const [veld, spec] of Object.entries(velden)) {
+      for (const k of ['type', 'geldig', 'rechtzet']) if (spec[k] !== undefined) regels.push(soort + '.' + veld + '.' + k + '=' + String(spec[k]));
+    }
+  }
+  const tekst = (x) => JSON.stringify(x, (k, v) => (typeof v === 'function' || v instanceof RegExp ? String(v) : v));
+  for (const n of ['SOORTEN', 'EENHEDEN', 'VERPAKKINGEN', 'AANTAL', 'RECEPT_AANTAL', 'HOEVEEL_MAX', 'DEEL_HOEVEEL', 'HOEVEEL_GEEN',
+    'HERHAAL_BIJ', 'BEWAREN', 'INSTELLINGEN', 'DATUM', 'TIJDSTIP']) regels.push(n + '=' + tekst(K[n]));
+  for (const n of ['vrijDeel', 'hoeveelGeldig', 'periodeSoort', 'veiligeLink']) regels.push(n + '=' + String(K[n]));
+  return require('crypto').createHash('sha256').update(regels.join('\n')).digest('hex').slice(0, 16);
+}
+controle('toegestane waarden veranderd: dan ook een nieuw FORMAAT (een oudere app maakt onbekende waarden anders leeg)', () => {
+  const v = toegestaanVingerafdruk();
+  if (v === TOEGESTAAN.vingerafdruk) return gelijk(K.FORMAAT, TOEGESTAAN.formaat);
+  return K.FORMAAT === TOEGESTAAN.formaat ? 'toegestane waarden veranderd zonder nieuw FORMAAT (vingerafdruk nu ' + v + ')'
+    : 'nieuw FORMAAT ' + K.FORMAAT + ': werk TOEGESTAAN bij met vingerafdruk ' + v;
+});
 controle('soorten: elke soort uit DEEL heeft een verzameling in het lege model en velden in SCHEMA; onbekend = null', () => {
   const m = K.leegModel();
   const mis = Object.entries(K.DEEL).filter(([deel, soort]) => !(m[deel] instanceof Map) || K.verzameling(m, soort) !== m[deel] || !K.SCHEMA[soort]).map(([d, s]) => d + '/' + s);

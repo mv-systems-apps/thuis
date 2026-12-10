@@ -202,6 +202,7 @@ MUTATIES = [
   ("geen verpakking zonder naam voor de schermlezer", "@groepKeuze", "    if (!w) b.setAttribute('aria-label', 'onbekend');\n", "", 'dom:5z9p'),
   ("zoeken op ? vindt geen verpakking niet", "@groepKeuze", "past('? onbekend')", "past('onbekend')", 'dom:5z9p'),
   ("klok: afwijking pas na schrijven genegeerd", "@rondeVerwerken", "if (!ronde.klokVerdacht && !scheefVerdacht(kopie.scheef)) backupNaSchrijven", "if (!ronde.klokVerdacht) backupNaSchrijven", 'dom:5z2b'),
+  ("nieuwe verpakking zonder nieuw FORMAAT", "@VERPAKKINGEN", "['krat', 'kratten']];", "['krat', 'kratten'], ['rol', 'rollen']];"),
   ("opslag: afbreken zonder fout blijft hangen", "@foutBij", "  t.onabort = () => reject(t.error || new Error('afgebroken'));\n", "", 'dom:5z9r'),
   ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
   ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
