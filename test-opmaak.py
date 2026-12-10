@@ -721,7 +721,7 @@ async def main():
           return k.map((b) => b.getAttribute('aria-checked') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
         nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.inBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
           const n = document.querySelector('#scherm-' + sch + ' .nieuw'); uit.push(n ? getComputedStyle(n).backgroundColor : 'geen'); } return uit; }""")
-        check('nieuw: het stipje in de nieuw-kleur, ook in de winkel (rijen .wrij)', nw == ['rgb(10, 101, 112)', 'rgb(10, 101, 112)'], nw)
+        check('label nieuw: lichte teal achtergrond, ook in de winkel (rijen .wrij)', nw == ['rgb(221, 241, 242)', 'rgb(221, 241, 242)'], nw)
         mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.inBeeld.clear(); tekenArtikelen();
           const n = document.querySelector('#scherm-artikelen .item .naam .nieuw'); if (!n) return 'geen';
           const tekst = n.parentNode.firstChild, st = getComputedStyle(n.parentNode), r = document.createRange(); r.selectNodeContents(tekst);
@@ -885,14 +885,14 @@ async def main():
           const [p, u] = document.querySelector('.actierij[data-id="acp01"] .rijmerk').children, a = p.getBoundingClientRect(), b = u.getBoundingClientRect();
           return [!p.querySelector('circle') && !!u.querySelector('circle'), Math.round(a.width), Math.round(b.width), a.bottom <= b.top, Math.round(a.left + a.width / 2 - b.left - b.width / 2)]; }""")
         check('Doen: punaise en uitroepteken onder elkaar, punaise boven, 20 px, recht boven elkaar', pu == [True, 20, 20, True, 0], pu)
-        # Nieuw (van de ander op de lijst gezet): een rond stipje van 10 px in de nieuw-kleur, op Artikelen en Boodschappen.
+        # Nieuw (van de ander op de lijst gezet): een label met het woord "nieuw" (17 px, nieuw-kleur op lichtteal), geen stipje.
         ni = await q3.evaluate("""() => { sluitKeuze(); scherm.filter = 'L'; toonScherm('artikelen'); gezien.klaar.clear(); tekenArtikelen();
           const m = (el) => { if (!el) return 'geen'; const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-            return [Math.round(r.width), Math.round(r.height), cs.borderRadius === '50%', cs.backgroundColor === getComputedStyle(document.documentElement).getPropertyValue('--nieuw').trim() || cs.backgroundColor].join(); };
+            return [el.textContent, cs.fontSize, cs.borderRadius !== '50%', cs.color, Math.round(r.width) > 20].join(); };
           const a = m(document.querySelector('#lijst .item .nieuw'));
           boodschappenStand.id = 'pls'; toonScherm('boodschappen'); gezien.klaar.clear(); tekenBoodschappen();
           return [a, m(document.querySelector('.wrij .nieuw'))]; }""")
-        check('nieuw: een rond stipje van 10 px (Artikelen en Boodschappen), geen label met tekst', all(x.startswith('10,10,true,') for x in ni), ni)
+        check('nieuw: een label met het woord (Artikelen en Boodschappen), geen stipje', all(x == 'nieuw,17px,true,rgb(10, 101, 112),true' for x in ni), ni)
         # Prullenbak in donker: hetzelfde rood als Doen (#F07167), rand en icoon.
         pr = await q3.evaluate("""() => { document.documentElement.classList.add('donker'); sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01');
           const b = document.getElementById('artikelWeg'), u = [getComputedStyle(b).borderTopColor, getComputedStyle(b.querySelector('svg path, svg polyline, svg line') || b.querySelector('svg')).stroke];

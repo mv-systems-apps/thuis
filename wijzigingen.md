@@ -3,6 +3,9 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 10 december 2026
+- Nieuw (van de ander op de lijst gezet) is weer het label met het woord "nieuw" (lichtteal) in plaats van het stipje.
+
 ## 9 december 2026
 - Verpakking kiezen: geen verpakking heet "?", zoals op de knop (zoeken op "?" of "onb").
 - Eenheid en Verpakking kiezen: een zoekbalk onderin die filtert, ook op een deel van de naam ("wicht" = Gewicht).
