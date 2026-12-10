@@ -1428,6 +1428,22 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4e. OneDrive vol (507) bij het schrijven: niet vanzelf opnieuw uploaden; een eigen actie probeert het wel. */
+  if (deel('5z4e sync: OneDrive vol bij het schrijven → niet vanzelf opnieuw, wel na een eigen actie')) {
+    const od = onedrive('artikel;Melk\n');
+    const w = await start(od); await rust(800);
+    const echt = od.fetch, id = od.bestanden['thuis.json'].id; let puts = 0;
+    od.fetch = async (u, i) => ((i && i.method === 'PUT' && u.includes('/items/' + id + '/content')) ? (puts++, { ok: false, status: 507, headers: { get: () => null }, json: async () => ({}) }) : echt(u, i));
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa04', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(3000);
+    const na1 = puts;
+    w.eval('sync.mislukOp = 0; vasteRonde()'); await rust(2000);
+    const na2 = puts;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa05', velden: { naam: 'Ham', soort: 'eenmalig' } }])"); await rust(3000);
+    controle('OneDrive vol: één poging, de vaste ronde uploadt niet opnieuw, een eigen wijziging wel; de wijzigingen wachten',
+      na1 === 1 && na2 === 1 && puts === 2 && w.eval('wachtrij.length') === 2, [na1, na2, puts, w.eval('wachtrij.length')].join());
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');

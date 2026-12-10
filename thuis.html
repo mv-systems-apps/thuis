@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-dqX76l0H6GUmU81EccBccH/+CnwXgbjHbmdLPWzyl9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-01TtBSs4apCLwn21DeSYH8Exq2NEzL/8d8EdJftM3Fo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-010</div>
   </section>
 </main>
 
@@ -5047,10 +5047,11 @@ let gekoppeld = false;
    de lopende ronde (bezig; opnieuw: er kwam tijdens de ronde een verzoek bij) en de uitkomst van de laatste ronde, die
    elke ronde opnieuw zet: laatst (wanneer gelukt), fout, offline, aanmelden, geenToegang, leesFout (al gelogd),
    mislukt en mislukOp (op elkaar volgende mislukte rondes, voor de wachttijd), overslaan (niets veranderd sinds),
-   weg (thuis.json verdwenen: niet steeds zoeken), nieuwer (wachtende wijzigingen voor een nieuwere versie, al gemeld). */
+   weg (thuis.json verdwenen: niet steeds zoeken), nieuwer (wachtende wijzigingen voor een nieuwere versie, al gemeld),
+   vol (OneDrive vol bij het schrijven: alleen nog directe rondes). */
 const sync = {
   wachtTot: 0, overslaan: '', weg: false, bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false,
-    geenToegang: false, leesFout: '', nieuwer: 0, mislukt: 0, mislukOp: 0, klokTot: 0, klokDirect: false
+    geenToegang: false, leesFout: '', nieuwer: 0, mislukt: 0, mislukOp: 0, klokTot: 0, klokDirect: false, vol: false
 };
 /* syncSessie: één keer zolang de app open is: gepeild (de klok één keer gemeten met het klokbestandje; serverDag: de dag
    volgens de server toen),
@@ -5261,6 +5262,9 @@ function wachtNaFout() {
   return Math.max(0, SYNC_TERUG[Math.min(sync.mislukt, SYNC_TERUG.length) - 1] - (Date.now() - sync.mislukOp));
 }
 function planSync(ms, direct) {
+  /* OneDrive vol (507): niet vanzelf steeds een volle upload die mislukt; wel na een eigen wijziging, Nu synchroniseren,
+     terugkomen of opnieuw openen (direct). De ander kan intussen ook niet schrijven, dus er valt niets te lezen. */
+  if (sync.vol && !direct) return;
   const wacht = Math.max(direct ? ms : Math.max(ms, wachtNaFout()), (sync.wachtTot || 0) - Date.now());
   /* Een geplande directe ronde (eigen wijziging) niet laten verschuiven naar het eind van de wachttijd door een gewone
      planning (tabblad wisselen, de vaste ronde). Een directe planning mag wel later (bundelen in de winkel). */
@@ -5821,7 +5825,7 @@ async function rondeVerwerken(map, opgehaald, klaar, st) {
   } else {
     const res = await OPSLAG.schrijven(map, opgehaald.item.id, opgehaald.item.eTag, ronde.tekst);
     if (res.botsing) return 'verder'; // intussen gewijzigd: opnieuw lezen en toepassen
-    if (res.fout) throw new Error('schrijven: ' + codeTekst(res.fout));
+    if (res.fout) throw Object.assign(new Error('schrijven: ' + codeTekst(res.fout)), { vol: res.fout === 507 });
     kopie = nieuweKopie(ronde.tekst, res.item);
     /* Bij een verdachte klok geen dagbackup: die ruimt op met de datum van de telefoon. Ook niet als pas het antwoord
        op dit schrijven toont dat de klok meer dan een dag afwijkt. */
@@ -5839,6 +5843,7 @@ async function rondeGelukt(st) {
   sync.laatst = Date.now();
   sync.aanmelden = false;
   sync.mislukt = 0;
+  sync.vol = false;
   /* Was het bestand gelijk aan de eigen kopie (niets van de ander) en veranderde alleen de eigen wachtrij, dan
      klopt wat dit scherm toont al: niet opnieuw inlezen en tekenen (scheelt lezen + schrijven). */
   if (st.veranderd && !(model && !wachtrij.length && st.zelfde)) { bouwModel(); tekenAlles(); }
@@ -5849,6 +5854,7 @@ function rondeMislukt(e, vorigeFout) {
   sync.fout = e.message;
   sync.mislukt++; sync.mislukOp = Date.now();
   if (e.opnieuwAanmelden) sync.aanmelden = true;
+  sync.vol = !!e.vol;
   if (!navigator.onLine || e.geenVerbinding) sync.offline = true;
   /* In het logboek: alleen als de fout nieuw is, niet bij elke poging. */
   if (e.message !== vorigeFout) logboek(['Synchroniseren niet gelukt: ' + e.message + '.']);

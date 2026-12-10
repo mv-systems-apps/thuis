@@ -1021,6 +1021,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   eerder opnieuw (hooguit 10 minuten).
 - Na een mislukte ronde steeds langer wachten (10 s, 30 s, 1 min, hooguit 5 min; `wachtNaFout`); een eigen
   wijziging, Nu synchroniseren, weer online, terug in de app en naar de achtergrond met een wachtrij: meteen.
+  Was het schrijven 507 (OneDrive vol): helemaal niet vanzelf opnieuw, alleen bij die directe aanleidingen en bij
+  openen (`sync.vol`).
 - Een handeling die deze versie niet kent (van een nieuwere versie in een ander venster) blijft in de wachtrij, met
   wat erna komt; melding "n wijzigingen wachten op de nieuwste versie" met Werk de app bij. Zolang zeggen
   terugzetten, afmelden en koppelen "werk eerst de app bij". Herladen voor een update laat de andere vensters
