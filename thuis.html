@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-DW5EqJ4GBBPtgp66GZ3+YsSwPFcW4FI86ODdrvMmR1o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-BpkdPk2ySv652BvTh/LhZdtyG+rN9yi+Wufp48h08VI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1036,7 +1036,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-016</div>
   </section>
 </main>
 
@@ -7777,7 +7777,10 @@ function toevoegen() {
   if (bestaand) {
     /* Stond het er alleen voor recepten op ("?"): typen is zelf op de lijst zetten (nieuwe keer, het eigen aantal telt;
        anders deed "boter 2x" niets en ging "boter 250g" weg met het recept). */
-    const alleenRecept = !!(bestaand.op && bestaand.opvoor), b = alleenRecept ? Object.assign({}, bestaand, { op: '', opvoor: false }) : bestaand;
+    const alleenRecept = !!(bestaand.op && bestaand.opvoor);
+    /* Het artikel zoals het na het typen is: alleen voor recepten wordt een eigen keer; een getypte verpakking geldt al
+       (half of heel: aantal 1). */
+    const b = Object.assign({}, bestaand, alleenRecept ? { op: '', opvoor: false } : {}, verpErbij.length ? { verp: metAantal.verp } : {});
     const hs = (alleenRecept ? [zetA(id, 'op', bestaand.op, t)] : bestaand.op ? [] : opDeLijst(bestaand, t)).concat(verpErbij,
       normaalVak ? normaalErbij(b, metAantal) : dezeKeerErbij(b, metAantal, erbij, t));
     if (hs.length) handelen(hs);

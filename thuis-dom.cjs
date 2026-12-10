@@ -1479,6 +1479,16 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4h. "half brood" typen bij een Brood dat al op de lijst staat (nog zonder verpakking): half = 1, geen "2× half". */
+  if (deel('5z4h invoer: half typen bij een artikel op de lijst → aantal 1')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'brh01', velden: { naam: 'Brood', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }])"); await slaap(30);
+    const i = d.getElementById('invoerTekst'); i.value = 'half brood'; i.dispatchEvent(new w.Event('input')); d.getElementById('invoerPlus').click(); await slaap(80);
+    const r = w.eval("JSON.stringify([model.artikelen.get('brh01').aantal || '1', model.artikelen.get('brh01').verp || ''])");
+    controle('"half brood" bij Brood op de lijst: verpakking half, aantal 1', r === '["1","half"]', r);
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');
