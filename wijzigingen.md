@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 10 december 2026
+- Half begrepen invoer ("melk 2x 2 pakken", "2x half brood") wordt in zijn geheel de naam, geen half uitgelezen naam.
 - Eenheid kiezen: de volledige naam grijs tussen haakjes bij een afkorting (g (gram)); zoeken vindt ook gram, kilo,
   liter en theelepel.
 - Een ingrediënt opnieuw typen met alleen een hoeveelheid laat de verpakking staan.

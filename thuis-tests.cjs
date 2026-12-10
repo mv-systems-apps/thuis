@@ -1595,6 +1595,11 @@ controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en b
   const b = [j.kaa01.hoeveel, j.kaa01.ophoeveel || '-', j.bro01.hoeveel || '-', j.bro01.ophoeveel || '-', j.rec01.ophoeveel, m2.rechtgezet].join('|');
   return gelijk(a + ' / ' + b, '1 l; 500 ml|-|1 l; 500 ml|- / 2 l|-|-|-|200 ml|2');
 });
+controle('half uitgelezen: blijft er een aantal of verpakking in de naam over, dan is de hele tekst de naam', () => {
+  const k = kern(), n = (t) => { const u = k.naamUitlezen(t, () => false); return [u.naam, u.aantal, u.deel, u.verp].join('/'); };
+  return gelijk(['melk 2x 2 pakken', '2x half brood', 'half brood', 'cola 1,5l 2x', 'melk 2 pakken', '4 seizoenen thee'].map(n).join(' | '),
+    'melk 2x 2 pakken/0// | 2x half brood/0// | brood/1//half | cola/2/2× 1500 ml/ | melk/2//pak | 4 seizoenen thee/0//');
+});
 controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
   { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' }, a2222: { naam: 'Bellen' } } }, (k, m) => {
     const L = k.actieLijst(m);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-JyqbudmgxHhc15lt31ter5tJo3VPkaf/9g9Gj1JWs/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-fTlCeYl/pCabVCmW+Qy2ouGAZzX8KVVbt2d+xaVIyKc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-020</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-021</div>
   </section>
 </main>
 
@@ -3364,7 +3364,10 @@ function naamUitlezen(tekst, bestaat) {
   if (h && hoeveelUitNaam(h.naam)) return heel;
   let naam = h ? h.naam : a.naam;
   if (h && !a.aantal) { const b = naamMetAantal(h.naam); if (b.aantal) { a = b; naam = b.naam; } }
-  if (MAAT_ALLEEN.test(naam)) return heel;
+  /* Maar half begrepen: blijft er nog een aantal of verpakking in de naam ("melk 2x 2 pakken", "2x half brood"), dan
+     is de hele tekst de naam. */
+  const rest = (a.aantal || h) && naamMetAantal(naam);
+  if (MAAT_ALLEEN.test(naam) || (rest && (rest.aantal || rest.verp))) return heel;
   const deel = h ? (a.aantal > 1 ? a.aantal + '× ' : '') + getalTekst(h.waarde) + ' ' + h.basis : '';
   return { naam, aantal: a.aantal, deel, verp: a.verp || '' };
 }

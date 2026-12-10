@@ -545,7 +545,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   is dat het artikel en wordt er niets uitgelezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan is
   dat het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid. De spatie
   tussen getal en eenheid telt bij namen niet ("Cola 1,5 l" is "Cola 1,5l"). Snapt de app het maar half (een +, twee
-  hoeveelheden "2 kg 500 g appels", of er blijft alleen een maat over "3x 500 g"), dan wordt er niets uitgelezen: de
+  hoeveelheden "2 kg 500 g appels", er blijft alleen een maat over "3x 500 g", of er blijft nog een aantal of verpakking
+  in de naam "melk 2x 2 pakken", "2x half brood"), dan wordt er niets uitgelezen: de
   hele tekst is de naam.
 - Een los getal of telwoord vooraan ("2 eieren", "twee bananen", "2 Cola 1,5l") is het aantal als de rest al een
   artikel is; anders hoort het bij de naam ("4 seizoenen thee").
