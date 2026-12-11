@@ -250,7 +250,9 @@ controle('kerntests: alles wat de kern bovenin definieert is vanzelf bereikbaar 
 controle('de regels per artikelveld staan in SCHEMA (voorwaarde, naZet, bijGelijk, rechtzet), niet als losse uitzonderingen in handelZet of rechtzetten', () => {
   const zet = functieBron('handelZet'), recht = functieBron('rechtzetten');
   const losZet = (zet.match(/h\.veld === '(?!naam'|op')\w+'/g) || []), losRecht = (recht.match(/a\.(opvraag|opaantal|opvoor|wegtijd) &&/g) || []);
-  const haken = K.ARTIKEL_RECHTZET.every((k) => typeof K.SCHEMA.artikel[k].rechtzet === 'function');
+  /* In twee richtingen: elk veld in de lijst heeft een rechtzet, en elke rechtzet staat in de lijst (anders draait hij nooit). */
+  const metRechtzet = Object.keys(K.SCHEMA.artikel).filter((k) => typeof K.SCHEMA.artikel[k].rechtzet === 'function');
+  const haken = K.ARTIKEL_RECHTZET.every((k) => metRechtzet.includes(k)) && metRechtzet.every((k) => K.ARTIKEL_RECHTZET.includes(k));
   return gelijk([losZet.join(), losRecht.join(), haken].join('|'), '||true');
 });
 controle('synchroniseren besluit na ophalen (geen toegang, verplaatst, weg, opnieuw aangemaakt, niets veranderd) en na de ronde', () => {
