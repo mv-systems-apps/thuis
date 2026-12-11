@@ -1514,6 +1514,16 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4k. De + in de invoerbalk houdt de focus alleen vast als je aan het typen bent (anders gewoon een knop). */
+  if (deel('5z4k invoer: + houdt de focus alleen vast tijdens typen')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    const druk = () => ['pointerdown', 'mousedown'].map((t) => { const e = new w.MouseEvent(t, { bubbles: true, cancelable: true }); d.getElementById('invoerPlus').dispatchEvent(e); return e.defaultPrevented; }).join();
+    d.getElementById('invoerTekst').blur(); const buiten = druk();
+    d.getElementById('invoerTekst').focus(); const typen = druk();
+    controle('+ indrukken: buiten het vak gewoon, tijdens typen blijft de focus in het vak', buiten === 'false,false' && typen === 'true,true', buiten + ' / ' + typen);
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-pPWfFHD6yEqLLJqCpsuLUo+GEeJxrxBVWZShz35+L9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-9h/nqNWXJixenY44ZC36uUWfQccy0pMBzFFjmY939q4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-023</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-024</div>
   </section>
 </main>
 
@@ -6331,8 +6331,7 @@ function tekenFilters(zoekend, gevonden) {
     const aan = zoekend ? scherm.zoekIn === k : scherm.filter === k;
     const b = keuzeKnop({ pad: PADEN[k], kleur: KLEUR[k], aan, label: namen[k] + ', ' + tel[k], tal: tel[k], klasse: 'filter' });
     /* Tijdens het zoeken blijft het toetsenbord open. */
-    b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
-    b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
+    houdFocus(b, () => zoekend);
     b.addEventListener('click', () => {
       if (zoekend) scherm.zoekIn = scherm.zoekIn === k ? '' : k;
       /* Nog een tik op het gekozen vakje: uit, dan alle artikelen. */
@@ -7305,9 +7304,7 @@ function opWisselen(a, opArtikelen) {
 function opDeLijst(a, t) { return bouwOpDeLijst(a, model.artikelen.get(a.id), t); }
 $('lijst').addEventListener('click', lijstKlik);
 /* Het rondje laat het vak niet los, zodat het toetsenbord open blijft. */
-for (const ev of ['pointerdown', 'mousedown']) $('lijst').addEventListener(ev, (e) => {
-  if (document.activeElement === $('invoerTekst') && e.target.closest('.rondje')) e.preventDefault();
-});
+houdFocus($('lijst'), (e) => document.activeElement === $('invoerTekst') && !!e.target.closest('.rondje'));
 klapKlik($('lijstKop'), () => { if (normNaam(scherm.zoek)) return; scherm.dicht.lijst = !scherm.dicht.lijst; tekenArtikelen(); });
 /* + is grijs en uit met # vooraan (dat is zoeken op een tag). */
 function plusUit(knopId, vak) {
@@ -7717,9 +7714,7 @@ $('receptBlok').addEventListener('click', (e) => {
   if (e.target.closest('.icoon') || e.target.closest('.tekst')) ingredientBewerken(r, x);
 });
 /* Het rondje laat het vak niet los, zodat het toetsenbord open blijft. */
-for (const ev of ['pointerdown', 'mousedown']) $('receptBlok').addEventListener(ev, (e) => {
-  if (document.activeElement === $('invoerTekst') && e.target.closest('.rondje')) e.preventDefault();
-});
+houdFocus($('receptBlok'), (e) => document.activeElement === $('invoerTekst') && !!e.target.closest('.rondje'));
 
 function receptBewerken(r) {
   bewerkPaneel({
@@ -7896,16 +7891,14 @@ function invoerAnnuleren() {
 }
 $('invoerTerug').addEventListener('click', invoerAnnuleren);
 /* Niet eerst het vak laten loslaten (dan verdwijnt de knop onder je vinger). */
-$('invoerTerug').addEventListener('mousedown', (e) => e.preventDefault());
-$('invoerTerug').addEventListener('pointerdown', (e) => e.preventDefault());
+houdFocus($('invoerTerug'));
 $('invoerTekst').addEventListener('focus', invoerBijwerken);
 $('invoerTekst').addEventListener('blur', () => setTimeout(invoerBijwerken, 0));
 
 $('invoerZoek').addEventListener('click', () => $('invoerTekst').focus());
 $('invoerPlus').addEventListener('click', toevoegen);
 /* Het toetsenbord blijft open na +: snel meer artikelen achter elkaar (sluiten met ← of terug). */
-$('invoerPlus').addEventListener('pointerdown', (e) => { if (document.activeElement === $('invoerTekst')) e.preventDefault(); });
-$('invoerPlus').addEventListener('mousedown', (e) => { if (document.activeElement === $('invoerTekst')) e.preventDefault(); });
+houdFocus($('invoerPlus'), () => document.activeElement === $('invoerTekst'));
 $('invoerTekst').addEventListener('input', () => {
   /* Nieuw zoeken begint in alles; wordt het vak leeg, dan blijf je op het filter dat je tijdens het zoeken koos. */
   const was = normNaam(scherm.zoek) !== '';
@@ -9204,8 +9197,7 @@ function notitieKnoppen(vak) {
     ['onder', 'Regel onderaan', REGEL_ONDER]]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'notknop'; b.setAttribute('aria-label', naam); b.innerHTML = ic;
     /* Het toetsenbord blijft open: de knop neemt de focus niet over (zoals de tagkeuze). */
-    b.addEventListener('pointerdown', (e) => e.preventDefault());
-    b.addEventListener('mousedown', (e) => e.preventDefault());
+    houdFocus(b);
     b.addEventListener('click', () => regelErbij(vak, waar));
     rij.appendChild(b);
   }
@@ -10174,9 +10166,7 @@ $('winkelsTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { 
 $('winkelsPlus').addEventListener('click', winkelsToevoegen);
 /* Artikelen achter elkaar invoeren: het toetsenbord blijft open na +.
    Een nieuwe winkel opent zijn pagina; dan gaat het toetsenbord wel dicht. */
-for (const ev of ['pointerdown', 'mousedown']) $('winkelsPlus').addEventListener(ev, (e) => {
-  if (winkelsStand.open && document.activeElement === $('winkelsTekst')) e.preventDefault();
-});
+houdFocus($('winkelsPlus'), () => !!winkelsStand.open && document.activeElement === $('winkelsTekst'));
 
 /* ---------- artikel bewerken ---------- */
 /* Een kladversie: pas bij Opslaan worden het handelingen. Nieuwe winkels en
@@ -11020,8 +11010,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
   for (const k of DOEN_FILTERS) {
     const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal, volgendeWeekVanaf)).length;
     const b = keuzeKnop({ pad: DOEN_PAD[k], kleur: DOEN_KLEUR[k], aan: actief === k, label: DOEN_LANG[k] + ', ' + n, tal: n, klasse: 'filter' });
-    b.addEventListener('pointerdown', (e) => { if (zoekend) e.preventDefault(); });
-    b.addEventListener('mousedown', (e) => { if (zoekend) e.preventDefault(); });
+    houdFocus(b, () => zoekend);
     b.addEventListener('click', () => {
       if (zoekend) doen.zoekIn = doen.zoekIn === k ? '' : k; else doen.filter = k;
       tekenDoen();
@@ -11102,8 +11091,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen) {
     knop.setAttribute('aria-label', typen ? 'Annuleren' : 'Zoeken');
     knop.dataset.typen = String(typen);
   };
-  knop.addEventListener('mousedown', (e) => e.preventDefault());
-  knop.addEventListener('pointerdown', (e) => e.preventDefault());
+  houdFocus(knop);
   knop.addEventListener('click', () => {
     if (knop.dataset.typen !== 'true') { vak.focus(); bij(); return; }
     if (tagTerug && tagTerug.vak === vakId) { tagTerugGaan(false); bij(); return; }
@@ -11132,9 +11120,10 @@ tagLijst.setAttribute('aria-label', 'Tags');
 tagLijst.hidden = true;
 document.body.appendChild(tagLijst);
 /* De focus in het vak houden bij een tik op een knop (anders gaat het toetsenbord dicht of verdwijnt het lijstje vóór
-   de klik). als: alleen dan (bv. alleen tijdens zoeken). */
+   de klik). Allebei: pointerdown voor vinger en pen, mousedown voor de muis. als(e): alleen dan (bv. alleen tijdens
+   zoeken). */
 function houdFocus(el, als) {
-  for (const ev of ['pointerdown', 'mousedown']) el.addEventListener(ev, (e) => { if (!als || als()) e.preventDefault(); });
+  for (const ev of ['pointerdown', 'mousedown']) el.addEventListener(ev, (e) => { if (!als || als(e)) e.preventDefault(); });
 }
 /* Het lijstje boven de balk of een veld, op één plek: één soort tegelijk (tags, ingredienten, eenheden, artikelen,
    toevoegen; de naam voor een schermlezer volgt daaruit), openen (leeg beginnen), opties erin, tonen en dicht.
@@ -11318,9 +11307,7 @@ linksKnop('winkelsLinks', 'winkelsTekst', () => tekenWinkels());
 $('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });
 $('doenPlus').addEventListener('click', actieToevoegen);
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
-for (const ev of ['pointerdown', 'mousedown']) $('doenPlus').addEventListener(ev, (e) => {
-  if (document.activeElement === $('doenTekst')) e.preventDefault();
-});
+houdFocus($('doenPlus'), () => document.activeElement === $('doenTekst'));
 
 /* Actie bewerken: zoals een artikel (kladversie, Opslaan, vraag bij sluiten). */
 const actieBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', datum: '', herhaal: '' };
