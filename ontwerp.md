@@ -1304,11 +1304,14 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   "zelfde dag + naam" alleen in `aankopenOpDag`; keuzeknoppen alleen via `keuzeKnop`; geen datummarkeringen in
   commentaar of hier; het overzicht bovenin het script (koppen en toestand) klopt; elk scherm heet in de code zoals
   zijn tabblad (`scherm-artikelen`/`tekenArtikelen`, …); overgangscode staat in de lijst hieronder.
-  Op één plek: regels uit een geheugen (`uitGeheugen`), focus vasthouden (`houdFocus`), tekstvakken (`tekstvakken`,
-  `eenRegel`, `bijEnter`), het lijstje boven de balk (`lijstje`: opties, tonen, plaatsen, dicht), of een tabblad in
-  beeld is (`inBeeld`; elk tabblad kijkt dat zelf). Verder: de rechtzetlijst klopt met het schema (twee kanten op);
-  elke id die het script opvraagt staat letterlijk in het bestand (geen aangeplakte ids); geen ongebruikte id in de
-  opmaak; één basisregel voor tekstvakken in de CSS; een schermtestdeel is hooguit 250 regels.
+  Op één plek: regels uit een geheugen (`uitGeheugen`), meegroeien en Enter (`vakGroei`, `bijEnter`), het lijstje
+  boven de balk (`lijstje`: opties, tonen, plaatsen, dicht), of een tabblad in beeld is (`inBeeld`, `tabNu`; elk
+  tabblad kijkt dat zelf). Verder: de rechtzetlijst klopt met het schema (twee kanten op); elke id die het script
+  opvraagt staat letterlijk in het bestand; geen ongebruikte id in de opmaak; een schermtestdeel is hooguit 250
+  regels en elk deelnummer komt één keer voor.
+  Vuistregel: een bewaker alleen voor wat nieuwe code makkelijk opnieuw breekt (meldingen, kleuren, opzoektabellen,
+  toestand, ids), niet om een afgeronde opknapbeurt vast te pinnen door een oude tekstvorm te verbieden: zo'n bewaker
+  is makkelijk te omzeilen en zegt niets over gedrag. Gedrag hoort in de kern-, scherm- en opmaaktests.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
   een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server traag is), alle iconen uit het manifest in de cache;
   registreren bij `isSecureContext` (https of lokaal). Tests: `test-sw-*.py`, gelijk aan de andere apps.

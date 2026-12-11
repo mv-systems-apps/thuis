@@ -196,7 +196,7 @@ MUTATIES = [
   ("zoeken in Eenheid alleen op het begin", "@groepKeuze", "los = (t) => t.toLowerCase().includes(q)", "los = (t) => t.toLowerCase().startsWith(q)", 'dom:5z9p'),
   ("zoeken in Eenheid niet op de groepsnaam", "@groepenTekenen", "!past || past(g.titel) ? g.regels", "!past ? g.regels", 'dom:5z9p'),
   ("zoeken in Eenheid: onbekend blijft", "@groepKeuze", "if (onbekend && (!q || past('? onbekend')))", "if (onbekend)", 'dom:5z9p'),
-  ("zoeken in Eenheid: Enter kiest niets", "@groepKeuze", "    if (eerste) eerste.click();\n", "", 'dom:5z9p'),
+  ("zoeken in Eenheid: Enter kiest niets", "@groepKeuze", "if (eerste) eerste.click(); });", "});", 'dom:5z9p'),
   ("zoeken in Eenheid: dichte groep blijft dicht", "@groepenTekenen", "const open = !!past || groepOpen.has(g.titel)", "const open = groepOpen.has(g.titel)", 'dom:5z9p'),
   ("zoeken in Eenheid: telt alle keuzes", "@groepenTekenen", "regels.reduce((n, r) => n + r.length, 0)", "g.regels.reduce((n, r) => n + r.length, 0)", 'dom:5z9p'),
   ("geen verpakking heet weer onbekend", "@groepKeuze", "b.textContent = w || '?';", "b.textContent = w || 'onbekend';", 'dom:5z9p'),

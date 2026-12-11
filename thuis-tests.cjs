@@ -2108,10 +2108,8 @@ controle('lijstje boven de balk: opties, sluiten, soort, tonen en plaatsen allee
   return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g),
     buiten(/tagLijst\.style\./g), buiten(/tagLijst\.hidden = false/g)].join(), '1,2,0,0,0');
 });
-controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
-controle('tekstvakken: meegroeien (vakGroei), Enter (bijEnter) en één regel (eenRegel) elk op één plek', () => gelijk([
-  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\);/g) || []).length,
-  (scripts.match(/replace\(\/\[\\r\\n\]\+\/g, ' '\)/g) || []).length].join(), '1,1,1'));
+controle('tekstvakken: meegroeien (vakGroei) en Enter (bijEnter) elk op één plek', () => gelijk([
+  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\);/g) || []).length].join(), '1,1'));
 /* Elke id in de opmaak wordt ergens gebruikt (script, CSS, een verwijzing als for of aria-labelledby, of de tests); een
    id die nergens meer voorkomt, is een rest. */
 controle('geen ongebruikte id in de opmaak', () => {
@@ -2120,8 +2118,6 @@ controle('geen ongebruikte id in de opmaak', () => {
   const keer = (t, id) => (t.match(new RegExp('[\'"#]' + id + '(?![\\w-])', 'g')) || []).length;
   return gelijk([...ids].filter((id) => keer(html, id) < 2 && !keer(tests, id)).join(), '');
 });
-controle('ids niet aanplakken (id + \'…\'): een knop of veld vind je via zijn rij; alleen het label voor aria-labelledby', () =>
-  gelijk([...scripts.matchAll(/\.id = [\w.]+ \+ '(\w+)'/g)].map((m) => m[1]).filter((x) => x !== 'Label').join(), ''));
 controle('elke id die het script opvraagt (ook via querySelector(\'#…\')) staat letterlijk in het bestand (id="…" of .id = \'…\')', () => {
   const gezet = new Set([...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]));
   const gevraagd = new Set([...scripts.matchAll(/(?:getElementById|\$)\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1])
@@ -2139,11 +2135,6 @@ controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorl
 });
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
-controle('tekstvakken (velden, Artikel en Actie bewerken, het paneel): één basisregel; geen losse families meer', () => {
-  const css = html.slice(0, html.indexOf('</style>'));
-  return gelijk([(css.match(/:where\(\.veld, #artikelScherm, #actieScherm, #keuze \.naamveld\) :is\(input, textarea\)\{/g) || []).length,
-    (css.match(/#artikelScherm textarea|#actieScherm (?:textarea|input)|#keuze \.naamveld (?:input|textarea)\{|\.veld (?:input|textarea)/g) || []).length].join(), '1,0');
-});
 controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
@@ -2329,10 +2320,6 @@ controle('kleuren: het script heeft geen losse kleurcodes buiten KL en KL_DONKER
   for (const m of kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)) if (m[1] !== 'wit') zet(m[1], m[2], kdo[m[1]]);
   for (const [h, b] of naar) if (new Set(b.values()).size > 1) anders.push(h + ' → ' + [...b].map(([n, d]) => n + ':' + d).join(' '));
   return !los.length && !anders.length || JSON.stringify({ los, anders });
-});
-controle('Op de lijst: opgemaakt als elke inklapkop, zonder eigen id-regels in de CSS (#lijstKop, #lijstKlap, #wekAlles, #lijstPijl)', () => {
-  const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
-  return gelijk((css.match(/#(lijstKop|lijstKlap|wekAlles|lijstPijl)\b/g) || []).join(), '');
 });
 controle('kleuren in de CSS: alleen als rol (variabele); buiten de rollen geen kleurcode, behalve wit', () => {
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
