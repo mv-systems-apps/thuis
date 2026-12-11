@@ -319,6 +319,7 @@ MUTATIES = [
   ("tegelijk afgevinkt: twee aankopen", "@handelAankoop", "if (a && a.op !== h.keer) return { status: 'al' }; }", "}"),
   ("getal vooraan nooit uitgelezen", "@naamUitlezen", "const v = !a.aantal && bestaat && LOS_GETAL.exec(a.naam)", "const v = false"),
   ("getal vooraan altijd uitgelezen", "@naamUitlezen", "if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return", "if (n >= 1 && n <= 99) return"),
+  ("filters: op de lijst toch het vaste aantal", "@artikelRij", "const n = a.op ? a.eigen : a.aantal;", "const n = lijst ? a.eigen : a.aantal;", 'dom:5z44d'),
   ('hoeveelheid niet uit de mand terug', "@bouwDezeKeerTerug", "  if (w.ophoeveel) hs.push(zetA(id, 'ophoeveel', '', w.ophoeveel, alleenRecept ? {} : { keer }));", '', 'dom:5z66p2'),
   ('terug: lijstaantal vergeten', "@bouwDezeKeerTerug", "  if (w.opaantal && !alleenRecept) hs.push(zetA(id, 'opaantal', '', w.opaantal, { keer }));", ''),
   ("afvinken: tweede aankoopdag", "@bouwAfvinken", "  if (!a.gekocht.some((d) => d.slice(0, 10) === o.nu.slice(0, 10))) hs.push(", "  hs.push("),

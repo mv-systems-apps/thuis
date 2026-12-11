@@ -428,8 +428,9 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   eronder); "?" voor alleen de recepten werkt net zo.
 - Lijstaantal (wekelijks en regelmatig) (deze keer) en vast aantal: op Op de lijst (en Boodschappen) zie je wat je deze keer
   koopt; Deze keer in Artikel bewerken wijzigt alleen het lijstaantal (gelijk aan het vaste = leeg). Elders
-  (Eenmalig, Wekelijks, Regelmatig, zoeken, afdelingen in Winkels) het vaste aantal, zonder
-  receptregels; dat wijzig je bij Normaal in Artikel bewerken. Van de lijst (afvinken, eraf halen) wist het
+  (Eenmalig, Wekelijks, Regelmatig, zoeken, afdelingen in Winkels): staat het op de lijst, dan ook wat je deze keer
+  koopt (net als de hoeveelheid; alleen voor recepten: geen getal), anders het vaste aantal; zonder doorgestreept
+  normaal en zonder receptregels. Het vaste aantal wijzig je bij Normaal in Artikel bewerken. Van de lijst (afvinken, eraf halen) wist het
   lijstaantal; terugtikken (winkelmand, Van de lijst gehaald) zet het terug. Wekelijks terug: een wekelijks
   artikel begint de nieuwe week met het vaste aantal, ook als het nog op de lijst stond (lijstaantal weg,
   "alleen voor recepten" weg); nog niet gekochte recepten blijven. Komt een afvinken van vorige week pas

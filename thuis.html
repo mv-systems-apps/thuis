@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-pprGwXBc7++SYpocHalJg4iNQrP7LLwHAqS36m4yHm4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-gLnyTKgDmIuqPdy4D2c413hzp0VHUzpz2sXqaFOzwNo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-028</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-029</div>
   </section>
 </main>
 
@@ -6403,12 +6403,13 @@ function artikelRij(a, opties) {
   /* Op de lijst het aantal met de recepten erbij, en waarom ("3 + 4 Lasagne"). (Ingrediënten van een
      recept hebben hun eigen rij: ingredientRij.) */
   const aan = !!a.op;
-  /* Op de lijst (opties.lijst): wat je deze keer koopt, met het regeltje. Elders (andere filters,
-     zoeken, afdelingen): het vaste aantal, zonder regeltje. In een recept: het aantal van het recept. */
+  /* Op de lijst (opties.lijst): wat je deze keer koopt, met het regeltje. Elders (andere filters, zoeken,
+     afdelingen): staat het op de lijst ook wat je deze keer koopt (net als de hoeveelheid), anders het vaste aantal;
+     zonder doorgestreept normaal en zonder regeltje. In een recept: het aantal van het recept. */
   const lijst = !!opties.lijst && !!a.op;
   /* Achter de naam je eigen aantal (deze keer), zonder de recepten erbij (die staan eronder, elk met hun
      aantal); alleen voor recepten: geen getal. Wijkt het af van het vaste aantal, dan staat dat doorgestreept ervoor. */
-  const n = lijst ? a.eigen : a.aantal;
+  const n = a.op ? a.eigen : a.aantal;
   const normaal = lijst ? a.normaal : 0;
   const tal = aantalWeergave(a, n, normaal, lijst);
   const rij = document.createElement('div');

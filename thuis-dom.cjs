@@ -5778,7 +5778,7 @@ const BEGIN = [
       controle('Eenmalig: tik op de naam = meteen bewerken', !dR.getElementById('artikelScherm').hidden);
       dR.getElementById('artikelDicht').click(); await slaap(20);
       wR.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(20); }
-    /* Lijstaantal: op Op de lijst alleen deze keer; elders het vaste aantal */
+    /* Lijstaantal: op de lijst overal wat je deze keer koopt (zonder doorgestreept normaal buiten Op de lijst); niet op de lijst het vaste aantal */
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'op', oud: a.op, nieuw: '' }]); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'aantal', oud: a.aantal > 1 ? String(a.aantal) : '', nieuw: '3' }]); })()"); await slaap(20);
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Melk'); handelen(opDeLijst(a, tijdstipTekst(new Date()))); })()"); await slaap(30);
     n = await dkKlik('min');
@@ -5787,7 +5787,8 @@ const BEGIN = [
     controle('terug op het vaste aantal: lijstaantal weer leeg, niets doorgestreept', mk() === '3||3|' && !melkRij().querySelector('.normaal'), mk());
     await dkKlik('min');
     wR.eval("scherm.filter = 'W'; tekenArtikelen()"); await slaap(20);
-    controle('Wekelijks: het vaste aantal (3×), niets doorgestreept', melkRij().querySelector('.aantal').textContent === '3×' && !melkRij().querySelector('.normaal'));
+    controle('Wekelijks, op de lijst: wat je deze keer koopt (2×), niets doorgestreept', melkRij().querySelector('.aantal').textContent === '2×' && !melkRij().querySelector('.normaal'),
+      melkRij().querySelector('.aantal').textContent);
     melkRij().querySelector('.tekst').click(); await slaap(20);
     dR.querySelector('#artikelAantal .meer').click(); dR.getElementById('artikelOpslaan').click(); await slaap(30);
     controle('Normaal in Artikel bewerken wijzigt het vaste aantal (4), het lijstaantal blijft 2', mk() === '4|2|2|', mk());
