@@ -5081,11 +5081,14 @@ const BEGIN = [
     const leeg = knop.textContent;
     hv.focus(); hv.value = '2 e'; hv.dispatchEvent(new w.Event('input')); await slaap(20);
     const lijst = d.getElementById('tagLijst'), sug = lijst.hidden ? 'dicht' : [...lijst.querySelectorAll('.tagoptie')].map((b) => b.textContent).join(',');
+    /* De focus blijft in het veld: indrukken van een optie (muis of vinger) doet niets met de focus. */
+    const houd = ['pointerdown', 'mousedown'].every((t) => { const e = new w.MouseEvent(t, { bubbles: true, cancelable: true }); lijst.querySelector('.tagoptie').dispatchEvent(e); return e.defaultPrevented; });
+    controle('lijstje: een optie indrukken houdt de focus in het veld (pointerdown en mousedown)', houd);
     lijst.querySelector('.tagoptie').click(); await slaap(20);
     const na = hv.value + '/' + knop.textContent + '/' + lijst.hidden;
     /* Daarna toont het lijstje tags voor een ander veld: het verlaten van het hoeveelheidsveld laat dat staan. */
     hv.value = '2 e'; hv.dispatchEvent(new w.Event('input')); await slaap(20);
-    w.eval("tagLijst.innerHTML = '<button class=\"tagoptie\">x</button>'; tagLijstTonen(document.getElementById('bewerkHoeveel'), true)");
+    w.eval("lijstje.open('tags'); lijstje.optie({ naam: 'x', klik: () => {} }); lijstje.toon(document.getElementById('bewerkHoeveel'), true)");
     hv.blur(); hv.dispatchEvent(new w.Event('blur')); await slaap(250);
     const tagsBlijven = !lijst.hidden; lijst.hidden = true;
     hv.value = '2 el'; hv.dispatchEvent(new w.Event('input'));

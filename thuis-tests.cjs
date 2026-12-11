@@ -2076,6 +2076,12 @@ controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok d
   }
   return gelijk(fout.join(' | '), '');
 });
+/* Het lijstje boven de balk of een veld (tagLijst) gaat alleen via lijstje: daar worden de opties gebouwd (ook de focus
+   vasthouden), en welk lijstje open is staat in lijstje.soort, niet in het label voor de schermlezer. */
+controle('lijstje boven de balk: opties, sluiten en soort alleen via het object lijstje', () => {
+  const tel = (re) => (scripts.match(re) || []).length;
+  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g), tel(/eenheidVeld/g)].join(), '1,2,0,0');
+});
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   const MN = '(?:jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)';
   const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');

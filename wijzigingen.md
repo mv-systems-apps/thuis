@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Het lijstje boven de balk (tags, ingrediënten, eenheden, artikelen, "+ naam") op één plek: object `lijstje`.
 - Commentaar opgeruimd: elk blok staat weer direct boven zijn eigen code (verplaatst, samengevoegd of verouderd weg);
   een kerntest bewaakt dat.
 

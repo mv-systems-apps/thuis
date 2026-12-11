@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-9SjjMbKZgf4EWgGDDoS71JZjbZmNg835Zm5IYRQmG5M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-pPWfFHD6yEqLLJqCpsuLUo+GEeJxrxBVWZShz35+L9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-022</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-023</div>
   </section>
 </main>
 
@@ -1186,7 +1186,8 @@ document.documentElement.classList.add('klaar');
    Winkels: winkelsStand (open winkel, favorieten, volgorde) · aanbodGeheugen.
    Doen: doen (filter, inklappen) · actieGeheugen · actieBewerk (actie bewerken) · volgendeWeekVanaf (Volgende week
      vanaf; gaat als invoer naar de kern).
-   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · tagLijstPlaats, eenheidVeld (lijstje boven een veld)
+   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · tagLijstPlaats
+   (plek van het lijstje) · lijstje (welk lijstje boven een veld, voor welk vak)
      (taglijst) · formaatTimer, formaatBreedte (schermbreedte) · pasDoel, pasWacht, pasGevolgd (kort of lang) · veeg
      (vegen tussen tabbladen). */
 
@@ -6898,7 +6899,7 @@ function tagZoeken(tag, soort) {
   vak.value = tag;
   vak.dispatchEvent(new Event('input'));
   vak.blur();
-  tagLijst.hidden = true;
+  lijstje.dicht();
   tagTerug = Object.assign(herkomst, { vak: vak.id, tag, laag: laagOpen(() => { if (tagTerug) tagTerugGaan(true); return true; }) });
 }
 /* Terug naar waar je was geldt alleen zolang je naar de tagresultaten kijkt: iets openen,
@@ -6914,7 +6915,7 @@ function tagTerugGaan(viaLaag) {
   const vak = $(t.vak);
   vakLeeg(vak); vak.blur();
   if (t.vak === 'invoerTekst') { scherm.zoek = ''; scherm.zoekIn = ''; }
-  tagLijst.hidden = true;
+  lijstje.dicht();
   if (TABS.find((n) => !$('scherm-' + n).hidden) !== t.tab) toonScherm(t.tab);
   if (t.tab === 'artikelen') {
     scherm.filter = t.filter;
@@ -7140,7 +7141,7 @@ function tekenArtikelen() {
     inRecept ? 'Ingrediënt zoeken of toevoegen' : recModus ? 'Recept zoeken of toevoegen' : 'Artikel zoeken of toevoegen');
   if (recModus) {
     for (const id of ['weggehaald', 'nietOpLijst', 'suggesties']) { const x = $(id); if (x) x.remove(); }
-    tagLijst.hidden = !inRecept || tagLijst.hidden;
+    if (!inRecept) lijstje.dicht();
     if (inRecept) tekenRecept(receptOpId.get(receptStand.open)); else tekenRecepten(zoekend);
     return;
   }
@@ -7520,7 +7521,7 @@ function receptKeuze(r) {
   const v = schoonTekst(vak.value);
   const z = zoekVorm(v);
   if (v[0] === '#') return; // het lijstje is dan van de tagkeuze
-  if (!z || document.activeElement !== vak) { tagLijst.hidden = true; return; }
+  if (!z || document.activeElement !== vak) { lijstje.dicht(); return; }
   const erin = new Set(r.ingredienten.map((x) => x.sleutel));
   const namen = new Map();
   for (const a of artikelen) if (!erin.has(a.sleutel) && a.zoek.indexOf(z) !== -1) namen.set(a.sleutel, { naam: a.naam, a });
@@ -7530,23 +7531,14 @@ function receptKeuze(r) {
   });
   const kandidaten = Array.from(namen.values()).sort((p, q) => SORTEER.compare(p.naam, q.naam));
   const nn = normNaam(v);
-  tagLijst.innerHTML = '';
-  tagLijst.setAttribute('aria-label', 'Ingrediënten');
-  const optie = (naam, klik, nieuw, a) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tagoptie' + (nieuw ? ' nieuw' : ''); b.setAttribute('role', 'option');
-    /* Een artikel met het icoon van zijn soort; het blad alleen voor wat alleen als ingrediënt (in een recept) bestaat. */
-    b.innerHTML = (nieuw ? '' : a ? svgIcoon(PADEN[a.letter], KLEUR[a.letter], 22) : svgIcoon(PADEN.I, KLEUR.K, 22)) + '<span class="nm"></span>';
-    if (nieuw) plusNaam(b.querySelector('.nm'), 'ingredient', naam); else b.querySelector('.nm').textContent = naam;
-    b.addEventListener('pointerdown', (e) => e.preventDefault());
-    b.addEventListener('mousedown', (e) => e.preventDefault());
-    b.addEventListener('click', klik);
-    tagLijst.appendChild(b);
-  };
-  for (const k of kandidaten) optie(k.naam, () => { invoerLeeg(); ingredientErbij(r, k.naam); }, false, k.a);
-  if (!erin.has(nn) && !namen.has(nn)) optie(v, () => ingredientToevoegen(), true);
-  if (!tagLijst.firstChild) { tagLijst.hidden = true; return; }
-  tagLijstTonen(vak, false);
+  lijstje.open('ingredienten');
+  /* Een artikel met het icoon van zijn soort; het blad alleen voor wat alleen als ingrediënt (in een recept) bestaat. */
+  for (const k of kandidaten) {
+    lijstje.optie({ voor: k.a ? svgIcoon(PADEN[k.a.letter], KLEUR[k.a.letter], 22) : svgIcoon(PADEN.I, KLEUR.K, 22), naam: k.naam,
+      klik: () => { invoerLeeg(); ingredientErbij(r, k.naam); } });
+  }
+  if (!erin.has(nn) && !namen.has(nn)) lijstje.optie({ naam: v, plus: 'ingredient', nieuw: true, klik: () => ingredientToevoegen() });
+  lijstje.toon(vak, false);
 }
 /* Een ingrediënt erbij (aantal 1). */
 function ingredientErbij(r, naam, aantal, hoeveel, verp) {
@@ -7561,7 +7553,7 @@ function ingredientOplichten(ing) { oplichten($('ingredienten') && $('ingredient
 function invoerLeeg() {
   vakLeeg($('invoerTekst'));
   scherm.zoek = ''; scherm.zoekIn = '';
-  tagLijst.hidden = true;
+  lijstje.dicht();
   invoerBijwerken();
 }
 /* + of Enter in een recept: een ingrediënt erbij met de getypte naam (bestaat er een artikel met die
@@ -7834,7 +7826,7 @@ function naToevoegen(id) {
   const nu = artikelOpId.get(id);
   if (nu && !inFilter(nu, scherm.filter, datumTekst(new Date()), false)) { scherm.filter = 'L'; weggehaaldLegen(); }
   vakLeeg($('invoerTekst'));
-  tagLijst.hidden = true; // het regeltje "+ [icoon] naam" hoort bij de oude tekst
+  lijstje.dicht(); // het regeltje "+ [icoon] naam" hoort bij de oude tekst
   scherm.zoek = '';
   scherm.zoekIn = '';
   scherm.nieuwSoort = soortVanFilter();
@@ -7863,7 +7855,7 @@ function naarMand(id) {
   if (!winkelOpen()) return; // wisselen tegengehouden (vraag bij een open artikel): niets wissen
   /* Artikelen wordt bij terugkomen opnieuw getekend (tabWisselen); hier alleen de stand. */
   vakLeeg($('invoerTekst'));
-  tagLijst.hidden = true;
+  lijstje.dicht();
   scherm.zoek = ''; scherm.zoekIn = '';
   scherm.nieuwSoort = soortVanFilter();
   tekenSoortknop(); invoerBijwerken();
@@ -7935,7 +7927,7 @@ $('invoerTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e
    bij andere lijstjes (ingrediënten, artikelen in een afdeling, "+ naam") voert een tik iets uit, dan is Tab gewoon Tab. */
 for (const id of ['invoerTekst', 'winkelsTekst', 'doenTekst']) {
   $(id).addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || e.shiftKey || tagLijst.hidden || tagLijst.getAttribute('aria-label') !== 'Tags') return;
+    if (e.key !== 'Tab' || e.shiftKey || !lijstje.zichtbaar('tags')) return;
     const b = tagLijst.querySelector('.tagoptie');
     if (b) { e.preventDefault(); b.click(); }
   });
@@ -9496,7 +9488,7 @@ function hoeveelHulp(inp) {
   const zet = (tekst) => { inp.value = tekst; inp.dispatchEvent(new Event('input')); toon(); };
   knop.addEventListener('click', () => eenheidKeuze(knop, eenheidVan(inp.value), (e) => zet(eenheidZetten(inp.value, e))));
   inp.addEventListener('input', () => { toon(); eenheidLijst(inp, zet); });
-  inp.addEventListener('blur', () => setTimeout(() => { if (eenheidVeld === inp && document.activeElement !== inp) tagLijst.hidden = true; }, 200));
+  inp.addEventListener('blur', () => setTimeout(() => { if (lijstje.vak === inp && document.activeElement !== inp) lijstje.dicht('eenheden'); }, 200));
   /* Van buitenaf een andere tekst (Artikel bewerken: andere soort, sync): de knop volgt. */
   inp.zetTekst = (tekst) => { inp.value = tekst; toon(); };
   toon();
@@ -9504,21 +9496,13 @@ function hoeveelHulp(inp) {
 /* De eenheden die passen bij wat je typt, boven het veld (zoals de tags). Een tik maakt het woord af (2 e → 2 el). */
 function eenheidLijst(inp, zet) {
   const sug = eenheidSuggesties(inp.value);
-  if (!sug.length) { if (eenheidVeld === inp) tagLijst.hidden = true; return; }
-  tagLijst.innerHTML = '';
-  tagLijst.setAttribute('aria-label', 'Eenheden');
+  if (!sug.length) { if (lijstje.vak === inp) lijstje.dicht('eenheden'); return; }
+  lijstje.open('eenheden');
   for (const x of sug) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
-    b.innerHTML = '<span class="nm"></span><span class="tal"></span>';
-    b.querySelector('.nm').textContent = x.naam;
-    b.querySelector('.tal').textContent = x.uitleg === x.naam ? '' : x.uitleg;
-    b.addEventListener('pointerdown', (e) => e.preventDefault()); // de focus blijft in het veld
-    b.addEventListener('click', () => { tagLijst.hidden = true; zet(inp.value.replace(/[a-zë]+$/i, x.naam)); inp.focus(); });
-    tagLijst.appendChild(b);
+    lijstje.optie({ naam: x.naam, rechts: ['tal', x.uitleg === x.naam ? '' : x.uitleg],
+      klik: () => { lijstje.dicht(); zet(inp.value.replace(/[a-zë]+$/i, x.naam)); inp.focus(); } });
   }
-  tagLijstTonen(inp, true);
-  eenheidVeld = inp;
+  lijstje.toon(inp, true);
 }
 /* "Wijzigingen opslaan?" boven een bewerkpaneel: het paneel wacht verborgen.
    Weggooien = beide dicht; Opslaan = opslaan (bij een fout blijft het paneel);
@@ -9545,7 +9529,7 @@ function tekenWinkels() {
     if (winkelsStand.afd) afdelingDicht(false);
     laagDicht(winkelsStand.laag); winkelsStand.laag = null;
     winkelsStand.open = ''; winkelsStand.volgorde = false;
-    tagLijst.hidden = true;
+    lijstje.dicht();
   }
   $('winkelsOverzicht').hidden = !!w;
   $('winkelDetail').hidden = !w;
@@ -9813,7 +9797,7 @@ function afdelingDicht(tekenen) {
   winkelsStand.afd = ''; winkelsStand.kopVol = false;
   if (winkelsStand.afdLaag) { laagDicht(winkelsStand.afdLaag); winkelsStand.afdLaag = null; }
   vakLeeg($('winkelsTekst'));
-  tagLijst.hidden = true;
+  lijstje.dicht();
   if (!tekenen) return;
   tekenWinkels();
   $('midden').scrollTop = winkelsStand.afdScroll;
@@ -9848,28 +9832,13 @@ function tekenAfdelingScherm(w) {
   if (!zicht.length) lijstEl.appendChild(leegRegel(z ? 'Niets gevonden' : 'Geen artikelen'));
   afdKeuze(w, h);
 }
-/* Een regel in het lijstje boven de balk in een winkel of afdeling: een artikel (met het icoon van zijn soort en waar het
-   nu ligt) of "+ Artikel" / "+ Afdeling". */
+/* Een regel in het lijstje boven de balk in een winkel of afdeling: een artikel (vooraan het icoon van zijn soort, zoals
+   "+ [icoon] naam"; waar het nu ligt als grijs regeltje eronder, zodat lange afdelingsnamen passen) of "+ Artikel" /
+   "+ Afdeling". */
 function afdOptie(naam, sub, klik, o) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'tagoptie' + (o && o.nieuw ? ' nieuw' : ''); b.setAttribute('role', 'option');
-  /* Waar het nu ligt als grijs regeltje eronder: lange afdelingsnamen passen dan ook. */
-  /* Bestaand artikel: vooraan het icoon van zijn soort (zoals "+ [icoon] naam"). */
-  b.innerHTML = (o && o.soort ? PLUS_IC[o.soort] : '') + '<span class="nm"></span>' + (o && o.elders ? ICOON_WINKEL(KL.grijs) : '');
-  if (o && o.plus) plusNaam(b.querySelector('.nm'), o.plus, naam); else b.querySelector('.nm').textContent = naam;
-  if (o && o.soort && !o.plus) b.setAttribute('aria-label',
-    naam + ', ' + SOORTNAAM[o.soort].toLowerCase() + (sub ? ', ' + sub : '') + (o.elders ? ', ligt in een andere winkel' : ''));
-  if (sub) {
-    const s = document.createElement('span');
-    s.className = 'sub';
-    s.textContent = sub;
-    b.querySelector('.nm').appendChild(s);
-    b.classList.add('metsub');
-  }
-  b.addEventListener('pointerdown', (e) => e.preventDefault());
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', klik);
-  return b;
+  return lijstje.optie({ voor: o && o.soort ? PLUS_IC[o.soort] : '', naam, plus: o && o.plus, sub, na: o && o.elders ? ICOON_WINKEL(KL.grijs) : '',
+    nieuw: o && o.nieuw, klik, label: o && o.soort && !o.plus ?
+      naam + ', ' + SOORTNAAM[o.soort].toLowerCase() + (sub ? ', ' + sub : '') + (o.elders ? ', ligt in een andere winkel' : '') : '' });
 }
 /* Zoeken in een winkel of afdeling: welke artikelen er al liggen (al), elders in deze winkel (hier) of nergens hier
    (anders), elk op naam. */
@@ -9899,7 +9868,7 @@ function afdKeuze(w, h) {
   const v = schoonTekst(vak.value);
   const z = zoekVorm(v);
   if (v[0] === '#') return; // het lijstje is dan van de tagkeuze
-  if (!z || document.activeElement !== vak) { tagLijst.hidden = true; return; }
+  if (!z || document.activeElement !== vak) { lijstje.dicht(); return; }
   const afdNaam = new Map(w.afdelingen.map((a) => [a.id, a.naam]));
   /* al: ligt al hier (in de afdeling; in de route: ergens in deze winkel, met de afdeling eronder); bovenaan, een tik
      opent het artikel. Anders zag je ze alleen in de lijst, achter het toetsenbord en dit lijstje. */
@@ -9908,22 +9877,21 @@ function afdKeuze(w, h) {
   /* Ligt het al hier (in de route: ergens in deze winkel), dan geen + Artikel. */
   const alHier = (artikelOpNaam.get(nn) || { plekken: [] }).plekken.some((p) => p.winkel === w.id &&
     (inWinkel(w) || (afdNaam.has(p.afd) ? p.afd : '') === h.id));
-  tagLijst.innerHTML = '';
-  tagLijst.setAttribute('aria-label', 'Artikelen');
-  const optie = (naam, sub, klik, o) => tagLijst.appendChild(afdOptie(naam, sub, klik, o));
+  lijstje.open('artikelen');
+  const optie = afdOptie;
   const leg = (a) => {
     vakLeeg(vak);
-    tagLijst.hidden = true;
+    lijstje.dicht();
     handelen([{ actie: 'plaats', soort: 'artikel', id: a.id, winkel: w.id, afd: h.id }]);
     winkelOplichten('.item', a.id);
   };
-  for (const [a, waar] of al) optie(a.naam, waar, () => { vakLeeg(vak); tagLijst.hidden = true; artikelOpenen(a.id); }, { soort: a.letter });
+  for (const [a, waar] of al) optie(a.naam, waar, () => { vakLeeg(vak); lijstje.dicht(); artikelOpenen(a.id); }, { soort: a.letter });
   for (const [a, waar] of hier) optie(a.naam, waar, () => leg(a), { soort: a.letter });
   /* Nergens vastgelegd (overal te koop): meteen hier, er is niets te laten zien. */
   for (const a of anders) optie(a.naam, '', () => {
     if (!a.plekken.length) { leg(a); return; }
     vak.blur();
-    tagLijst.hidden = true;
+    lijstje.dicht();
     waarLigtHij(a, w, h, () => leg(a));
   }, { elders: a.plekken.length > 0, soort: a.letter });
   /* Staat de precieze naam al in het lijstje, dan geen "+ Artikel": dat deed hetzelfde. */
@@ -9931,11 +9899,10 @@ function afdKeuze(w, h) {
   /* In de winkel (niet in een afdeling): ook een afdeling. */
   if (inWinkel(w) && !w.afdelingen.some((x) => normNaam(x.naam) === nn)) optie(v, '', () => {
     vakLeeg(vak);
-    tagLijst.hidden = true;
+    lijstje.dicht();
     afdelingErbij(w, v);
   }, { nieuw: true, plus: 'afdeling' });
-  if (!tagLijst.firstChild) { tagLijst.hidden = true; return; }
-  tagLijstTonen(vak, false);
+  lijstje.toon(vak, false);
 }
 /* Een artikel uit een andere winkel: waar het ligt (winkel, afdeling) en als laatste regel,
    paars, waar het bij komt. "Voeg toe" legt het ook hier; de andere winkels blijven. */
@@ -9969,7 +9936,7 @@ function artikelHier() {
   if (v[0] === '#') { vak.blur(); return; }
   const h = winkelsStand.afd ? afdHier(w) : ZONDER_AFD;
   vakLeeg(vak);
-  tagLijst.hidden = true;
+  lijstje.dicht();
   /* "koek 2x": het artikel koek met 2 als normaal aantal (hier komt het niet op de lijst, dus geen "deze keer"); zo ook de
      hoeveelheid. Bestaat de hele naam al, dan niets uitlezen. */
   /* Wat je normaal koopt (het komt hier niet op de lijst): aantal, hoeveelheid en (als er nog geen is) de verpakking. */
@@ -11098,7 +11065,7 @@ function actieToevoegen() {
   if (!naam) { inp.focus(); return; }
   if (naam[0] === '#') { inp.blur(); return; }
   vakLeeg(inp);
-  tagLijst.hidden = true; // het regeltje "+ [icoon] naam" hoort bij de oude tekst
+  lijstje.dicht(); // het regeltje "+ [icoon] naam" hoort bij de oude tekst
   const nn = normNaam(naam); // één keer, niet per element
   const bestaand = actieOpNaam(nn);
   const id = bestaand ? bestaand.id : nieuweId();
@@ -11164,21 +11131,45 @@ tagLijst.setAttribute('role', 'listbox');
 tagLijst.setAttribute('aria-label', 'Tags');
 tagLijst.hidden = true;
 document.body.appendChild(tagLijst);
+/* De focus in het vak houden bij een tik op een knop (anders gaat het toetsenbord dicht of verdwijnt het lijstje vóór
+   de klik). als: alleen dan (bv. alleen tijdens zoeken). */
+function houdFocus(el, als) {
+  for (const ev of ['pointerdown', 'mousedown']) el.addEventListener(ev, (e) => { if (!als || als()) e.preventDefault(); });
+}
+/* Het lijstje boven de balk of een veld, op één plek: één soort tegelijk (tags, ingredienten, eenheden, artikelen,
+   toevoegen; de naam voor een schermlezer volgt daaruit), openen (leeg beginnen), opties erin, tonen en dicht.
+   vak: bij welk veld het nu hoort. */
+const LIJSTJE_NAAM = { tags: 'Tags', ingredienten: 'Ingrediënten', eenheden: 'Eenheden', artikelen: 'Artikelen', toevoegen: 'Toevoegen' };
+const lijstje = {
+  soort: '', vak: null,
+  open(soort) { this.soort = soort; tagLijst.innerHTML = ''; tagLijst.setAttribute('aria-label', LIJSTJE_NAAM[soort]); },
+  /* Een optie. voor en na: vaste opmaak (iconen, geen gegevens); naam via textContent, of met plus als "+ [icoon] naam";
+     sub: een grijs regeltje eronder; rechts: [klasse, tekst] achter de naam. */
+  optie({ voor = '', naam, plus, sub, rechts, na = '', label, nieuw, klik }) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tagoptie' + (nieuw ? ' nieuw' : '') + (sub ? ' metsub' : ''); b.setAttribute('role', 'option');
+    b.innerHTML = voor + '<span class="nm"></span>' + (rechts ? '<span class="' + rechts[0] + '"></span>' : '') + na;
+    const nm = b.querySelector('.nm');
+    if (plus) plusNaam(nm, plus, naam); else nm.textContent = naam;
+    if (rechts) b.querySelector('.' + rechts[0]).textContent = rechts[1];
+    if (sub) { const e = document.createElement('span'); e.className = 'sub'; e.textContent = sub; nm.appendChild(e); }
+    if (label) b.setAttribute('aria-label', label);
+    houdFocus(b);
+    b.addEventListener('click', klik);
+    tagLijst.appendChild(b);
+    return b;
+  },
+  /* Tonen boven het vak (opVak: direct boven een veld; anders boven de balk). Leeg: dicht. */
+  toon(vak, opVak) { if (!tagLijst.firstChild) { this.dicht(); return; } this.vak = vak; tagLijstTonen(vak, opVak); },
+  /* Dicht; met soort alleen als dat soort lijstje open is (niet dat van een ander). */
+  dicht(soort) { if (!soort || this.soort === soort) tagLijst.hidden = true; },
+  zichtbaar(soort) { return !tagLijst.hidden && (!soort || this.soort === soort); }
+};
 /* Tagkeuze. Zoekvak: het hele vak is "#…", kiezen zet de tag en sluit het toetsenbord; lijst boven de balk.
    Notitie (inTekst): het woord vóór de cursor is "#…", kiezen maakt het af met een spatie en je typt door; lijst boven het vak. */
 const TAG_VOOR = /(^|[\s(\[{"'])#([^\s#]*)$/u;
 /* Eén tag in het lijstje: "#naam" met hoe vaak hij voorkomt. Een tik kiest (de focus blijft in het vak). */
-function tagOptie(t, kies) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'tagoptie'; b.setAttribute('role', 'option');
-  b.innerHTML = '<span class="h">#</span><span class="nm"></span><span class="n"></span>';
-  b.querySelector('.nm').textContent = t.naam;
-  b.querySelector('.n').textContent = t.aantal;
-  b.addEventListener('pointerdown', (e) => e.preventDefault());
-  b.addEventListener('mousedown', (e) => e.preventDefault());
-  b.addEventListener('click', kies);
-  return b;
-}
+function tagOptie(t, kies) { return lijstje.optie({ voor: '<span class="h">#</span>', naam: t.naam, rechts: ['n', t.aantal], klik: kies }); }
 function tagKeuze(vakOfId, bron, inTekst, eigen) {
   const vak = typeof vakOfId === 'string' ? $(vakOfId) : vakOfId;
   const deel = () => {
@@ -11195,12 +11186,11 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     /* Een eigen lijstje (artikelen in een afdeling): niet aanraken. */
     if (eigen && eigen()) return;
     const d = document.activeElement === vak ? deel() : null;
-    if (!d) { tagLijst.hidden = true; return; }
+    if (!d) { lijstje.dicht(); return; }
     const k = zoekVorm(d.w.replace(/_/g, ' '));
     const tags = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
-    if (!tags.length) { tagLijst.hidden = true; return; }
-    tagLijst.innerHTML = '';
-    tagLijst.setAttribute('aria-label', 'Tags');
+    if (!tags.length) { lijstje.dicht(); return; }
+    lijstje.open('tags');
     /* Kiezen: in een notitie het woord afmaken (met een spatie, je typt door); in een zoekvak "#tag" en het toetsenbord dicht. */
     const kies = (t) => {
       const nu = deel() || d;
@@ -11209,30 +11199,27 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
         const voor = vak.value.slice(0, nu.begin) + '#' + t.tekst + ' ';
         vak.value = voor + na;
         vak.setSelectionRange(voor.length, voor.length);
-        tagLijst.hidden = true;
+        lijstje.dicht();
         vak.dispatchEvent(new Event('input'));
         vak.focus();
       } else {
-        vak.value = '#' + t.tekst; vak.dispatchEvent(new Event('input')); vak.blur(); tagLijst.hidden = true;
+        vak.value = '#' + t.tekst; vak.dispatchEvent(new Event('input')); vak.blur(); lijstje.dicht();
       }
     };
-    for (const t of tags) tagLijst.appendChild(tagOptie(t, () => kies(t)));
-    tagLijstTonen(vak, inTekst);
+    for (const t of tags) tagOptie(t, () => kies(t));
+    lijstje.toon(vak, inTekst);
   };
   vak.addEventListener('input', teken);
   vak.addEventListener('focus', teken);
   if (inTekst) vak.addEventListener('click', teken);
-  vak.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== vak) tagLijst.hidden = true; }, 0));
+  vak.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== vak) lijstje.dicht(); }, 0));
 }
 /* De lijst staat direct boven het vak: boven een notitieveld (het toetsenbord zit
    eronder), of boven de balk onderaan. De plek wordt opnieuw bepaald als het scherm
    verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen).
    Hoe de open lijst nu geplaatst wordt (opnieuw bij verschuiven van het scherm). */
 let tagLijstPlaats = null;
-/* Voor welk hoeveelheidsveld het lijstje nu eenheden toont (anders null: tags of niets). */
-let eenheidVeld = null;
 function tagLijstTonen(vak, opVak) {
-  eenheidVeld = null;
   tagLijstPlaats = () => {
     /* Zwevend, even breed als het vak; de paarse rand van het vak (en bij het
        zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
@@ -11272,7 +11259,7 @@ for (const soort of ['touchmove', 'wheel']) document.addEventListener(soort, (e)
 }, { capture: true, passive: true });
 document.addEventListener('scroll', (e) => {
   if (e.target === tagLijst || Date.now() - eigenScroll > 500) return;
-  tagLijst.hidden = true;
+  lijstje.dicht();
 }, true);
 /* Alle notities samen, zodat dezelfde tag overal gelijk gespeld wordt. */
 function alleNotities() {
@@ -11299,18 +11286,10 @@ function plusKeuze(vakId, wat, bestaat, voegToe) {
     const k = document.activeElement === vak && v && v[0] !== '#' ? wat() : '';
     if (!k) return;
     /* Bestaat de naam al: weg met ons regeltje (alleen het onze: niet het tag-, winkel- of afdelingslijstje). */
-    if (bestaat(normNaam(v))) { if (tagLijst.getAttribute('aria-label') === 'Toevoegen') tagLijst.hidden = true; return; }
-    tagLijst.innerHTML = '';
-    tagLijst.setAttribute('aria-label', 'Toevoegen');
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tagoptie nieuw'; b.setAttribute('role', 'option');
-    b.innerHTML = '<span class="nm"></span>';
-    plusNaam(b.querySelector('.nm'), k, v);
-    b.addEventListener('pointerdown', (e) => e.preventDefault());
-    b.addEventListener('mousedown', (e) => e.preventDefault());
-    b.addEventListener('click', () => { tagLijst.hidden = true; voegToe(); });
-    tagLijst.appendChild(b);
-    tagLijstTonen(vak, false);
+    if (bestaat(normNaam(v))) { lijstje.dicht('toevoegen'); return; }
+    lijstje.open('toevoegen');
+    lijstje.optie({ naam: v, plus: k, nieuw: true, klik: () => { lijstje.dicht(); voegToe(); } });
+    lijstje.toon(vak, false);
   };
   vak.addEventListener('input', teken);
   vak.addEventListener('focus', teken);

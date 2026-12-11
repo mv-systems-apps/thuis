@@ -865,6 +865,9 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   regel "+ [icoon] naam" (Artikelen: de soort die + maakt, die volgt het filter; Recepten: het pannetje; Doen:
   het klembord, groen: het icoon van acties, niet op de regels in Doen want daar is alles een actie). Een tik
   doet hetzelfde als + of Enter. Niet met # vooraan, en niet in een recept (dat heeft zijn eigen lijstje).
+- Alle lijstjes boven de balk of een veld (tags, ingrediënten, eenheden, artikelen in een winkel, "+ naam") gaan via
+  één object `lijstje` (open met een soort, optie, toon, dicht): de knoppen zijn overal gelijk en houden de focus in het
+  vak (`houdFocus`); welk lijstje open is, staat in `lijstje.soort`. Een kerntest bewaakt dat.
 - Weergave (per telefoon, schakelaars met rechte hoeken): "Aantal afdelingen en artikelen bij winkel" (op de telefoon twee regels)
   en "Winkel bij aankoop" (in Aankopen in Boodschappen). Standaard uit, aan; een keuze die je zelf maakte blijft staan.
   "Scherm aan in de winkel" (standaard uit): zolang Boodschappen met een gekozen winkel in beeld is, gaat het scherm
