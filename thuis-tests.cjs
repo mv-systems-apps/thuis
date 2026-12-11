@@ -2104,6 +2104,10 @@ controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listb
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
 controle('opzoeken op id via de opzoektabellen (artikelOpId, actieOpId, receptOpId, winkelOpId), niet met find', () =>
   gelijk((scripts.match(/\b(?:acties|recepten|artikelen|winkels)\.find\(\((\w)\) => \1\.id ===/g) || []).length, 0));
+controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
+  const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels'].every((f) => /\.hidden\b/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
+  return gelijk([/hidden/.test(tab), zelf].join(), 'false,true');
+});
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
   const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
