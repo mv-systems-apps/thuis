@@ -1524,6 +1524,19 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4l. Lijstregels uit het geheugen: ongewijzigd = dezelfde regel, gewijzigd = een nieuwe met de nieuwe inhoud. */
+  if (deel('5z4l artikelen: lijstregel hergebruikt als niets veranderde, nieuw als er iets veranderde')) {
+    const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'geh01', velden: { naam: 'Geheugen', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }])");
+    d.getElementById('tab-artikelen').click(); await slaap(30);
+    const rij = () => [...d.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Geheugen');
+    const r1 = rij(); w.eval('tekenArtikelen()'); const zelfde = rij() === r1;
+    w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: 'geh01', veld: 'notitie', oud: '', nieuw: 'vers' }])"); await slaap(30);
+    const r2 = rij();
+    controle('lijstregel: ongewijzigd dezelfde regel; na een nieuwe notitie een nieuwe regel met die notitie', zelfde && r2 !== r1 && /vers/.test(r2.textContent), [zelfde, r2 !== r1, r2.textContent].join(' | '));
+    w.close();
+  }
+
   /* 5z5. M7: "nieuw" blijft staan als je op een ander tabblad was. */
   if (deel('5z5 artikelen: "nieuw" blijft staan als je op een ander tabblad was.')) {
     const odN = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n');

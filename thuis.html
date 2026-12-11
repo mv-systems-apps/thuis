@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-dfdMhZrY747XPWMaJZIF6rwE/CuxhQxw42/7I6zJlIQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-PsVpdBrFVt/WGj0yyweNGpMWOpECm7WK2OpEXGUWFJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-004</div>
   </section>
 </main>
 
@@ -6379,6 +6379,19 @@ function lijstVoorScherm(zoekend, vandaag, gevonden) {
 /* Regels hergebruiken: alleen een regel waarvan iets veranderde, wordt opnieuw
    gemaakt (een tik bouwt dus niet de hele lijst opnieuw op). */
 const rijGeheugen = new Map();
+/* Een lijstregel uit een geheugen (Map: id → { sleutel, rij, pas }), voor Artikelen, Winkels, Boodschappen en Doen: is
+   de sleutel gelijk en hangt de regel niet al in beeld (een regel kan maar op één plek staan), dan dezelfde regel terug
+   (de tekst die kort of lang kan, opnieuw gemeten); anders maakt maak() hem nieuw. Groeit het geheugen ver boven de
+   lijst uit (verwijderde id's), dan leeg. */
+const GEHEUGEN_RUIMTE = 200;
+function uitGeheugen(geheugen, id, sleutel, maak, lengte) {
+  const g = geheugen.get(id);
+  if (g && g.sleutel === sleutel && !g.rij.isConnected) { if (g.pas) pasWeer(g.pas); return g.rij; }
+  if (geheugen.size > lengte + GEHEUGEN_RUIMTE) geheugen.clear();
+  const rij = maak();
+  geheugen.set(id, { sleutel, rij, pas: rij.querySelector('.pas') });
+  return rij;
+}
 /* geheugen: een eigen Map per scherm (ook winkel en afdeling in Winkels), want een regel kan maar op
    één plek staan. */
 function rijUitGeheugen(a, opties, geheugen = rijGeheugen) {
@@ -6388,11 +6401,7 @@ function rijUitGeheugen(a, opties, geheugen = rijGeheugen) {
   const sleutel = [recordSleutel('artikel', a.rec), isNieuw(a), JSON.stringify(a.voor), a.eigen, a.normaal,
     opties.sug ? suggestieRegel(opties.sug).lang : '', !!opties.nietOpLijst, !!opties.weg, opties.hint ? opties.hint.lang || opties.hint : '', !!opties.lijst,
       !!opties.bron].join('\u0001');
-  const g = geheugen.get(a.id);
-  if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
-  const rij = artikelRij(a, opties);
-  geheugen.set(a.id, { sleutel, rij, pas: rij.querySelector('.pas') });
-  return rij;
+  return uitGeheugen(geheugen, a.id, sleutel, () => artikelRij(a, opties), artikelen.length);
 }
 
 /* Het grijze regeltje onder een artikel (suggestie, gekocht, in de winkelmand); met klok als het een dag is. */
@@ -7193,7 +7202,6 @@ function artikelRijen(l, lijstNu, zoekend) {
     l.appendChild(p);
     return;
   }
-  if (rijGeheugen.size > artikelen.length + 50) rijGeheugen.clear();
   const frag = document.createDocumentFragment();
   /* Op de lijst (niet zoekend): het lijstaantal en het regeltje; elders het vaste aantal. Eenmalig is een bron
      (tags, een tik opent meteen het bewerkscherm), maar een eenmalig aantal is altijd "deze keer": daar
@@ -8477,12 +8485,7 @@ const wrijGeheugen = new Map();
 function winkelRijUitGeheugen(a, soort) {
   const sleutel = [a.rec ? recordSleutel('artikel', a.rec) : '', a.naam, a.op, a.eigen, a.normaal, a.aantal, JSON.stringify(a.voor), isNieuw(a), soort,
     soort === 'elders' && a.plekken.length ? winkelsRegel(a) : ''].join('\u0001');
-  const g = wrijGeheugen.get(a.id);
-  if (g && g.sleutel === sleutel && !g.rij.isConnected) return g.rij;
-  if (wrijGeheugen.size > artikelen.length + 200) wrijGeheugen.clear();
-  const rij = winkelRij(a, soort);
-  wrijGeheugen.set(a.id, { sleutel, rij });
-  return rij;
+  return uitGeheugen(wrijGeheugen, a.id, sleutel, () => winkelRij(a, soort), artikelen.length);
 }
 /* In Boodschappen rechts op de regel: zonder winkel het winkeltje (waar te koop?), zonder afdeling het afdelingsicoon
    (waar ligt het?): het icoon van wat je kiest. */
@@ -9731,7 +9734,6 @@ const ZONDER_AFD = { id: '', naam: AFD_ONBEKEND };
    zoekvak alle regels opnieuw op. */
 const aanbodGeheugen = new Map();
 function aanbodRij(a) {
-  if (aanbodGeheugen.size > artikelen.length + 50) aanbodGeheugen.clear();
   return rijUitGeheugen(a, {}, aanbodGeheugen);
 }
 function tekenAanbod(doel, lijstEl, w, items) {
@@ -10810,11 +10812,7 @@ function actieRijUitGeheugen(a, vandaag, groep) {
   /* Alle velden van de actie (uit het schema); daarnaast groep, dag en of hij net vertrekt. */
   /* Ook de zondag van Nu (Volgende week vanaf): die bepaalt het icoon (Nu/Later) in de regel. */
   const sleutel = [recordSleutel('actie', a.rec), groep, vandaag, zondagVan(vandaag, volgendeWeekVanaf), doen.vertrekt.has(a.id)].join('\u0001');
-  const g = actieGeheugen.get(a.id);
-  if (g && g.sleutel === sleutel) { pasWeer(g.pas); return g.rij; }
-  const rij = actieRij(a, vandaag, groep);
-  actieGeheugen.set(a.id, { sleutel, rij, pas: rij.querySelector('.pas') });
-  return rij;
+  return uitGeheugen(actieGeheugen, a.id, sleutel, () => actieRij(a, vandaag, groep), acties.length);
 }
 /* Een inklapbare kop (knop) in een echte kop, zodat een schermlezer van kop naar kop kan springen. */
 function alsKop(knop) { const h = document.createElement('h2'); h.className = 'klapkop'; h.appendChild(knop); return h; }
@@ -10887,7 +10885,6 @@ function tekenDoen() {
   if (!model || $('scherm-doen').hidden || deelscherm.el) return;
   const doel = $('doenLijst');
   doel.innerHTML = '';
-  if (actieGeheugen.size > acties.length + 50) actieGeheugen.clear();
   if (!gekoppeld) {
     $('doenFilters').hidden = true;
     doel.appendChild(kaartLeeg('Nog niet gekoppeld'));

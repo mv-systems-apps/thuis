@@ -2092,6 +2092,8 @@ controle('geen ongebruikte id in de opmaak', () => {
   const keer = (t, id) => (t.match(new RegExp('[\'"#]' + id + '(?![\\w-])', 'g')) || []).length;
   return gelijk([...ids].filter((id) => keer(html, id) < 2 && !keer(tests, id)).join(), '');
 });
+controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
+  gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
   const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';

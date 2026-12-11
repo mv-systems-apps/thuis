@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Lijstregels uit het geheugen (Artikelen, Winkels, Boodschappen, Doen) via één hulpfunctie `uitGeheugen`.
 - Kerntests die alleen bewaakten dat oude code weg was, geschrapt of herschreven naar het gedrag van nu.
 - Resten weg: opdoor in testgegevens en samenvoegen, het ongebruikte versienummer in gezien, de id wolkTeken; een
   kerntest meldt voortaan elke ongebruikte id.
