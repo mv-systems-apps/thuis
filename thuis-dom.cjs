@@ -2784,9 +2784,16 @@ const BEGIN = [
     controle('zoeken in de winkel: alleen Zuivel (en geen Afdeling?)', afd() === 'Zuivel6' && !dW.getElementById('zonderAfd'), afd());
     vk.value = 'afd'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
     controle('zoeken op "afd": "Afdeling?" (zoekt op wat er staat)', afd() === '' && zonder() === 'Afdeling?1:Stroopwafels@', afd() + ' | ' + zonder());
+    const zRij1 = dW.querySelector('#zonderAfd .item');
+    vk.value = 'afde'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
+    const zRij2 = dW.querySelector('#zonderAfd .item'), zWaar = dW.querySelectorAll('#zonderAfd .waar').length;
     const treffers = () => { const b = dW.getElementById('winkelTreffers'); return b ? b.querySelector('.kopbalk h3').textContent + b.querySelector('.kopbalk .tal').textContent + ':' + [...b.querySelectorAll('.subkop, .item')].map((x) => x.classList.contains('subkop') ? '[' + x.querySelector('.nm').textContent + x.querySelector('.tal').textContent + ']' : x.querySelector('.naam > span').textContent).join() : ''; };
     vk.value = 'mel'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
     controle('zoeken op een artikel in de winkel: "Artikelen" met de afdeling als subkop; geen passende afdeling = route weg', treffers() === 'Artikelen1:[Zuivel1],Melk' && dW.getElementById('afdelingen').closest('.blok').hidden, treffers());
+    const tRij1 = dW.querySelector('#winkelTreffers .item');
+    vk.value = 'melk'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
+    controle('zoeken in een winkel: regels van Afdeling? en Artikelen worden hergebruikt (niet bij elke toets opnieuw gebouwd), één afdelingsicoon',
+      !!zRij1 && zRij1 === zRij2 && zWaar === 1 && !!tRij1 && tRij1 === dW.querySelector('#winkelTreffers .item'), [!!zRij1, zRij1 === zRij2, zWaar, tRij1 === dW.querySelector('#winkelTreffers .item')].join());
     vk.value = 'e'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
     controle('zoeken met treffers in route en artikelen: allebei', !dW.getElementById('afdelingen').closest('.blok').hidden && afd() === 'Groente0,Zuivel6' && treffers() === 'Artikelen3:[Zuivel3],Appels,Melk,Schroeven', afd() + ' | ' + treffers());
     vk.value = 'xyz'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
