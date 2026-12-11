@@ -6176,13 +6176,14 @@ const BEGIN = [
     const waarden = () => [d.querySelector('#artikelOpAantal .n').textContent, d.getElementById('artikelOpHoeveel').value, d.querySelector('#artikelAantal .n').textContent,
       d.getElementById('artikelHoeveel').value].join('/');
     w.eval("artikelOpenen('kaa9t')"); await slaap(20);
+    const volgtBegin = w.eval('artikelBewerk.dk.volgt');
     d.getElementById('artikelNaarNormaal').click(); await slaap(10);
     d.querySelector('#artikelAantal .meer').click(); hv('artikelHoeveel', '300 g'); await slaap(20);
     const na = waarden();
     w.eval('artikelOpslaan()'); await slaap(50);
     const rec = w.eval("(() => { const r = model.artikelen.get('kaa9t'); return [r.aantal, r.opaantal || '-', r.hoeveel, r.ophoeveel || '-'].join(); })()");
     controle('na de knop normaal volgt Deze keer een latere wijziging van Normaal (4, 300 g); opgeslagen zonder eigen afwijking',
-      na === '4/300 g/4/300 g' && rec === '4,-,300 g,-', na + ' | ' + rec);
+      volgtBegin === false && na === '4/300 g/4/300 g' && rec === '4,-,300 g,-', volgtBegin + ' | ' + na + ' | ' + rec);
     w.close();
   }
   if (deel('5z9m artikelen: Artikel bewerken, Deze keer en Normaal bij Wekelijks en Regelmatig op de lijst')) {

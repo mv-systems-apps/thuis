@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-bRRC3dWZhnD2jw5Mf6l2CUz/cxbovGfDorUVpVmwMos='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-8jqt/wy1BPnuG7jrkqws9KP7ov5Qz1UZv1ANvD/giUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-020</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-021</div>
   </section>
 </main>
 
@@ -10137,10 +10137,11 @@ houdFocus($('winkelsPlus'), () => !!winkelsStand.open && document.activeElement 
    afdelingen die je hier maakt, bestaan meteen (ook als je daarna weggooit). */
 const artikelBewerk = { id: '', oud: null, naam: '', notitie: '', link: '', soort: 'E', verp: '', plekken: new Map(), nm: null, dk: null };
 /* Twee kladjes met aantal en hoeveelheid (tekst): nm = wat je normaal koopt (eenmalig niet op de lijst: het aantal),
-   dk = deze keer (alleen op de lijst; aantal 0 = "?"; zelf = je raakte het aan). Bij = zoals het artikel nu is: zo zie
+   dk = deze keer (alleen op de lijst; aantal 0 = "?"; zelf = je raakte het aan; volgt = de knop normaal gebruikt: volgt
+   Normaal weer, ook als het artikel een eigen lijstaantal had). Bij = zoals het artikel nu is: zo zie
    je of je iets veranderde, en volgt een kladje dat je niet veranderde het artikel (sync, samenvoegen, intussen
    gekocht). */
-const nieuwKlad = () => ({ aantal: 1, hoeveel: '', aantalBij: null, hoeveelBij: null, zelf: false });
+const nieuwKlad = () => ({ aantal: 1, hoeveel: '', aantalBij: null, hoeveelBij: null, zelf: false, volgt: false });
 function kladVullen(k, aantal, hoeveel) {
   if (k.aantalBij === null || !kladGewijzigd(k)) Object.assign(k, { aantal, hoeveel });
   Object.assign(k, { aantalBij: aantal, hoeveelBij: hoeveel });
