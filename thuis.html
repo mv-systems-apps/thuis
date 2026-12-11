@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-J4JLfxRWjsy5k9cuVdA3HMNVhL+Q061BDAaUB5KDRl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-2CN6+Gwihsgm1KPTHi9HhfUtI3ckYvyckYD+0izwk9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-018</div>
   </section>
 </main>
 
@@ -4648,8 +4648,8 @@ enterSluit($('telNaam'));
 /* Wie er ook bezig is, nu kijken: in de winkel de boodschappen, in Doen de acties (terug in de app, en in de winkel
    telkens bij het verversen). */
 function bezigHierKijken(periodiek) {
-  if (winkelOpen()) bezigKijken('b');
-  else if (!$('scherm-doen').hidden && !(periodiek && Date.now() - bezig.gekeken.a < BEZIG_KIJK_DOEN)) bezigKijken('a');
+  if (inBeeld('boodschappen')) bezigKijken('b');
+  else if (inBeeld('doen') && !(periodiek && Date.now() - bezig.gekeken.a < BEZIG_KIJK_DOEN)) bezigKijken('a');
 }
 const PERSOON_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + KL.turkooisDonker +
   '" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>' +
@@ -5026,7 +5026,7 @@ let laatsteTik = 0, eersteWacht = 0;
 /* Hooguit 25 s wachten sinds de oudste niet-verstuurde tik: ook als jullie allebei steeds tikken. */
 const SYNC_WINKEL_MAX = 25000;
 function syncPauze() {
-  if (!winkelOpen()) return SYNC_PAUZE;
+  if (!inBeeld('boodschappen')) return SYNC_PAUZE;
   return Math.max(0, Math.min(SYNC_WINKEL.ms, eersteWacht + SYNC_WINKEL_MAX - Date.now()));
 }
 const VERVERS_GEWOON = 3 * 60 * 1000;
@@ -7095,7 +7095,7 @@ function tekenNietOpLijst(zoekend) {
 function tekenArtikelen() {
   /* Alleen als Artikelen in beeld is: tekenen telt een nieuw artikel als gezien,
      en scheelt werk. Bij het openen van het tabblad wordt er toch getekend. */
-  if (!model || $('scherm-artikelen').hidden) return;
+  if (!model || !inBeeld('artikelen')) return;
   if (!gekoppeld) {
     $('filters').hidden = true;
     $('lijstTitel').textContent = 'Op de lijst';
@@ -7826,7 +7826,7 @@ function toonMeerKnop(rest, klik) {
 function naarMand(id) {
   $('invoerTekst').blur();
   toonScherm('boodschappen');
-  if (!winkelOpen()) return; // wisselen tegengehouden (vraag bij een open artikel): niets wissen
+  if (!inBeeld('boodschappen')) return; // wisselen tegengehouden (vraag bij een open artikel): niets wissen
   /* Artikelen wordt bij terugkomen opnieuw getekend (tabWisselen); hier alleen de stand. */
   vakLeeg($('invoerTekst'));
   lijstje.dicht();
@@ -8259,7 +8259,8 @@ function isWinkelStandaard() {
 }
 winkelStandaard();
 
-function winkelOpen() { return !$('scherm-boodschappen').hidden; }
+/* Of een tabblad in beeld is (boodschappen, artikelen, winkels, doen, instellingen). */
+function inBeeld(tab) { return !$('scherm-' + tab).hidden; }
 
 function huidigeWinkel() { return winkelOpId.get(boodschappenStand.id) || null; }
 
@@ -8412,7 +8413,9 @@ function afvinken(a) {
     ...bewaarDezeKeer(a), eigen: a.eigen, normaal: a.normaal });
   mandjeBewaren();
   const hs = bouwAfvinken(a, { nu, aankoop, winkel: winkelOpId.has(boodschappenStand.id) ? boodschappenStand.id : '', nietBij }); // kern
-  boodschappenStand.vertraagd.set(a.id, setTimeout(() => { boodschappenStand.vertraagd.delete(a.id); if (winkelOpen()) tekenBoodschappen(); }, VERTRAGING));
+  boodschappenStand.vertraagd.set(a.id, setTimeout(() => {
+    boodschappenStand.vertraagd.delete(a.id); if (inBeeld('boodschappen')) tekenBoodschappen();
+  }, VERTRAGING));
   handelen(hs);
   trilAfvinken();
 }
@@ -8728,7 +8731,7 @@ function klapAllesKnop() {
   k.setAttribute('aria-label', st ? 'Alles dichtklappen' : 'Standaard openklappen');
 }
 function tekenBoodschappen() {
-  if (!model || !winkelOpen()) return;
+  if (!model || !inBeeld('boodschappen')) return;
   const w = huidigeWinkel();
   WINKELKOP.querySelector('#winkelNaam').textContent = w ? w.naam : 'Winkel kiezen';
   const kaartOpen = bzZoekt() || boodschappenStand.kaartOpen;
@@ -9483,7 +9486,7 @@ function paneelVraag(paneel, opslaan) {
 
 function tekenWinkels() {
   /* Tijdens het verslepen van een afdeling niet opnieuw tekenen; na loslaten wel. */
-  if (!model || $('scherm-winkels').hidden || winkelsStand.sleept) return;
+  if (!model || !inBeeld('winkels') || winkelsStand.sleept) return;
   const w = winkelOpId.get(winkelsStand.open) || null;
   /* Winkel intussen weg (ook door de ander): alles opruimen zoals bij terug naar het overzicht
      (afdeling, lagen voor de terugknop, keuzelijstje), anders doet de terugknop eerst niets. */
@@ -10849,7 +10852,7 @@ function doenGroep(doel, titel, lijst, vandaag, groep) {
 }
 function tekenDoen() {
   /* Met een deelscherm open (editor, Afgerond) niet: dat tekent bij sluiten. */
-  if (!model || $('scherm-doen').hidden || deelscherm.el) return;
+  if (!model || !inBeeld('doen') || deelscherm.el) return;
   const doel = $('doenLijst');
   doel.innerHTML = '';
   if (!gekoppeld) {
@@ -11205,7 +11208,7 @@ window.addEventListener('resize', () => {
   formaatTimer = setTimeout(() => {
     opnieuwMeten();
     if (!deelscherm.el) tekenInstellingen();
-    if (!$('scherm-doen').hidden) tekenDoen();
+    tekenDoen();
   }, 150);
 });
 /* Lijst staat vast op het scherm: sluiten als je zelf scrolt (vinger, muiswiel), niet als het scherm vanzelf
@@ -11560,7 +11563,7 @@ $('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende 
   secties: [{ opties: VOLGENDE_WEEK.map((n, i) => ({ id: String(i), naam: n, actief: volgendeWeekVanaf === i })) }],
   kies: (id) => { KEUZES.volgendeWeek.lees(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); tekenDoen(); } }));
 function tekenInstellingen() {
-  if (!model || $('scherm-instellingen').hidden) return;
+  if (!model || !inBeeld('instellingen')) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
@@ -12360,7 +12363,7 @@ const SCHERM_AAN_MAX = 30 * 60 * 1000;
 const schermAan = { slot: null, vraagt: false, aangeraakt: Date.now() };
 document.addEventListener('pointerdown', () => { schermAan.aangeraakt = Date.now(); }, true);
 async function schermAanBijwerken() {
-  const wil = weergave.schermAan && !document.hidden && winkelOpen() && !!boodschappenStand.id && Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX;
+  const wil = weergave.schermAan && !document.hidden && inBeeld('boodschappen') && !!boodschappenStand.id && Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX;
   if (wil && !schermAan.slot && !schermAan.vraagt && navigator.wakeLock) {
     schermAan.vraagt = true;
     try {
@@ -12381,7 +12384,7 @@ function veegStart(e, opBalk) {
   const t = e.touches[0];
   veeg.actief = e.touches.length === 1 && !(e.target.closest && e.target.closest('.greep')) && t.clientX > 24 && t.clientX < window.innerWidth - 24 &&
     !$('keuze') && !document.body.classList.contains('typen') &&
-      (opBalk || ($('scherm-boodschappen').hidden && !(e.target.closest && e.target.closest('.item, .actierij, .aankooprij'))));
+      (opBalk || (!inBeeld('boodschappen') && !(e.target.closest && e.target.closest('.item, .actierij, .aankooprij'))));
   veeg.x = t.clientX; veeg.y = t.clientY;
 }
 $('midden').addEventListener('touchstart', (e) => veegStart(e, false), { passive: true });
@@ -12489,9 +12492,9 @@ if (SYSTEEM_DONKER) SYSTEEM_DONKER.addEventListener('change', donkerBijwerken);
 async function winkelVerversen() {
   schermAanBijwerken(); // na 30 minuten zonder aanraken: het scherm mag weer uit
   if (document.hidden) return;
-  if (!winkelOpen()) { bezigHierKijken(true); return; }
+  if (!inBeeld('boodschappen')) { bezigHierKijken(true); return; }
   const eTag = await bezigKijken('b');
-  if (!winkelOpen() || document.hidden) return;
+  if (!inBeeld('boodschappen') || document.hidden) return;
   if (wachtrij.length && Date.now() - laatsteTik < SYNC_WINKEL.ms && Date.now() - eersteWacht < SYNC_WINKEL_MAX) return;
   if (eTag && sync.overslaan === rondeSleutel(eTag) && !sync.bezig && !sync.fout && !verstuurbaar(wachtrij)) {
     sync.laatst = Date.now(); sync.mislukt = 0; sync.offline = false; tekenWolk(); return;

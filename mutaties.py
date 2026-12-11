@@ -387,7 +387,7 @@ MUTATIES = [
   ('winkel: lijst telt altijd als ronde', '@winkelVerversen', "if (eTag && sync.overslaan === rondeSleutel(eTag) && ", "if (", 'dom:5z99'),
   ('winkel: geen bijgewerkt bij de lijst', '@winkelVerversen', "sync.laatst = Date.now(); sync.mislukt = 0;", "sync.mislukt = 0;", 'dom:5z99'),
   ('net gesynct: niet bij weer online', "if (!netGesynct() && !sync.weg) planSync(300, true); }); // weer verbinding", "if (!sync.weg) planSync(300, true); }); // weer verbinding", 'dom:5z98'),
-  ('scherm aan: ook buiten Boodschappen', '@schermAanBijwerken', "&& winkelOpen() && ", "&& ", 'dom:5z93'),
+  ('scherm aan: ook buiten Boodschappen', '@schermAanBijwerken', "&& inBeeld('boodschappen') && ", "&& ", 'dom:5z93'),
   ('scherm aan: geen grens van 30 minuten', '@schermAanBijwerken', " && Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX", "", 'dom:5z93'),
   ('scherm aan: niet loslaten', '@schermAanBijwerken', "slot.release().catch(() => {});", "", 'dom:5z93'),
   ('trillen: ook als de instelling uit staat', '@trilAfvinken', "if (weergave.trillen && navigator.vibrate)", "if (navigator.vibrate)", 'dom:5z93'),
