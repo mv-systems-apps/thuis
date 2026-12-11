@@ -8,7 +8,7 @@ Commit en push doet dit script nooit: dat blijft een losse stap.
         2. het versiestempel in thuis.html zetten: de datum van vandaag in hex, met het volgende nummer van die dag
            (1352954-001, 1352954-002, …; een nieuwe dag begint bij 001);
         3. de cacheversie in sw-thuis.js ophogen en de scripthash opnieuw zetten (update_cache_version.py);
-        4. check_app nog eens, met het nieuwe stempel; met --sw ook de zes service worker-tests
+        4. check_app nog eens, met het nieuwe stempel; met --sw ook de service worker-tests (test-sw-*.py)
            (SW_START="python3 …" als ze via een eigen starter moeten);
         5. een samenvatting: oud en nieuw stempel, cacheversie, gewijzigde bestanden (git status).
 

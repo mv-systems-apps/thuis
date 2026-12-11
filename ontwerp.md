@@ -1228,8 +1228,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   en de link staat ernaast. Zo zijn ze voor schermlezer en toetsenbord apart te bereiken.
 
 - Afgeronde hoeken op één plek in de CSS: knoppen en velden `--r` (6px), kaarten, lijsten en meldingen `--rk`
-  (10px), het paneel van onderen 14px boven, schakelaars rond. Een kop met zijn kaart is één blok. Zonder `:has`
-  (iOS 15.0–15.3) dezelfde vormen via klassen (`metmveld`, `metsub`, `kopAlleen`).
+  (10px), het paneel van onderen 14px boven, schakelaars rond. Een kop met zijn kaart is één blok. Rijen met een
+  keuzeveld of een grijs regeltje krijgen een klasse (`metmveld`, `metsub`) in plaats van `:has`.
+- Tekstvakken (in een veld, in Artikel en Actie bewerken en in het paneel): één basisregel in de CSS (`:where(…)`,
+  zwak, zodat `eenregel` en `groei` voorgaan); het paneel heeft altijd een paarse rand.
 - Het paneel van onderen (keuzes, bewerken, het leesvenster): op een telefoon de hele breedte, op een breed scherm
   (laptop) hooguit 640 px zoals de schermen, in het midden met ronde bovenhoeken. Een greepje bovenaan; omlaag vegen aan de titelbalk sluit
   het voorbij 80 px, zoals het kruisje; omhoog veert het een kwart mee, hooguit 16 px, en terug. De titel 21 px in de
@@ -1287,18 +1289,26 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Tests: kern (`thuis-tests.cjs`), schermen (`thuis-dom.cjs`, ook netwerkfouten: vastgelopen download, upload
   gelukt maar antwoord kwijt), opmaak en SW (Chrome), mutaties (`mutaties.py`) en prestaties
   (`test-prestaties.py`: 2000 artikelen, 4x tragere processor, grenzen ±2,5x de gemeten stand). Schermtests in benoemde delen (`DEEL=…`; elk deel heet `<nummer> <scherm>: …`, het nummer is uniek) met een testklok (`test-klok.cjs`): timers en Date van de
-  vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±35 s; `KLOK=echt` wacht echt). Alle
+  vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±55 s; `KLOK=echt` wacht echt). Alle
   testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`).
   `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet een gerichte controle rood maken;
   een vastgelopen test telt niet (dat kan een andere oorzaak hebben). Elke mutatie
   noemt haar functie en een kort stuk dat daarin precies één keer staat (witruimte mag anders zijn: een regel op een
   andere plek afgebroken); `--controleer` kijkt alleen of ze aangrijpen. `test-delen-los.py` draait elk deel van de
-  schermtests los: een deel mag niet leunen op wat ervoor draait.
+  schermtests los: een deel mag niet leunen op wat ervoor draait. Een deel is hooguit 250 regels (kerntest), behalve
+  `basis`: dat is één doorlopend scenario. Nieuwe en gewijzigde testregels breken af zoals in de app (±160 tekens);
+  oude lange regels blijven tot ze toch al veranderen.
 - Bewakers in de kerntests: het hele script is geldige JavaScript; geen ongebruikte of dubbele namen; meldingen
-  alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS), en in de CSS alleen als rol (variabele), behalve wit; opzoeken op naam via `artikelOpNaam`/`actieOpNaam`;
+  alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS), en in de CSS alleen als rol (variabele), behalve wit; opzoeken op naam
+  of id via de opzoektabellen (`artikelOpNaam`, `actieOpNaam`, `artikelOpId`, `actieOpId`, `receptOpId`, `winkelOpId`);
   "zelfde dag + naam" alleen in `aankopenOpDag`; keuzeknoppen alleen via `keuzeKnop`; geen datummarkeringen in
   commentaar of hier; het overzicht bovenin het script (koppen en toestand) klopt; elk scherm heet in de code zoals
   zijn tabblad (`scherm-artikelen`/`tekenArtikelen`, …); overgangscode staat in de lijst hieronder.
+  Op één plek: regels uit een geheugen (`uitGeheugen`), focus vasthouden (`houdFocus`), tekstvakken (`tekstvakken`,
+  `eenRegel`, `bijEnter`), het lijstje boven de balk (`lijstje`: opties, tonen, plaatsen, dicht), of een tabblad in
+  beeld is (`inBeeld`; elk tabblad kijkt dat zelf). Verder: de rechtzetlijst klopt met het schema (twee kanten op);
+  elke id die het script opvraagt staat letterlijk in het bestand (geen aangeplakte ids); geen ongebruikte id in de
+  opmaak; één basisregel voor tekstvakken in de CSS; een schermtestdeel is hooguit 250 regels.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
   een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server traag is), alle iconen uit het manifest in de cache;
   registreren bij `isSecureContext` (https of lokaal). Tests: `test-sw-*.py`, gelijk aan de andere apps.
@@ -1416,7 +1426,8 @@ winkel en de koppeling met de map.
   actie afronden en typen met een hoeveelheid meet): 300 artikelen: bestand 147 KB, ±50 ms per tik, Alle 109 ms.
   2000 artikelen: bestand 511 KB, ±190 ms per tik (afgeleid ±30, tekenen ±40, rest opslaan), Alle 428 ms (niet per
   50), zoeken 30–75 ms per toets, sync-ronde ±130 ms (lezen + schrijven).
+- In Winkels hebben de regels een eigen geheugen (een regel kan niet op twee plekken tegelijk staan): `aanbodGeheugen`
+  voor een winkel zonder afdelingen, een afdeling en de zoektreffers; `zonderGeheugen` voor Afdeling? (met het
+  afdelingsicoon van die winkel, dus per winkel). Een regel die nog in beeld is, wordt nooit hergebruikt.
 - Bewust zo gelaten: afgeleid() bouwt de lijsten helemaal opnieuw (±30 ms bij 2000 artikelen op een middenklasse
-  telefoon) en zoekOpNaam is lineair (alleen bij nieuw/terug). In Winkels (een winkel of afdeling) worden de
-  artikelregels van de open afdelingen bij elke tekening opnieuw gemaakt, niet hergebruikt: het zijn er weinig, en
-  een regel uit het geheugen van Artikelen kan niet op twee plekken tegelijk staan.
+  telefoon) en zoekOpNaam is lineair (alleen bij nieuw/terug).
