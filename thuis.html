@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-IO7Xzt3a7VSWKCRcs5gnkV2vzoRlCoUGtVTG+R1B5RI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-MpZNfSXmPNgJQ8768TV9+Zhu0ViNiSgbZlDcbkJGXGo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-022</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-023</div>
   </section>
 </main>
 
@@ -1604,9 +1604,11 @@ function extraVan(obj, bekend) {
 /* ---------- kern: lezen en schrijven ---------- */
 /* De velden van een recept bij een artikel (voor) die deze versie kent. */
 const VOOR_VELDEN = ['naam', 'aantal', 'ing', 'hoeveel', 'verp', 'notitie'];
-/* Wat bij het verwijderen van een recept bij het artikel bewaard blijft, en wanneer het geldig is (lezen en handelVoor). */
-const VOOR_BEWAARD = ['hoeveel', 'verp', 'notitie'];
+/* Hoeveelheid, verpakking en notitie van een ingrediënt; ook wat bij het verwijderen van een recept bij het artikel
+   bewaard blijft (voor). Per veld wanneer het geldig is; bewaardGeldig geeft het veld, of '' als het niet geldig is. */
 const VOOR_GELDIG = { hoeveel: hoeveelGeldig, verp: (v) => !!VERP[v], notitie: () => true };
+const VOOR_BEWAARD = Object.keys(VOOR_GELDIG);
+const bewaardGeldig = (x, k) => (isTekst(x[k]) && VOOR_GELDIG[k](x[k]) ? x[k] : '');
 /* Hoe elk type wordt gelezen (uit JSON, met controle), geschreven (naar JSON;
    undefined = weglaten) en vergeleken voor het geheugen van de lijstregels. */
 const VELDTYPEN = {
@@ -1672,7 +1674,7 @@ const VELDTYPEN = {
         /* Velden die deze versie niet kent, blijven bewaard (extra), zodat een nieuw veld geen nieuw formaat nodig heeft. */
         m.set(id, {
           naam: x.naam, aantal: x.aantal, ing: isTekst(x.ing) && ID_PATROON.test(x.ing) ? x.ing : '',
-          ...Object.fromEntries(VOOR_BEWAARD.map((k) => [k, isTekst(x[k]) && VOOR_GELDIG[k](x[k]) ? x[k] : ''])), extra: extraVan(x, VOOR_VELDEN)
+          ...Object.fromEntries(VOOR_BEWAARD.map((k) => [k, bewaardGeldig(x, k)])), extra: extraVan(x, VOOR_VELDEN)
         });
       }
       return m;
@@ -1699,7 +1701,7 @@ const VELDTYPEN = {
         if (!ID_PATROON.test(id) || !isObject(x) || !isTekst(x.naam) || !schoonTekst(x.naam) || !isTekst(x.aantal) || !RECEPT_AANTAL.test(x.aantal)
           || (x.notitie !== undefined && !isTekst(x.notitie))) fout('ongeldig ingrediënt in recept');
         /* Een ongeldige hoeveelheid of verpakking: alleen dat veld leeg, het recept blijft. */
-        const hoeveel = isTekst(x.hoeveel) && hoeveelGeldig(x.hoeveel) ? x.hoeveel : '', verp = isTekst(x.verp) && VERP[x.verp] ? x.verp : '';
+        const hoeveel = bewaardGeldig(x, 'hoeveel'), verp = bewaardGeldig(x, 'verp');
         m.set(id, { naam: x.naam, aantal: x.aantal, notitie: x.notitie || '', hoeveel, verp, extra: extraVan(x, ING_VELDEN) });
       }
       return m;
@@ -2400,7 +2402,7 @@ function handelVoor(model, h, verz, r) {
   const ing = isTekst(h.ing) && ID_PATROON.test(h.ing) ? h.ing : (nu ? nu.ing : '');
   /* hoeveel, verp, notitie: wat bij het verwijderen van het recept bewaard was; zonder in de handeling: die van nu. */
   const bewaard = {};
-  for (const k of VOOR_BEWAARD) bewaard[k] = isTekst(h[k]) && VOOR_GELDIG[k](h[k]) ? h[k] : (nu && nu[k]) || '';
+  for (const k of VOOR_BEWAARD) { const v = bewaardGeldig(h, k); bewaard[k] = v ? (k === 'notitie' ? schoonNotitie(v) : v) : (nu && nu[k]) || ''; }
   if (nu && nu.aantal === n && nu.naam === naam && nu.ing === ing && VOOR_BEWAARD.every((k) => (nu[k] || '') === bewaard[k]) && r.op) return { status: 'al' };
   r.voor.set(h.recept, Object.assign({ naam, aantal: n, ing }, bewaard, { extra: (nu && nu.extra) || {} }));
   /* Zelf op de lijst gezet: een recept erbij maakt het aantal weer de vraag ("?"). */
@@ -2730,8 +2732,7 @@ function artikelLijst(model) {
 /* Een recept gaat weg: wat de lijst ervan toont, bij het artikel bewaren. */
 function voorOnthouden(x, recept) {
   const ing = x.ing ? recept.ingredienten.get(x.ing) : null;
-  Object.assign(x, { naam: recept.naam, hoeveel: (ing && ing.hoeveel) || '', verp: (ing && ing.verp) || '',
-    notitie: (ing && ing.notitie) || '' });
+  Object.assign(x, { naam: recept.naam }, Object.fromEntries(VOOR_BEWAARD.map((k) => [k, (ing && ing[k]) || ''])));
 }
 /* De naam is die van het recept zelf (ook na hernoemen); bestaat het niet meer, dan de onthouden naam.
    notitie, hoeveel en verp: die van het ingrediënt in het recept (via ing, anders op naam); is het recept weg, dan wat

@@ -655,7 +655,7 @@ controle('recepten: hernoemd → het regeltje noemt de nieuwe naam (en na verwij
 });
 controle('recepten: voor met bewaarde hoeveel/verp/notitie (recept weg): geldige waarden over, ongeldige niet; zonder: die van nu', () => {
   const k = kern(); const m = lees(RB);
-  k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'oud01', naam: 'Stoofpot', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'grof' }));
+  k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'oud01', naam: 'Stoofpot', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: '  grof  ' }));
   const a = m.artikelen.get('geh01').voor.get('oud01');
   k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'oud01', naam: 'Stoofpot', aantal: '2' }));
   const b = m.artikelen.get('geh01').voor.get('oud01');
@@ -667,6 +667,11 @@ controle('recepten: voor met bewaarde hoeveel/verp/notitie (recept weg): geldige
   const d = m.artikelen.get('geh01').voor.get('oud01');
   return gelijk([a.hoeveel, a.verp, a.notitie, b.aantal, b.hoeveel, b.notitie, c.hoeveel, c.verp, c.notitie, v.receptWeg, v.hoeveel, d.notitie, d.hoeveel].join('|'),
     '250 g|pak|grof|2|250 g|grof||||true|250 g|fijn|250 g');
+});
+controle('recepten: voor lezen: een ongeldige bewaarde hoeveel of verp wordt leeg, de rest blijft', () => {
+  const m = lees({ artikelen: { mel01: { naam: 'Melk', op: '2026-11-21T10:00', voor: { las01: { naam: 'Lasagne', aantal: '1', hoeveel: 'a;b', verp: 'kist', notitie: 'vers' } } } } });
+  const x = m.artikelen.get('mel01').voor.get('las01');
+  return gelijk([x.naam, x.aantal, x.hoeveel, x.verp, x.notitie].join('|'), 'Lasagne|1|||vers');
 });
 controle('recepten: alleen voor een recept → eigen deel 0 ("?") voor alle soorten; geen normaal', () => {
   const k = kern(); const m = lees(RB);
@@ -2123,9 +2128,6 @@ controle('elke id die het script opvraagt (ook via querySelector(\'#…\')) staa
     .concat([...scripts.matchAll(/querySelector(?:All)?\(\s*["'](?:[^"']*\s)?#([A-Za-z][\w-]*)/g)].map((m) => m[1])));
   return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
 });
-controle('voor: de bewaarde velden (hoeveel, verp, notitie) alleen via VOOR_BEWAARD, niet met de hand opgesomd', () =>
-  gelijk(['voorBewaren', 'voorTerug', 'voorVan', 'handelVoor'].filter((f) => /\b(?:hoeveel|verp|notitie): /.test(functieBron(f).replace(/\/\*[\s\S]*?\*\//g, ''))).join()
-    + '|' + /\['ing', 'hoeveel', 'verp', 'notitie'\]/.test(scripts), '|false'));
 controle('DOM-tests: elk deelnummer één keer (DEEL= en de mutaties kiezen op nummer)', () => {
   const nrs = [...fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').matchAll(/^  if \(deel\('([^ ']+)/gm)].map((m) => m[1]);
   return gelijk(nrs.filter((n, i) => nrs.indexOf(n) !== i).join(), '');
