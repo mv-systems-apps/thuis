@@ -1444,6 +1444,23 @@ const BEGIN = [
     w.close();
   }
 
+  /* 5z4e2. OneDrive vol: een eigen keuze (terugzetten vanaf deze telefoon, leeg beginnen, map koppelen) plant meteen een ronde. */
+  if (deel('5z4e2 sync: OneDrive vol: terugzetten, leeg beginnen en map koppelen plannen meteen een ronde')) {
+    const od = onedrive('artikel;Melk\n'), echt = od.fetch;
+    od.fetch = async (u, i) => u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'thuis2', folder: {}, parentReference: { driveId: 'D2' } }) } : echt(u, i);
+    const w = await start(od); await rust(800); const d = w.document;
+    w.eval("window.__plan = []; { const echt = planSync; planSync = (ms, direct) => { window.__plan.push(!!direct); return echt(ms, direct); }; }");
+    const geplandNa = async (doe) => { w.eval('sync.vol = true; window.__plan = []'); await doe(); return w.eval('window.__plan.join()'); };
+    delete od.bestanden['thuis.json'];
+    const terug = await geplandNa(() => w.eval("kvGet('map').then((m) => bestandTerugVanTelefoon(m))"));
+    const leeg = await geplandNa(async () => { w.eval('leegBeginnenVraag()'); await slaap(30);
+      [...d.getElementById('keuze').querySelectorAll('.knop')].find((b) => b.textContent === 'Leeg beginnen').click(); await slaap(100); });
+    const koppel = await geplandNa(async () => { d.getElementById('deellink').value = 'https://1drv.ms/f/s!andere'; await w.eval('mapKoppelen(false)'); await slaap(30); });
+    controle('OneDrive vol: terugzetten vanaf deze telefoon, leeg beginnen en map koppelen plannen elk een directe ronde',
+      /true/.test(terug) && /true/.test(leeg) && /true/.test(koppel), [terug, leeg, koppel].join(' | '));
+    w.close();
+  }
+
   /* 5z4f. Typen bij een artikel dat alleen voor een recept op de lijst staat ("?"): telt als zelf op de lijst zetten. */
   if (deel('5z4f invoer: typen bij een artikel alleen voor recepten = zelf op de lijst; blijft als het recept uitgaat')) {
     const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
@@ -2008,8 +2025,10 @@ const BEGIN = [
     offline = true;
     wT.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'brd01', velden: { naam: 'Brood', soort: 'eenmalig' } }])"); await slaap(100);
     dT.getElementById('deellink').value = 'https://1drv.ms/f/s!andere';
+    wT.eval("window.__plan = 0; { const echt = planSync; planSync = (ms, direct) => { window.__plan++; return echt(ms, direct); }; }");
     await wT.eval('mapKoppelen(false)'); await slaap(30);
     const mK = dT.getElementById('m-koppelen');
+    controle('andere map met een wachtende wijziging: zolang de vraag openstaat geen ronde', wT.eval('window.__plan') === 0 && !wT.eval('sync.bezig'), String(wT.eval('window.__plan')));
     controle('andere map met een wachtende wijziging: eerst de vraag, nog niets veranderd', !!mK && /1 wijziging staat nog niet in OneDrive/.test(mK.textContent) && wT.eval('wachtrij.length') === 1 && (await wT.eval("kvGet('map')")).itemId === 'MAP', mK && mK.textContent);
     [...mK.querySelectorAll('button')].find((b) => b.textContent === 'Toch koppelen').click(); await slaap(300);
     controle('Toch koppelen: de nieuwe map, wachtrij, kopie en mandje van de oude map weg', (await wT.eval("kvGet('map')")).itemId === 'MAP2' && wT.eval('wachtrij.length') === 0 && !(await wT.eval("kvGet('kopie')")) && wT.eval('boodschappenStand.mandje.size') === 0);

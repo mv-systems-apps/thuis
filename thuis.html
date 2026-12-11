@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-cn7ni+RxEDv1YuD6jfjGA6dAbBDAnG0gTY54MG+N/Ig='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-g1zFmGH//MKPlfTR1TowjOeI5F/qs/hxm2iOfPUZoo8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-015</div>
   </section>
 </main>
 
@@ -4712,8 +4712,10 @@ async function mapKoppelen(toch) {
   if (!/^https:\/\//.test(link)) { sluitMelding(M.map, 'Plak een deellink die met https:// begint.'); return; }
   const vorigeMap = await kvGet('map');
   const klaarMap = bezigKnop($('btnMap'), 'Koppelen…');
-  /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. */
+  /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. Ook niet zolang de vraag
+     "Toch koppelen?" openstaat (vraag): dan zou Toch koppelen "Even geduld" geven. */
   sync.bezig = true;
+  let vraag = false;
   try {
     const nieuw = await OPSLAG.koppel(link);
     /* Dezelfde map opnieuw (bv. na "Geen toegang"): niets wissen, de wachtrij gaat gewoon mee. */
@@ -4723,8 +4725,9 @@ async function mapKoppelen(toch) {
     if (!zelfde && (wachtrij.length || terugWacht) && vorigeMap && toch !== true) {
       melding(M.koppelen, verlorenTekst('koppelen'), [
         { tekst: 'Toch koppelen', actie: () => { meldingWeg(M.koppelen); mapKoppelen(true); } },
-        { tekst: 'Annuleren', tweede: true, actie: () => meldingWeg(M.koppelen) }
+        { tekst: 'Annuleren', tweede: true, actie: () => { meldingWeg(M.koppelen); planSync(0); } }
       ]);
+      vraag = true;
       return;
     }
     await kvSet('map', nieuw);
@@ -4735,7 +4738,8 @@ async function mapKoppelen(toch) {
     sluitMelding(M.map, 'Map koppelen is niet gelukt: ' + e.message + '.');
   } finally {
     sync.bezig = false;
-    planSync(0);
+    /* Een eigen keuze: direct (ook als OneDrive vol was). */
+    if (!vraag) planSync(0, true);
     klaarMap();
     await toonStatus();
   }
@@ -5571,7 +5575,7 @@ async function bestandTerugVanTelefoon(map) {
        ronde ziet een nieuw bestand en vraagt welke lijst (de eigen wordt apart bewaard). */
     if (res.item) { kopie = Object.assign({}, kopie, { eTag: res.item.eTag, fileId: res.item.id }); await bewaar('kopie', kopie); }
     meldingWeg(M.weg);
-    planSync(0);
+    planSync(0, true);
   } catch (e) { fout('Terugzetten niet gelukt (' + e.message + ').'); }
 }
 /* Een vraag in een paneel met twee knoppen: links grijs (nee, standaard Annuleren),
@@ -5610,7 +5614,7 @@ function leegBeginnenVraag() {
       lijstLeeg();
       await kvDel('kopie'); await kvDel('wachtrij'); await kvDel('terugWacht');
       bouwModel(); tekenAlles();
-      syncKeuze.leegGekozen = true; meldingWeg(M.weg); planSync(0);
+      syncKeuze.leegGekozen = true; meldingWeg(M.weg); planSync(0, true);
     } });
 }
 
