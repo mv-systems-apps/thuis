@@ -5701,6 +5701,24 @@ const BEGIN = [
     wR.close();
   }
 
+  /* 5z44h. Op de lijst met "?" (kijk zelf hoeveel): in de filters ook "?×", zoals op Op de lijst; alleen voor een recept: geen getal. */
+  if (deel('5z44h artikelen: op de lijst met "?": in Wekelijks ook "?×"')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const nu = w.eval('tijdstipTekst(new Date())');
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'mlk4h', velden: { naam: 'Melk4h', soort: 'wekelijks', aantal: '3', op: '${nu}', opvraag: '3' } }])`); await slaap(30);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    const aantal = (f) => { w.eval("scherm.filter = '" + f + "'; tekenArtikelen()"); const r = d.querySelector('#scherm-artikelen .item[data-id="mlk4h"]');
+      return r ? (r.querySelector('.aantal') || { textContent: '-' }).textContent : 'geen'; };
+    const lijst = aantal('L'), wek = aantal('W');
+    controle('op de lijst met "?": Op de lijst en Wekelijks allebei "?×" (niet niets, niet het vaste aantal)', lijst === '?×' && wek === '?×', lijst + ' | ' + wek);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc44h', velden: { naam: 'Pap' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'mlk4h', velden: { naam: 'Melk4h', soort: 'wekelijks', aantal: '3' } }])`);
+    w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: 'mlk4h', veld: 'op', oud: '', nieuw: '' }])");
+    w.eval(`handelen([{ actie: 'voor', soort: 'artikel', id: 'mlk4h', recept: 'rc44h', naam: 'Pap', aantal: '1' }])`); await slaap(30);
+    const voor = w.eval("(() => { const a = artikelOpId.get('mlk4h'); return !!a.op + '/' + !!a.opvoor; })()"), wekVoor = aantal('W');
+    controle('alleen voor een recept op de lijst: in Wekelijks geen getal', voor === 'true/true' && wekVoor === '-', voor + ' | ' + wekVoor);
+    w.close();
+  }
   if (deel('5z44d recepten: Deze keer en lijstaantal')) {
     const wR = await receptStart(false); const dR = wR.document;
     const { filters, sug, rec, vak, rijR, regels, melk, keuze, rijL, rijW, geh, wrij, balk, melkRij, tel, mk, wm, lamp, sto, prei, kaas } = receptHulp(wR);
@@ -5763,8 +5781,9 @@ const BEGIN = [
       const aan = bt();
       wR.eval("(() => { const r = recepten.find((x) => x.id === 'pas01'); ingredientRondje(r, r.ingredienten.find((x) => x.naam === 'Boter')); })()"); await slaap(30);
       controle('Boter zelf op Eenmalig (1): recept aan → "?", recept uit → blijft staan met "?"', [voor, aan, bt()].join(' ') === 'true|1|- true|0|- true|0|-', [voor, aan, bt()].join(' ')); }
-    /* Eenmalig is een bron (zoals Wekelijks en Regelmatig): het artikel zelf, zonder "?×" en receptregel. Het aantal
-       is bij eenmalig wel "deze keer": daar ophogen maakt het je eigen keuze, het recept uitzetten haalt het niet weg. */
+    /* Eenmalig is een bron (tags, een tik opent bewerken), maar toont dezelfde aantallen ("?×") en receptregels als
+       de lijst. Het aantal is bij eenmalig "deze keer": daar ophogen maakt het je eigen keuze, het recept uitzetten
+       haalt het niet weg. */
     wR.eval("scherm.filter = 'E'; tekenArtikelen()"); await slaap(20);
     { const g = () => [...dR.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Gehakt');
       controle('Eenmalig (bron): dezelfde aantallen en receptregels als de lijst ("?×", "Pasta verde 2×")', !!g() && g().querySelector('.aantal.onbekend').textContent === '?×' && rr2(g()) === 'Pasta verde\u00A02×', g() && g().textContent);
