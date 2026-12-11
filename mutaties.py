@@ -224,7 +224,7 @@ MUTATIES = [
   ("voor bewaren: hoeveel/verp/notitie van een verwijderd recept niet mee", "@voorBewaren", "v.receptWeg ? Object.fromEntries(VOOR_BEWAARD.map((k) => [k, v[k]])) : {}", "{}", 'dom:5z4m'),
   ("voor terug: bewaarde velden niet mee", "@voorTerug", ",\n    ...VOOR_BEWAARD.filter((k) => v[k]).map((k) => ({ [k]: v[k] })))", ")", 'dom:5z4m'),
   ("voor: bewaarde velden uit de handeling genegeerd", "@handelVoor", "const v = bewaardGeldig(h, k);", "const v = '';"),
-  ("voor lezen: bewaarde velden niet gecontroleerd", "@VELDTYPEN", "[k, bewaardGeldig(x, k)])), extra: extraVan(x, VOOR_VELDEN)", "[k, x[k] || '']])), extra: extraVan(x, VOOR_VELDEN)"),
+  ("voor lezen: bewaarde velden niet gecontroleerd", "@VELDTYPEN", "[k, bewaardGeldig(x, k)])), extra: extraVan(x, VOOR_VELDEN)", "[k, x[k] || ''])), extra: extraVan(x, VOOR_VELDEN)"),
   ("voor: bewaarde velden niet gecontroleerd", "@bewaardGeldig", "(isTekst(x[k]) && VOOR_GELDIG[k](x[k]) ? x[k] : '')", "(x[k] || '')"),
   ("voor: notitie uit de handeling niet opgeschoond", "@handelVoor", "(k === 'notitie' ? schoonNotitie(v) : v)", "v"),
   ("voor: alleen een bewaard veld anders telt als al", "@handelVoor", " && VOOR_BEWAARD.every((k) => (nu[k] || '') === bewaard[k])", ""),
