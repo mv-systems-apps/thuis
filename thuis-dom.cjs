@@ -4108,7 +4108,7 @@ const BEGIN = [
     controle('Maandag: de zondag van volgende week staat in Nu; bewaard op deze telefoon, niet in het bestand', knop.textContent.trim() === 'Maandag' && inNu() && (await wV.eval("kvGet('volgendeWeek')")) === 1 && !/volgendeWeek/.test(odV.bestanden['thuis.json'].tekst), knop.textContent + ' ' + inNu());
     wV.close();
   }
-  if (deel('5z81 sync: diverse randgevallen')) {
+  if (deel('5z81a sync: wachtrij, backup, terugzetten en botsingen')) {
     const BACKUP = J('artikel;Thee;soort=wekelijks\n');
     const fakeIdb = require('fake-indexeddb');
     { /* Herladen in een ander venster overschrijft de wachtrij niet. */
@@ -4182,15 +4182,6 @@ const BEGIN = [
       controle('gewone planning na een directe: de directe blijft staan', r === 0, r);
       await rust(2000); w.close();
     }
-    { /* Bewerkpaneel (recept; een winkel heeft sinds 3 dec geen notitieknoppen): alleen een lege regel is geen wijziging. */
-      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
-      w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'soe01', velden: { naam: 'Soep' } }])"); await slaap(30);
-      w.eval("receptBewerken(recepten[0])"); await slaap(30);
-      const k = d.getElementById('keuze'); k.querySelector('.notknop[aria-label="Regel onderaan"]').click(); await slaap(20);
-      k.querySelector('.kruis').click(); await slaap(30);
-      controle('alleen een lege regel: sluiten zonder vraag "Wijzigingen opslaan?"', !d.getElementById('keuze') || d.getElementById('keuze').getAttribute('aria-label') !== 'Wijzigingen opslaan?');
-      w.close();
-    }
     { /* B1: Ongedaan maken na offline terugzetten: latere wijzigingen opnieuw toepassen op de oude stand. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
       let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
@@ -4230,22 +4221,6 @@ const BEGIN = [
       controle('Toch afmelden: backup en meldingen weg', !w.eval('terugWacht') && !d.getElementById('m-terugklaar') && !(await w.eval("kvLees('terugWacht')")));
       w.close();
     }
-    { /* Winkel? en Afdeling?: Huidig is "Winkel?" (niet de winkel bovenaan); grijs als kop en als keuze. */
-      const od = onedrive('winkel;Jumbo;route=Zuivel\nwinkel;Plus\nartikel;Chia zaad;op=2026-11-29T10:00\nartikel;Yoghurt;ligt=Jumbo;op=2026-11-29T10:00\n'); const w = await start(od); await rust(1500); const d = w.document;
-      w.eval("boodschappenStand.id = winkels.find((x) => x.naam === 'Jumbo').id"); w.eval("bijWinkel(artikelen.find((a) => a.naam === 'Chia zaad'))"); await slaap(30);
-      const k = d.getElementById('keuze'); const act = k.querySelector('.optie.actief');
-      controle('Winkel?: Huidig is "Winkel?" (grijs), niet de gekozen winkel', !!act && act.textContent === 'Winkel?' && act.classList.contains('onbekend') && !/Jumbo/.test(d.getElementById('keuze').querySelector('.optie.actief').textContent), act && act.textContent);
-      act.click(); await slaap(50);
-      controle('Winkel?: kiezen = zo laten (geen wijziging)', !w.eval('wachtrij.length'));
-      w.eval("bijWinkel(artikelen.find((a) => a.naam === 'Chia zaad'))"); await slaap(30);
-      [...d.getElementById('keuze').querySelectorAll('.optie')].find((b) => b.textContent === 'Plus').click(); await slaap(50);
-      controle('Winkel?: een winkel kiezen legt hem vast', w.eval("artikelen.find((a) => a.naam === 'Chia zaad').plekken.some((p) => winkelOpId.get(p.winkel).naam === 'Plus')"));
-      w.eval("waarLigtDit(artikelen.find((a) => a.naam === 'Yoghurt'), winkels.find((x) => x.naam === 'Jumbo'))"); await slaap(30);
-      const a2 = d.getElementById('keuze').querySelector('.optie.actief');
-      controle('Afdeling?: bovenaan "Afdeling?" grijs en actief', !!a2 && a2.textContent === 'Afdeling?' && a2.classList.contains('onbekend'), a2 && a2.textContent);
-      d.getElementById('keuze').querySelector('.kruis').click(); await slaap(30);
-      w.close();
-    }
     { /* Terugzetten zonder antwoord: nakijken; staat de backup er, dan gelukt. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
       od.verliesAntwoord = true;
@@ -4257,12 +4232,43 @@ const BEGIN = [
       controle('geen verbinding: gewoon "niet gelukt"', r2 === false && /niet gelukt/.test(d.getElementById('m-terug').textContent), d.getElementById('m-terug') && d.getElementById('m-terug').textContent);
       od.netwerkFout = 0; await rust(1500); w.close();
     }
-    { /* Zonder :has: elke rij met een mveld heeft de klasse metmveld; het winkeldetail metsub. */
-      const od = onedrive('winkel;Plus\n'); const w = await start(od); await rust(1500); const d = w.document;
-      const rijen = [...d.querySelectorAll('.rij > .mveld')].map((m) => m.parentNode);
-      controle('metmveld op elke rij met een keuzeveld', rijen.length >= 9 && rijen.every((r) => r.classList.contains('metmveld')), rijen.length);
+  {
+    const BACKUP = J('artikel;Thee;soort=wekelijks\n');
+    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+    let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
+    d.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(80);
+    delete od.bestanden['thuis.json'];
+    on = true; w.eval('planSync(0, true)'); await rust(2500);
+    // Na het maken van thuis.json meteen weer offline (zwak bereik)
+    const origFetch = od.fetch; let gemaakt = false;
+    od.fetch = async (url, init) => { const r = await origFetch(url, init); if (/thuis\.json:\/content\?@microsoft\.graph\.conflictBehavior=fail/.test(url) && init && init.method === 'PUT') { gemaakt = true; on = false; } return r; };
+    [...d.getElementById('m-terugwacht').querySelectorAll('.knop')].find((b) => b.textContent === 'Terugzetten').click(); await rust(3000);
+    controle('na als nieuwe lijst terugzetten: de lijst blijft in beeld als de verbinding wegvalt (ook na herstart: kopie bewaard)', w.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && !!(await w.eval("kvLees('kopie')")));
+    w.close();
+  }
+  {
+    const od = onedrive('artikel;Melk;soort=wekelijks\nartikel;Kaas;soort=wekelijks\n'); const w = await start(od); await rust(1500);
+    const ids = w.eval("artikelen.map((a) => a.id)");
+    w.eval("meldResultaten([" + ids.map((id, i) => "{ status: 'botsing', h: { actie: 'zet', soort: 'artikel', id: '" + id + "', veld: 'notitie', oud: '', nieuw: 'mijn" + i + "' }, vorige: 'ander" + i + "' }").join(',') + "])");
+    await slaap(300);
+    const log = await w.eval("kvLees('logboek')");
+    controle('twee botsingen in één ronde: beide in het logboek', (log || []).filter((x) => /intussen ook gewijzigd/.test(x)).length === 2);
+    w.close();
+  }
+    { /* Een afgebroken download (status 200, half bestand) is een netwerkfout, geen "beschadigd". */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+      { const j = JSON.parse(od.bestanden['thuis.json'].tekst); j.artikelen.kaa01 = { naam: 'Kaas', soort: 'eenmalig' }; od.zet('thuis.json', JSON.stringify(j)); }
+      od.afgebroken = true; w.eval('planSync(0, true)'); await rust(2000);
+      const mb = d.getElementById('m-bestand');
+      controle('afgebroken download: geen melding "beschadigd", niet onthouden als onleesbaar', !mb && !w.eval('onleesbaar.eTag'), mb && mb.textContent);
+      w.eval('sync.mislukt = 0; planSync(0, true)'); await rust(2500);
+      controle('afgebroken download: de volgende ronde haalt het hele bestand (Kaas in beeld)', w.eval("artikelen.some((a) => a.naam === 'Kaas')"));
       w.close();
     }
+  }
+  if (deel('5z81b sync: twee vensters tegelijk')) {
+    const fakeIdb = require('fake-indexeddb');
     { /* Twee zichtbare vensters, beide een wijziging: samenvoegen, niets kwijt en niets dubbel. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
       const w1 = await start(od, undefined, g); await rust(1500); const w2 = await start(od, undefined, g); await rust(1500);
@@ -4296,6 +4302,70 @@ const BEGIN = [
       const q = (await w2.eval("kvLees('wachtrij')")).map((h) => h.id).join(), m = w2.eval("wachtrij.map((h) => h.id).join()");
       controle('snelle tikken: opslag en geheugen gelijk, alle drie', q === 'kof01,a1,a2' && m === q, q + ' / ' + m);
       w1.close(); w2.close();
+    }
+    /* Tweede venster stuurt al verstuurde handelingen niet opnieuw. */
+  {
+    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
+    const w1 = await start(od, undefined, g); await rust(1500); const w2 = await start(od, undefined, g); await rust(1500);
+    let on = false;
+    for (const w of [w1, w2]) Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
+    w1.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(150);
+    w2.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])"); await slaap(150);
+    w2.eval('clearTimeout(sync.klok); sync.klok = 0; window.__gepland = false'); on = true; w1.eval('planSync(0, true)'); await rust(2500);
+    // de andere telefoon verwijdert Koffie
+    { const j = JSON.parse(od.bestanden['thuis.json'].tekst); delete j.artikelen.kof01; od.zet('thuis.json', JSON.stringify(j)); }
+    w2.eval('planSync(0, true)'); await rust(2500);
+    const t = R(od.bestanden['thuis.json'].tekst);
+    controle('tweede venster: wat het eerste al verstuurde, gaat niet opnieuw (Koffie blijft weg)', !/Koffie/.test(t), t);
+    w1.close(); w2.close();
+  }
+    {
+  /* P-D: venster B sluit een ronde af (naRondeOpslaan) terwijl venster A precies dan tikt. */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
+      const wA = await start(od, undefined, g); await rust(1500); const wB = await start(od, undefined, g); await rust(1500);
+      // haak in B: vlak vóór het opslaan van de kopie (na de standcontrole) tikt A iets en wacht tot A het heeft opgeslagen
+      wB.__haak = async () => { wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'wekelijks' } }])"); await slaap(100); };
+      wB.eval("{ const b = kvNaRonde; kvNaRonde = async function () { if (window.__haak) { const h = window.__haak; window.__haak = null; await h(); } return b.apply(this, arguments); }; }");
+      wB.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])");
+      await rust(4000); await slaap(300);
+      const opgeslagen = (await wA.eval("kvLees('wachtrij')")).map((h) => h.id).join();
+      // A tikt nog iets (samenvoegend opslaan) en synchroniseert
+      wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'bro01', velden: { naam: 'Brood', soort: 'wekelijks' } }])"); await rust(4000);
+      controle('twee vensters: een tik in A precies tijdens het afronden van een ronde in B gaat niet verloren (Kaas in OneDrive)', /artikel;Kaas;/.test(R(od.bestanden['thuis.json'].tekst)), R(od.bestanden['thuis.json'].tekst));
+      wA.close(); wB.close();
+    }
+  }
+  if (deel('5z81c weergave en bewerken: diverse randgevallen')) {
+    { /* Bewerkpaneel (recept; een winkel heeft sinds 3 dec geen notitieknoppen): alleen een lege regel is geen wijziging. */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'soe01', velden: { naam: 'Soep' } }])"); await slaap(30);
+      w.eval("receptBewerken(recepten[0])"); await slaap(30);
+      const k = d.getElementById('keuze'); k.querySelector('.notknop[aria-label="Regel onderaan"]').click(); await slaap(20);
+      k.querySelector('.kruis').click(); await slaap(30);
+      controle('alleen een lege regel: sluiten zonder vraag "Wijzigingen opslaan?"', !d.getElementById('keuze') || d.getElementById('keuze').getAttribute('aria-label') !== 'Wijzigingen opslaan?');
+      w.close();
+    }
+    { /* Winkel? en Afdeling?: Huidig is "Winkel?" (niet de winkel bovenaan); grijs als kop en als keuze. */
+      const od = onedrive('winkel;Jumbo;route=Zuivel\nwinkel;Plus\nartikel;Chia zaad;op=2026-11-29T10:00\nartikel;Yoghurt;ligt=Jumbo;op=2026-11-29T10:00\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("boodschappenStand.id = winkels.find((x) => x.naam === 'Jumbo').id"); w.eval("bijWinkel(artikelen.find((a) => a.naam === 'Chia zaad'))"); await slaap(30);
+      const k = d.getElementById('keuze'); const act = k.querySelector('.optie.actief');
+      controle('Winkel?: Huidig is "Winkel?" (grijs), niet de gekozen winkel', !!act && act.textContent === 'Winkel?' && act.classList.contains('onbekend') && !/Jumbo/.test(d.getElementById('keuze').querySelector('.optie.actief').textContent), act && act.textContent);
+      act.click(); await slaap(50);
+      controle('Winkel?: kiezen = zo laten (geen wijziging)', !w.eval('wachtrij.length'));
+      w.eval("bijWinkel(artikelen.find((a) => a.naam === 'Chia zaad'))"); await slaap(30);
+      [...d.getElementById('keuze').querySelectorAll('.optie')].find((b) => b.textContent === 'Plus').click(); await slaap(50);
+      controle('Winkel?: een winkel kiezen legt hem vast', w.eval("artikelen.find((a) => a.naam === 'Chia zaad').plekken.some((p) => winkelOpId.get(p.winkel).naam === 'Plus')"));
+      w.eval("waarLigtDit(artikelen.find((a) => a.naam === 'Yoghurt'), winkels.find((x) => x.naam === 'Jumbo'))"); await slaap(30);
+      const a2 = d.getElementById('keuze').querySelector('.optie.actief');
+      controle('Afdeling?: bovenaan "Afdeling?" grijs en actief', !!a2 && a2.textContent === 'Afdeling?' && a2.classList.contains('onbekend'), a2 && a2.textContent);
+      d.getElementById('keuze').querySelector('.kruis').click(); await slaap(30);
+      w.close();
+    }
+    { /* Zonder :has: elke rij met een mveld heeft de klasse metmveld; het winkeldetail metsub. */
+      const od = onedrive('winkel;Plus\n'); const w = await start(od); await rust(1500); const d = w.document;
+      const rijen = [...d.querySelectorAll('.rij > .mveld')].map((m) => m.parentNode);
+      controle('metmveld op elke rij met een keuzeveld', rijen.length >= 9 && rijen.every((r) => r.classList.contains('metmveld')), rijen.length);
+      w.close();
     }
     { /* Aankoop uit de afgerond verwijderen: ook de aankoopdag bij het artikel weg. */
       const od = onedrive('winkel;Plus\nartikel;Bessen;ligt=Plus;op=2026-11-20T10:00\n'); const w = await start(od); await rust(1500); const d = w.document;
@@ -4390,37 +4460,6 @@ const BEGIN = [
       controle('kop actie: groen klembord', d.querySelector('#actieScherm .wdkop .kopicoon svg').getAttribute('stroke') === '#1F6F43');
       w.close();
     }
-    /* Tweede venster stuurt al verstuurde handelingen niet opnieuw. */
-  {
-    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
-    const w1 = await start(od, undefined, g); await rust(1500); const w2 = await start(od, undefined, g); await rust(1500);
-    let on = false;
-    for (const w of [w1, w2]) Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
-    w1.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(150);
-    w2.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])"); await slaap(150);
-    w2.eval('clearTimeout(sync.klok); sync.klok = 0; window.__gepland = false'); on = true; w1.eval('planSync(0, true)'); await rust(2500);
-    // de andere telefoon verwijdert Koffie
-    { const j = JSON.parse(od.bestanden['thuis.json'].tekst); delete j.artikelen.kof01; od.zet('thuis.json', JSON.stringify(j)); }
-    w2.eval('planSync(0, true)'); await rust(2500);
-    const t = R(od.bestanden['thuis.json'].tekst);
-    controle('tweede venster: wat het eerste al verstuurde, gaat niet opnieuw (Koffie blijft weg)', !/Koffie/.test(t), t);
-    w1.close(); w2.close();
-  }
-  {
-    const BACKUP = J('artikel;Thee;soort=wekelijks\n');
-    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
-    let on = false; Object.defineProperty(w.navigator, 'onLine', { get: () => on, configurable: true });
-    w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
-    d.getElementById('keuze').querySelector('.knop.oranje').click(); await slaap(80);
-    delete od.bestanden['thuis.json'];
-    on = true; w.eval('planSync(0, true)'); await rust(2500);
-    // Na het maken van thuis.json meteen weer offline (zwak bereik)
-    const origFetch = od.fetch; let gemaakt = false;
-    od.fetch = async (url, init) => { const r = await origFetch(url, init); if (/thuis\.json:\/content\?@microsoft\.graph\.conflictBehavior=fail/.test(url) && init && init.method === 'PUT') { gemaakt = true; on = false; } return r; };
-    [...d.getElementById('m-terugwacht').querySelectorAll('.knop')].find((b) => b.textContent === 'Terugzetten').click(); await rust(3000);
-    controle('na als nieuwe lijst terugzetten: de lijst blijft in beeld als de verbinding wegvalt (ook na herstart: kopie bewaard)', w.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && !!(await w.eval("kvLees('kopie')")));
-    w.close();
-  }
   {
     const od = onedrive('winkel;Plus\nartikel;Bessen;ligt=Plus;op=2026-11-29T10:00\n'); const w = await start(od); await rust(1500);
     w.eval("boodschappenStand.id = winkels[0].id; afvinken(artikelen.find((a) => a.naam === 'Bessen'))"); await rust(2500);
@@ -4432,25 +4471,6 @@ const BEGIN = [
     controle('terugtikken na verzetten van de aankoop: geen aankoopdag zonder aankoop', !(n === 0 && g !== '[]'));
     w.close();
   }
-  {
-    const od = onedrive('artikel;Melk;soort=wekelijks\nartikel;Kaas;soort=wekelijks\n'); const w = await start(od); await rust(1500);
-    const ids = w.eval("artikelen.map((a) => a.id)");
-    w.eval("meldResultaten([" + ids.map((id, i) => "{ status: 'botsing', h: { actie: 'zet', soort: 'artikel', id: '" + id + "', veld: 'notitie', oud: '', nieuw: 'mijn" + i + "' }, vorige: 'ander" + i + "' }").join(',') + "])");
-    await slaap(300);
-    const log = await w.eval("kvLees('logboek')");
-    controle('twee botsingen in één ronde: beide in het logboek', (log || []).filter((x) => /intussen ook gewijzigd/.test(x)).length === 2);
-    w.close();
-  }
-    { /* Een afgebroken download (status 200, half bestand) is een netwerkfout, geen "beschadigd". */
-      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
-      { const j = JSON.parse(od.bestanden['thuis.json'].tekst); j.artikelen.kaa01 = { naam: 'Kaas', soort: 'eenmalig' }; od.zet('thuis.json', JSON.stringify(j)); }
-      od.afgebroken = true; w.eval('planSync(0, true)'); await rust(2000);
-      const mb = d.getElementById('m-bestand');
-      controle('afgebroken download: geen melding "beschadigd", niet onthouden als onleesbaar', !mb && !w.eval('onleesbaar.eTag'), mb && mb.textContent);
-      w.eval('sync.mislukt = 0; planSync(0, true)'); await rust(2500);
-      controle('afgebroken download: de volgende ronde haalt het hele bestand (Kaas in beeld)', w.eval("artikelen.some((a) => a.naam === 'Kaas')"));
-      w.close();
-    }
     { /* Winkel zonder afdelingen hergebruikt regels bij typen; wijzigt een artikel, dan een nieuwe regel. */
       const od = onedrive('winkel;Gamma\nartikel;Schroeven;ligt=Gamma\nartikel;Spijkers;ligt=Gamma\n'); const w = await start(od); await rust(1500); const d = w.document;
       w.eval("toonScherm('winkels'); winkelOpenen(winkels[0].id)"); await slaap(30);
@@ -4508,21 +4528,6 @@ const BEGIN = [
       const a4 = !!blok() && !!blok().querySelector('.item');
       controle('Afdeling? in Winkels: open, dicht (aantal blijft), dicht ook in een andere winkel, bij zoeken open', a1 && a2 && a3 && a4, [a1, a2, a3, a4].join());
       w.close();
-    }
-    {
-  /* P-D: venster B sluit een ronde af (naRondeOpslaan) terwijl venster A precies dan tikt. */
-      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new fakeIdb.IDBFactory();
-      const wA = await start(od, undefined, g); await rust(1500); const wB = await start(od, undefined, g); await rust(1500);
-      // haak in B: vlak vóór het opslaan van de kopie (na de standcontrole) tikt A iets en wacht tot A het heeft opgeslagen
-      wB.__haak = async () => { wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'wekelijks' } }])"); await slaap(100); };
-      wB.eval("{ const b = kvNaRonde; kvNaRonde = async function () { if (window.__haak) { const h = window.__haak; window.__haak = null; await h(); } return b.apply(this, arguments); }; }");
-      wB.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'the01', velden: { naam: 'Thee', soort: 'wekelijks' } }])");
-      await rust(4000); await slaap(300);
-      const opgeslagen = (await wA.eval("kvLees('wachtrij')")).map((h) => h.id).join();
-      // A tikt nog iets (samenvoegend opslaan) en synchroniseert
-      wA.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'bro01', velden: { naam: 'Brood', soort: 'wekelijks' } }])"); await rust(4000);
-      controle('twee vensters: een tik in A precies tijdens het afronden van een ronde in B gaat niet verloren (Kaas in OneDrive)', /artikel;Kaas;/.test(R(od.bestanden['thuis.json'].tekst)), R(od.bestanden['thuis.json'].tekst));
-      wA.close(); wB.close();
     }
     { /* Lijstregel van een halfjaarlijkse actie: "half jaar", niet "halfjaar". */
       const od = onedrive('actie;APK;datum=2026-12-01;herhaal=halfjaar\n'); const w = await start(od); await rust(1500); const d = w.document;

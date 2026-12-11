@@ -2101,6 +2101,11 @@ controle('elke id die het script opvraagt staat letterlijk in het bestand (id="�
   const gevraagd = new Set([...scripts.matchAll(/(?:getElementById|\$)\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]));
   return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
 });
+controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorlopend scenario); los draaien blijft snel', () => {
+  const L = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').split('\n'), kop = [];
+  L.forEach((l, i) => { const m = l.match(/^  if \(deel\('([^ ']+)/); if (m) kop.push([m[1], i]); });
+  return gelijk(kop.map(([n, i], k) => [n, (k + 1 < kop.length ? kop[k + 1][1] : L.length) - i]).filter(([n, r]) => n !== 'basis' && r > 250).join(), '');
+});
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
 controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
