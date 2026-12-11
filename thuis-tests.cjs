@@ -2093,9 +2093,12 @@ controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok d
 });
 /* Het lijstje boven de balk of een veld (tagLijst) gaat alleen via lijstje: daar worden de opties gebouwd (ook de focus
    vasthouden), en welk lijstje open is staat in lijstje.soort, niet in het label voor de schermlezer. */
-controle('lijstje boven de balk: opties, sluiten en soort alleen via het object lijstje', () => {
-  const tel = (re) => (scripts.match(re) || []).length;
-  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g)].join(), '1,2,0');
+controle('lijstje boven de balk: opties, sluiten, soort, tonen en plaatsen alleen via het object lijstje', () => {
+  const tel = (re, t = scripts) => (t.match(re) || []).length;
+  const obj = scripts.slice(scripts.indexOf('const lijstje = {'), scripts.indexOf('\n};', scripts.indexOf('const lijstje = {')));
+  const buiten = (re) => tel(re) - tel(re, obj);
+  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g),
+    buiten(/tagLijst\.style\./g), buiten(/tagLijst\.hidden = false/g)].join(), '1,2,0,0,0');
 });
 controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
 controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([

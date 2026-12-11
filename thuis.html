@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-2CN6+Gwihsgm1KPTHi9HhfUtI3ckYvyckYD+0izwk9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-kkwAvKkqhRYI20LJYrzg0YBrhpoejfA0ZU3uwejiQOE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-019</div>
   </section>
 </main>
 
@@ -1154,10 +1154,9 @@ document.documentElement.classList.add('klaar');
    Winkels: winkelsStand (open winkel, favorieten, volgorde) · aanbodGeheugen.
    Doen: doen (filter, inklappen) · actieGeheugen · actieBewerk (actie bewerken) · volgendeWeekVanaf (Volgende week
      vanaf; gaat als invoer naar de kern).
-   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · tagLijstPlaats
-   (plek van het lijstje) · lijstje (welk lijstje boven een veld, voor welk vak)
-     (taglijst) · formaatTimer, formaatBreedte (schermbreedte) · pasDoel, pasWacht, pasGevolgd (kort of lang) · veeg
-     (vegen tussen tabbladen). */
+   Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · lijstje
+     (welk lijstje boven een veld, voor welk vak, en waar) · formaatTimer, formaatBreedte (schermbreedte) · pasDoel,
+     pasWacht, pasGevolgd (kort of lang) · veeg (vegen tussen tabbladen). */
 
 /* Alle meldingen: één naam per soort melding, hier bij elkaar zodat twee soorten nooit dezelfde naam
    krijgen (een melding met dezelfde naam vervangt de vorige). Eindigt een naam op '-', dan volgt er een id. */
@@ -7916,7 +7915,7 @@ function typenBijwerken() {
   const open = !!actief && h < volleHoogte.h * 0.8;
   document.body.classList.toggle('typen', open);
   /* Tabbalk weg of terug: de balk onderaan verschuift, de lijst erboven gaat mee. */
-  tagLijstHerplaatsen();
+  lijstje.herplaats();
 }
 for (const id of ['invoerTekst', 'winkelsTekst', 'doenTekst', 'logZoek', 'bzTekst']) {
   $(id).addEventListener('focus', () => setTimeout(typenBijwerken, 300));
@@ -11099,10 +11098,10 @@ function houdFocus(el, als) {
 }
 /* Het lijstje boven de balk of een veld, op één plek: één soort tegelijk (tags, ingredienten, eenheden, artikelen,
    toevoegen; de naam voor een schermlezer volgt daaruit), openen (leeg beginnen), opties erin, tonen en dicht.
-   vak: bij welk veld het nu hoort. */
+   vak: bij welk veld het nu hoort; opVak: direct boven dat veld (anders boven de balk). */
 const LIJSTJE_NAAM = { tags: 'Tags', ingredienten: 'Ingrediënten', eenheden: 'Eenheden', artikelen: 'Artikelen', toevoegen: 'Toevoegen' };
 const lijstje = {
-  soort: '', vak: null,
+  soort: '', vak: null, opVak: false,
   open(soort) { this.soort = soort; tagLijst.innerHTML = ''; tagLijst.setAttribute('aria-label', LIJSTJE_NAAM[soort]); },
   /* Een optie. voor en na: vaste opmaak (iconen, geen gegevens); naam via textContent, of met plus als "+ [icoon] naam";
      sub: een grijs regeltje eronder; rechts: [klasse, tekst] achter de naam. */
@@ -11121,7 +11120,23 @@ const lijstje = {
     return b;
   },
   /* Tonen boven het vak (opVak: direct boven een veld; anders boven de balk). Leeg: dicht. */
-  toon(vak, opVak) { if (!tagLijst.firstChild) { this.dicht(); return; } this.vak = vak; tagLijstTonen(vak, opVak); },
+  toon(vak, opVak) {
+    if (!tagLijst.firstChild) { this.dicht(); return; }
+    this.vak = vak; this.opVak = !!opVak; this.plaats();
+    tagLijst.hidden = false;
+    eigenScroll = 0; // een scroll van vóór het lijstje telt niet
+  },
+  /* Direct boven het vak: boven een notitieveld (het toetsenbord zit eronder), of boven de balk onderaan. Zwevend,
+     even breed als het vak; de paarse rand van het vak (en bij het zoekvak de focusrand van 3 px) blijft zichtbaar.
+     Opnieuw als het scherm verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen): herplaats. */
+  plaats() {
+    const r = (this.opVak ? this.vak : this.vak.closest('.invoerbalk')).getBoundingClientRect();
+    const boven = $('midden').getBoundingClientRect().top;
+    tagLijst.style.bottom = (window.innerHeight - r.top + (this.opVak ? 6 : 9)) + 'px';
+    tagLijst.style.left = r.left + 'px'; tagLijst.style.right = (document.documentElement.clientWidth - r.right) + 'px';
+    tagLijst.style.maxHeight = Math.max(104, r.top - boven - 8) + 'px';
+  },
+  herplaats() { if (!tagLijst.hidden && this.vak) this.plaats(); },
   /* Dicht; met soort alleen als dat soort lijstje open is (niet dat van een ander). */
   dicht(soort) { if (!soort || this.soort === soort) tagLijst.hidden = true; },
   zichtbaar(soort) { return !tagLijst.hidden && (!soort || this.soort === soort); }
@@ -11175,29 +11190,8 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
   if (inTekst) vak.addEventListener('click', teken);
   vak.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== vak) lijstje.dicht(); }, 0));
 }
-/* De lijst staat direct boven het vak: boven een notitieveld (het toetsenbord zit
-   eronder), of boven de balk onderaan. De plek wordt opnieuw bepaald als het scherm
-   verschuift (toetsenbord open of dicht, tabbalk weg tijdens typen).
-   Hoe de open lijst nu geplaatst wordt (opnieuw bij verschuiven van het scherm). */
-let tagLijstPlaats = null;
-function tagLijstTonen(vak, opVak) {
-  tagLijstPlaats = () => {
-    /* Zwevend, even breed als het vak; de paarse rand van het vak (en bij het
-       zoekvak ook de lichtblauwe focusrand van 3 px) blijft zichtbaar. */
-    const r = (opVak ? vak : vak.closest('.invoerbalk')).getBoundingClientRect();
-    const boven = $('midden').getBoundingClientRect().top;
-    tagLijst.style.top = '';
-    tagLijst.style.bottom = (window.innerHeight - r.top + (opVak ? 6 : 9)) + 'px';
-    tagLijst.style.left = r.left + 'px'; tagLijst.style.right = (document.documentElement.clientWidth - r.right) + 'px';
-    tagLijst.style.maxHeight = Math.max(104, r.top - boven - 8) + 'px';
-  };
-  tagLijstPlaats();
-  tagLijst.hidden = false;
-  eigenScroll = 0; // een scroll van vóór het lijstje telt niet
-}
-function tagLijstHerplaatsen() { if (!tagLijst.hidden && tagLijstPlaats) tagLijstPlaats(); }
-if (window.visualViewport) window.visualViewport.addEventListener('resize', tagLijstHerplaatsen);
-window.addEventListener('resize', tagLijstHerplaatsen);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => lijstje.herplaats());
+window.addEventListener('resize', () => lijstje.herplaats());
 /* Ander formaat (draaien, venster op de laptop): knoppenrijen opnieuw meten (lang of kort).
    Alleen bij een andere breedte: het toetsenbord verandert alleen de hoogte. */
 let formaatTimer = 0, formaatBreedte = window.innerWidth;
