@@ -2047,9 +2047,10 @@ controle('code: opzoeken op naam via artikelOpNaam/actieOpNaam (geen lijst doorl
 controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de geschiedenis staat in wijzigingen.md)', () => {
   const bij = path.join(path.dirname(APP), 'ontwerp.md');
   const tekst = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
-  const MN = '(?:jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)';
+  /* Afgekort en voluit ("10 dec" en "10 december"). */
+  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   const zonder = tekst.replace(/"[^"]*"/g, '""');
-  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
+  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
   return !los.length || los.join(' | ');
 });
 controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests', () => {
@@ -2086,7 +2087,8 @@ controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedo
 controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([
   (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\); [^}]*\.blur\(\)/g) || []).length].join(), '1,1'));
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
-  const MN = '(?:jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)';
+  /* Afgekort en voluit ("10 dec" en "10 december"). */
+  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');
   const los = [];
   for (const c of html.match(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:'"\\])\/\/[^\n]*/g) || []) {

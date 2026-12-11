@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- ontwerp.md opgeschoond: §9 zonder herhalingen, §7a zonder dubbele punten, de bouwgeschiedenis (§10) weg; de
+  datumcontrole kent ook voluit geschreven maanden.
 - Tekstvakken van Artikel en Actie bewerken via één hulpfunctie (`tekstvakken`); Enter sluit via `enterSluit`.
 - Focus vasthouden bij een tik (pointerdown en mousedown) overal via één hulpfunctie `houdFocus`.
 - Het lijstje boven de balk (tags, ingrediënten, eenheden, artikelen, "+ naam") op één plek: object `lijstje`.

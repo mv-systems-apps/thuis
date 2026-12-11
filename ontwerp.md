@@ -1179,7 +1179,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Na het sluiten van een bewerkscherm staat de focus weer op de regel. Herladen voor een update: niet met een
   gewijzigd bewerkscherm open; een net afgeronde actie gaat eerst in de wachtrij.
 ### Doen
-- Herhalen per maand/kwartaal/jaar onthoudt de oorspronkelijke dag (maanddag): 31 januari, 28 februari, 31 maart.
+- Herhalen per maand/kwartaal/jaar onthoudt de oorspronkelijke dag (maanddag): "31 januari, 28 februari, 31 maart".
   Een te laat afgeronde actie op een vaste dag komt niet op vandaag; een lopende maand of kwartaal wel.
 - Een afgeronde actie opnieuw intypen: een voorbije datum gaat eraf. Datum bij een vaste dag: tik op de
   datum opent de kalender van de telefoon; met een muis opent een klik de kalender ook (showPicker).
@@ -1249,16 +1249,14 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Velden: één tabel `SCHEMA` (§3); alle records plat.
 - Handelingen: `HANDELINGEN` zegt per soort welke velden een id bevatten (`ids`, `nieuweId`).
 - Kerntests: alles wat de kern bovenin definieert is vanzelf bereikbaar (geen handlijst).
-- Handeling-bouwers in de kern: `bouwOpDeLijst`, `bouwVanDeLijst`, `bouwWeerOpDeLijst`, `bouwDezeKeerTerug`, `bouwAantal`,
-  `bouwAfvinken`, `bouwTerugUitMand`, `bouwWekelijks`, `bouwAfronden`, `bouwTerugGedaan`, `bouwLogZet`,
+- Handeling-bouwers in de kern: `bouwOpDeLijst`, `bouwVanDeLijst`, `bouwWeerOpDeLijst`, `bouwDezeKeerTerug`,
+  `bouwAantalHoeveel`, `bouwAantalDezeKeer`, `bouwVerpErbij`, `bouwAfvinken`, `bouwTerugUitMand`, `bouwWekelijks`, `bouwAfronden`, `bouwTerugGedaan`, `bouwLogZet`,
   `bouwLogWeg` (en `voorBewaren`/`voorTerug`): puur, met
   kerntests en mutaties; de UI kiest wanneer en doet het lokale (mandje, Van de lijst gehaald, Ongedaan maken).
 - Klok van de kern op één plek (`kernKlok`); verder krijgt de kern de tijd mee, en instellingen per telefoon (Volgende
   week vanaf) als invoer.
 - Lengte: geen functie langer dan 50 regels en geen regel langer dan 160 tekens (kerntests; behalve de CSP en een
   data-URI); een groot scherm is een korte functie die kleine aanroept.
-- Opslag: alles wat de gedeelde map raakt via `OPSLAG` (ook "wie is er bezig"); `ONEDRIVE` komt alleen in zijn eigen
-  object voor (kerntest), zodat een tweede dienst alleen `OPSLAG` hoeft te vervangen.
 - Panelen: één opbouw (`paneelBasis`: kop met titel en kruisje, sluiten met een tik ernaast) voor leesvenster,
   keuzelijst, bewerkpaneel en backup.
 - Levenscyclus: één luisteraar voor naar de achtergrond en terug in beeld (`naarAchtergrond`, `terugInBeeld`) en alle
@@ -1270,9 +1268,6 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   (`artikelBewerk`, `actieBewerk`, `boodschappenStand`, `boodschappenZoek`, `winkelsStand`, `receptStand`,
   `deelscherm`, …).
 - Meldingen hebben een vaste naam in de tabel `M`; een tijdelijke melding (`meldingTijdelijk`) haalt alleen zichzelf weg.
-- Tests: kern (`thuis-tests.cjs`), schermen (`thuis-dom.cjs`, ook netwerkfouten: vastgelopen download, upload
-  gelukt maar antwoord kwijt), opmaak en SW (Chrome), mutaties (`mutaties.py`) en prestaties
-  (`test-prestaties.py`: 2000 artikelen, 4x tragere processor, grenzen ±2,5x de gemeten stand).
 - Ongedaan maken: `omkeren(hs)` op het moment van de wijziging; één `ongedaanMelding`.
 - Per telefoon: `KEUZES`. Gedeelde instellingen: `INSTELLINGEN` en `instelling()`.
 - Editors: gedeelde `naamFout`, `linkVanInvoer`, `foutMelding`; de editors zelf blijven apart.
@@ -1285,10 +1280,13 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   en `deelDicht()`. Ze openen in één laag (`#deel`) boven het tabblad waar je bent; dat tabblad blijft
   staan, dus bij sluiten zijn open afdelingen en scrollpositie er nog. Een editor kan zo vanaf elk
   tabblad openen. Met een deelscherm open tekent alleen dat; het tabblad tekent bij sluiten.
-- Opslag: alles met de gedeelde map via `OPSLAG` (nu `ONEDRIVE`): koppel, ophalen, schrijven (met
-  voorwaarde), maken (alleen als nieuw), vervangen, lijst, inhoud, inhoudOpNaam, weg. Geen verbinding
-  is een kenmerk van de fout (`geenVerbinding`). `nieuweKopie` maakt de kopie.
-- Tests: schermtests in benoemde delen (`DEEL=…`; elk deel heet `<nummer> <scherm>: …`, het nummer is uniek) met een testklok (`test-klok.cjs`): timers en Date van de
+- Opslag: alles met de gedeelde map via `OPSLAG` (nu `ONEDRIVE`; ook "wie is er bezig"): koppel, ophalen, schrijven
+  (met voorwaarde), maken (alleen als nieuw), vervangen, lijst, inhoud, inhoudOpNaam, weg. `ONEDRIVE` komt alleen in
+  zijn eigen object voor (kerntest), zodat een tweede dienst alleen `OPSLAG` hoeft te vervangen. Geen verbinding is
+  een kenmerk van de fout (`geenVerbinding`). `nieuweKopie` maakt de kopie.
+- Tests: kern (`thuis-tests.cjs`), schermen (`thuis-dom.cjs`, ook netwerkfouten: vastgelopen download, upload
+  gelukt maar antwoord kwijt), opmaak en SW (Chrome), mutaties (`mutaties.py`) en prestaties
+  (`test-prestaties.py`: 2000 artikelen, 4x tragere processor, grenzen ±2,5x de gemeten stand). Schermtests in benoemde delen (`DEEL=…`; elk deel heet `<nummer> <scherm>: …`, het nummer is uniek) met een testklok (`test-klok.cjs`): timers en Date van de
   vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±35 s; `KLOK=echt` wacht echt). Alle
   testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`).
   `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet een gerichte controle rood maken;
@@ -1337,11 +1335,7 @@ backup van vóór de huidige bestandsvorm is niet meer terug te zetten ("onbeken
 
 - **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van vóór 1352908, worden bij het lezen die dag om 00:00 en het
   bestand wordt dan geschreven. Weg (samen met het lezen van een datum zonder tijd) zodra beide telefoons het bestand
-  daarna hebben gelezen en geschreven: een paar dagen na 10 december 2026.
-
-Opgeruimd op 10 december 2026 (beide telefoons op de nieuwe versie): het oude wekelijkse moment in de instellingen,
-de handeling `hoeveelWeg`, het opruimen van de proefsleutels, `gekocht` zonder tijd in een handeling, en het zoeken
-van de Afgerond-regel op naam en tijd bij een oude kopie (zo'n regel blijft nu staan bij terugtikken).
+  daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
 
 ### Eén bestand
 De app blijft één bestand `thuis.html`, ook de kern. Een aparte `thuis-kern.js` zou het knippen in de tests en een deel
@@ -1393,46 +1387,26 @@ winkel en de koppeling met de map.
 
 ## 9. Performance
 
-- Eén keer parsen naar een Map op genormaliseerde naam.
+- Eén keer parsen naar een Map op genormaliseerde naam; zoeken op de vooraf berekende zoekvorm (normNaam/zoekVorm per
+  naam onthouden), één keer per toets; acties één keer per wijziging berekenen.
 - Regels uit een geheugen: Artikelen (`rijGeheugen`), Doen (`actieGeheugen`) en Boodschappen (`wrijGeheugen`); een
-  regel wordt alleen opnieuw gemaakt als wat hij toont veranderde. Doen › Alles per 50, zoals Artikelen en Aankopen.
-- test-prestaties.py meet ook Boodschappen opnieuw tekenen, een actie afronden en typen met een hoeveelheid.
-- Na verversen alleen opnieuw tekenen als de eTag veranderde.
-- Alleen de gefilterde, zichtbare lijst tekenen.
-- Zoeken op een vooraf genormaliseerd veld.
-- Het interval voor suggesties alleen herberekenen bij een nieuwe aankoop (per
-  dag onthouden).
-- Regels van Artikelen hergebruiken: alleen wat veranderde, opnieuw maken.
-- Zoeken één keer per toets; acties één keer per wijziging berekenen.
-- Na een sync zonder verandering niets opnieuw tekenen.
-- Gemeten (Chrome, 4× trager ≈ middenklasse telefoon; meetscript perf.py): 300 artikelen: bestand 147 KB,
-  ±50 ms per tik, Alle 109 ms. 2000 artikelen: bestand 511 KB, ±190 ms per tik (afgeleid ±30, tekenen ±40, rest
-  opslaan), Alle 428 ms (niet per 50), zoeken 30–75 ms per toets, sync-ronde ±130 ms (lezen + schrijven).
-- Sync: de tijdsgrens geldt ook voor het lezen van de inhoud; uploaden krijgt 10 s plus 1 s per 25 kB.
-  Gewijzigd = anders dan de gelezen tekst (niet het gelezen model nog eens schrijven); na een ronde zonder iets
-  van de ander niet opnieuw inlezen en tekenen.
-- Zoeken gebruikt de vooraf berekende zoekvorm; normNaam/zoekVorm per naam onthouden.
-- Schrijfacties bundelen.
-- Netwerk: een ronde vraagt alleen id, eTag, tijd en downloadlink op (`$select`); de inhoud alleen als
-  de eTag anders is. De naam bij Microsoft hooguit eens per week (en na opnieuw aanmelden). Het aantal
-  backups bij Instellingen is onthouden van de laatste keer dat de lijst toch al werd opgehaald.
-- Opruimen en aankopen beperken gebeuren ook op de telefoon (bouwModel, zelfde regels en klokcontrole):
-  korter bewaren is meteen te zien, ook offline.
-- Regels buiten beeld worden niet opgemaakt (`content-visibility:auto`). Lijstregels worden hergebruikt
-  zolang hun sleutel gelijk is (`recordSleutel` plus wat het scherm erbij toont).
-- Een ronde zonder verandering rekent en tekent niets; na een eigen ronde zonder iets van buiten niet
-  opnieuw inlezen. Tijdens het verslepen van een afdeling niet tekenen.
-- Bewust zo gelaten: afgeleid() bouwt de lijsten helemaal opnieuw (±30 ms bij 2000 artikelen op een middenklasse telefoon) en
-  zoekOpNaam is lineair (alleen bij nieuw/terug).
-- Bewust zo gelaten: in een winkel worden de artikelregels van de open afdelingen bij elke tekening
-  opnieuw gemaakt, niet hergebruikt. Het zijn er weinig (alleen open afdelingen), en een regel uit het
-  geheugen van Artikelen kan niet op twee plekken tegelijk staan.
-
-## 10. Risico's en de proef
-
-Het grootste risico is het aanmelden in een geïnstalleerde PWA op Edge en
-Android: komt de redirect van Microsoft terug in de app, en niet in een losse
-browsertab? Daarom is stap 1 van de bouw een proef: aanmelden, de gedeelde map
-via een deellink openen, een bestand lezen en met If-Match schrijven (en
-controleren dat er 412 komt bij een tussentijdse wijziging), op Marks telefoon.
-Pas daarna wordt de rest gebouwd.
+  regel wordt alleen opnieuw gemaakt als zijn sleutel veranderde (`recordSleutel` plus wat het scherm erbij toont).
+  Alleen de gefilterde, zichtbare lijst tekenen; Doen › Alles, Artikelen en Aankopen per 50; regels buiten beeld
+  worden niet opgemaakt (`content-visibility:auto`). Tijdens het verslepen van een afdeling niet tekenen.
+- Een ronde zonder verandering (zelfde eTag) rekent en tekent niets; na een eigen ronde zonder iets van de ander niet
+  opnieuw inlezen. Gewijzigd = anders dan de gelezen tekst (niet het gelezen model nog eens schrijven).
+- Het interval voor suggesties alleen herberekenen bij een nieuwe aankoop (per dag onthouden).
+- Netwerk: schrijfacties bundelen; een ronde vraagt alleen id, eTag, tijd en downloadlink op (`$select`), de inhoud
+  alleen als de eTag anders is. De tijdsgrens geldt ook voor het lezen van de inhoud; uploaden krijgt 10 s plus 1 s
+  per 25 kB. De naam bij Microsoft hooguit eens per week (en na opnieuw aanmelden). Het aantal backups bij
+  Instellingen is onthouden van de laatste keer dat de lijst toch al werd opgehaald.
+- Opruimen en aankopen beperken gebeuren ook op de telefoon (bouwModel, zelfde regels en klokcontrole): korter
+  bewaren is meteen te zien, ook offline.
+- Gemeten (Chrome, 4× trager ≈ middenklasse telefoon; `test-prestaties.py`, dat ook Boodschappen opnieuw tekenen, een
+  actie afronden en typen met een hoeveelheid meet): 300 artikelen: bestand 147 KB, ±50 ms per tik, Alle 109 ms.
+  2000 artikelen: bestand 511 KB, ±190 ms per tik (afgeleid ±30, tekenen ±40, rest opslaan), Alle 428 ms (niet per
+  50), zoeken 30–75 ms per toets, sync-ronde ±130 ms (lezen + schrijven).
+- Bewust zo gelaten: afgeleid() bouwt de lijsten helemaal opnieuw (±30 ms bij 2000 artikelen op een middenklasse
+  telefoon) en zoekOpNaam is lineair (alleen bij nieuw/terug). In Winkels (een winkel of afdeling) worden de
+  artikelregels van de open afdelingen bij elke tekening opnieuw gemaakt, niet hergebruikt: het zijn er weinig, en
+  een regel uit het geheugen van Artikelen kan niet op twee plekken tegelijk staan.
