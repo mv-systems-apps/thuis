@@ -6088,6 +6088,37 @@ const BEGIN = [
       volgt === '4/1 kg/4/1 kg' && aangeraakt === '3/500 g/4/500 g' && afwijkend === '5//6/', [volgt, aangeraakt, afwijkend].join(' | '));
     w.close();
   }
+  if (deel('5z9t artikelen: Deze keer volgt Normaal niet bij alleen voor recepten, wel weer na de knop normaal')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    const hv = (id, x) => { const e = d.getElementById(id); e.value = x; e.dispatchEvent(new w.Event('input')); };
+    /* Boter staat alleen voor Lasagne op de lijst: Normaal wijzigen zet hem niet zelf op de lijst. */
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcz9t', velden: { naam: 'Lasagne' } },
+      { actie: 'ingredient', soort: 'recept', id: 'rcz9t', ingredient: 'ing9t', naam: 'Boter9t', aantal: '1' },
+      { actie: 'nieuw', soort: 'artikel', id: 'bot9t', velden: { naam: 'Boter9t', soort: 'wekelijks', aantal: '2' } }])`); await slaap(30);
+    w.eval("handelen(voorHandelingen(receptOpId.get('rcz9t'), receptOpId.get('rcz9t').ingredienten[0], 1))"); await slaap(30);
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    w.eval("artikelOpenen('bot9t')"); await slaap(20);
+    hv('artikelHoeveel', '500 g'); await slaap(20);
+    const dkVeld = d.getElementById('artikelOpHoeveel').value;
+    w.eval('artikelOpslaan()'); await slaap(50);
+    const bot = w.eval("(() => { const a = artikelOpId.get('bot9t'); return [a.eigen, !!a.opvoor].join(); })()");
+    controle('alleen voor recepten: Normaal 500 g laat Deze keer leeg en zet het artikel niet zelf op de lijst',
+      dkVeld === '' && bot === '0,true', dkVeld + ' | ' + bot);
+    /* Na de knop normaal volgt Deze keer weer, ook als het artikel een eigen lijstaantal had. */
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa9t', velden: { naam: 'Kaas9t', soort: 'wekelijks', aantal: '3', hoeveel: '200 g', op: tijdstipTekst(new Date()), opaantal: '5', ophoeveel: '400 g' } }])`);
+    await slaap(20);
+    const waarden = () => [d.querySelector('#artikelOpAantal .n').textContent, d.getElementById('artikelOpHoeveel').value, d.querySelector('#artikelAantal .n').textContent,
+      d.getElementById('artikelHoeveel').value].join('/');
+    w.eval("artikelOpenen('kaa9t')"); await slaap(20);
+    d.getElementById('artikelNaarNormaal').click(); await slaap(10);
+    d.querySelector('#artikelAantal .meer').click(); hv('artikelHoeveel', '300 g'); await slaap(20);
+    const na = waarden();
+    w.eval('artikelOpslaan()'); await slaap(50);
+    const rec = w.eval("(() => { const r = model.artikelen.get('kaa9t'); return [r.aantal, r.opaantal || '-', r.hoeveel, r.ophoeveel || '-'].join(); })()");
+    controle('na de knop normaal volgt Deze keer een latere wijziging van Normaal (4, 300 g); opgeslagen zonder eigen afwijking',
+      na === '4/300 g/4/300 g' && rec === '4,-,300 g,-', na + ' | ' + rec);
+    w.close();
+  }
   if (deel('5z9m artikelen: Artikel bewerken, Deze keer en Normaal bij Wekelijks en Regelmatig op de lijst')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'mlk9m', velden: { naam: 'Melk9', soort: 'wekelijks', aantal: '2', op: tijdstipTekst(new Date()), opaantal: '3', ophoeveel: '4 l' } },

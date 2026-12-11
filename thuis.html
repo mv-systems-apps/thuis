@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-9v4GsPyC3unhEI3oxNuNy7dNwZd0WF5QKg/mpgX/83Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-LEq5TPyzIEkfws4jlSReZpEqN+rjbNcoZGSuZJKooG4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-013</div>
   </section>
 </main>
 
@@ -10293,20 +10293,21 @@ function artikelAantalVelden() {
   }
 }
 /* Normaal veranderd (veld: aantal of hoeveel, oud: de vorige waarde): Deze keer volgt in beeld mee zolang je het niet
-   aanraakte en het gelijk was aan normaal, net als bij Opslaan (bouwAantalHoeveel). */
+   aanraakte en het gelijk was aan normaal, net als bij Opslaan (bouwAantalHoeveel). Niet bij alleen voor recepten:
+   daar kijkt Opslaan niet naar normaal. Na de knop normaal (dk.volgt) volgt het weer. */
 function volgNormaal(veld, oud) {
   const { dk, nm } = artikelBewerk;
-  if (!metDezeKeer() || tweedeKlad() !== nm || dk.zelf) return;
+  if (!metDezeKeer() || tweedeKlad() !== nm || dk.zelf || bwArtikel().opvoor) return;
   /* Alleen als deze keer in het artikel normaal volgde (geen eigen lijstaantal of hoeveelheid). */
-  if (veld === 'aantal' ? dk.aantalBij !== nm.aantalBij || dk.aantal !== oud
-    : dk.hoeveelBij !== nm.hoeveelBij || schoonTekst(dk.hoeveel) !== schoonTekst(oud)) return;
+  if (!dk.volgt && (veld === 'aantal' ? dk.aantalBij !== nm.aantalBij || dk.aantal !== oud
+    : dk.hoeveelBij !== nm.hoeveelBij || schoonTekst(dk.hoeveel) !== schoonTekst(oud))) return;
   dk[veld] = nm[veld];
   if (veld === 'aantal') $('artikelOpAantal').zet(dk.aantal); else $('artikelOpHoeveel').zetTekst(dk.hoeveel);
 }
 /* De knop normaal bij Deze keer: aantal en hoeveelheid van deze keer weer als normaal (zoals nu in het scherm); bewaard
    bij Opslaan. Uit als ze al gelijk zijn. Daarna volgt deze keer normaal weer. */
 function naarNormaal() {
-  Object.assign(artikelBewerk.dk, { aantal: artikelBewerk.nm.aantal, hoeveel: artikelBewerk.nm.hoeveel, zelf: false });
+  Object.assign(artikelBewerk.dk, { aantal: artikelBewerk.nm.aantal, hoeveel: artikelBewerk.nm.hoeveel, zelf: false, volgt: true });
   blokkenTonen();
 }
 function naarNormaalTonen() {
