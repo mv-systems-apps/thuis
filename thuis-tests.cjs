@@ -2140,9 +2140,11 @@ controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
 controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
-  const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels'].every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
-  /* Of een tabblad in beeld is: alleen via inBeeld (niet los $('scherm-…').hidden). */
-  return gelijk([/hidden/.test(tab), zelf, (scripts.match(/\$\('scherm-\w+'\)\.hidden|winkelOpen\(/g) || []).length].join(), 'false,true,0');
+  const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenBoodschappen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels']
+    .every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
+  /* Of een tabblad in beeld is: alleen via inBeeld of tabNu (niet los $('scherm-…').hidden); alleen toonScherm zet het. */
+  const los = (scripts.match(/\$\('scherm-(?:\w+'|' \+ [^)]+)\)\.hidden(?! =)/g) || []).length;
+  return gelijk([/hidden/.test(tab), zelf, los].join(), 'false,true,1');
 });
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */

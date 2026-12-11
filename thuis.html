@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-mLiUrkZIuuDSgIipdRXervOmzp3QLn+Dl+im2pP8/Kw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-tmu3mD4Z0S/MpOecUTXuBBuYLaPvzMGaSF/s05xlhso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-01D</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-01E</div>
   </section>
 </main>
 
@@ -4100,7 +4100,7 @@ function basisLaagOpen() { basisLaag = laagOpen(() => () => afsluitenVraag()); }
 const deelscherm = { el: null, balk: '', tab: '', scroll: 0, wissel: false };
 function deelOpen(el, balk) {
   if (!deelscherm.el) {
-    deelscherm.tab = TABS.find((n) => !$('scherm-' + n).hidden) || 'artikelen';
+    deelscherm.tab = tabNu() || 'artikelen';
     deelscherm.scroll = $('midden').scrollTop;
     /* Waar de focus was (de regel die je opende), om na het sluiten terug te zetten (anders valt hij naar body). */
     const f = document.activeElement, rij = f && f.closest && f.closest('[data-id]');
@@ -4127,7 +4127,7 @@ function deelDicht() {
   if (deelscherm.wissel) return;
   const b = $('balk-' + deelscherm.tab);
   /* De zoekbalk van Boodschappen alleen terug als er gezocht werd. */
-  if (b) b.hidden = $('scherm-' + deelscherm.tab).hidden || (deelscherm.tab === 'boodschappen' && !boodschappenZoek.open);
+  if (b) b.hidden = !inBeeld(deelscherm.tab) || (deelscherm.tab === 'boodschappen' && !boodschappenZoek.open);
   tekenTab();
   $('midden').scrollTop = deelscherm.scroll;
   metenLater(); // wat getekend werd terwijl het deelscherm erover lag
@@ -4169,7 +4169,7 @@ window.addEventListener('popstate', (e) => {
 /* ---------- tabbladen ---------- */
 let tabLaag = null;
 function toonScherm(naam) {
-  const vorig = TABS.find((n) => !$('scherm-' + n).hidden);
+  const vorig = tabNu();
   if (artikelBewerk.id && bwGewijzigd()) { artikelVraag(() => toonScherm(naam)); return; }
   if (actieBewerk.id && bdGewijzigd()) { actieVraag(() => toonScherm(naam)); return; }
   deelscherm.wissel = true;
@@ -6850,18 +6850,17 @@ let tagTerug = null;
    zoek op de tag (zoals de tag kiezen in het zoekvak). */
 function tagZoeken(tag, soort) {
   sluitKeuze();
-  const actiefScherm = () => TABS.find((n) => !$('scherm-' + n).hidden);
   if (tagTerug) { laagDicht(tagTerug.laag); tagTerug = null; }
   const herkomst = {
-    tab: actiefScherm(), filter: scherm.filter, recept: receptStand.open, rsScroll: receptStand.scroll, winkel: winkelsStand.open, scroll: $('midden').scrollTop
+    tab: tabNu(), filter: scherm.filter, recept: receptStand.open, rsScroll: receptStand.scroll, winkel: winkelsStand.open, scroll: $('midden').scrollTop
   };
   let vak;
   if (soort === 'winkel') {
-    if (actiefScherm() !== 'winkels') toonScherm('winkels');
+    if (tabNu() !== 'winkels') toonScherm('winkels');
     if (winkelsStand.open) winkelSluiten();
     vak = $('winkelsTekst');
   } else {
-    if (actiefScherm() !== 'artikelen') toonScherm('artikelen');
+    if (tabNu() !== 'artikelen') toonScherm('artikelen');
     if (receptStand.open) receptDicht(false);
     /* Opnieuw beginnen, in Recepten. */
     scherm.zoek = ''; scherm.zoekIn = ''; scherm.filter = 'K';
@@ -6887,7 +6886,7 @@ function tagTerugGaan(viaLaag) {
   vakLeeg(vak); vak.blur();
   if (t.vak === 'invoerTekst') { scherm.zoek = ''; scherm.zoekIn = ''; }
   lijstje.dicht();
-  if (TABS.find((n) => !$('scherm-' + n).hidden) !== t.tab) toonScherm(t.tab);
+  if (tabNu() !== t.tab) toonScherm(t.tab);
   if (t.tab === 'artikelen') {
     scherm.filter = t.filter;
     if (t.recept && receptOpId.get(t.recept)) { receptOpenen(t.recept); receptStand.scroll = t.rsScroll; $('midden').scrollTop = t.scroll; }
@@ -8251,8 +8250,9 @@ function isWinkelStandaard() {
 }
 winkelStandaard();
 
-/* Of een tabblad in beeld is (boodschappen, artikelen, winkels, doen, instellingen). */
+/* Of een tabblad in beeld is (boodschappen, artikelen, winkels, doen, instellingen), en welk tabblad nu in beeld is. */
 function inBeeld(tab) { return !$('scherm-' + tab).hidden; }
+function tabNu() { return TABS.find(inBeeld); }
 
 function huidigeWinkel() { return winkelOpId.get(boodschappenStand.id) || null; }
 
@@ -12373,7 +12373,7 @@ function veegEind(e) {
   const t = e.changedTouches[0];
   const dx = t.clientX - veeg.x, dy = t.clientY - veeg.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-  const nu = TABS.findIndex((n) => !$('scherm-' + n).hidden);
+  const nu = TABS.indexOf(tabNu());
   /* Een veeg op de tabbalk is geen tik op een tab. */
   if (e.currentTarget && e.currentTarget.tagName === 'NAV') e.preventDefault();
   toonScherm(TABS[(nu + (dx < 0 ? 1 : -1) + TABS.length) % TABS.length]);
@@ -12416,7 +12416,7 @@ function naarAchtergrond() {
   /* Naar de achtergrond met iets in de wachtrij: meteen versturen, niet pas bij de volgende keer openen. */
   /* Direct: ook tijdens de wachttijd na een mislukte ronde; de app kan zo dadelijk stil gezet worden. */
   verborgenSinds = Date.now(); if (wachtrij.length && navigator.onLine) planSync(0, true);
-  laatsteTab = { s: TABS.find((n) => !$('scherm-' + n).hidden), t: Date.now() }; keuzeBewaren('laatste');
+  laatsteTab = { s: tabNu(), t: Date.now() }; keuzeBewaren('laatste');
   /* "nieuw" is gezien als de app naar de achtergrond gaat. */
   nieuwGezien();
 }
