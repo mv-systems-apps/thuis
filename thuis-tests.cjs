@@ -2064,6 +2064,18 @@ controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in
     .map((t) => t.slice(0, 60));
   return (!app.length && !testen.length) || JSON.stringify({ app, testen });
 });
+/* Een commentaarblok hoort direct boven de code die het uitlegt. Twee blokken op rij op het hoogste niveau (behalve de
+   sectiekoppen "---------- x ----------" en "== kern ==") zijn meestal een kop die bleef staan toen een functie verhuisde. */
+controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok direct boven zijn code)', () => {
+  const r = scripts.split('\n'), kop = (l) => /^\/\* (-{4}|==)/.test(l), fout = [];
+  for (let i = 0; i < r.length - 1; i++) {
+    if (!r[i].trimEnd().endsWith('*/') || !r[i + 1].startsWith('/*') || kop(r[i + 1])) continue;
+    let b = i;
+    while (b > 0 && !r[b].trimStart().startsWith('/*')) b--;
+    if (r[b].startsWith('/*') && !kop(r[b])) fout.push(r[i + 1].slice(0, 60));
+  }
+  return gelijk(fout.join(' | '), '');
+});
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   const MN = '(?:jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)';
   const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');

@@ -3,6 +3,10 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 11 december 2026
+- Commentaar opgeruimd: elk blok staat weer direct boven zijn eigen code (verplaatst, samengevoegd of verouderd weg);
+  een kerntest bewaakt dat.
+
 ## 10 december 2026
 - Half begrepen invoer ("melk 2x 2 pakken", "2x half brood") wordt in zijn geheel de naam, geen half uitgelezen naam.
 - Eenheid kiezen: de volledige naam grijs tussen haakjes bij een afkorting (g (gram)); zoeken vindt ook gram, kilo,
