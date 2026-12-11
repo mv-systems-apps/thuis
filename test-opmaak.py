@@ -573,7 +573,9 @@ async def main():
           toonScherm('doen'); actieOpenen('ac1'); uit.actie = t('#actieScherm .wdkop .icoonknop'); actieDicht();
           doen.filter = 'alles'; tekenDoen(); veegActies(document.querySelector('.actierij[data-id="ac1"]')).links(); uit.lees = t('#keuze .kop button'); sluitKeuze();
           toonScherm('boodschappen'); const na = document.querySelector('#winkelLijst .naaraankopen .rij'); uit.aankopen = na ? getComputedStyle(na).backgroundImage + ' ' + getComputedStyle(na).backgroundColor : 'geen';
-          toonScherm('doen'); actieOpenen('ac1'); uit.periode = [...new Set([...document.querySelectorAll('#wanneerSoort button')].filter((x) => x.getAttribute('aria-checked') !== 'true').map((x) => getComputedStyle(x).backgroundColor))].join(); actieDicht();
+          toonScherm('doen'); actieOpenen('ac1'); document.querySelector('#wanneerSoort button').click();
+          uit.periode = [...new Set([...document.querySelectorAll('#wanneerSoort button')].filter((x) => x.getAttribute('aria-pressed') !== 'true' && x.getAttribute('aria-checked') !== 'true').map((x) => getComputedStyle(x).backgroundColor))].join() + (document.querySelector('#wanneerSoort [aria-pressed="true"]') ? '' : ' (geen gekozen)');
+          actieDicht(); const kz = document.getElementById('keuze'); if (kz) [...kz.querySelectorAll('.knop')].find((b) => /Niet opslaan|Weggooien/.test(b.textContent)).click();
           return JSON.stringify(uit); }""")
         # Aantal en hoeveelheid: label links gelijk met Naam, + rechts gelijk met het veld (Artikel bewerken en paneel Ingrediënt);
         ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'eenmalig', hoeveel: '250 g' } }]);

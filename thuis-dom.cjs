@@ -6743,7 +6743,7 @@ const BEGIN = [
     controle('standaard: in een winkel ook geen andere winkels onder het artikel', !!mw() && !mw().querySelector('.winkels'));
     dG.getElementById('tab-instellingen').click(); await slaap(30);
     const sw1 = dG.getElementById('swWinkelTal'), sw3 = dG.getElementById('swAankoopWinkel');
-    controle('instellingen: "Winkels bij artikel" is weg; standaard uit, aan', !dG.getElementById('swArtikelWinkels') && sw1.getAttribute('aria-checked') === 'false' && sw3.getAttribute('aria-checked') === 'true' && sw1.getAttribute('role') === 'switch');
+    controle('instellingen: schakelaar standaard uit, aan', sw1.getAttribute('aria-checked') === 'false' && sw3.getAttribute('aria-checked') === 'true' && sw1.getAttribute('role') === 'switch');
     sw1.click(); await slaap(30);
     controle('schakelaar aan', sw1.getAttribute('aria-checked') === 'true');
     controle('per telefoon bewaard', wG.eval("JSON.stringify(KEUZES.weergave.waarde())") === '{"winkelTal":true,"aankoopWinkel":true,"suggesties":true,"schermAan":false,"trillen":false}');

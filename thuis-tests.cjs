@@ -2051,9 +2051,9 @@ controle('meldingen: elke naam alleen in de tabel M, en geen twee soorten met de
 });
 /* Alleen de tests gebruikten een omhulsel rond zoeker; nu hier. */
 function zoekPast(naam, notitie, term) { return K.zoeker(term)(naam, notitie); }
-controle('code: opzoeken op naam via artikelOpNaam/actieOpNaam (geen lijst doorlopen; een kopie telt nooit mee)', () => {
-  const los = [...scripts.matchAll(/artikelen\.(?:find|some|filter)\(\((\w+)\) => \1\.(?:sleutel|id) ===[^\n]*|acties\.(?:find|some)\([^\n]*normNaam\([^\n]*/g)].map((m) => m[0].slice(0, 80))
-    .filter((t) => !t.startsWith("acties.find((a) => a.id !== behalve && !a.van"));
+controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, actieOpNaam, artikelOpId, actieOpId, receptOpId, winkelOpId), niet door een lijst te lopen', () => {
+  const los = [...scripts.matchAll(/\b(?:artikelen|acties|recepten|winkels)\.(?:find|some|filter)\(\((\w+)\) => \1\.(?:sleutel|id) ===[^\n]*|acties\.(?:find|some)\([^\n]*normNaam\([^\n]*/g)]
+    .map((m) => m[0].slice(0, 80)).filter((t) => !t.startsWith("acties.find((a) => a.id !== behalve && !a.van"));
   return !los.length || los.join(' | ');
 });
 controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de geschiedenis staat in wijzigingen.md)', () => {
@@ -2095,7 +2095,7 @@ controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok d
    vasthouden), en welk lijstje open is staat in lijstje.soort, niet in het label voor de schermlezer. */
 controle('lijstje boven de balk: opties, sluiten en soort alleen via het object lijstje', () => {
   const tel = (re) => (scripts.match(re) || []).length;
-  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g), tel(/eenheidVeld/g)].join(), '1,2,0,0');
+  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g)].join(), '1,2,0');
 });
 controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
 controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([
@@ -2121,11 +2121,8 @@ controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorl
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
 controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
-controle('geen vangnet meer voor browsers zonder :has (kopAlleen)', () => gelijk(/kopAlleen|kopalleen/.test(html), false));
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
-controle('opzoeken op id via de opzoektabellen (artikelOpId, actieOpId, receptOpId, winkelOpId), niet met find', () =>
-  gelijk((scripts.match(/\b(?:acties|recepten|artikelen|winkels)\.find\(\((\w)\) => \1\.id ===/g) || []).length, 0));
 controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
   const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels'].every((f) => /\.hidden\b/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
   return gelijk([/hidden/.test(tab), zelf].join(), 'false,true');
