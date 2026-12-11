@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-gLnyTKgDmIuqPdy4D2c413hzp0VHUzpz2sXqaFOzwNo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-uWnI8M9rkY9VBt4XjS0O+poNer/HJ1Uo66k3MpXIC+E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-029</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-02A</div>
   </section>
 </main>
 
@@ -9358,7 +9358,7 @@ function eenheidKeuze(knop, huidig, kies) {
 function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen, uitleg, woorden }) {
   const onder = $('keuze');
   if (onder) { onder.id = 'keuzeWacht'; onder.hidden = true; }
-  /* Onderin een zoekbalk: filtert op de naam van een groep en van een keuze, ook op een deel ("wicht" = Gewicht). */
+  /* Onderin een zoekbalk: filtert op de keuzes (niet op de kop van een groep), ook op een deel en op het volledige woord. */
   const k = paneelBasis({ label: titel, binnen: '<div class="opties groeplijst"></div><div class="zoek"><div class="zoekbalk">' +
     '<button class="zoeklinks" type="button" aria-label="Zoeken"></button><input id="groepZoek" type="search" autocomplete="off" ' +
     'enterkeyhint="done"></div></div>' });
@@ -9405,7 +9405,8 @@ function groepKeuze({ titel, knop, huidig, kies, onbekend, groepen, uitleg, woor
 function groepenTekenen(lijst, groepen, past, optie, teken) {
   const koppen = []; // alles in- en uitklappen (standaard alles open)
   for (const g of groepen) {
-    const regels = !past || past(g.titel) ? g.regels : g.regels.map((r) => r.filter(past)).filter((r) => r.length);
+    /* Zoeken kijkt alleen naar de keuzes, niet naar de kop ("pak" zou anders alle Verpakkingen tonen). */
+    const regels = !past ? g.regels : g.regels.map((r) => r.filter(past)).filter((r) => r.length);
     if (!regels.length) continue;
     const open = !!past || groepOpen.has(g.titel), groep = document.createElement('div');
     groep.setAttribute('role', 'group'); groep.setAttribute('aria-label', g.titel);

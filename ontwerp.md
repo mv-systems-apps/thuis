@@ -634,7 +634,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   typen ("250 gr.", "½ l", "anderhalve l"). Bij welke kop een eenheid hoort, staat in EENHEDEN.
   Tijdens typen tonen boven het veld de eenheden die passen bij het begin na een getal ("2 e" → el · eetlepel); een tik
   maakt het woord af; bewaard wordt pas bij Opslaan. In de verpakkings- en eenheidkeuze onderin een zoekbalk (zoals de andere keuzelijsten, zonder +): typen filtert op
-  de naam van een groep en van een keuze, ook op een deel ("gew" en "wicht" = Gewicht, "fl" = fles en flesje); een
+  de keuzes, niet op de kop van een groep ("pak" = pak en pakje, niet alle verpakkingen), ook op een deel ("fl" = fles en flesje); een
   groep met treffers staat open en telt alleen de treffers; Enter kiest de bovenste; ← maakt leeg. Daar is elke kop met zijn opties een benoemde groep
   (voor een schermlezer). Getoond waar nu "2×" staat, altijd (ook bij 1):
   "Roggebrood 1 pakje", "Melk 2 pakken", ook doorgestreept ("~~1 pakje~~ 2 pakjes"), in Boodschappen, het leespaneel en de winkelmand (wat je kocht: "2×", "1 pak"; niet bij "?×"); zonder

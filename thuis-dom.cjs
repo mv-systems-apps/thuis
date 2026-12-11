@@ -6428,8 +6428,8 @@ const BEGIN = [
     await zoek('xyz'); const niets = zicht();
     d.querySelector('#keuze .zoeklinks').click(); await slaap(10);
     const terug = veld.value + '/' + d.querySelectorAll('#keuze .groeplijst [role=group]').length;
-    controle('Eenheid: zoekbalk onderin (zoeken, niet meteen het toetsenbord); "gew" en "wicht" = de hele groep Gewicht, open en geteld; "ons" = alleen ons; niets = leeg; ← maakt leeg',
-      leeg === 'search/Zoek eenheid/Zoeken/false' && dicht && gew === 'Gewicht(4:g ons pond kg)' && wicht === gew && ons === 'Gewicht(1:ons)/Leegmaken' && niets === '' && terug === '/4',
+    controle('Eenheid: zoekbalk onderin (zoeken, niet meteen het toetsenbord); zoekt op eenheden, niet op de kop ("gew", "wicht" = niets); "ons" = alleen ons, open en geteld; niets = leeg; ← maakt leeg',
+      leeg === 'search/Zoek eenheid/Zoeken/false' && dicht && gew === '' && wicht === '' && ons === 'Gewicht(1:ons)/Leegmaken' && niets === '' && terug === '/4',
       [leeg, dicht, gew, wicht, ons, niets, terug].join(' | '));
     [...d.querySelectorAll('#keuze .groeplijst [role=group]')].find((g) => g.getAttribute('aria-label') === 'Gewicht').querySelector('.klapkop').click(); await slaap(10);
     await zoek('pon');
@@ -6437,12 +6437,14 @@ const BEGIN = [
     controle('Eenheid: Enter kiest de bovenste treffer (pond)', !d.getElementById('keuze') && /pond/.test(d.getElementById('artikelHoeveel').value), d.getElementById('artikelHoeveel').value);
     d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(20);
     const vleeg = zicht().startsWith('? ');
+    await zoek('pak'); const pak = [...d.querySelectorAll('#keuze .groeplijst .optie')].map((o) => o.textContent);
     await zoek('fl'); const fl = zicht();
     await zoek('onb'); const onb = zicht();
     await zoek('?'); const vraag = zicht();
     /* Zonder treffer is er geen "?": dan rood in de controle hieronder, niet een vastgelopen test. */
     const onbOptie = d.querySelector('#keuze .groeplijst > .optie.onbekend'), lab = onbOptie && onbOptie.getAttribute('aria-label');
     w.eval('sluitKeuze()'); w.eval('artikelDicht(); sluitKeuze()'); await slaap(20);
+    controle('Verpakking: "pak" vindt alleen verpakkingen met pak erin, niet alles onder de kop Verpakkingen', pak.length > 0 && pak.every((t) => t.includes('pak')), pak.join());
     controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
       vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));
   }

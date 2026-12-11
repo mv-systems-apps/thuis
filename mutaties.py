@@ -193,7 +193,7 @@ MUTATIES = [
   ("hoeveelheid normaal niet bewaard (scherm)", "@artikelWens", "hoeveel: tw === nm ? delen(v2) : null", "hoeveel: null", 'dom:5z66w'),
   ("eenheidknop volgt het veld niet", "@hoeveelHulp", "  inp.zetTekst = (tekst) => { inp.value = tekst; toon(); };", "  inp.zetTekst = (tekst) => { inp.value = tekst; };", 'dom:5z9n'),
   ("zoeken in Eenheid alleen op het begin", "@groepKeuze", "los = (t) => t.toLowerCase().includes(q)", "los = (t) => t.toLowerCase().startsWith(q)", 'dom:5z9p'),
-  ("zoeken in Eenheid niet op de groepsnaam", "@groepenTekenen", "!past || past(g.titel) ? g.regels", "!past ? g.regels", 'dom:5z9p'),
+  ("zoeken in Eenheid ook op de groepsnaam", "@groepenTekenen", "const regels = !past ? g.regels", "const regels = !past || past(g.titel) ? g.regels", 'dom:5z9p'),
   ("zoeken in Eenheid: onbekend blijft", "@groepKeuze", "if (onbekend && (!q || past('? onbekend')))", "if (onbekend)", 'dom:5z9p'),
   ("zoeken in Eenheid: Enter kiest niets", "@groepKeuze", "if (eerste) eerste.click(); });", "});", 'dom:5z9p'),
   ("zoeken in Eenheid: dichte groep blijft dicht", "@groepenTekenen", "const open = !!past || groepOpen.has(g.titel)", "const open = groepOpen.has(g.titel)", 'dom:5z9p'),
