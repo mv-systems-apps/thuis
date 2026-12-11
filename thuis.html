@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-CjFFpmrD9x2weHf1mthg0ZmBQQ6ljBOO/jt6+4zxae0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-dfdMhZrY747XPWMaJZIF6rwE/CuxhQxw42/7I6zJlIQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -840,7 +840,7 @@ try {
   </div>
   <button id="wolk" type="button" aria-label="Synchroniseren">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-      aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken"
+      aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path
       d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-003</div>
   </section>
 </main>
 
@@ -4496,7 +4496,7 @@ const KEUZES = {
   gezien: {
     lees: (v) => {
       gezien.klaar = new Set(v && Array.isArray(v.k) ? v.k : []);
-    }, waarde: () => ({ v: 2, k: Array.from(gezien.klaar) }), leeg: () => {
+    }, waarde: () => ({ k: Array.from(gezien.klaar) }), leeg: () => {
       gezien.klaar.clear();
       gezien.inBeeld.clear();
     }, perMap: true, hulp: true

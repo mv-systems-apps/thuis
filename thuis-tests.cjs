@@ -290,7 +290,7 @@ controle('allebei offline hetzelfde artikel aangemaakt → wat de eerste leeg li
 controle('nieuw: twee telefoons maken offline allebei "melk" → samengevoegd, en hij komt op de lijst', () => {
   const k = kern(); const m = lees({ artikelen: { mel01: { naam: 'Melk' } } });
   const { resultaten, alias } = k.pasAllesToe(m, [
-    H({ actie: 'nieuw', soort: 'artikel', id: 'xyz99', velden: { naam: ' melk ', op: '2026-11-21T10:00', opdoor: 'Bram' } }),
+    H({ actie: 'nieuw', soort: 'artikel', id: 'xyz99', velden: { naam: ' melk ', op: '2026-11-21T10:00' } }),
     H({ actie: 'gekocht', soort: 'artikel', id: 'xyz99', datum: '2026-11-21T00:00' })
   ]);
   return gelijk(resultaten.map((r) => r.status).join() + '|' + alias.get('xyz99') + '|' + JSON.stringify(uit(k, m).artikelen),
@@ -1463,7 +1463,7 @@ controle('3.1 op en van de lijst: eenmalig van de lijst onthoudt de dag; terug u
     const op = k.bouwOpDeLijst(kaas, bewaard, '2026-11-22T09:00');
     const s2 = pas(k, m, op);
     const r2 = uit(k, m).artikelen.kaa01;
-    return gelijk([s1, r1.weg, r1.op || '', op[0].actie, s2, r2.op, String(r2.opdoor), r2.notitie].join('|'), 'ok,ok|2026-11-21||terug|ok,al|2026-11-22T09:00|undefined|jong');
+    return gelijk([s1, r1.weg, r1.op || '', op[0].actie, s2, r2.op, r2.notitie].join('|'), 'ok,ok|2026-11-21||terug|ok,al|2026-11-22T09:00|jong');
   }));
 controle('3.1 terug uit "Van de lijst gehaald": recepten en lijstaantal terug, geen "?"', () => bouwTest(
   { recepten: { las01: { naam: 'Lasagne', ingredienten: { i1: { naam: 'Melk', aantal: '2' } } } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', op: '2026-11-20T10:00', opaantal: '5', voor: { las01: { naam: 'Lasagne', aantal: '2' } } } } }, (k, m, A) => {
@@ -2086,6 +2086,14 @@ controle('lijstje boven de balk: opties, sluiten en soort alleen via het object 
 controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
 controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([
   (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\); [^}]*\.blur\(\)/g) || []).length].join(), '1,1'));
+/* Elke id in de opmaak wordt ergens gebruikt (script, CSS, een verwijzing als for of aria-labelledby, of de tests); een
+   id die nergens meer voorkomt, is een rest. */
+controle('geen ongebruikte id in de opmaak', () => {
+  const tests = ['thuis-dom.cjs', 'test-opmaak.py'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const ids = new Set([...html.matchAll(/\bid="([A-Za-z][\w-]*)"/g)].map((m) => m[1]));
+  const keer = (t, id) => (t.match(new RegExp('[\'"#]' + id + '(?![\\w-])', 'g')) || []).length;
+  return gelijk([...ids].filter((id) => keer(html, id) < 2 && !keer(tests, id)).join(), '');
+});
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
   const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
