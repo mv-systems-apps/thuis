@@ -3703,7 +3703,7 @@ const BEGIN = [
     odP.serverNu = new Date().toISOString(); odP.zet('thuis_bezig_laptop99_Bram.json', '{}'); odP.serverNu = null;
     dP.getElementById('tab-boodschappen').click(); await rust(800);
     const regel = dP.getElementById('bezigRegel');
-    controle('5.2: de ander bezig (< 2 min): "Sanne is ook bezig…"; een oud bestandje telt niet', !regel.hidden && regel.textContent === 'Sanne is ook bezig…', regel.hidden + ' ' + regel.textContent);
+    controle('de ander bezig (< 2 min): "Sanne is ook bezig…"; een oud bestandje telt niet', !regel.hidden && regel.textContent === 'Sanne is ook bezig…', regel.hidden + ' ' + regel.textContent);
     delete odP.bestanden['thuis_bezig_abcdef12_Sanne.json']; wP.eval('bezigKijken("b")'); await rust(400);
     controle('je eigen andere toestel (zelfde naam, laptop) telt niet', regel.hidden, regel.textContent);
     delete odP.bestanden['thuis_bezig_laptop99_Bram.json'];
@@ -3731,7 +3731,7 @@ const BEGIN = [
     controle('weg uit Doen: regel weg; bestandjes nooit verwijderd', rd.hidden && !(odP.gewist || []).length);
     dP.getElementById('tab-instellingen').click(); await slaap(30);
     const veld = dP.getElementById('telNaam');
-    controle('5.2: Instellingen: naam op deze telefoon', veld.value === 'Bram');
+    controle('Instellingen: naam op deze telefoon', veld.value === 'Bram');
     /* Allebei zonder naam ("ander"): dan niet als "je eigen andere toestel" wegfilteren. */
     wP.eval("bezig.naam = ''; ik = ''"); odP.serverNu = new Date().toISOString(); odP.zet('thuis_bezig_zzz99999_ander.json', '{}'); odP.serverNu = null;
     delete odP.bestanden['thuis_bezig_abcdef12_Sanne.json'];
@@ -4588,23 +4588,23 @@ const BEGIN = [
     const idb1 = new (require('fake-indexeddb').IDBFactory)();
     const w1 = await start(odS, { auth: oud }, idb1); await slaap(400);
     const p1 = await w1.eval("kvGet('pkce')");
-    controle('5.1: aanmelding ouder dan 20 uur: bij het starten stil naar Microsoft (prompt=none)', !!p1 && p1.stil === true, JSON.stringify(p1));
+    controle('aanmelden: aanmelding ouder dan 20 uur: bij het starten stil naar Microsoft (prompt=none)', !!p1 && p1.stil === true, JSON.stringify(p1));
     w1.close();
     const w1b = await start(odS, { auth: oud }, idb1); await slaap(400);
     const p1b = await w1b.eval("kvGet('pkce')");
-    controle('5.1: net geprobeerd (omleiding kwam niet terug): niet meteen opnieuw', !!p1b && p1b.state === p1.state, JSON.stringify(p1b));
+    controle('aanmelden: net geprobeerd (omleiding kwam niet terug): niet meteen opnieuw', !!p1b && p1b.state === p1.state, JSON.stringify(p1b));
     w1b.close();
     odS.microsoftWeg = true;
     const w1c = await start(odS, { auth: oud, stilGeprobeerd: 0 }); await slaap(400);
-    controle('5.1: Microsoft niet bereikbaar (wifi met inlogpagina): blijft in de app', !(await w1c.eval("kvGet('pkce')")));
+    controle('aanmelden: Microsoft niet bereikbaar (wifi met inlogpagina): blijft in de app', !(await w1c.eval("kvGet('pkce')")));
     w1c.close(); odS.microsoftWeg = false;
     const w2 = await start(odS, { auth: oud, stilGeprobeerd: 0, pkce: { verifier: 'v', state: 's1', t: Date.now(), stil: true } }, null, 'https://mv-systems-apps.github.io/thuis/thuis.html?error=login_required&state=s1');
     await slaap(400);
     const m2 = w2.document.getElementById('m-aanmelden');
-    controle('5.1: stil niet gelukt: geen foutmelding, wel de gewone (verloopt over …), en niet meteen opnieuw', !!m2 && /verloopt over/.test(m2.textContent) && !/login_required/.test(m2.textContent) && !!(await w2.eval("kvGet('stilMislukt')")) && !(await w2.eval("kvGet('pkce')")), m2 && m2.textContent);
+    controle('aanmelden: stil niet gelukt: geen foutmelding, wel de gewone (verloopt over …), en niet meteen opnieuw', !!m2 && /verloopt over/.test(m2.textContent) && !/login_required/.test(m2.textContent) && !!(await w2.eval("kvGet('stilMislukt')")) && !(await w2.eval("kvGet('pkce')")), m2 && m2.textContent);
     w2.close();
     const w3 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }) }); await slaap(400);
-    controle('5.1: jonger dan 20 uur: niets', !(await w3.eval("kvGet('pkce')")));
+    controle('aanmelden: jonger dan 20 uur: niets', !(await w3.eval("kvGet('pkce')")));
     w3.close();
     /* De app bleef in het geheugen; terugkomen na minstens een uur weg telt als starten. */
     const w4 = await start(odS, { auth: Object.assign({}, oud, { aangemeldOp: Date.now() - 3600e3 }) }); await slaap(400);

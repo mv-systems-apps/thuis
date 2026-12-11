@@ -1466,7 +1466,7 @@ controle('kapotte winkel: artikelen houden hun plek (geen rechtzetten); nieuwe i
 /* ---------- handeling-bouwers: de lastige regels als kernfuncties ---------- */
 const bouwTest = (delen, fn) => { const k = kern(); const m = lees(delen); const A = (n) => k.artikelLijst(m).find((a) => a.naam === n); return fn(k, m, A); };
 const pas = (k, m, hs) => hs.map((h) => k.pasToe(m, H(h)).status).join();
-controle('3.1 op en van de lijst: eenmalig van de lijst onthoudt de dag; terug uit Niet op de lijst neemt het hele artikel mee', () => bouwTest(
+controle('op en van de lijst: eenmalig van de lijst onthoudt de dag; terug uit Niet op de lijst neemt het hele artikel mee', () => bouwTest(
   { artikelen: { kaa01: { naam: 'Kaas', soort: 'eenmalig', op: '2026-11-20T10:00', notitie: 'jong' } } }, (k, m, A) => {
     const van = k.bouwVanDeLijst(A('Kaas'), '2026-11-21');
     const s1 = pas(k, m, van);
@@ -1479,7 +1479,7 @@ controle('3.1 op en van de lijst: eenmalig van de lijst onthoudt de dag; terug u
     const r2 = uit(k, m).artikelen.kaa01;
     return gelijk([s1, r1.weg, r1.op || '', op[0].actie, s2, r2.op, r2.notitie].join('|'), 'ok,ok|2026-11-21||terug|ok,al|2026-11-22T09:00|jong');
   }));
-controle('3.1 terug uit "Van de lijst gehaald": recepten en lijstaantal terug, geen "?"', () => bouwTest(
+controle('terug uit "Van de lijst gehaald": recepten en lijstaantal terug, geen "?"', () => bouwTest(
   { recepten: { las01: { naam: 'Lasagne', ingredienten: { i1: { naam: 'Melk', aantal: '2' } } } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', aantal: '3', op: '2026-11-20T10:00', opaantal: '5', voor: { las01: { naam: 'Lasagne', aantal: '2' } } } } }, (k, m, A) => {
     const a = A('Melk');
     const w = { voor: k.voorBewaren(a), opvoor: a.opvoor, opaantal: a.rec.opaantal || '', opvraag: a.rec.opvraag || '' };
@@ -1544,7 +1544,7 @@ controle('recept wijzigt tegelijk met afvinken (aantal of nieuwe naam): het geko
   const doe = (hs) => bouwTest(begin, (k, m) => { pas(k, m, hs); const j = uit(k, m).artikelen; return ['bot01', 'bot02'].map((id) => (j[id].op ? 'op' : '-') + (j[id].voor ? JSON.stringify(Object.values(j[id].voor).map((v) => v.aantal)) : '')).join(' '); });
   return gelijk([doe(af.concat(aantal)), doe(af.concat(naam)), doe(aantal), doe(naam)].join(' | '), '- - | - - | op["2"] - | - op["1"]');
 });
-controle('3.1 afvinken en terugtikken: aankoop met winkel (? onder Elders), gekocht één keer per dag; terug haalt de dag weg tenzij er nog een aankoop die dag is', () => bouwTest(
+controle('afvinken en terugtikken: aankoop met winkel (? onder Elders), gekocht één keer per dag; terug haalt de dag weg tenzij er nog een aankoop die dag is', () => bouwTest(
   { winkels: { plu01: { naam: 'Plus' } }, artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-20T10:00' } } }, (k, m, A) => {
     const nu = '2026-11-21T10:15';
     const af = k.bouwAfvinken(A('Melk'), { nu, aankoop: 'k1111', winkel: 'plu01', nietBij: true });
@@ -1569,7 +1569,7 @@ controle('terugtikken na het verzetten van de aankoop: de huidige dag van de aan
     const n = hs.find((h) => h.actie === 'nietGekocht');
     return gelijk(n ? n.datum : '-', '2026-11-20T09:00');
   }));
-controle('3.1 wekelijks: alles erop (wat er al op staat terug naar het vaste aantal), alles eraf met Ongedaan maken', () => bouwTest(
+controle('wekelijks: alles erop (wat er al op staat terug naar het vaste aantal), alles eraf met Ongedaan maken', () => bouwTest(
   { artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-20T10:00', opaantal: '2' }, bro01: { naam: 'Brood', soort: 'wekelijks' } } }, (k, m, A) => {
     const wek = () => k.artikelLijst(m).filter((a) => a.letter === 'W');
     const erop = k.bouwWekelijks(wek(), '2026-11-21T10:00');
@@ -1614,7 +1614,7 @@ controle('half uitgelezen: blijft er een aantal of verpakking in de naam over, d
   return gelijk(['melk 2x 2 pakken', '2x half brood', 'half brood', 'cola 1,5l 2x', 'melk 2 pakken', '4 seizoenen thee'].map(n).join(' | '),
     'melk 2x 2 pakken/0// | 2x half brood/0// | brood/1//half | cola/2/2× 1500 ml/ | melk/2//pak | 4 seizoenen thee/0//');
 });
-controle('3.1 afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
+controle('afronden: herhalend schuift door en onthoudt de dag van de maand; Afgerond alleen met een id', () => bouwTest(
   { acties: { a1111: { naam: 'Huur', datum: '2026-01-31', herhaal: 'maand' }, a2222: { naam: 'Bellen' } } }, (k, m) => {
     const L = k.actieLijst(m);
     const huur = L.find((a) => a.id === 'a1111'), bel = L.find((a) => a.id === 'a2222');
@@ -2071,7 +2071,7 @@ controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in
   const app = [...scripts.matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g)].map((m) => m[0]).filter((c) => !/^\/\/\s*\d/.test(c))
     .flatMap((c) => c.split('\n')).filter((r) => PUNT.test(r)).map((r) => r.trim().slice(0, 60));
   const namen = (soort) => ['thuis-tests.cjs', 'thuis-dom.cjs'].flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(new RegExp(soort + "\\('([^']*)'", 'g'))]).map((m) => m[1]);
-  const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]/;
+  const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]|^[a-z]?[0-9]\.[0-9]{1,2}[a-z]?:? /;
   /* Deelnamen: ook geen losse codes (R7, 020) of data van reviews ("29 nov", "ronde 4"). */
   /* Ook de namen van de mutaties (mutaties.py). */
   const mutaties = [...fs.readFileSync(path.join(__dirname, 'mutaties.py'), 'utf8').matchAll(/^\s*\((["'])(.*?)\1,/gm)].map((m) => m[2]);
