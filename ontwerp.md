@@ -1428,6 +1428,6 @@ winkel en de koppeling met de map.
   50), zoeken 30–75 ms per toets, sync-ronde ±130 ms (lezen + schrijven).
 - In Winkels hebben de regels een eigen geheugen (een regel kan niet op twee plekken tegelijk staan): `aanbodGeheugen`
   voor een winkel zonder afdelingen, een afdeling en de zoektreffers; `zonderGeheugen` voor Afdeling? (met het
-  afdelingsicoon van die winkel, dus per winkel). Een regel die nog in beeld is, wordt nooit hergebruikt.
+  afdelingsicoon, dat de open winkel pas bij de tik opzoekt). Een regel die nog in beeld is, wordt nooit hergebruikt.
 - Bewust zo gelaten: afgeleid() bouwt de lijsten helemaal opnieuw (±30 ms bij 2000 artikelen op een middenklasse
   telefoon) en zoekOpNaam is lineair (alleen bij nieuw/terug).

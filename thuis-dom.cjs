@@ -2789,6 +2789,15 @@ const BEGIN = [
     const zRij1 = dW.querySelector('#zonderAfd .item');
     vk.value = 'afde'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
     const zRij2 = dW.querySelector('#zonderAfd .item'), zWaar = dW.querySelectorAll('#zonderAfd .waar').length;
+    /* Een afdeling erbij terwijl de regel hergebruikt wordt: het afdelingsicoon kent hem (de winkel bij de tik opgezocht). */
+    const kruid = wW.eval("(() => { const id = nieuweId(); handelen([{ actie: 'afdErbij', soort: 'winkel', id: winkels.find((w) => w.naam === 'Plus').id, afd: { id, naam: 'Kruid' } }]); return id; })()");
+    vk.value = 'afd'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
+    const zRij3 = dW.querySelector('#zonderAfd .item');
+    zRij3.querySelector('.waar').click(); await slaap(20);
+    const kruidKeuze = [...dW.querySelectorAll('#keuze .optie')].map((o) => o.textContent).join('|');
+    wW.eval('sluitKeuze()'); await slaap(10);
+    wW.eval("handelen([{ actie: 'afdWeg', soort: 'winkel', id: winkels.find((w) => w.naam === 'Plus').id, afd: '" + kruid + "' }])"); await slaap(20);
+    controle('Afdeling? in Winkels: ook een hergebruikte regel kiest uit de afdelingen van nu (Kruid erbij)', zRij3 === zRij1 && /Kruid/.test(kruidKeuze), [zRij3 === zRij1, kruidKeuze].join(' | '));
     const treffers = () => { const b = dW.getElementById('winkelTreffers'); return b ? b.querySelector('.kopbalk h3').textContent + b.querySelector('.kopbalk .tal').textContent + ':' + [...b.querySelectorAll('.subkop, .item')].map((x) => x.classList.contains('subkop') ? '[' + x.querySelector('.nm').textContent + x.querySelector('.tal').textContent + ']' : x.querySelector('.naam > span').textContent).join() : ''; };
     vk.value = 'mel'; vk.dispatchEvent(new wW.Event('input')); await slaap(20);
     controle('zoeken op een artikel in de winkel: "Artikelen" met de afdeling als subkop; geen passende afdeling = route weg', treffers() === 'Artikelen1:[Zuivel1],Melk' && dW.getElementById('afdelingen').closest('.blok').hidden, treffers());
