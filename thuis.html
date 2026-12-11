@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-tmu3mD4Z0S/MpOecUTXuBBuYLaPvzMGaSF/s05xlhso='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WajdPzUDbxiLdeg9KcVy1OyyzQ/FvByZXT9cNGYMxGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-01E</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-01F</div>
   </section>
 </main>
 
@@ -1606,7 +1606,7 @@ function extraVan(obj, bekend) {
 const VOOR_VELDEN = ['naam', 'aantal', 'ing', 'hoeveel', 'verp', 'notitie'];
 /* Wat bij het verwijderen van een recept bij het artikel bewaard blijft, en wanneer het geldig is (lezen en handelVoor). */
 const VOOR_BEWAARD = ['hoeveel', 'verp', 'notitie'];
-const VOOR_GELDIG = { hoeveel: (v) => hoeveelGeldig(v), verp: (v) => !!VERP[v], notitie: () => true };
+const VOOR_GELDIG = { hoeveel: hoeveelGeldig, verp: (v) => !!VERP[v], notitie: () => true };
 /* Hoe elk type wordt gelezen (uit JSON, met controle), geschreven (naar JSON;
    undefined = weglaten) en vergeleken voor het geheugen van de lijstregels. */
 const VELDTYPEN = {
@@ -1682,7 +1682,7 @@ const VELDTYPEN = {
       const o = {};
       for (const [id, x] of m) {
         o[id] = Object.assign({}, x.extra, { naam: x.naam, aantal: x.aantal });
-        for (const k of ['ing', 'hoeveel', 'verp', 'notitie']) if (x[k]) o[id][k] = x[k];
+        for (const k of ['ing', ...VOOR_BEWAARD]) if (x[k]) o[id][k] = x[k];
       }
       return o;
     },
@@ -2744,7 +2744,7 @@ function voorVan(r, model) {
     /* Recept weg: wat bij het verwijderen bewaard is. */
     const bron = rec ? ing || {} : x;
     return {
-      recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', notitie: bron.notitie || '', hoeveel: bron.hoeveel || '', verp: bron.verp || '',
+      recept, naam: (rec || x).naam, aantal: +x.aantal, ing: x.ing || '', ...Object.fromEntries(VOOR_BEWAARD.map((k) => [k, bron[k] || ''])),
       receptWeg: !rec
     };
   }).sort((a, b) => SORTEER.compare(a.naam, b.naam));
@@ -3443,7 +3443,7 @@ function bouwVerpErbij(a, verp) { return a && verp && !a.verp ? [zetA(a.id, 'ver
    weg, dan ook wat bij het verwijderen bewaard is (hoeveel, verp, notitie): dat staat nergens anders meer. */
 function voorBewaren(a) {
   return a.voor.map((v) => Object.assign({ recept: v.recept, naam: v.naam, aantal: String(v.aantal), ing: v.ing },
-    v.receptWeg ? { hoeveel: v.hoeveel, verp: v.verp, notitie: v.notitie } : {}));
+    v.receptWeg ? Object.fromEntries(VOOR_BEWAARD.map((k) => [k, v[k]])) : {}));
 }
 function voorTerug(id, voor) {
   return (voor || []).map((v) => Object.assign({ actie: 'voor', soort: 'artikel', id, recept: v.recept, naam: v.naam, aantal: v.aantal, ing: v.ing },

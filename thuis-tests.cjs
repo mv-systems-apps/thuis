@@ -2123,6 +2123,9 @@ controle('elke id die het script opvraagt (ook via querySelector(\'#…\')) staa
     .concat([...scripts.matchAll(/querySelector(?:All)?\(\s*["'](?:[^"']*\s)?#([A-Za-z][\w-]*)/g)].map((m) => m[1])));
   return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
 });
+controle('voor: de bewaarde velden (hoeveel, verp, notitie) alleen via VOOR_BEWAARD, niet met de hand opgesomd', () =>
+  gelijk(['voorBewaren', 'voorTerug', 'voorVan', 'handelVoor'].filter((f) => /\b(?:hoeveel|verp|notitie): /.test(functieBron(f).replace(/\/\*[\s\S]*?\*\//g, ''))).join()
+    + '|' + /\['ing', 'hoeveel', 'verp', 'notitie'\]/.test(scripts), '|false'));
 controle('DOM-tests: elk deelnummer één keer (DEEL= en de mutaties kiezen op nummer)', () => {
   const nrs = [...fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').matchAll(/^  if \(deel\('([^ ']+)/gm)].map((m) => m[1]);
   return gelijk(nrs.filter((n, i) => nrs.indexOf(n) !== i).join(), '');
