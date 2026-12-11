@@ -6,7 +6,7 @@ Alleen nagaan of elke mutatie nog aangrijpt (een seconde, zonder tests):   pytho
 Elke mutatie: (naam, "@blok", van, naar[, "dom:<deel>"]). Het blok is de functie (of const/let) op het hoogste niveau
 waarin van staat; van moet daarin precies één keer voorkomen. Zo breekt verplaatsen of herschrijven elders niets.
 Zonder "@blok" moet van in het hele bestand precies één keer voorkomen."""
-import subprocess, os, shutil, sys, tempfile, re
+import json, subprocess, os, shutil, sys, tempfile, re
 MUTATIES = [
   ("allebei op de lijst = botsing", "@SCHEMA", ",\n      bijGelijk: (r, h, nieuw) => { if (nieuw !== '' && r.opvoor) { r.opvoor = ''; return true; } return false; } },", " },"),
   ("verwijderd artikel weer aanmaken", "@pasToeIn", "  return r ? regel.doe(model, h, verz, r) : VERVALLEN;", "  return r ? regel.doe(model, h, verz, r) : { status: 'ok' };"),
@@ -117,7 +117,6 @@ MUTATIES = [
   ("Gedaan: ook een winkel", "@handelLogZet", "  const velden = h.soort === 'aankoop' ? ['naam', 'tijd', 'winkel', 'onzeker'] : ['naam', 'tijd'];", "  const velden = ['naam', 'tijd', 'winkel', 'onzeker'];"),
   ("actie in meer filters", "@inDoenFilter", "function inDoenFilter(d, filter, vandaag, herhaal, vanaf) { return filter === 'alles' || (filter === 'herhaal' ? !!herhaal : doenBand(d, vandaag, vanaf) === filter); }", "function inDoenFilter(d, filter, vandaag, herhaal, vanaf) { return filter === 'alles' || (filter === 'herhaal' ? !!herhaal : filter !== 'ooit' || doenBand(d, vandaag, vanaf) === filter); }"),
   ("herhaal toont alles", "@inDoenFilter", "(filter === 'herhaal' ? !!herhaal :", "(filter === 'herhaal' ? true :"),
-  ("Nu tot en met zaterdag", "@dezeZondag", "v.getDate() + (7 - v.getDay()) % 7));", "v.getDate() + (6 - v.getDay()) % 7));"),
   ("ster: elke waarde", "@SCHEMA", "    ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') }", "    ster: { type: 'tekst', zet: true }"),
   ("aankoopdag verhuist ook zonder aankoop", "@handelGekocht", "    if (!ak || (t && ak.gewijzigd && t < ak.gewijzigd)) return VERVALLEN;", "    if (t && ak && ak.gewijzigd && t < ak.gewijzigd) return VERVALLEN;"),
   ("klok: oude meting telt altijd", "@klokIsVerdacht", "    if (!dag) return false;\n    const voor", "    if (dag) return false;\n    const voor"),
@@ -496,7 +495,6 @@ MUTATIES = [
   ('#: Tab alleen in Artikelen', "for (const id of ['invoerTekst', 'winkelsTekst', 'doenTekst']) {\n  $(id).addEventListener('keydown', (e) => {\n    if (e.key !== 'Tab'", "for (const id of ['invoerTekst']) {\n  $(id).addEventListener('keydown', (e) => {\n    if (e.key !== 'Tab'", 'dom:5z52'),
   ('#: Enter opent het bovenste niet', '@bovensteTikken', "  if (r) r.click();\n", "", 'dom:5z52'),
   ('@: + weer uit bij @', '@plusUit', "const uit = schoonTekst(vak.value)[0] === '#';", "const uit = '#@'.indexOf(schoonTekst(vak.value)[0]) !== -1;", 'dom:5z33'),
-  ('eenh: veld altijd uitgelezen', '@hoeveelVeldUitkomst', "  if (schoonTekst(tekst) === schoonTekst(bij)) return null;\n", "", 'dom:5z9k'),
   ('eenh: geen melding bij 21 delen', '@hoeveelVeldUitkomst', "  if (hv.teVeel) sluitMelding", "  if (false) sluitMelding", 'dom:5z9k'),
   ('eenh: te veel niet gemeld', '@hoeveelVeldLezen', "uit.teVeel = delen.length > HOEVEEL_MAX;", "uit.teVeel = false;"),
   ('eenh: kg ook bij niet-ronde waarde', '@maatGroot', " && Math.round(w * 100) % 1000 === 0", ""),
@@ -553,11 +551,42 @@ def plek(m):
     if n != 1: return naam, ('tekst niet gevonden' if not n else f'tekst {n} keer gevonden') + (f' in {blok}' if b or e != len(t) else '')
     return naam, treffers[0].start(), treffers[0].group(0), naar, waar
 PLEKKEN = [plek(m) for m in MUTATIES]
+def deel_bestaat(x):
+    # Dezelfde regel als deel() in thuis-dom.cjs: een nummer (en basis) exact, anders een woord in de titel.
+    x = x.lower()
+    titels = [m.group(1).lower() for m in re.finditer(r"^  if \(deel\('((?:[^'\\]|\\.)*)'\)", open(os.path.join(hier, 'thuis-dom.cjs'), encoding='utf-8').read(), re.M)]
+    return any((t.split(' ')[0] == x) if (re.fullmatch(r'\d[0-9a-z]*', x) or x == 'basis') else (x in t) for t in titels)
+def nakijken():
+    # Grijpt aan, geen dubbele (zelfde plek en zelfde wijziging), het genoemde testdeel bestaat, en de gemuteerde code is
+    # geldige JavaScript (anders loopt de test vast en telt de mutatie 's nachts als niet gevangen).
+    fouten = [(p[0], 'grijpt niet meer aan (' + p[1] + ')') for p in PLEKKEN if len(p) == 2]
+    gezien = {}
+    goed = [p for p in PLEKKEN if len(p) != 2]
+    for naam, pos, van, naar, waar in goed:
+        k = (pos, van, naar)
+        if k in gezien: fouten.append((naam, 'dubbel met "' + gezien[k] + '"'))
+        gezien.setdefault(k, naam)
+        if waar and not deel_bestaat(waar[0][4:]): fouten.append((naam, 'testdeel ' + waar[0][4:] + ' bestaat niet'))
+    lijst = [{'naam': n, 'pos': p, 'len': len(v), 'naar': z} for n, p, v, z, _ in goed]
+    js = r'''
+      const fs = require('fs'), vm = require('vm');
+      const t = fs.readFileSync(process.argv[1], 'utf8'), lijst = JSON.parse(fs.readFileSync(0, 'utf8'));
+      const scripts = (h) => [...h.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      const fout = [];
+      for (const m of lijst) {
+        const h = t.slice(0, m.pos) + m.naar + t.slice(m.pos + m.len);
+        try { for (const s of scripts(h)) new vm.Script(s); } catch (e) { fout.push(m.naam + '\t' + e.message); }
+      }
+      process.stdout.write(fout.join('\n'));'''
+    r = subprocess.run(['node', '-e', js, os.path.join(hier, 'thuis.html')], input=json.dumps(lijst), capture_output=True, text=True)
+    for regel in filter(None, r.stdout.split('\n')):
+        naam, melding = regel.split('\t', 1); fouten.append((naam, 'geen geldige JavaScript: ' + melding))
+    return fouten
 if '--controleer' in sys.argv:
-    mis = [p for p in PLEKKEN if len(p) == 2]
-    for naam, fout in mis: print(f'{naam}: grijpt niet meer aan ({fout})')
-    print(f'{len(PLEKKEN) - len(mis)} van {len(PLEKKEN)} mutaties grijpen aan')
-    sys.exit(1 if mis else 0)
+    fouten = nakijken()
+    for naam, fout in fouten: print(f'{naam}: {fout}')
+    print(f'{len(PLEKKEN) - len(fouten)} van {len(PLEKKEN)} mutaties in orde (grijpen aan, niet dubbel, testdeel bestaat, geldige JavaScript)')
+    sys.exit(1 if fouten else 0)
 map_ = tempfile.mkdtemp(prefix='thuis-mut-'); shutil.copy(os.path.join(hier, 'sw-thuis.js'), map_); shutil.copy(os.path.join(hier, 'ontwerp.md'), map_); shutil.copy(os.path.join(hier, 'update_cache_version.py'), map_)
 slecht = 0
 # Een vierde veld 'dom:<deel>': deze mutatie raakt het scherm; dan draait dat deel van de DOM-tests (thuis-dom.cjs,
