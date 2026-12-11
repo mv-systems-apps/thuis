@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-kkwAvKkqhRYI20LJYrzg0YBrhpoejfA0ZU3uwejiQOE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-qYCyENZnoDU+2nVwitBgyA4T63NuRYrHLuFYm7JTxr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-019</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-01A</div>
   </section>
 </main>
 
@@ -7893,7 +7893,7 @@ $('invoerTekst').addEventListener('input', () => {
     tekenSoortknop();
     scherm.zoekIn = '';
   } invoerBijwerken(); tekenArtikelen(); });
-$('invoerTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); toevoegen(); } });
+bijEnter($('invoerTekst'), () => toevoegen());
 /* Tab in een zoekvak met de tags erboven: de bovenste tag aanvullen, zoals een tik erop. Alleen bij het taglijstje:
    bij andere lijstjes (ingrediënten, artikelen in een afdeling, "+ naam") voert een tik iets uit, dan is Tab gewoon Tab. */
 for (const id of ['invoerTekst', 'winkelsTekst', 'doenTekst']) {
@@ -8086,7 +8086,7 @@ function keuzeZoekvak(k, inp, teken, toevoegenNu) {
   inp.addEventListener('input', linksBij);
   linksBij();
   inp.addEventListener('input', teken);
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); toevoegenNu(); } });
+  bijEnter(inp, () => toevoegenNu());
   k.querySelector('.plusknop').addEventListener('click', toevoegenNu);
 }
 function keuzeLijst(opt) {
@@ -9286,9 +9286,7 @@ function bewerkPaneel(opt) {
   /* Sluiten met wijzigingen: eerst vragen, net als bij een artikel. */
   const dicht = () => { if (stand() !== begin) paneelVraag(k, opslaan); else sluitKeuze(); };
   k.vraag = () => (stand() !== begin ? () => paneelVraag(k, opslaan) : null);
-  for (const veld of k.querySelectorAll('.naamveld input, .naamveld textarea.eenregel, .naamveld textarea.groei')) veld.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); opslaan(); }
-  });
+  for (const veld of k.querySelectorAll('.naamveld input, .naamveld textarea.eenregel, .naamveld textarea.groei')) bijEnter(veld, opslaan);
   k.querySelector('.knop').addEventListener('click', opslaan);
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); opt.verwijder(); });
   keuzeTonen(k);
@@ -10133,7 +10131,7 @@ $('winkelsTekst').addEventListener('focus', () => {
   const w = winkelOpId.get(winkelsStand.open);
   if (w) afdKeuze(w, winkelsStand.afd ? afdHier(w) : ZONDER_AFD);
 });
-$('winkelsTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); winkelsToevoegen(); } });
+bijEnter($('winkelsTekst'), () => winkelsToevoegen());
 $('winkelsPlus').addEventListener('click', winkelsToevoegen);
 /* Artikelen achter elkaar invoeren: het toetsenbord blijft open na +.
    Een nieuwe winkel opent zijn pagina; dan gaat het toetsenbord wel dicht. */
@@ -10220,16 +10218,20 @@ function eenRegel(v, groei) {
   if (groei) setTimeout(() => vakGroei(v), 0);
 }
 function vakGroei(v) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; }
+/* Enter doet iets (toevoegen, opslaan) in plaats van een nieuwe regel. */
+function bijEnter(v, doe) { v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doe(); } }); }
 /* Enter sluit het toetsenbord (een veld van één regel). */
-function enterSluit(v) { v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } }); }
-/* Naam en notitie in Artikel en Actie bewerken (staat: artikelBewerk of actieBewerk; vakken: [[vak, veld], …]): groeien
-   mee, de naam blijft één regel en Enter sluit daar het toetsenbord. Geeft de functie die de hoogte bijwerkt. */
+function enterSluit(v) { bijEnter(v, () => v.blur()); }
+/* Naam, notitie en link in Artikel en Actie bewerken (staat: artikelBewerk of actieBewerk; vakken: [[vak, veld], …]).
+   Naam en notitie groeien mee; naam en link blijven één regel en Enter sluit daar het toetsenbord. Geeft de functie
+   die de hoogte bijwerkt. */
 function tekstvakken(staat, vakken) {
-  const hoogte = () => { for (const [v] of vakken) vakGroei(v); };
+  const groeit = vakken.filter(([, veld]) => veld !== 'link').map(([v]) => v);
+  const hoogte = () => { for (const v of groeit) vakGroei(v); };
   for (const [v, veld] of vakken) {
     v.value = staat[veld];
-    v.addEventListener('input', () => { if (veld === 'naam') v.value = v.value.replace(/[\r\n]+/g, ' '); staat[veld] = v.value; hoogte(); });
-    if (veld === 'naam') enterSluit(v);
+    if (veld !== 'notitie') { eenRegel(v); enterSluit(v); }
+    v.addEventListener('input', () => { staat[veld] = v.value; if (veld !== 'link') hoogte(); });
   }
   return hoogte;
 }
@@ -10259,12 +10261,7 @@ function artikelOpenen(id) {
     rn.hidden = false;
     receptRegelsVol(a, rn);
   }
-  const hoogte = tekstvakken(artikelBewerk, [[$('artikelNaam'), 'naam'], [$('artikelNotitie'), 'notitie']]);
-  const link = $('artikelLink');
-  eenRegel(link);
-  link.value = artikelBewerk.link;
-  link.addEventListener('input', () => { artikelBewerk.link = link.value; });
-  enterSluit(link);
+  const hoogte = tekstvakken(artikelBewerk, [[$('artikelNaam'), 'naam'], [$('artikelNotitie'), 'notitie'], [$('artikelLink'), 'link']]);
   $('artikelDicht').addEventListener('click', artikelSluitKnop);
   artikelAantalVelden();
   tekenSoorten();
@@ -11270,7 +11267,7 @@ plusKeuze('invoerTekst', () => (receptStand.open ? '' : receptModus() ? 'K' : sc
   (nn) => (receptModus() ? recepten.some((r) => normNaam(r.naam) === nn) : artikelOpNaam.has(nn)), () => toevoegen());
 plusKeuze('doenTekst', () => 'actie', (nn) => !!actieOpNaam(nn), () => actieToevoegen());
 linksKnop('winkelsLinks', 'winkelsTekst', () => tekenWinkels());
-$('doenTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); actieToevoegen(); } });
+bijEnter($('doenTekst'), () => actieToevoegen());
 $('doenPlus').addEventListener('click', actieToevoegen);
 /* Acties achter elkaar invoeren: het toetsenbord blijft open na +. */
 houdFocus($('doenPlus'), () => document.activeElement === $('doenTekst'));
@@ -11309,12 +11306,7 @@ function actieOpenen(id) {
   pasVolgen($('actieKop'));
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
-  const hoogte = tekstvakken(actieBewerk, [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']]);
-  const link = $('actieLink');
-  eenRegel(link);
-  link.value = actieBewerk.link;
-  link.addEventListener('input', () => { actieBewerk.link = link.value; });
-  enterSluit(link);
+  const hoogte = tekstvakken(actieBewerk, [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie'], [$('actieLink'), 'link']]);
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
   /* Vastzetten en belangrijk: meteen, los van Opslaan; niet bij een afgeronde actie. */
   if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id);

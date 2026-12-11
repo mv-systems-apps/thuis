@@ -2101,8 +2101,9 @@ controle('lijstje boven de balk: opties, sluiten, soort, tonen en plaatsen allee
     buiten(/tagLijst\.style\./g), buiten(/tagLijst\.hidden = false/g)].join(), '1,2,0,0,0');
 });
 controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
-controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([
-  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\); [^}]*\.blur\(\)/g) || []).length].join(), '1,1'));
+controle('tekstvakken: meegroeien (vakGroei), Enter (bijEnter) en één regel (eenRegel) elk op één plek; het linkveld via tekstvakken', () => gelijk([
+  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\);/g) || []).length,
+  (scripts.match(/replace\(\/\[\\r\\n\]\+\/g, ' '\)/g) || []).length, (scripts.match(/Link'\), 'link'\]/g) || []).length].join(), '1,1,1,2'));
 /* Elke id in de opmaak wordt ergens gebruikt (script, CSS, een verwijzing als for of aria-labelledby, of de tests); een
    id die nergens meer voorkomt, is een rest. */
 controle('geen ongebruikte id in de opmaak', () => {
