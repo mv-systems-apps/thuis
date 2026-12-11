@@ -72,8 +72,6 @@ try {
     padding-top:9px;padding-bottom:9px}
   textarea.eenregel::-webkit-scrollbar{display:none}
   textarea.groei{display:block;white-space:pre-wrap;overflow:hidden;resize:none;line-height:26px;min-height:48px;padding-top:9px;padding-bottom:9px}
-  .veld textarea.eenregel,.veld textarea.groei{padding:9px 12px}
-  #artikelScherm textarea.eenregel,#actieScherm textarea.eenregel,#keuze .naamveld textarea.eenregel{white-space:pre;overflow-x:auto;overflow-y:hidden}
   textarea.mveld{display:block;padding:9px 10px 7px;line-height:24px}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
   header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
@@ -157,10 +155,6 @@ try {
   #artikelOpAantal .aantalknoppen[hidden] + #artikelNaarNormaal{margin-left:auto}
   #artikelNaarNormaal:disabled{border:1px solid var(--veldrand);color:var(--dof)}
   #artikelNaarNormaal:disabled b{font-weight:400}
-  /* De tekstvakken van Artikel en Actie bewerken (naam, notitie, link, hoeveelheid): één opmaak. */
-  #artikelScherm textarea,#actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;
-    font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:var(--vlak);color:var(--tekst)}
-  #artikelScherm textarea:focus,#actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--paars)}
   .soorten{display:flex;gap:6px}
   .soorten button{flex:1;min-width:0;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     font-size:17px;font-weight:600}
@@ -280,10 +274,15 @@ try {
   .knoppen.vol .knop{flex:1 1 100%}
   /* Invoervelden 48 px, label 6 px erboven (zelfde maten als golf; ruimte voor wat eronder staat, zoals Te koop bij). */
   .veld{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-  .veld label{font-size:17px;font-weight:600;color:var(--paars)}
-  .veld input,.veld textarea.eenregel,.veld textarea.groei{height:48px;box-sizing:border-box;border:2px solid var(--veldrand);padding:0 12px;font-size:20px;
-    width:100%;background:var(--vlak);
-    color:var(--tekst)}
+  .veld label,#keuze .naamveld label{font-size:17px;font-weight:600;color:var(--paars)}
+  /* Tekstvakken in een veld, in Artikel en Actie bewerken en in het paneel: één opmaak. :where houdt hem zwak, zodat
+     eenregel en groei (regelhoogte, scrollen) voorgaan. Het paneel heeft altijd een paarse rand. */
+  :where(.veld, #artikelScherm, #actieScherm, #keuze .naamveld) :is(input, textarea){min-height:48px;box-sizing:border-box;width:100%;
+    border:2px solid var(--veldrand);border-radius:var(--r);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;
+    background:var(--vlak);color:var(--tekst);outline:none;overflow:hidden}
+  :where(.veld, #keuze .naamveld) input{height:48px;padding:0 12px}
+  :where(.veld, #artikelScherm, #actieScherm) :is(input, textarea):focus{border-color:var(--paars)}
+  #keuze .naamveld :is(input, textarea){border-color:var(--paars)}
   .stempel{text-align:center;font-size:17px;color:var(--grijs);padding:4px 0 8px}
   /* Meldingen: één melding per regel, de knoppen eronder; ze blijven staan tot je
      ze wegtikt of het is opgelost (gedeelde conventie). */
@@ -582,10 +581,6 @@ try {
     font-weight:700}
   .aantalknoppen button:disabled{opacity:.4}
   .aantalknoppen .n{width:44px;text-align:center;font-size:18px;font-weight:700}
-  #keuze .naamveld label{font-size:17px;font-weight:600;color:var(--paars)}
-  #keuze .naamveld input{height:48px;box-sizing:border-box;border:2px solid var(--paars);padding:0 12px;font-size:20px;outline:none}
-  #keuze .naamveld textarea{min-height:48px;border:2px solid var(--paars);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;resize:none;
-    overflow:hidden;outline:none;color:var(--tekst)}
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
   #keuze .bewerkknoppen .opnknop{flex:0 0 48px;padding:0;display:flex;align-items:center;justify-content:center}
@@ -783,7 +778,6 @@ try {
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   .invoerbalk input,#keuze .zoekbalk input{background-color:transparent}
   .invoerbalk:focus-within,#keuze .zoekbalk:focus-within{box-shadow:0 0 0 3px rgba(94,224,232,.55)}
-  .veld input:focus,.veld textarea.eenregel:focus,.veld textarea.groei:focus{border-color:var(--paars)}
   /* Afgeronde hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
@@ -798,8 +792,7 @@ try {
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
   .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,
-  #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm textarea,
-  #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.veld textarea.eenregel,.veld textarea.groei{border-radius:var(--r)}
+  #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul{border-radius:var(--r)}
   .invoerbalk,#keuze .zoekbalk,.blader{border-radius:var(--r);overflow:hidden}
   .kaart,.lijst,.wkaart,.winkelkaart,.afd{border-radius:var(--rk);overflow:hidden}
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
@@ -1007,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-01B</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-01C</div>
   </section>
 </main>
 

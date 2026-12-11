@@ -2127,6 +2127,11 @@ controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorl
 });
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
+controle('tekstvakken (velden, Artikel en Actie bewerken, het paneel): één basisregel; geen losse families meer', () => {
+  const css = html.slice(0, html.indexOf('</style>'));
+  return gelijk([(css.match(/:where\(\.veld, #artikelScherm, #actieScherm, #keuze \.naamveld\) :is\(input, textarea\)\{/g) || []).length,
+    (css.match(/#artikelScherm textarea|#actieScherm (?:textarea|input)|#keuze \.naamveld (?:input|textarea)\{|\.veld (?:input|textarea)/g) || []).length].join(), '1,0');
+});
 controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
