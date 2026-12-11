@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Geen verwijzingen naar reviewpunten of oude versienummers meer, ook niet in de namen van de mutaties (kerntest).
 - Keuzerijen en het lijstje boven de balk zijn gewone knoppen (aria-pressed) in plaats van radiogroep en listbox.
 - Vangnet voor browsers zonder :has (oude iOS) geschrapt.
 - Opmaak van de tekstvakken in de editors op één plek; het pijltje van keuzevelden via de CSS (--pijl) in plaats van 13

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-py6pl3BVTf1s7PG6ILeI9rOFefr3sswndRJxy8FlSIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-zuag594vi8aYVZ4Q6a0iTy8F5unRcOBRuPKv/Cmo9tA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-008</div>
   </section>
 </main>
 
@@ -1654,7 +1654,7 @@ const VELDTYPEN = {
   },
   /* gekocht: de laatste datums. */
   datums: {
-    /* Met tijd (JJJJ-MM-DDTUU:MM). overgang datumtijd: een datum zonder tijd (van vóór 1352908) wordt bij het lezen
+    /* Met tijd (JJJJ-MM-DDTUU:MM). overgang datumtijd: een datum zonder tijd (van een oudere versie) wordt bij het lezen
        die dag om 00:00 (rechtzetten), zodat het bestand het daarna met tijd bewaart. */
     lees: (v, k, fout) => {
       if (v !== undefined && (!Array.isArray(v) || v.some((d) => !isTekst(d) || !(DATUM.test(d) || TIJDSTIP.test(d))))) fout('ongeldige aankoopdatums');
@@ -1885,7 +1885,7 @@ function rechtzetten(model) {
     /* De regels per veld uit SCHEMA (rechtzet), in deze volgorde (de ene combinatie hangt af van de andere). */
     for (const k of ARTIKEL_RECHTZET) model.rechtgezet += SCHEMA.artikel[k].rechtzet(a);
   }
-  /* Een winkel die niet te lezen is (1.3, kapot) bestaat nog: verwijzingen ernaar blijven staan. */
+  /* Een winkel die niet te lezen is (kapot record) bestaat nog: verwijzingen ernaar blijven staan. */
   const kapotWinkel = new Set((model.kapot || []).filter((x) => x.deel === 'winkels').map((x) => x.id));
   for (const a of model.artikelen.values()) {
     for (const [w, afd] of Array.from(a.ligt)) {

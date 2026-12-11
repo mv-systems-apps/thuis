@@ -2051,7 +2051,7 @@ controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de gesc
   const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
   return !los.length || los.join(' | ');
 });
-controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests', () => {
+controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests en mutaties', () => {
   const PUNT = new RegExp(['\\((?:[1-9][0-9]?(?:\\.[0-9]{1,2})?|[A-Z][0-9]{1,2}(?: ronde [0-9]+)?)(?:, ?[0-9]{1,2}(?:\\.[0-9]{1,2})?)*\\)',
     '(?:^\\s*|\\/\\*\\s*|\\/\\/\\s*)[0-9]{1,2}(?:\\.[0-9]{1,2})?[a-z]?: ', '\\([0-9]{1,2}[:;] ', '^\\s*(?:\\/\\*\\s*)?[0-9]\\.[0-9]{1,2} ', '\\breview\\b'].join('|'), 'i');
   const app = [...scripts.matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g)].map((m) => m[0]).filter((c) => !/^\/\/\s*\d/.test(c))
@@ -2059,7 +2059,9 @@ controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in
   const namen = (soort) => ['thuis-tests.cjs', 'thuis-dom.cjs'].flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(new RegExp(soort + "\\('([^']*)'", 'g'))]).map((m) => m[1]);
   const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]/;
   /* Deelnamen: ook geen losse codes (R7, 020) of data van reviews ("29 nov", "ronde 4"). */
-  const testen = namen('controle').filter((t) => CODE.test(t)).concat(namen('deel').filter((t) => CODE.test(t) || /\b[A-Z][0-9]{1,2}\b|\b[0-9]{1,2} nov\b|\bronde [0-9]|\b0[0-9]{2}\b/.test(t)))
+  /* Ook de namen van de mutaties (mutaties.py). */
+  const mutaties = [...fs.readFileSync(path.join(__dirname, 'mutaties.py'), 'utf8').matchAll(/^\s*\((["'])(.*?)\1,/gm)].map((m) => m[2]);
+  const testen = namen('controle').concat(mutaties).filter((t) => CODE.test(t)).concat(namen('deel').filter((t) => CODE.test(t) || /\b[A-Z][0-9]{1,2}\b|\b[0-9]{1,2} nov\b|\bronde [0-9]|\b0[0-9]{2}\b/.test(t)))
     .map((t) => t.slice(0, 60));
   return (!app.length && !testen.length) || JSON.stringify({ app, testen });
 });

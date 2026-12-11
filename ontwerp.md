@@ -1340,7 +1340,7 @@ backup van vóór de huidige bestandsvorm is niet meer terug te zetten ("onbeken
 - **oudeVelden**: de oude instelling `wekelijks` en `opdoor` bij een artikel worden bij het lezen weggehaald en het
   bestand wordt dan geschreven (anders blijven ze als onbekend veld staan). Weg zodra beide telefoons het bestand
   daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
-- **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van vóór 1352908, worden bij het lezen die dag om 00:00 en het
+- **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van een oudere versie, worden bij het lezen die dag om 00:00 en het
   bestand wordt dan geschreven. Weg (samen met het lezen van een datum zonder tijd) zodra beide telefoons het bestand
   daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
 
