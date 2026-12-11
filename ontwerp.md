@@ -987,7 +987,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Opslaan op de telefoon mislukt (wachtrij, mandje, keuzes): melding "Opslaan
   niet gelukt" met "Opnieuw proberen", tot het weer lukt.
 - Een andere map koppelen met wijzigingen in de wachtrij: eerst bevestigen; de
-  wachtrij, kopie, het mandje en de keuzes horen bij de oude map en gaan weg.
+  wachtrij, kopie, het mandje en de keuzes horen bij de oude map en gaan weg. Zolang die vraag openstaat start er
+  geen ronde; Toch koppelen en Annuleren starten er daarna meteen een.
   Dezelfde map opnieuw koppelen (zelfde driveId en itemId) wist niets en vraagt niets.
 
 - Extra vangnet: OneDrive bewaart zelf eerdere versies van thuis.json (Versiegeschiedenis in OneDrive).

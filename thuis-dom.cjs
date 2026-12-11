@@ -2028,14 +2028,18 @@ const BEGIN = [
     offline = true;
     wT.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'brd01', velden: { naam: 'Brood', soort: 'eenmalig' } }])"); await slaap(100);
     dT.getElementById('deellink').value = 'https://1drv.ms/f/s!andere';
-    wT.eval("window.__plan = 0; { const echt = planSync; planSync = (ms, direct) => { window.__plan++; return echt(ms, direct); }; }");
     await wT.eval('mapKoppelen(false)'); await slaap(30);
     const mK = dT.getElementById('m-koppelen');
-    controle('andere map met een wachtende wijziging: zolang de vraag openstaat geen ronde', wT.eval('window.__plan') === 0 && !wT.eval('sync.bezig'), String(wT.eval('window.__plan')));
     const netVoor = netT; await wT.eval('synchroniseerNu()'); await slaap(50);
     controle('zolang "Toch koppelen?" openstaat start ook een ronde van elders (Nu synchroniseren, terugkomen) niet', netT === netVoor, netVoor + ' → ' + netT);
+    /* Annuleren: meteen een ronde (direct, ook als OneDrive vol was); daarna dezelfde vraag opnieuw voor Toch koppelen. */
+    wT.eval("window.__plan = []; { const echt = planSync; planSync = (ms, direct) => { window.__plan.push(!!direct); return echt(ms, direct); }; }");
+    [...mK.querySelectorAll('button')].find((b) => b.textContent === 'Annuleren').click(); await slaap(30);
+    controle('Annuleren bij "Toch koppelen?": meteen een directe ronde', wT.eval('window.__plan.join()') === 'true' && !dT.getElementById('m-koppelen'), wT.eval('window.__plan.join()'));
+    await wT.eval('mapKoppelen(false)'); await slaap(30);
+    const mK2 = dT.getElementById('m-koppelen');
     controle('andere map met een wachtende wijziging: eerst de vraag, nog niets veranderd', !!mK && /1 wijziging staat nog niet in OneDrive/.test(mK.textContent) && wT.eval('wachtrij.length') === 1 && (await wT.eval("kvGet('map')")).itemId === 'MAP', mK && mK.textContent);
-    [...mK.querySelectorAll('button')].find((b) => b.textContent === 'Toch koppelen').click(); await slaap(300);
+    [...mK2.querySelectorAll('button')].find((b) => b.textContent === 'Toch koppelen').click(); await slaap(300);
     controle('Toch koppelen: de nieuwe map, wachtrij, kopie en mandje van de oude map weg', (await wT.eval("kvGet('map')")).itemId === 'MAP2' && wT.eval('wachtrij.length') === 0 && !(await wT.eval("kvGet('kopie')")) && wT.eval('boodschappenStand.mandje.size') === 0);
     wT.eval('sync.bezig = false');
     wT.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa01', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await slaap(100);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-LGy3bOqy6oF450yA+Le12ax5HOF0Y0ZdxHDrNp1Mgbg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-8aZtfrWC9lFtbC5q7SarJgMRC75FW2m8meUIfAKj0Gw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-024</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-025</div>
   </section>
 </main>
 
@@ -4706,9 +4706,8 @@ async function mapKoppelen(toch) {
   const vorigeMap = await kvGet('map');
   const klaarMap = bezigKnop($('btnMap'), 'Koppelen…');
   /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. Zolang de vraag "Toch koppelen?"
-     openstaat (vraag) ook niet: dit plant er dan zelf geen, en synchroniseerNu slaat elke ronde over. */
+     openstaat slaat synchroniseerNu elke ronde over. */
   sync.bezig = true;
-  let vraag = false;
   try {
     const nieuw = await OPSLAG.koppel(link);
     /* Dezelfde map opnieuw (bv. na "Geen toegang"): niets wissen, de wachtrij gaat gewoon mee. */
@@ -4718,9 +4717,8 @@ async function mapKoppelen(toch) {
     if (!zelfde && (wachtrij.length || terugWacht) && vorigeMap && toch !== true) {
       melding(M.koppelen, verlorenTekst('koppelen'), [
         { tekst: 'Toch koppelen', actie: () => { meldingWeg(M.koppelen); mapKoppelen(true); } },
-        { tekst: 'Annuleren', tweede: true, actie: () => { meldingWeg(M.koppelen); planSync(0); } }
+        { tekst: 'Annuleren', tweede: true, actie: () => { meldingWeg(M.koppelen); planSync(0, true); } }
       ]);
-      vraag = true;
       return;
     }
     await kvSet('map', nieuw);
@@ -4732,7 +4730,7 @@ async function mapKoppelen(toch) {
   } finally {
     sync.bezig = false;
     /* Een eigen keuze: direct (ook als OneDrive vol was). */
-    if (!vraag) planSync(0, true);
+    planSync(0, true);
     klaarMap();
     await toonStatus();
   }
