@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-b1t/DsAGPLewv9wHpaoxjWO8qM5YGNSbcfYfeB0Ly9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-iTn2BqwOSuqssR1Q4T0MLjmCVH9DXuBwn3tOWFRIfec='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-026</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-027</div>
   </section>
 </main>
 
@@ -1192,7 +1192,7 @@ const M = Object.freeze({
 });
 
 const APP_FILE = 'thuis.html';
-const CACHE_PREFIX = 'thuis-';
+const CACHE_PREFIX = 'thuis-v';
 const VERSION_RE = /Versie ([0-9A-F]+-[0-9A-F]+)/;
 
 const CLIENT_ID = 'ce3baf27-62c5-4e28-956a-d306ddb0947c';
@@ -4835,7 +4835,7 @@ async function cachedVersionStamp() {
   if (!('caches' in window)) return null;
   /* De cache is van het hele domein (ook die van de andere apps): alleen de eigen caches tellen (thuis-v…, zoals de
      service worker; thuis-extra is niet van ons), en zonder eigen cache meldt de app niets. */
-  const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX + 'v'));
+  const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX));
   if (!namen.length) return null;
   let nieuwste = null;
   for (const naam of namen) {
@@ -4939,8 +4939,8 @@ async function nieuwePaginaInCache(cur) {
     if (!resp.ok || resp.status !== 200) return;
     const st = await stempelUitResponse(resp.clone());
     if (!st || st <= (cur || '')) return;
-    const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX + 'v') && /^\d+$/.test(n.slice(CACHE_PREFIX.length + 1)))
-      .sort((x, y) => +y.slice(CACHE_PREFIX.length + 1) - +x.slice(CACHE_PREFIX.length + 1));
+    const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX) && /^\d+$/.test(n.slice(CACHE_PREFIX.length)))
+      .sort((x, y) => +y.slice(CACHE_PREFIX.length) - +x.slice(CACHE_PREFIX.length));
     if (namen.length) await (await caches.open(namen[0])).put(u.origin + u.pathname, resp);
   } catch (e) { /* geen bereik of geen cache: dan blijft het bij de melding */ }
 }
@@ -9251,7 +9251,7 @@ function bewerkPaneel(opt) {
   /* Aantal (− n +) en hoeveelheid (een ingrediënt): het aantal telt hier, opslaan bewaart het. */
   let aantalNu = opt.aantal || 0, verpNu = opt.verp || '';
   if (opt.aantal) {
-    aantalRij(k.querySelector('#bewerkAantal'), aantalNu, (n) => { aantalNu = n; }, 'Aantal', verpNu, (v) => { verpNu = v; });
+    aantalRij(k.querySelector('#bewerkAantal'), aantalNu, (n) => { aantalNu = n; }, verpNu, (v) => { verpNu = v; });
     k.querySelector('#bewerkHoeveel').value = hoeveelAlsTekst(opt.hoeveel);
     eenRegel(k.querySelector('#bewerkHoeveel'));
     hoeveelHulp(k.querySelector('#bewerkHoeveel'));
@@ -9287,7 +9287,7 @@ function bewerkPaneel(opt) {
   keuzeTonen(k);
 }
 /* Een regel "Aantal  − n +" (1–99), voor het paneel Ingrediënt en Artikel bewerken. opNieuw(n) bij elke stap. */
-function aantalRij(e, n, opNieuw, label, verp, opVerp) {
+function aantalRij(e, n, opNieuw, verp, opVerp) {
   /* e: het lege div.aantalrij uit de opmaak, met zijn id daar letterlijk (zo vinden check_app en de tests hem). */
   const id = e.id;
   /* Label, teller, dan rechts de verpakking (even breed als de eenheidknop eronder: --keuzebreed). */
@@ -9295,7 +9295,7 @@ function aantalRij(e, n, opNieuw, label, verp, opVerp) {
     '<span class="aantalknoppen" role="group"><button class="min" type="button" aria-label="Minder">−</button><span class="n" aria-live="polite"></span>' +
     '<button class="meer" type="button" aria-label="Meer">+</button></span>' +
     (opVerp ? '<button class="keuzeknop" type="button" aria-haspopup="dialog"></button>' : '');
-  e.querySelector('.vlabel').textContent = label || 'Aantal';
+  e.querySelector('.vlabel').textContent = 'Aantal';
   e.querySelector('.vlabel').id = id + 'Label';
   e.querySelector('.aantalknoppen').setAttribute('aria-labelledby', id + 'Label');
   const zet = (m) => {
@@ -10267,14 +10267,13 @@ function artikelAantalVelden() {
   const { dk, nm } = artikelBewerk;
   aantalRij($('artikelAantal'), tweedeKlad().aantal, (n) => {
     const oud = tweedeKlad().aantal; tweedeKlad().aantal = n; volgNormaal('aantal', oud); naarNormaalTonen();
-  }, 'Aantal',
-    artikelBewerk.verp, (v) => {
+  }, artikelBewerk.verp, (v) => {
       artikelBewerk.verp = v;
       /* Half of heel: altijd 1, ook deze keer ("?" blijft "?"). */
       if (ZONDER_GETAL.has(v)) for (const k of [nm, dk]) k.aantal = Math.min(k.aantal, 1);
       blokkenTonen();
     });
-  aantalRij($('artikelOpAantal'), dk.aantal, (n) => { dk.aantal = n; dk.zelf = true; naarNormaalTonen(); }, 'Aantal');
+  aantalRij($('artikelOpAantal'), dk.aantal, (n) => { dk.aantal = n; dk.zelf = true; naarNormaalTonen(); });
   const nn = document.createElement('button');
   nn.id = 'artikelNaarNormaal'; nn.type = 'button';
   nn.setAttribute('aria-label', 'Deze keer zoals normaal');
