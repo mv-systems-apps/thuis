@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-PsVpdBrFVt/WGj0yyweNGpMWOpECm7WK2OpEXGUWFJY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-HXO36RaIvj8S/uP352PYWFcax9Xl11VVmrCS//aUPrI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -108,6 +108,8 @@ try {
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
   .mveld{width:150px;flex:none;height:44px;border:2px solid var(--veldrand);background:var(--vlak);color:var(--tekst);font:inherit;font-size:18px;display:flex;
     align-items:center;justify-content:space-between;padding:0 10px}
+  /* Een knop-keuzeveld: rechts het pijltje (--pijl, 18 px), zoals bij de keuzeknoppen. */
+  button.mveld{padding-right:28px;background:var(--vlak) var(--pijl) no-repeat right 10px center / 18px 18px}
   .mveld:disabled{opacity:.5}
   /* Een lang label loopt door op twee regels; de keuzevelden blijven even breed. */
   .rij.metmveld > .label{flex:1;min-width:0}
@@ -155,13 +157,10 @@ try {
   #artikelOpAantal .aantalknoppen[hidden] + #artikelNaarNormaal{margin-left:auto}
   #artikelNaarNormaal:disabled{border:1px solid var(--veldrand);color:var(--dof)}
   #artikelNaarNormaal:disabled b{font-weight:400}
-  #artikelScherm #artikelLink{height:48px;border:2px solid var(--veldrand);padding:9px 12px;font-size:20px;width:100%;box-sizing:border-box;
-    background:var(--vlak);
-    color:var(--tekst)}
-  #artikelScherm #artikelLink:focus{outline:none;border-color:var(--paars)}
-  #artikelScherm textarea,#artikelScherm #artikelNotitie{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;
-    line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:var(--vlak);color:var(--tekst)}
-  #artikelScherm textarea:focus{outline:none;border-color:var(--paars)}
+  /* De tekstvakken van Artikel en Actie bewerken (naam, notitie, link, hoeveelheid): één opmaak. */
+  #artikelScherm textarea,#actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;
+    font-size:20px;line-height:1.3;width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:var(--vlak);color:var(--tekst)}
+  #artikelScherm textarea:focus,#actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--paars)}
   .soorten{display:flex;gap:6px}
   .soorten button{flex:1;min-width:0;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     font-size:17px;font-weight:600}
@@ -218,9 +217,6 @@ try {
   /* De kop krijgt de focus (schermlezer, geen toetsenbord omhoog); geen zichtbare rand daaromheen. */
   .wdkop h2[tabindex="-1"]:focus{outline:none}
   #actieScherm .veld{padding:0}
-  #actieScherm textarea,#actieScherm input{min-height:48px;border:2px solid var(--veldrand);padding:9px 12px;font:inherit;font-size:20px;line-height:1.3;
-    width:100%;box-sizing:border-box;resize:none;overflow:hidden;background:var(--vlak);color:var(--tekst)}
-  #actieScherm textarea:focus,#actieScherm input:focus{outline:none;border-color:var(--paars)}
   .actierij{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 10px 4px 5px;border-top:1px solid var(--rij);background:var(--vlak)}
   .actierij:first-child{border-top:0}
   .actierij .tekst{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:4px 0;display:flex;flex-direction:column;justify-content:center;
@@ -802,7 +798,7 @@ try {
   @media (hover:hover) and (pointer:fine){.notknop{height:24px}.notknop svg{width:18px;height:18px}.notknoppen{margin:-4px 0 0}}
   :root{--r:6px;--rk:10px}
   .knop,.mveld,.dagen button,.segment button,.soorten button,.filter,.aantalknoppen button,.icoonknop,.kopbalk .kopknop,
-  #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm #artikelLink,#artikelScherm textarea,
+  #keuze .kruis,.bewerkknoppen .prul,#keuze .bewerkknoppen .prul,.veld input,#artikelScherm textarea,
   #actieScherm textarea,#actieScherm input,#keuze .naamveld input,#keuze .naamveld textarea,.veld textarea.eenregel,.veld textarea.groei{border-radius:var(--r)}
   .invoerbalk,#keuze .zoekbalk,.blader{border-radius:var(--r);overflow:hidden}
   .kaart,.lijst,.wkaart,.winkelkaart,.afd{border-radius:var(--rk);overflow:hidden}
@@ -936,25 +932,15 @@ try {
         <div class="rij"><span class="label" id="lblTrillen">Trillen bij afvinken</span><button class="schakel" id="swTrillen" type="button"
           role="switch" aria-labelledby="lblTrillen"></button></div>
         <div class="rij metmveld"><span class="label" id="lijstenPerLabel">Lijsten per</span><button class="mveld" id="lijstenPer" type="button"
-          aria-labelledby="lijstenPerLabel lijstenPer" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="lijstenPerLabel lijstenPer" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld"><span class="label" id="donkerModusLabel">Donkere modus</span><button class="mveld" id="donkerModus" type="button"
-          aria-labelledby="donkerModusLabel donkerModus" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="donkerModusLabel donkerModus" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld" hidden><span class="label" id="donkerVanLabel">Donker vanaf</span><button class="mveld" id="donkerVan" type="button"
-          aria-labelledby="donkerVanLabel donkerVan" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="donkerVanLabel donkerVan" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld" hidden><span class="label" id="donkerTotLabel">Licht vanaf</span><button class="mveld" id="donkerTot" type="button"
-          aria-labelledby="donkerTotLabel donkerTot" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="donkerTotLabel donkerTot" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld" hidden><span class="label" id="donkerSchuifLabel">Verschuiving</span><button class="mveld" id="donkerSchuif" type="button"
-          aria-labelledby="donkerSchuifLabel donkerSchuif" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="donkerSchuifLabel donkerSchuif" aria-haspopup="dialog"><span></span></button></div>
       </div>
     </div>
     <div class="blok">
@@ -965,32 +951,22 @@ try {
         <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup"
           aria-label="Standaard tonen"></div></div>
         <div class="rij metmveld"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button"
-          aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span></button></div>
       </div>
     </div>
     <div class="blok">
       <div class="kopbalk"><h2>Bewaren</h2></div>
       <div class="kaart">
         <div class="rij metmveld"><span class="label" id="aankopenLabel">Aankopen</span><button class="mveld" id="aankopenBewaren" type="button"
-          aria-labelledby="aankopenLabel aankopenBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="aankopenLabel aankopenBewaren" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld"><span class="label" id="afgerondLabel">Afgerond</span><button class="mveld" id="afgerondBewaren" type="button"
-          aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="afgerondLabel afgerondBewaren" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld"><span class="label" id="nietOpLijstLabel">Niet op de lijst</span><button class="mveld" id="nietOpLijstBewaren" type="button"
-          aria-labelledby="nietOpLijstLabel nietOpLijstBewaren" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="nietOpLijstLabel nietOpLijstBewaren" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld"><span class="label" id="logboekLabel">Logboek <svg class="pertel klein" width="17" height="17" viewBox="0 0 24 24" fill="none"
           stroke="#5A6472" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5"
           y="2.5" width="11" height="19" rx="2"></rect><path d="M11 18h2"></path></svg></span><button class="mveld" id="logboekRegels" type="button"
-          aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="logboekLabel logboekRegels" aria-haspopup="dialog"><span></span></button></div>
       </div>
     </div>
     <div class="blok">
@@ -1001,17 +977,11 @@ try {
       <div class="kaart" id="lokaalKaart" hidden>
         <div class="rij"><span class="label">Laatste</span><span class="waarde" id="lokaalLaatst">—</span></div>
         <div class="rij metmveld" id="lokaalMapRij"><span class="label" id="lokaalMapLabel">Map</span><button class="mveld" id="lokaalMap" type="button"
-          aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="lokaalMapLabel lokaalMap" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld"><span class="label" id="lokaalHerLabel">Herinneren</span><button class="mveld" id="lokaalHerinner" type="button"
-          aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-          stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          aria-labelledby="lokaalHerLabel lokaalHerinner" aria-haspopup="dialog"><span></span></button></div>
         <div class="rij metmveld" id="lokaalBewaarRij"><span class="label" id="lokaalBewLabel">Bewaren</span><button class="mveld" id="lokaalBewaar"
-          type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span><svg width="18" height="18" viewBox="0 0 24 24"
-          fill="none" stroke="#4B3CC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
-          d="M6 9l6 6 6-6"></path></svg></button></div>
+          type="button" aria-labelledby="lokaalBewLabel lokaalBewaar" aria-haspopup="dialog"><span></span></button></div>
         <div class="knoppen vol"><button class="knop" id="btnLokaal" type="button">Backup downloaden</button><button class="knop tweede" id="btnLokaalTerug"
           type="button">Uit bestand terugzetten</button></div>
         <input type="file" id="lokaalBestand" accept=".json,application/json" hidden>
@@ -1039,7 +1009,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-005</div>
   </section>
 </main>
 
@@ -8954,15 +8924,13 @@ function logRegelWeg(soort, id, st) {
   const aankoop = soort === 'aankoop';
   st = st || { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '', onzeker: x.onzeker || '' };
   const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false);
-  const pijl = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + KL.paars +
-    '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
   k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">' + (aankoop ? 'Artikel' : 'Actie') +
       '</label><textarea id="lzNaam" class="groei" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input ' +
       'id="lzTijd" type="time"></div></div>' +
     (aankoop ? '<div class="veld"><span class="label2" id="lzWinkelLabel">Winkel</span><button class="mveld" id="lzWinkel" type="button" ' +
-      'aria-labelledby="lzWinkelLabel lzWinkel" aria-haspopup="dialog"><span></span>' + pijl + '</button></div>' : '') +
+      'aria-labelledby="lzWinkelLabel lzWinkel" aria-haspopup="dialog"><span></span></button></div>' : '') +
     '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(KL.paars, 26) + '</button>' +
     '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';

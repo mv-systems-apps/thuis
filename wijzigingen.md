@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Opmaak van de tekstvakken in de editors op één plek; het pijltje van keuzevelden via de CSS (--pijl) in plaats van 13
+  losse kopieën.
 - Lijstregels uit het geheugen (Artikelen, Winkels, Boodschappen, Doen) via één hulpfunctie `uitGeheugen`.
 - Kerntests die alleen bewaakten dat oude code weg was, geschrapt of herschreven naar het gedrag van nu.
 - Resten weg: opdoor in testgegevens en samenvoegen, het ongebruikte versienummer in gezien, de id wolkTeken; een

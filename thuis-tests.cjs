@@ -2094,6 +2094,7 @@ controle('geen ongebruikte id in de opmaak', () => {
 });
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
+controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
   const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
