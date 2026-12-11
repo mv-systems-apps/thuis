@@ -4,6 +4,7 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Vangnet voor browsers zonder :has (oude iOS) geschrapt.
 - Opmaak van de tekstvakken in de editors op één plek; het pijltje van keuzevelden via de CSS (--pijl) in plaats van 13
   losse kopieën.
 - Lijstregels uit het geheugen (Artikelen, Winkels, Boodschappen, Doen) via één hulpfunctie `uitGeheugen`.

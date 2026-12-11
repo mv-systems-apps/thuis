@@ -757,14 +757,10 @@ async def main():
             await pagina.evaluate("() => { toonScherm('boodschappen'); const k = document.querySelector('.blok .klapkop, .blok .kopbalk.klapbaar, [data-klap]'); if (k) k.click(); }"); await pagina.wait_for_timeout(200)
             uit.append('ingeklapt=' + await pagina.evaluate(RADII))
             return uit
-        async def vers(init):
+        async def vers():
             c = await b.new_context(viewport={'width': 360, 'height': 700}, has_touch=True, is_mobile=True)
             q = await c.new_page()
-            if init: await q.add_init_script(init)
             await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600)
-            if init:  # ook de :has-regels zelf weg (Chrome kent :has wel): zo ziet het eruit op een toestel zonder
-                n = await q.evaluate('''() => { let n = 0; for (const sh of document.styleSheets) { const r = sh.cssRules; for (let i = r.length - 1; i >= 0; i--) if (r[i].selectorText && r[i].selectorText.includes(':has(')) { sh.deleteRule(i); n++; } } return n; }''')
-                check('zonder :has: de :has-regel is weg', n == 1, n)
             await q.evaluate(DATA); await q.wait_for_timeout(100)
             return q
         # Contrast, licht en donker: alle zichtbare tekst minstens 4,5:1 met zijn achtergrond (grote tekst 3:1; uitgeschakeld telt
@@ -967,9 +963,8 @@ async def main():
         await q3.set_viewport_size({'width': 360, 'height': 700})
         check('Deze keer en Normaal: tellers recht onder elkaar, velden en labels gelijk (360, 390, 430 px breed)',
               all(x[0] == x[1] and x[2] == x[3] and x[4] == x[5] and x[6].split(',')[0] == x[7].split(',')[0] and x[8] == 'true' for x in rk), rk)
-        met = await radii(await vers(None))
-        zonder = await radii(await vers("CSS.supports = () => false;"))
-        check('zonder :has: koppen even rond als met :has', met == zonder and any('10px' in x for x in met), [(m, z) for m, z in zip(met, zonder) if m != z] or met)
+        met = await radii(await vers())
+        check('een kop zonder kaart eronder helemaal rond (:has)', any('10px' in x for x in met), met)
         await b.close()
 
 asyncio.run(main())

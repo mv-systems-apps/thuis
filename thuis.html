@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-HXO36RaIvj8S/uP352PYWFcax9Xl11VVmrCS//aUPrI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-XL6Rkz6Rm6a5mXabDWfbDDYFBtcnbdreVLJ1ZMAQJzk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -820,8 +820,6 @@ try {
   .blok > :is(.kopbalk,.klapkop) ~ :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd){border-top-left-radius:0;border-top-right-radius:0}
   .blok > .kopbalk:not(:has(~ :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd):not([hidden]))),
   .blok > .klapkop:not(:has(~ :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd):not([hidden]))) > .kopbalk{border-radius:var(--rk)}
-  /* Zonder :has (iOS 15.0–15.3): dezelfde regel via een klasse die een klein script zet (zie kopAlleen). */
-  .blok > .kopbalk.kopalleen,.blok > .klapkop > .kopbalk.kopalleen{border-radius:var(--rk)}
   :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd) :is(.kaart,.lijst,.wkaart,.winkelkaart,.afd){border-radius:0}
   /* Icoonknoppen in een kop met een smallere achtergrond (padding, content-box): de zichtbare vlakte ook 6px. */
   .afdkop .icoonknop.mandleeg{border-radius:calc(var(--r) + 4px)}
@@ -1009,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-006</div>
   </section>
 </main>
 
@@ -4966,25 +4964,6 @@ function vraagSwUpdate() {
   __swRegistratie.update().catch(() => {});
 }
 
-/* Een kop zonder (zichtbare) kaart eronder helemaal rond: met :has in CSS. Kent de browser :has niet (iOS 15.0–15.3,
-   dan zet dit de klasse kopalleen, gebundeld per beeld. Op nieuwere toestellen doet het niets. */
-(function kopAlleen() {
-  if (window.CSS && CSS.supports && CSS.supports('selector(:has(*))')) return;
-  const INHOUD = ['kaart', 'lijst', 'wkaart', 'winkelkaart', 'afd'];
-  let gepland = 0;
-  const bijwerken = () => {
-    gepland = 0;
-    for (const kop of document.querySelectorAll('.blok > .kopbalk, .blok > .klapkop')) {
-      let iets = false;
-      for (let el = kop.nextElementSibling; el && !iets; el = el.nextElementSibling) iets = !el.hidden && INHOUD.some((c) => el.classList.contains(c));
-      const balk = kop.classList.contains('kopbalk') ? kop : kop.querySelector(':scope > .kopbalk');
-      if (balk) balk.classList.toggle('kopalleen', !iets);
-    }
-  };
-  const plan = () => { if (!gepland) gepland = (window.requestAnimationFrame || setTimeout)(bijwerken); };
-  new MutationObserver(plan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
-  plan();
-})();
 /* Berichten tussen vensters van deze app (zelfde browser): na een update herladen ze allemaal. */
 const vensterKanaal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('thuis-vensters') : null;
 if (vensterKanaal) vensterKanaal.addEventListener('message', (e) => {

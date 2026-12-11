@@ -1322,6 +1322,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   naam van de telefoon staat alleen in het tijdelijke bezig-bestandje.
 - "Gekocht vandaag" in plaats van de winkelmand: de mand wordt niet vanzelf leeg (een deel
   vrijdag, de rest zaterdag), dus "vandaag" past niet; de winkelmand blijft.
+- Browsers zonder `:has` (iOS 15.0–15.3): beide telefoons draaien Android met Edge of Chrome; zonder `:has` is
+  alleen een kop zonder kaart eronder niet helemaal rond.
 
 ### Geen browsermenu
 Alleen de menu's van de app: met een muis (laptop, `(hover: hover) and (pointer: fine)`) houdt de app het menu van de
