@@ -2102,6 +2102,8 @@ controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet
 controle('geen vangnet meer voor browsers zonder :has (kopAlleen)', () => gelijk(/kopAlleen|kopalleen/.test(html), false));
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
+controle('opzoeken op id via de opzoektabellen (artikelOpId, actieOpId, receptOpId, winkelOpId), niet met find', () =>
+  gelijk((scripts.match(/\b(?:acties|recepten|artikelen|winkels)\.find\(\((\w)\) => \1\.id ===/g) || []).length, 0));
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
   const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';

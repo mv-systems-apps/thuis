@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-zuag594vi8aYVZ4Q6a0iTy8F5unRcOBRuPKv/Cmo9tA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-DVrVe9OcjmeXPQpuC7VgCW0YpWpiGO1ZAb5JM6JR+dQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-009</div>
   </section>
 </main>
 
@@ -1134,7 +1134,7 @@ document.documentElement.classList.add('klaar');
      (stil aanmelden) · __herladen, __swUpdateLaatst, __swRegistratie, updateBarShown (nieuwe versie).
    Gegevens: kopie (laatst gelezen bestand) · wachtrij (eigen handelingen) · model (kopie + wachtrij) · terugWacht
      (offline teruggezette backup) · artikelen, acties, winkels, recepten (lijsten uit het model) · winkelOpId,
-     receptOpId, artikelOpId, artikelOpNaam, artikelVoorIng (opzoektabellen) · ik (naam op deze telefoon) · gekoppeld
+     receptOpId, artikelOpId, actieOpId, artikelOpNaam, artikelVoorIng (opzoektabellen) · ik (naam op deze telefoon) · gekoppeld
      (map gekoppeld) · laatsteTik, eersteWacht (bundeltijd) · nietBewaard (niet opgeslagen kenmerken) · wachtrijGezien
      (bekende kenmerken) · eigenTeller (eigen wijzigingen) · naTerug (wijzigingen na terugzetten) · kapotGesloten
      (weggeklikte kapotte regels) · onleesbaar (onleesbaar bestand) · logboekKetting (logboek schrijven).
@@ -5030,6 +5030,7 @@ let winkelOpId = new Map();
 let recepten = [];         // receptLijst(model), idem
 let receptOpId = new Map();
 let artikelOpId = new Map();
+let actieOpId = new Map();
 let artikelOpNaam = new Map();
 let artikelVoorIng = new Map(); // sleutel (genormaliseerde naam) → artikel, voor de ingrediënten van recepten
 let ik = '';
@@ -5070,6 +5071,7 @@ function afgeleid() {
   recepten = receptLijst(model);
   receptOpId = new Map(recepten.map((r) => [r.id, r]));
   acties = actieLijst(model);
+  actieOpId = new Map(acties.map((a) => [a.id, a]));
   mandjeOpschonen();
 }
 /* Het mandje (per telefoon) loopt mee met de lijst: wat weer op de lijst staat of
@@ -6513,11 +6515,11 @@ function veegActies(r) {
   const rechts = rondje ? () => rondje.click() : null;
   /* Een ingrediënt in een recept: altijd het paneel (zoals bij een artikel). */
   if (r.dataset.ing) {
-    const rec = recepten.find((x) => x.id === (receptStand.open || r.dataset.recept)), x = rec && rec.ingredienten.find((y) => y.id === r.dataset.ing);
+    const rec = receptOpId.get(receptStand.open || r.dataset.recept), x = rec && rec.ingredienten.find((y) => y.id === r.dataset.ing);
     return { rechts, links: x ? () => notitiePaneel(x, ingredientLeesVol(rec, x)) : null };
   }
   if (r.classList.contains('actierij')) {
-    const a = acties.find((x) => x.id === id);
+    const a = actieOpId.get(id);
     /* Een actie in Gedaan: naar rechts een dubbele vink (hij is al gedaan; vegen zet hem weer open). */
     return {
       rechts, links: a ? () => {
@@ -10992,7 +10994,7 @@ function actieHeropenen(a) {
 $('doenLijst').addEventListener('click', (e) => {
   const rij = e.target.closest('.actierij');
   if (!rij) return;
-  const a = acties.find((x) => x.id === rij.dataset.id);
+  const a = actieOpId.get(rij.dataset.id);
   if (!a) return;
   if (e.target.closest('.rondje')) { if (a.open && !doen.vertrekt.has(a.id)) actieAfronden(a); else actieHeropenen(a); }
   /* Een tik: meteen bewerken (lezen met vegen of lang indrukken). */
@@ -11018,7 +11020,7 @@ function actieToevoegen() {
   else if (!bestaand) handelen([{ actie: 'nieuw', soort: 'actie', id, velden: { naam } }]);
   /* Altijd zichtbaar maken: valt de actie buiten het filter, dan naar het filter waar hij staat (een nieuwe zonder
      periode: Ooit); daarna licht hij op. */
-  const a = acties.find((x) => x.id === id);
+  const a = actieOpId.get(id);
   /* Vastgezet staat hij in elk filter (bovenaan): filter laten staan, wel het blok openklappen. */
   if (a && a.vast) doen.dicht.delete('Vastgezet');
   else if (a && !inDoenFilter(a.datum, doen.filter, datumTekst(new Date()), a.herhaal, volgendeWeekVanaf)) doen.filter = doenBand(a.datum,
@@ -11267,7 +11269,7 @@ function bdGewijzigd() {
     actieBewerk.link.trim() !== linkTekst(o.link) || actieBewerk.datum !== o.datum || actieBewerk.herhaal !== o.herhaal);
 }
 function actieOpenen(id) {
-  const a = acties.find((x) => x.id === id);
+  const a = actieOpId.get(id);
   if (!a) return;
   Object.assign(actieBewerk, { id, oud: a, naam: a.naam, notitie: a.notitie, link: linkTekst(a.link), datum: a.datum, herhaal: a.herhaal });
   actieBewerk.laag = laagOpen(() => {
@@ -11460,7 +11462,7 @@ function tekenWanneer() {
   uitleg.hidden = !uitleg.textContent;
 }
 function actieBijwerken() {
-  const nu = acties.find((a) => a.id === actieBewerk.id);
+  const nu = actieOpId.get(actieBewerk.id);
   if (nu && actieBewerk.oud && actieBewerk.oud.id !== nu.id) {
     herbasis(actieBewerk, actieBewerk.oud, nu,
       [['naam', 'naam'], ['notitie', 'notitie'], ['link', 'link', linkTekst], ['datum', 'datum'], ['herhaal', 'herhaal']]);
