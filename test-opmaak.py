@@ -718,7 +718,7 @@ async def main():
         check('prullenbak naast Opslaan: wit met rode rand, rood icoon (actie, artikel, aankoop, winkel)', [pr[0], pr[1], pr[2], pr[4]] == [w, w, w, w], pr)
         check('Opnieuw: het icoon van Doen (lijstje met plus), ook bij vegen', pr[3] is True and pr[5] is True, pr)
         sk = await q.evaluate("""() => { toonScherm('artikelen'); artikelOpenen('zou01'); const k = [...document.querySelectorAll('#artikelScherm .soorten button')];
-          return k.map((b) => b.getAttribute('aria-checked') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
+          return k.map((b) => b.getAttribute('aria-pressed') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
         nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.inBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
           const n = document.querySelector('#scherm-' + sch + ' .nieuw'); uit.push(n ? getComputedStyle(n).backgroundColor : 'geen'); } return uit; }""")
         check('label nieuw: lichte teal achtergrond, ook in de winkel (rijen .wrij)', nw == ['rgb(221, 241, 242)', 'rgb(221, 241, 242)'], nw)
