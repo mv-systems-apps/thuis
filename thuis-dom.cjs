@@ -2021,7 +2021,8 @@ const BEGIN = [
   if (deel('5z20b instellingen: toch koppelen en toch afmelden')) {
     const odT = onedrive('artikel;Koffie;soort=regelmatig\n');
     const echtT = odT.fetch; let offline = false;
-    odT.fetch = async (url, init) => { if (offline && !url.includes('/shares/')) throw new TypeError('Failed to fetch');
+    let netT = 0;
+    odT.fetch = async (url, init) => { if (!url.includes('/shares/')) netT++; if (offline && !url.includes('/shares/')) throw new TypeError('Failed to fetch');
       return url.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'thuis2', folder: {}, parentReference: { driveId: 'D2' } }) } : echtT(url, init); };
     const wT = await start(odT, { mandje: [{ id: 'x1234', naam: 'Kaas' }] }); await rust(800); const dT = wT.document;
     offline = true;
@@ -2031,6 +2032,8 @@ const BEGIN = [
     await wT.eval('mapKoppelen(false)'); await slaap(30);
     const mK = dT.getElementById('m-koppelen');
     controle('andere map met een wachtende wijziging: zolang de vraag openstaat geen ronde', wT.eval('window.__plan') === 0 && !wT.eval('sync.bezig'), String(wT.eval('window.__plan')));
+    const netVoor = netT; await wT.eval('synchroniseerNu()'); await slaap(50);
+    controle('zolang "Toch koppelen?" openstaat start ook een ronde van elders (Nu synchroniseren, terugkomen) niet', netT === netVoor, netVoor + ' → ' + netT);
     controle('andere map met een wachtende wijziging: eerst de vraag, nog niets veranderd', !!mK && /1 wijziging staat nog niet in OneDrive/.test(mK.textContent) && wT.eval('wachtrij.length') === 1 && (await wT.eval("kvGet('map')")).itemId === 'MAP', mK && mK.textContent);
     [...mK.querySelectorAll('button')].find((b) => b.textContent === 'Toch koppelen').click(); await slaap(300);
     controle('Toch koppelen: de nieuwe map, wachtrij, kopie en mandje van de oude map weg', (await wT.eval("kvGet('map')")).itemId === 'MAP2' && wT.eval('wachtrij.length') === 0 && !(await wT.eval("kvGet('kopie')")) && wT.eval('boodschappenStand.mandje.size') === 0);

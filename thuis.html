@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WajdPzUDbxiLdeg9KcVy1OyyzQ/FvByZXT9cNGYMxGk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-bRRC3dWZhnD2jw5Mf6l2CUz/cxbovGfDorUVpVmwMos='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-01F</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-020</div>
   </section>
 </main>
 
@@ -4704,8 +4704,8 @@ async function mapKoppelen(toch) {
   if (!/^https:\/\//.test(link)) { sluitMelding(M.map, 'Plak een deellink die met https:// begint.'); return; }
   const vorigeMap = await kvGet('map');
   const klaarMap = bezigKnop($('btnMap'), 'Koppelen…');
-  /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. Ook niet zolang de vraag
-     "Toch koppelen?" openstaat (vraag): dan zou Toch koppelen "Even geduld" geven. */
+  /* Zolang het koppelen loopt geen ronde: die zou nog in het oude bestand schrijven. Zolang de vraag "Toch koppelen?"
+     openstaat (vraag) ook niet: dit plant er dan zelf geen, en synchroniseerNu slaat elke ronde over. */
   sync.bezig = true;
   let vraag = false;
   try {
@@ -5276,6 +5276,9 @@ function planSync(ms, direct) {
 }
 
 async function synchroniseerNu() {
+  /* Zolang "Toch koppelen?" openstaat geen ronde (ook niet van elders): de keuze bepaalt naar welke map het gaat.
+     Toch koppelen en Annuleren plannen daarna zelf een ronde. */
+  if ($(M.koppelen)) return;
   if (navigator.locks && navigator.locks.request) {
     return navigator.locks.request('thuis-sync', { ifAvailable: true }, async (slot) => {
       /* Een ander venster synchroniseert: zo opnieuw proberen, niet pas bij de vaste ronde. */

@@ -217,6 +217,7 @@ MUTATIES = [
   ("bewerken: aangeraakte Deze keer volgt toch", "@volgNormaal", "tweedeKlad() !== nm || dk.zelf || ", "tweedeKlad() !== nm || ", 'dom:5z9s'),
   ("bewaarde versie: ook caches van een app met dezelfde stam", "@cachedVersionStamp", "n.startsWith(CACHE_PREFIX + 'v'));", "n.startsWith(CACHE_PREFIX));", 'dom:5z81c'),
   ("vol: map koppelen plant geen directe ronde", "@mapKoppelen", "if (!vraag) planSync(0, true);", "if (!vraag) planSync(0);", 'dom:5z4e2'),
+  ("koppelen: ronde van elders tijdens de vraag", "@synchroniseerNu", "  if ($(M.koppelen)) return;\n", "", 'dom:5z20b'),
   ("koppelen: ronde tijdens de vraag", "@mapKoppelen", "      vraag = true;\n", "", 'dom:5z20b'),
   ("vol: terugzetten vanaf telefoon plant geen directe ronde", "@bestandTerugVanTelefoon", "planSync(0, true);", "planSync(0);", 'dom:5z4e2'),
   ("vol: leeg beginnen plant geen directe ronde", "@leegBeginnenVraag", "meldingWeg(M.weg); planSync(0, true);", "meldingWeg(M.weg); planSync(0);", 'dom:5z4e2'),
