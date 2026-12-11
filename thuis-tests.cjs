@@ -1828,13 +1828,13 @@ controle('ronde: wachtrij toepassen op de nieuwste versie, met resultaten', () =
   ], NU);
   return gelijk(r.resultaten.map((x) => x.status).join() + '|' + r.gewijzigd, 'ok,ok,vervallen|true');
 });
-controle('instelling wekelijks heeft geen betekenis meer: bewaard zoals elke onbekende instelling, niets automatisch', () => {
-  const oud = B({ instellingen: { wekelijks: { auto: 'ja', dag: 7, tijd: '06:00', teruggezet: '2026-11-14T06:00' }, gedaan: { bewaren: '1m' } },
-    artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-07T00:00'] } } });
-  const r0 = K.synchroniseer(oud, [], NU);
-  const r1 = K.synchroniseer(oud, [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU);
-  const d = JSON.parse(r1.tekst);
-  return gelijk([r0.ok, r0.gewijzigd, 'wekelijks' in d.instellingen, d.instellingen.gedaan.bewaren, !!d.artikelen.mel01.op].join(), 'true,false,true,1m,false');
+controle('overgang oudeVelden: de oude instelling wekelijks en opdoor bij een artikel gaan bij het lezen weg (één keer schrijven); andere onbekende velden blijven', () => {
+  const oud = B({ instellingen: { wekelijks: { auto: 'ja', dag: 7, tijd: '06:00', teruggezet: '2026-11-14T06:00' }, gedaan: { bewaren: '1m' }, nieuwer: { x: '1' } },
+    artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-07T00:00'], opdoor: 'Bram', toekomst: 'y' } } });
+  const r0 = K.synchroniseer(oud, [], NU), d = JSON.parse(r0.tekst), r1 = K.synchroniseer(r0.tekst, [], NU);
+  return gelijk([r0.ok, r0.gewijzigd, 'wekelijks' in d.instellingen, d.instellingen.nieuwer.x, d.instellingen.gedaan.bewaren, 'opdoor' in d.artikelen.mel01,
+    d.artikelen.mel01.toekomst, r1.gewijzigd, K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', opdoor: 'Bram' } } }), [], NU).gewijzigd].join(),
+    'true,true,false,1,1m,false,y,false,true');
 });
 controle('ronde: zonder eigen wachtrij geen schrijven, ook als de opmaak anders is (geen heen-en-weer tussen twee telefoons); met wachtrij wel', () => gelijk([K.synchroniseer(B(VB), [], NU).gewijzigd, K.synchroniseer(B(VB), [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU).gewijzigd].join(), 'false,true'));
 controle('ronde: meerDanWachtrij alleen als er iets anders veranderde dan de eigen wachtrij (opruimen)', () => {

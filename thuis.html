@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-mE4Y+QE57aiiLKPMaAJk79E+OHDK/kbE5pe4tokdLm4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-CjFFpmrD9x2weHf1mthg0ZmBQQ6ljBOO/jt6+4zxae0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-002</div>
   </section>
 </main>
 
@@ -1905,8 +1905,12 @@ function rechtzetten(model) {
       rec.ingredienten.delete(id); model.rechtgezet++;
     }
   }
+  /* overgang oudeVelden: velden die de app niet meer kent en die anders als onbekend veld bewaard blijven: de oude
+     instelling wekelijks (het automatische moment) en opdoor bij een artikel. Eén keer weg, het bestand wordt geschreven. */
+  if (model.instellingen.wekelijks) { delete model.instellingen.wekelijks; model.rechtgezet++; }
   /* "voor" zonder "op" (of "opvoor" zonder "voor") kan niet: rechtzetten. */
   for (const a of model.artikelen.values()) {
+    if (a.extra && 'opdoor' in a.extra) { delete a.extra.opdoor; model.rechtgezet++; }
     /* overgang datumtijd: aankoopdagen zonder tijd krijgen 00:00. */
     if (a.gekocht.some((d) => DATUM.test(d))) { a.gekocht = a.gekocht.map((d) => (DATUM.test(d) ? d + 'T00:00' : d)); model.rechtgezet++; }
     if (!a.op && heeftDezeKeer(a)) { leegDezeKeer(a); model.rechtgezet++; }
@@ -2093,7 +2097,7 @@ function handelNieuw(model, h, verz) {
   return { status: 'ok' };
 }
 
-const NIET_SAMENVOEGEN = new Set(['naam', 'op', 'opvoor', 'opu', 'weg', 'wegtijd', 'klaar', 'van', 'afgerond', 'voorklaar', 'opdoor']);
+const NIET_SAMENVOEGEN = new Set(['naam', 'op', 'opvoor', 'opu', 'weg', 'wegtijd', 'klaar', 'van', 'afgerond', 'voorklaar']);
 function samenvoegVelden(soort, r, v) {
   const schema = SCHEMA[soort] || {};
   for (const k of Object.keys(v)) {

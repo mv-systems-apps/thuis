@@ -4,6 +4,8 @@ Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `on
 in git.
 
 ## 11 december 2026
+- Oude velden die de app niet meer gebruikt (instelling wekelijks, opdoor) gaan eenmalig uit thuis.json (overgang
+  oudeVelden).
 - Uitleg over het versiestempel gelijkgetrokken (release.py zet het; bewuste afwijking in ontwerp.md §8).
 - ontwerp.md opgeschoond: §9 zonder herhalingen, §7a zonder dubbele punten, de bouwgeschiedenis (§10) weg; de
   datumcontrole kent ook voluit geschreven maanden.
