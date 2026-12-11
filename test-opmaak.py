@@ -581,11 +581,11 @@ async def main():
         ht = await q2.evaluate("""() => { toonScherm('artikelen'); handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht901', velden: { naam: 'Boter', soort: 'eenmalig', hoeveel: '250 g' } }]);
           const lijn = (naam, label, plus, veld) => { const n = document.querySelector(naam).getBoundingClientRect(), l = document.querySelector(label).getBoundingClientRect(), p = document.querySelector(plus).getBoundingClientRect(), v = document.querySelector(veld).getBoundingClientRect();
             return Math.round(l.left - n.left) + '/' + Math.round(p.right - v.right) + '/' + Math.round(p.width - v.width) + '/' + Math.round(p.left - document.querySelector(plus.replace('.keuzeknop', '.meer')).getBoundingClientRect().right); };
-          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .keuzeknop', '#artikelHoeveelEenheid'); artikelDicht();
+          artikelOpenen('ht901'); const a = lijn('label[for="artikelNaam"]', '#artikelAantal .vlabel', '#artikelAantal .keuzeknop', '#artikelHoeveel + .eenhknop'); artikelDicht();
           if (!model.recepten.size) handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc901', velden: { naam: 'Lasagne' } }]);
           const r = recepten[0]; handelen([{ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: 'ig901', naam: 'Ui', aantal: '1' }]);
           receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
-          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .keuzeknop', '#bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
+          const i = lijn('label[for="bewerkNaam"]', '#bewerkAantal .vlabel', '#bewerkAantal .keuzeknop', '#bewerkHoeveel + .eenhknop'); sluitKeuze(); receptDicht(true);
           return [a, i].join(); }""")
         check('aantal en hoeveelheid: label links gelijk met Naam; de verpakking rechts naast de teller (8 px), even breed als de eenheidknop eronder en rechts gelijk (Artikel bewerken zonder kader, paneel Ingrediënt)', ht == '0/0/0/8,0/0/0/8', ht)
         # De langste eenheid (scheutje) en verpakking (flesje) passen in hun knop: geen tekst over het pijltje (36 px rechts).
@@ -593,25 +593,25 @@ async def main():
             { actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'verp', oud: '', nieuw: 'flesje' }]);
           artikelOpenen('ht901'); const meet = (k) => { const r = document.createRange(); r.selectNodeContents(k); const t = r.getBoundingClientRect(), b = k.getBoundingClientRect();
             return k.textContent + ':' + (t.right <= b.right - 30); };
-          const uit = [meet(document.getElementById('artikelHoeveelEenheid')), meet(document.getElementById('artikelAantalVerp'))].join();
+          const uit = [meet(document.querySelector('#artikelHoeveel + .eenhknop')), meet(document.querySelector('#artikelAantal .keuzeknop'))].join();
           artikelDicht(); handelen([{ actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'hoeveel', oud: '1 scheutje', nieuw: '250 g' },
             { actie: 'zet', soort: 'artikel', id: 'ht901', veld: 'verp', oud: 'flesje', nieuw: '' }]); return uit; }""")
         check('langste eenheid en verpakking passen in hun knop (scheutje, flesje; niet over het pijltje)', past == 'scheutje:true,flesje:true', past)
         # De eenheidknop ziet er overal hetzelfde uit: rand, pijltje, gewone letterdikte en zo hoog als het veld ernaast.
         eh = await q2.evaluate("""() => { toonScherm('artikelen');
-          const stijl = (id) => { const k = document.getElementById(id), v = document.getElementById(id.replace('Eenheid', '')), c = getComputedStyle(k);
+          const stijl = (id) => { const k = document.querySelector('#' + id + ' + .eenhknop'), v = document.getElementById(id), c = getComputedStyle(k);
             return [c.borderTopWidth, c.borderTopStyle, c.backgroundImage.startsWith('url("data:'), c.fontWeight, Math.round(k.getBoundingClientRect().height - v.getBoundingClientRect().height)].join(' '); };
-          artikelOpenen('ht901'); const a = stijl('artikelHoeveelEenheid'); artikelDicht();
+          artikelOpenen('ht901'); const a = stijl('artikelHoeveel'); artikelDicht();
           const r = recepten[0]; receptOpenen(r.id); ingredientBewerken(receptOpId.get(r.id), receptOpId.get(r.id).ingredienten.find((x) => x.id === 'ig901'));
-          const i = stijl('bewerkHoeveelEenheid'); sluitKeuze(); receptDicht(true);
+          const i = stijl('bewerkHoeveel'); sluitKeuze(); receptDicht(true);
           handelen([{ actie: 'nieuw', soort: 'artikel', id: 'ht902', velden: { naam: 'Melk ht', soort: 'wekelijks', op: '2026-12-01T10:00' } }]);
-          artikelOpenen('ht902'); const t = stijl('artikelOpHoeveelEenheid'); artikelDicht();
+          artikelOpenen('ht902'); const t = stijl('artikelOpHoeveel'); artikelDicht();
           return [a, i, t].join(','); }""")
         check('eenheidknop gelijk in Artikel bewerken (ook in het kader Deze keer) en paneel Ingrediënt: rand, pijltje, gewone letter, zo hoog als het veld',
               eh == ','.join(['1px solid true 400 0'] * 3), eh)
         hh = await q2.evaluate("""() => { handelen([{ actie: 'nieuw', soort: 'artikel', id: 'hh901', velden: { naam: 'Brood', soort: 'wekelijks', verp: 'half' } }]); artikelOpenen('hh901');
-          const k = document.getElementById('artikelAantalVerp').getBoundingClientRect(), v = document.getElementById('artikelHoeveelEenheid').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
-          const uit = [Math.round(k.right - v.right), getComputedStyle(document.querySelector('#artikelAantal .aantalknoppen')).display, Math.round(l.height) < 30, getComputedStyle(document.getElementById('artikelAantalVerp')).appearance, getComputedStyle(document.getElementById('artikelAantalVerp')).paddingRight].join(); artikelDicht(); return uit; }""")
+          const k = document.querySelector('#artikelAantal .keuzeknop').getBoundingClientRect(), v = document.querySelector('#artikelHoeveel + .eenhknop').getBoundingClientRect(), l = document.getElementById('artikelAantalLabel').getBoundingClientRect();
+          const uit = [Math.round(k.right - v.right), getComputedStyle(document.querySelector('#artikelAantal .aantalknoppen')).display, Math.round(l.height) < 30, getComputedStyle(document.querySelector('#artikelAantal .keuzeknop')).appearance, getComputedStyle(document.querySelector('#artikelAantal .keuzeknop')).paddingRight].join(); artikelDicht(); return uit; }""")
         check('half of heel: geen teller, het lijstje rechts gelijk met het veld eronder; label op één regel; eigen pijltje met ruimte tot de rand', hh == '0,none,true,none,36px', hh)
         check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)
         await c.close()
@@ -809,7 +809,7 @@ async def main():
         # Titelbalk van een paneel: greepje, grote titel in de tekstkleur, lijn eronder, niet hoger dan voorheen (62 px);
         # invoervelden in donker de vlakkleur van de app (niet het grijs van de browser).
         tb = await q3.evaluate("""() => { const uit = []; for (const d of [false, true]) { document.documentElement.classList.toggle('donker', d);
-            sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01'); document.getElementById('artikelHoeveelEenheid').click();
+            sluitKeuze(); toonScherm('artikelen'); artikelOpenen('a01'); document.querySelector('#artikelHoeveel + .eenhknop').click();
             const kop = document.querySelector('#keuze .kop'), p = document.querySelector('#keuze .paneel');
             const h3 = getComputedStyle(kop.querySelector('h3'));
             uit.push([getComputedStyle(p, '::before').width, h3.fontSize, h3.color === getComputedStyle(document.body).color, getComputedStyle(kop).boxShadow !== 'none',

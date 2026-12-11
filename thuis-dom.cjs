@@ -215,8 +215,8 @@ async function plus(w) { w.document.getElementById('invoerPlus').click(); }
 
 const { regelsNaarJson: J, jsonNaarRegels: R, FORMAAT, typEnter, meldingTekst, nieuweWinkel } = require('./test-hulp.cjs');
 /* De verpakking kiezen met de eigen keuze: knop open, de optie met die tekst ('?' = geen). */
-function kiesVerp(d, id, w) {
-  d.getElementById(id).click();
+function kiesVerp(d, sel, w) {
+  d.querySelector(sel).click();
   [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === (w || '?')).click();
 }
 const BEGIN = [
@@ -2287,7 +2287,7 @@ const BEGIN = [
     dK.getElementById('artikelNotitie').value = 'wit'; dK.getElementById('artikelNotitie').dispatchEvent(new wK.Event('input'));
     /* Ook aantal, verpakking en hoeveelheid. */
     for (let i = 0; i < 3; i++) dK.querySelector('#artikelAantal .meer').click();
-    kiesVerp(dK, 'artikelAantalVerp', 'doos');
+    kiesVerp(dK, '#artikelAantal .keuzeknop', 'doos');
     { const h = dK.getElementById('artikelHoeveel'); h.value = '250 g'; h.dispatchEvent(new wK.Event('input')); }
     const kid = wK.eval("artikelen.find((a) => a.naam === 'Kaars').id");
     wK.eval("handelen([{ actie: 'weg', soort: 'artikel', id: '" + kid + "' }])"); await slaap(50);
@@ -4958,10 +4958,10 @@ const BEGIN = [
     /* Artikel bewerken: de keuze naast de teller. */
     const mid = w.eval("artikelen.find((x) => x.sleutel === 'havermelk').id");
     w.eval("artikelOpenen('" + mid + "')"); await slaap(20);
-    d.getElementById('artikelAantalVerp').click();
+    d.querySelector('#artikelAantal .keuzeknop').click();
     const opties = [...d.querySelectorAll('#keuze .groeplijst .optie')].slice(0, 5).map((o) => o.textContent).join();
     d.querySelector('#keuze .kruis').click();
-    kiesVerp(d, 'artikelAantalVerp', 'pakje'); d.querySelector('#artikelAantal .min').click();
+    kiesVerp(d, '#artikelAantal .keuzeknop', 'pakje'); d.querySelector('#artikelAantal .min').click();
     d.getElementById('artikelOpslaan').click(); await slaap(30);
     const m2 = tal('havermelk');
     /* Recept: "1 pak lasagnebladen" = 1 pak; rondje maakt het artikel met die verpakking. */
@@ -4986,7 +4986,7 @@ const BEGIN = [
     w.eval("receptOpenen('ker19')"); await slaap(30);
     const rij = [...d.querySelectorAll('#ingredienten .item')].find((r) => r.querySelector('.naam > span').textContent === 'Boter');
     rij.querySelector('.icoon').click(); await slaap(20);
-    const knop = d.getElementById('bewerkAantalVerp'), voor = knop.textContent;
+    const knop = d.querySelector('#bewerkAantal .keuzeknop'), voor = knop.textContent;
     knop.click(); await slaap(20);
     const deel = (x) => x.classList.contains('groeprij') ? [...x.children].map((b) => b.textContent).join('|')
       : x.classList.contains('uitklapper') ? '[' + x.querySelector('span').textContent + ' ' + x.querySelector('.tal').textContent + ']' : x.textContent;
@@ -4999,11 +4999,11 @@ const BEGIN = [
     [...d.querySelectorAll('#keuze .uitklapper')].find((x) => x.textContent.startsWith('Verpakking')).click(); await slaap(20);
     const ingVerborgen = !!d.getElementById('keuzeWacht') && d.getElementById('keuzeWacht').hidden;
     [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === 'pakje')?.click(); await slaap(20);
-    const terug = !d.getElementById('keuzeWacht') && !!d.getElementById('bewerkAantalVerp') && d.getElementById('bewerkAantalVerp').textContent;
-    d.getElementById('bewerkAantalVerp')?.click(); await slaap(20);
+    const terug = !d.getElementById('keuzeWacht') && !!d.querySelector('#bewerkAantal .keuzeknop') && d.querySelector('#bewerkAantal .keuzeknop').textContent;
+    d.querySelector('#bewerkAantal .keuzeknop')?.click(); await slaap(20);
     const actief = d.querySelector('#keuze .groeplijst .optie.actief')?.textContent || 'geen';
     d.querySelector('#keuze .kruis')?.click(); await slaap(20);
-    const naKruis = !!d.getElementById('bewerkAantalVerp');
+    const naKruis = !!d.querySelector('#bewerkAantal .keuzeknop');
     d.querySelector('#keuze .knop')?.click(); await slaap(30);
     const verp = w.eval("receptOpId.get('ker19').ingredienten.find((x) => x.naam === 'Boter').verp");
     /* el is een eenheid van de hoeveelheid: "olie 1 el" = olie met 1 el (turquoise regel). */
@@ -5056,7 +5056,7 @@ const BEGIN = [
     const log = await rond(() => d.getElementById('aankopenScherm'), '.aankoopgroep .kopbalk'); w.eval('logSluiten()');
     /* Keuze Verpakking: drie groepen, standaard open. */
     w.eval("toonScherm('artikelen'); artikelOpenen(artikelen[0].id)"); await slaap(30);
-    d.getElementById('artikelAantalVerp').click(); await slaap(30);
+    d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(30);
     const verp = await rond(() => d.getElementById('keuze'), '.groeplijst > [role="group"] > .uitklapper');
     controle('alles in- en uitklappen: in de bovenste kop; standaard → alles dicht → standaard (Artikelen, Winkels, Recepten, een keuzelijst met een ingeklapte sectie, Doen met Gedaan standaard dicht, '
       + 'Aankopen met alleen vandaag open, Verpakking); niet tijdens zoeken en niet bij één kop',
@@ -5150,7 +5150,7 @@ const BEGIN = [
     d.getElementById('tab-artikelen').click(); await slaap(20);
     w.eval("receptOpenen('ker29')"); await slaap(30);
     [...d.querySelectorAll('#ingredienten .item')].find((r) => r.querySelector('.naam > span').textContent === 'Olie').querySelector('.icoon').click(); await slaap(20);
-    const hv = d.getElementById('bewerkHoeveel'), knop = d.getElementById('bewerkHoeveelEenheid');
+    const hv = d.getElementById('bewerkHoeveel'), knop = d.querySelector('#bewerkHoeveel + .eenhknop');
     const leeg = knop.textContent;
     hv.focus(); hv.value = '2 e'; hv.dispatchEvent(new w.Event('input')); await slaap(20);
     const lijst = d.getElementById('tagLijst'), sug = lijst.hidden ? 'dicht' : [...lijst.querySelectorAll('.tagoptie')].map((b) => b.textContent).join(',');
@@ -5169,7 +5169,7 @@ const BEGIN = [
     const koppen = [...d.querySelectorAll('#keuze .uitklapper span:first-child')].map((x) => x.textContent).join(',');
     const wacht = !!d.getElementById('keuzeWacht');
     [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === 'g')?.click(); await slaap(20);
-    const gekozen = d.getElementById('bewerkHoeveel').value + '/' + d.getElementById('bewerkHoeveelEenheid').textContent;
+    const gekozen = d.getElementById('bewerkHoeveel').value + '/' + d.querySelector('#bewerkHoeveel + .eenhknop').textContent;
     d.querySelector('#keuze .knop')?.click(); await slaap(30);
     const bewaard = w.eval("receptOpId.get('ker29').ingredienten.find((x) => x.naam === 'Olie').hoeveel");
     w.eval("receptDicht(true)"); await slaap(20);
@@ -5177,7 +5177,7 @@ const BEGIN = [
     w.eval("scherm.filter = 'L'; tekenArtikelen(); artikelOpenen('sui29')"); await slaap(30);
     const wr = () => w.eval('wachtrij.length'), w0 = wr();
     const ah = d.getElementById('artikelHoeveel'); ah.value = '500'; ah.dispatchEvent(new w.Event('input'));
-    d.getElementById('artikelHoeveelEenheid').click(); await slaap(20);
+    d.querySelector('#artikelHoeveel + .eenhknop').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .groeplijst .optie')].find((o) => o.textContent === 'g')?.click(); await slaap(30);
     const tussen = d.getElementById('artikelHoeveel').value + '/' + (w.eval("model.artikelen.get('sui29').hoeveel") || '-') + '/' + (wr() - w0);
     d.getElementById('artikelOpslaan').click(); await slaap(30);
@@ -5197,7 +5197,7 @@ const BEGIN = [
     const k1 = w.eval("const a = artikelen.find((x) => x.sleutel === 'kaas'); a.naam + ':' + (a.verp || '-') + ':' + a.hoeveelTotaal");
     w.eval("artikelOpenen('brd09')"); await slaap(20);
     const r = d.getElementById('artikelAantal'), knoppen = r.classList.contains('zondergetal') ? 'none' : 'flex';
-    kiesVerp(d, 'artikelAantalVerp', 'pak');
+    kiesVerp(d, '#artikelAantal .keuzeknop', 'pak');
     const na = r.classList.contains('zondergetal') ? 'none' : 'flex';
     w.eval('artikelDicht()'); await slaap(20);
     controle('half en heel: "half brood" = Brood (geen tweede artikel), verpakking half, op de lijst "half"', b1 === 'half,true,1/half', b1);
@@ -6240,7 +6240,7 @@ const BEGIN = [
     const gekocht = zicht();
     w.eval('artikelDicht()'); w.eval("handelen(opDeLijst(artikelOpId.get('mlk9m'), tijdstipTekst(new Date())))"); await slaap(20);
     w.eval("artikelOpenen('mlk9m')"); await slaap(20);
-    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'half').click(); await slaap(20);
     const rij = d.getElementById('artikelOpAantal'), zichtbaar = (e) => !!e && !e.closest('[hidden]');
     const half = !zichtbaar(rij.querySelector('.aantalknoppen')) && !zichtbaar(rij.querySelector('.vlabel')) && zichtbaar(d.getElementById('artikelNaarNormaal'));
@@ -6272,7 +6272,7 @@ const BEGIN = [
     /* 1. Normaal en deze keer samen: deze keer tegen het nieuwe normaal. Bij openen tonen de eenheidknoppen de eenheid
        uit hun veld; ook na een andere soort. */
     await open('w9n01');
-    const eh = () => d.getElementById('artikelHoeveelEenheid').textContent + '/' + d.getElementById('artikelOpHoeveelEenheid').textContent;
+    const eh = () => d.querySelector('#artikelHoeveel + .eenhknop').textContent + '/' + d.querySelector('#artikelOpHoeveel + .eenhknop').textContent;
     const ehOpen = eh(); await soort(0); const ehE = eh(); await soort(1);
     controle('bewerken: eenheidknoppen volgen hun veld (openen: g en l; eenmalig gekozen: het tweede blok l)', ehOpen === 'g/l' && ehE.startsWith('l/'), ehOpen + ' ' + ehE);
     d.querySelector('#artikelAantal .min').click();
@@ -6287,14 +6287,14 @@ const BEGIN = [
     controle('bewerken: eenmalig "?": + en 2 l samen, de hoeveelheid blijft (zelf op de lijst)', rec('e9n02') === '1,-,-,2000 ml,-,-,-,eenmalig', rec('e9n02'));
     /* 3. Half → pak, deze keer 3. */
     await open('w9n03');
-    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'pak').click(); await slaap(20);
     d.querySelector('#artikelOpAantal .meer').click(); d.querySelector('#artikelOpAantal .meer').click();
     await opslaan();
     controle('bewerken: half → pak met deze keer 3: niet afgekapt', rec('w9n03') === '1,3,-,-,pak,-,-,wekelijks', rec('w9n03'));
     /* 4. Deze keer 3 → half: deze keer 1, geen lijstaantal. */
     await open('w9n04');
-    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(20);
     [...d.querySelectorAll('#keuze .optie')].find((o) => o.textContent === 'half').click(); await slaap(20);
     const verborgen = d.querySelector('#artikelOpAantal .aantalknoppen').hidden + '/' + n('artikelOpAantal');
     await opslaan();
@@ -6367,7 +6367,7 @@ const BEGIN = [
     const zoek = async (q) => { const i = d.getElementById('groepZoek'); i.value = q; i.dispatchEvent(new w.Event('input')); await slaap(10); };
     const zicht = () => [...d.querySelectorAll('#keuze .groeplijst > .optie, #keuze .groeplijst [role=group]')].map((g) => g.classList.contains('optie') ? g.textContent :
       g.getAttribute('aria-label') + '(' + g.querySelector('.tal').textContent + ':' + [...g.querySelectorAll('.optie')].map((o) => o.textContent).join(' ') + ')').join(' ');
-    d.getElementById('artikelHoeveelEenheid').click(); await slaap(20);
+    d.querySelector('#artikelHoeveel + .eenhknop').click(); await slaap(20);
     const veld = d.getElementById('groepZoek');
     const leeg = veld.type + '/' + veld.placeholder + '/' + d.querySelector('#keuze .zoeklinks').getAttribute('aria-label') + '/' + (d.activeElement === veld);
     /* Gewicht eerst dichtklappen: zoeken toont hem toch open. */
@@ -6386,7 +6386,7 @@ const BEGIN = [
     await zoek('pon');
     veld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await slaap(20);
     controle('Eenheid: Enter kiest de bovenste treffer (pond)', !d.getElementById('keuze') && /pond/.test(d.getElementById('artikelHoeveel').value), d.getElementById('artikelHoeveel').value);
-    d.getElementById('artikelAantalVerp').click(); await slaap(20);
+    d.querySelector('#artikelAantal .keuzeknop').click(); await slaap(20);
     const vleeg = zicht().startsWith('? ');
     await zoek('fl'); const fl = zicht();
     await zoek('onb'); const onb = zicht();

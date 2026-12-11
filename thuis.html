@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WtnnGgEw3ypO67l5YXp0aCLewT4RFj4+LsLCNAFtqYg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-J4JLfxRWjsy5k9cuVdA3HMNVhL+Q061BDAaUB5KDRl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-016</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-017</div>
   </section>
 </main>
 
@@ -9314,7 +9314,6 @@ function aantalRij(e, n, opNieuw, label, verp, opVerp) {
   /* De verpakking naast de teller: een knop die de eigen keuze opent (verpKeuze: onbekend, bak | bakje, …). */
   if (opVerp) {
     const k = e.querySelector('.keuzeknop');
-    k.id = id + 'Verp';
     let gekozen = verp || '';
     /* Half of heel: geen getal, dus geen teller (het aantal wordt 1); de knop schuift naar rechts. */
     /* Alleen bij een keuze het aantal op 1 zetten, niet bij het openen (dan is er niets gewijzigd). */
@@ -9330,7 +9329,6 @@ function aantalRij(e, n, opNieuw, label, verp, opVerp) {
     k.addEventListener('click', () => verpKeuze(k, gekozen, (v) => { if (v === gekozen) return; opVerp(v); toon(v, true); }));
     e.zetVerp = (v) => toon(v, false);
   }
-  return e;
 }
 /* De groepen van de verpakkingskeuze, elk op alfabet: Deel (half | heel), Verpakking (groot en klein naast elkaar:
    bak | bakje), Groot (wat geen kleine heeft: krat, tray). Volgt VERPAKKINGEN. Onbekend staat erboven, zonder kop. */
@@ -9446,7 +9444,7 @@ function hoeveelHulp(inp) {
   rij.className = 'hvrij';
   inp.before(rij); rij.appendChild(inp);
   const knop = document.createElement('button');
-  knop.type = 'button'; knop.className = 'keuzeknop eenhknop'; knop.id = inp.id + 'Eenheid'; knop.setAttribute('aria-haspopup', 'dialog');
+  knop.type = 'button'; knop.className = 'keuzeknop eenhknop'; knop.setAttribute('aria-haspopup', 'dialog');
   rij.appendChild(knop);
   const toon = () => { const e = eenheidVan(inp.value); knop.textContent = e || 'eenheid'; knop.setAttribute('aria-label', 'Eenheid: ' + (e || 'kiezen')); };
   const zet = (tekst) => { inp.value = tekst; inp.dispatchEvent(new Event('input')); toon(); };
