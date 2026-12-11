@@ -2083,6 +2083,8 @@ controle('lijstje boven de balk: opties, sluiten en soort alleen via het object 
   return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g), tel(/eenheidVeld/g)].join(), '1,2,0,0');
 });
 controle('focus vasthouden alleen via houdFocus (het paar pointerdown en mousedown op één plek)', () => gelijk((scripts.match(/'mousedown'/g) || []).length, 1));
+controle('tekstvakken: meegroeien (vakGroei) en Enter sluit (enterSluit) elk op één plek', () => gelijk([
+  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\); [^}]*\.blur\(\)/g) || []).length].join(), '1,1'));
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   const MN = '(?:jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)';
   const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');

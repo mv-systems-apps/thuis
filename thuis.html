@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-9h/nqNWXJixenY44ZC36uUWfQccy0pMBzFFjmY939q4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-PAg3JrCCQb68N6m+RVw2g6DLRoRUMXLQqo4NPfq5Vmo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1039,7 +1039,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295A-024</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295A-025</div>
   </section>
 </main>
 
@@ -4661,7 +4661,7 @@ $('telNaam').addEventListener('change', () => {
   bezig.naam = schoonTekst($('telNaam').value).slice(0, 20); $('telNaam').value = bezig.naam; keuzeBewaren('telNaam');
   if (bezigNaamNu() !== oud) bezigOpruimen(oud, false);
 });
-$('telNaam').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('telNaam').blur(); } });
+enterSluit($('telNaam'));
 /* Wie er ook bezig is, nu kijken: in de winkel de boodschappen, in Doen de acties (terug in de app, en in de winkel
    telkens bij het verversen). */
 function bezigHierKijken(periodiek) {
@@ -8667,7 +8667,7 @@ function bzSluiten(tekenen) {
 }
 $('zoekBood').addEventListener('click', () => { if (boodschappenZoek.open) bzSluiten(true); else bzOpenen(); });
 $('bzTekst').addEventListener('input', () => { boodschappenZoek.term = $('bzTekst').value; tekenBoodschappen(); });
-$('bzTekst').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('bzTekst').blur(); } });
+enterSluit($('bzTekst'));
 linksKnop('bzLinks', 'bzTekst', () => { boodschappenZoek.term = ''; tekenBoodschappen(); });
 bzKnop();
 KLAP_ALLES.addEventListener('click', () => { if (isWinkelStandaard()) winkelAllesDicht(); else winkelStandaard(); tekenBoodschappen(); });
@@ -8972,7 +8972,7 @@ function logRegelWeg(soort, id, st) {
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); logRegelWegMetOngedaan(soort, id); });
   k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); logOpnieuw(soort, id); });
   k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(soort, id, st)) sluitKeuze(); });
-  naamEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); naamEl.blur(); } });
+  enterSluit(naamEl);
   keuzeTonen(k);
 }
 /* De winkel van een aankoop: Huidig (met vraagteken als onzeker; daaronder dezelfde winkel "zeker" en Onbekend),
@@ -9250,7 +9250,7 @@ function bewerkNotitie(k, opt) {
   if (!opt.geenLink) { k.querySelector('#bewerkLink').value = linkTekst(opt.link); eenRegel(k.querySelector('#bewerkLink')); }
   if (!opt.zonderNotitieKnoppen) notitieKnoppen(nt); // bij een winkel niet
   /* Groeit mee over meerdere regels; Enter = een nieuwe regel (een notitie mag meer regels hebben). */
-  const hoog = () => { nt.style.height = 'auto'; nt.style.height = nt.scrollHeight + 4 + 'px'; };
+  const hoog = () => vakGroei(nt);
   nt.addEventListener('input', hoog);
   setTimeout(hoog, 0);
 }
@@ -10247,15 +10247,16 @@ function eenRegel(v, groei) {
   if (groei) setTimeout(() => vakGroei(v), 0);
 }
 function vakGroei(v) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; }
-/* Naam en notitie in Artikel bewerken: groeien mee (de naam blijft één regel, Enter sluit het toetsenbord). Geeft de
-   functie die de hoogte bijwerkt. */
-function artikelTekstvakken() {
-  const vakken = [[$('artikelNaam'), 'naam'], [$('artikelNotitie'), 'notitie']];
-  const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
+/* Enter sluit het toetsenbord (een veld van één regel). */
+function enterSluit(v) { v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } }); }
+/* Naam en notitie in Artikel en Actie bewerken (staat: artikelBewerk of actieBewerk; vakken: [[vak, veld], …]): groeien
+   mee, de naam blijft één regel en Enter sluit daar het toetsenbord. Geeft de functie die de hoogte bijwerkt. */
+function tekstvakken(staat, vakken) {
+  const hoogte = () => { for (const [v] of vakken) vakGroei(v); };
   for (const [v, veld] of vakken) {
-    v.value = artikelBewerk[veld];
-    v.addEventListener('input', () => { if (veld === 'naam') v.value = v.value.replace(/[\r\n]+/g, ' '); artikelBewerk[veld] = v.value; hoogte(); });
-    if (veld === 'naam') v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } });
+    v.value = staat[veld];
+    v.addEventListener('input', () => { if (veld === 'naam') v.value = v.value.replace(/[\r\n]+/g, ' '); staat[veld] = v.value; hoogte(); });
+    if (veld === 'naam') enterSluit(v);
   }
   return hoogte;
 }
@@ -10285,12 +10286,12 @@ function artikelOpenen(id) {
     rn.hidden = false;
     receptRegelsVol(a, rn);
   }
-  const hoogte = artikelTekstvakken();
+  const hoogte = tekstvakken(artikelBewerk, [[$('artikelNaam'), 'naam'], [$('artikelNotitie'), 'notitie']]);
   const link = $('artikelLink');
   eenRegel(link);
   link.value = artikelBewerk.link;
   link.addEventListener('input', () => { artikelBewerk.link = link.value; });
-  link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
+  enterSluit(link);
   $('artikelDicht').addEventListener('click', artikelSluitKnop);
   artikelAantalVelden();
   tekenSoorten();
@@ -10329,7 +10330,7 @@ function artikelAantalVelden() {
       if (klad() === dk) dk.zelf = true; else volgNormaal('hoeveel', oud);
       naarNormaalTonen();
     });
-    hv.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hv.blur(); } });
+    enterSluit(hv);
     hoeveelHulp(hv);
   }
 }
@@ -11108,7 +11109,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen) {
 linksKnop('doenLinks', 'doenTekst', tekenDoen);
 linksKnop('logLinks', 'logZoek', tekenLog);
 $('logZoek').addEventListener('input', tekenLog);
-$('logZoek').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('logZoek').blur(); } });
+enterSluit($('logZoek'));
 
 /* Tags kiezen: typ je een # in een zoekvak, dan verschijnt boven de balk een
    lijst van de tags (met hoe vaak ze voorkomen); verder typen filtert. Een tik
@@ -11343,18 +11344,12 @@ function actieOpenen(id) {
   pasVolgen($('actieKop'));
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
-  const vakken = [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']];
-  const hoogte = () => { for (const [v] of vakken) { v.style.height = 'auto'; v.style.height = v.scrollHeight + 4 + 'px'; } };
-  for (const [v, veld] of vakken) {
-    v.value = actieBewerk[veld];
-    v.addEventListener('input', () => { if (veld === 'naam') v.value = v.value.replace(/[\r\n]+/g, ' '); actieBewerk[veld] = v.value; hoogte(); });
-    if (veld === 'naam') v.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); v.blur(); } });
-  }
+  const hoogte = tekstvakken(actieBewerk, [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie']]);
   const link = $('actieLink');
   eenRegel(link);
   link.value = actieBewerk.link;
   link.addEventListener('input', () => { actieBewerk.link = link.value; });
-  link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); link.blur(); } });
+  enterSluit(link);
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });
   /* Vastzetten en belangrijk: meteen, los van Opslaan; niet bij een afgeronde actie. */
   if (a.open) actieMerkKnoppen(doel.querySelector('.wdkop'), id);

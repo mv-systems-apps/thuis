@@ -234,6 +234,8 @@ MUTATIES = [
   ("lijstje: optie houdt de focus niet vast", "@lijstje", "    houdFocus(b);\n", "", 'dom:5z67g'),
   ("lijstje: dicht met soort sluit ook een ander", "@lijstje", "if (!soort || this.soort === soort) tagLijst.hidden = true;", "tagLijst.hidden = true;", 'dom:5z67g'),
   ("houdFocus: altijd, ook buiten de voorwaarde", "@houdFocus", "{ if (!als || als(e)) e.preventDefault(); }", "{ e.preventDefault(); }", 'dom:5z4k'),
+  ("tekstvakken: naam niet in de klad", "@tekstvakken", " staat[veld] = v.value;", "", 'dom:5f'),
+  ("enterSluit: Enter maakt toch een nieuwe regel", "@enterSluit", "{ e.preventDefault(); v.blur(); }", "{ v.blur(); }", 'dom:5z9l'),
   ("opslag: afbreken zonder fout blijft hangen", "@foutBij", "  t.onabort = () => reject(t.error || new Error('afgebroken'));\n", "", 'dom:5z9r'),
   ("browsermenu: laptop houdt het in een tekstvak", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", 'dom:5z9q'),
   ("browsermenu: telefoon ook in een tekstvak weg", "if (metMuis() || !(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault();", "e.preventDefault();", 'dom:5z9q'),
