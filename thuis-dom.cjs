@@ -4766,6 +4766,19 @@ const BEGIN = [
     controle('aantal in de naam: "koek 2x" zet het bestaande Koek op de lijst met 2 deze keer; "3x thee" maakt Thee met 3; in Artikel bewerken blijft "Koek 4x" de naam (daar wordt niets uitgelezen); in een winkel "Koek 5x"/"2x Rijst" = normaal aantal, ligt daar',
       k1 === '1,true,2,1' && t1 === 'thee,true,3' && k2 === 'Koek 4x,1' && k3 === 'Koek,5,true,Rijst:2,0', [k1, t1, k2, k3].join(' | '));
   }
+  /* 5z66p2. Een eigen hoeveelheid voor deze keer (wekelijks): afvinken en terug uit de winkelmand zet hem terug. */
+  if (deel('5z66p2 artikelen: terug uit de winkelmand: de hoeveelheid van deze keer komt terug')) {
+    const w = await start(onedrive(BEGIN)); await rust(300);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa6p', velden: { naam: 'Kaas6p', soort: 'wekelijks', hoeveel: '200 g', op: tijdstipTekst(new Date()), ophoeveel: '500 g' } }])`);
+    await slaap(20);
+    const st = () => w.eval("(() => { const r = model.artikelen.get('kaa6p'); return [!!r.op, r.hoeveel, r.ophoeveel || '-'].join(); })()");
+    const voor = st();
+    w.eval("afvinken(artikelOpId.get('kaa6p'))"); await slaap(30);
+    const weg = st();
+    w.eval("terugOpLijst('kaa6p')"); await slaap(40);
+    controle('wekelijks met 500 g deze keer (normaal 200 g): afgevinkt en terug uit de mand: weer 500 g deze keer', voor === 'true,200 g,500 g' && weg.startsWith('false') && st() === 'true,200 g,500 g', [voor, weg, st()].join(' | '));
+    w.close();
+  }
   if (deel('5z66p artikelen: hoeveelheid en aantal optellen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval("handelen([{ actie: 'nieuw', soort: 'winkel', id: 'ww002', velden: { naam: 'Testwinkel' } }, { actie: 'nieuw', soort: 'artikel', id: 'kk002', velden: { naam: 'Koek', soort: 'wekelijks' } }])");

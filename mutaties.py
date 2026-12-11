@@ -319,7 +319,7 @@ MUTATIES = [
   ("tegelijk afgevinkt: twee aankopen", "@handelAankoop", "if (a && a.op !== h.keer) return { status: 'al' }; }", "}"),
   ("getal vooraan nooit uitgelezen", "@naamUitlezen", "const v = !a.aantal && bestaat && LOS_GETAL.exec(a.naam)", "const v = false"),
   ("getal vooraan altijd uitgelezen", "@naamUitlezen", "if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return", "if (n >= 1 && n <= 99) return"),
-  ('hoeveelheid niet uit de mand terug', "@bouwDezeKeerTerug", "  if (w.ophoeveel) hs.push(zetA(id, 'ophoeveel', '', w.ophoeveel, alleenRecept ? {} : { keer }));", '', 'dom:5z66p'),
+  ('hoeveelheid niet uit de mand terug', "@bouwDezeKeerTerug", "  if (w.ophoeveel) hs.push(zetA(id, 'ophoeveel', '', w.ophoeveel, alleenRecept ? {} : { keer }));", '', 'dom:5z66p2'),
   ('terug: lijstaantal vergeten', "@bouwDezeKeerTerug", "  if (w.opaantal && !alleenRecept) hs.push(zetA(id, 'opaantal', '', w.opaantal, { keer }));", ''),
   ("afvinken: tweede aankoopdag", "@bouwAfvinken", "  if (!a.gekocht.some((d) => d.slice(0, 10) === o.nu.slice(0, 10))) hs.push(", "  hs.push("),
   ("afvinken: geen vraagteken onder Elders", "@bouwAfvinken", "o.nietBij ? { onzeker: '1' } : {})] : [])", "{})] : [])"),
