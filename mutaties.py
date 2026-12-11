@@ -224,6 +224,7 @@ MUTATIES = [
   ("voor terug: bewaarde velden niet mee", "@voorTerug", ",\n    ...VOOR_BEWAARD.filter((k) => v[k]).map((k) => ({ [k]: v[k] })))", ")", 'dom:5z4m'),
   ("voor: bewaarde velden uit de handeling genegeerd", "@handelVoor", "isTekst(h[k]) && VOOR_GELDIG[k](h[k]) ? h[k] : (nu && nu[k]) || ''", "(nu && nu[k]) || ''"),
   ("voor: bewaarde velden niet gecontroleerd", "@handelVoor", "isTekst(h[k]) && VOOR_GELDIG[k](h[k]) ? h[k]", "h[k] ? h[k]"),
+  ("voor: alleen een bewaard veld anders telt als al", "@handelVoor", " && VOOR_BEWAARD.every((k) => (nu[k] || '') === bewaard[k])", ""),
   ("voor: zonder bewaarde velden die van nu weg", "@handelVoor", " : (nu && nu[k]) || '';", " : '';"),
   ("voorVan: recept weg niet gemeld", "@voorVan", "receptWeg: !rec", "receptWeg: false"),
   ("bewerken: alleen voor recepten volgt Normaal toch", "@volgNormaal", " || bwArtikel().opvoor) return;", ") return;", 'dom:5z9t'),
