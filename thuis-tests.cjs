@@ -2096,6 +2096,11 @@ controle('geen ongebruikte id in de opmaak', () => {
   const keer = (t, id) => (t.match(new RegExp('[\'"#]' + id + '(?![\\w-])', 'g')) || []).length;
   return gelijk([...ids].filter((id) => keer(html, id) < 2 && !keer(tests, id)).join(), '');
 });
+controle('elke id die het script opvraagt staat letterlijk in het bestand (id="…" of .id = \'…\')', () => {
+  const gezet = new Set([...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]));
+  const gevraagd = new Set([...scripts.matchAll(/(?:getElementById|\$)\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]));
+  return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
+});
 controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
   gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
 controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));

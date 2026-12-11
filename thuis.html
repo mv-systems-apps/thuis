@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-453yC6vrVl3HvFRVhgDNAT+QYXYai33EaOloxPEpeXU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-9v4GsPyC3unhEI3oxNuNy7dNwZd0WF5QKg/mpgX/83Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-012</div>
   </section>
 </main>
 
@@ -9190,7 +9190,8 @@ function bewerkVelden(opt) {
   return '<div class="paneelmeldingen"></div>' +
     '<div class="naamveld"><label for="bewerkNaam">Naam</label><textarea id="bewerkNaam" class="groei" rows="1" autocomplete="off" ' +
       'autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
-    (opt.aantal ? '<div class="naamveld aantalplek"></div><div class="naamveld"><label for="bewerkHoeveel">Hoeveelheid</label><textarea id="bewerkHoeveel" ' +
+    (opt.aantal ? '<div class="aantalrij" id="bewerkAantal"></div>' +
+      '<div class="naamveld"><label for="bewerkHoeveel">Hoeveelheid</label><textarea id="bewerkHoeveel" ' +
       'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>' : '') +
     (opt.metNotitie ?
       '<div class="naamveld"><label for="bewerkNotitie">Notitie</label><textarea id="bewerkNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
@@ -9238,7 +9239,7 @@ function bewerkPaneel(opt) {
   /* Aantal (− n +) en hoeveelheid (een ingrediënt): het aantal telt hier, opslaan bewaart het. */
   let aantalNu = opt.aantal || 0, verpNu = opt.verp || '';
   if (opt.aantal) {
-    k.querySelector('.aantalplek').replaceWith(aantalRij('bewerkAantal', aantalNu, (n) => { aantalNu = n; }, 'Aantal', verpNu, (v) => { verpNu = v; }));
+    aantalRij(k.querySelector('#bewerkAantal'), aantalNu, (n) => { aantalNu = n; }, 'Aantal', verpNu, (v) => { verpNu = v; });
     k.querySelector('#bewerkHoeveel').value = hoeveelAlsTekst(opt.hoeveel);
     eenRegel(k.querySelector('#bewerkHoeveel'));
     hoeveelHulp(k.querySelector('#bewerkHoeveel'));
@@ -9276,15 +9277,14 @@ function bewerkPaneel(opt) {
   keuzeTonen(k);
 }
 /* Een regel "Aantal  − n +" (1–99), voor het paneel Ingrediënt en Artikel bewerken. opNieuw(n) bij elke stap. */
-function aantalRij(id, n, opNieuw, label, verp, opVerp) {
-  const e = document.createElement('div');
-  e.className = 'aantalrij';
+function aantalRij(e, n, opNieuw, label, verp, opVerp) {
+  /* e: het lege div.aantalrij uit de opmaak, met zijn id daar letterlijk (zo vinden check_app en de tests hem). */
+  const id = e.id;
   /* Label, teller, dan rechts de verpakking (even breed als de eenheidknop eronder: --keuzebreed). */
   e.innerHTML = '<span class="vlabel"></span>' +
     '<span class="aantalknoppen" role="group"><button class="min" type="button" aria-label="Minder">−</button><span class="n" aria-live="polite"></span>' +
     '<button class="meer" type="button" aria-label="Meer">+</button></span>' +
     (opVerp ? '<button class="keuzeknop" type="button" aria-haspopup="dialog"></button>' : '');
-  e.id = id;
   e.querySelector('.vlabel').textContent = label || 'Aantal';
   e.querySelector('.vlabel').id = id + 'Label';
   e.querySelector('.aantalknoppen').setAttribute('aria-labelledby', id + 'Label');
@@ -10181,11 +10181,13 @@ function artikelSchermHtml() {
       'enterkeyhint="done"></textarea></div>' +
     '<div class="blok dkblok kader" id="artikelDezeKeer" data-kl="E" role="group" aria-labelledby="artikelDezeKeerTitel" hidden><div class="kopbalk">' +
       '<h3 id="artikelDezeKeerTitel">Deze keer</h3></div><div class="dkvelden">' +
-      '<div class="veld" id="artikelOpAantalPlek"></div><div class="veld"><label for="artikelOpHoeveel">Hoeveelheid</label><textarea id="artikelOpHoeveel" ' +
+      '<div class="veld"><div class="aantalrij" id="artikelOpAantal"></div></div>' +
+      '<div class="veld"><label for="artikelOpHoeveel">Hoeveelheid</label><textarea id="artikelOpHoeveel" ' +
       'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div></div></div>' +
     '<div class="blok dkblok" role="group"><div class="kopbalk" id="artikelNormaalKop" hidden><h3 id="artikelNormaalTitel">Normaal</h3></div>' +
       '<div class="dkvelden">' +
-      '<div class="veld" id="artikelAantalPlek"></div><div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><textarea id="artikelHoeveel" ' +
+      '<div class="veld"><div class="aantalrij" id="artikelAantal"></div></div>' +
+      '<div class="veld"><label for="artikelHoeveel">Hoeveelheid</label><textarea id="artikelHoeveel" ' +
       'class="eenregel" rows="1" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div></div></div>' +
     '<div class="veld"><label for="artikelNotitie">Notitie</label><textarea id="artikelNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="enter"></textarea><div class="rnotities" id="artikelRnot" hidden></div></div>' +
@@ -10262,7 +10264,7 @@ function artikelOpenen(id) {
    blok heeft de verpakking en hoort bij tweedeKlad(). */
 function artikelAantalVelden() {
   const { dk, nm } = artikelBewerk;
-  $('artikelAantalPlek').appendChild(aantalRij('artikelAantal', tweedeKlad().aantal, (n) => {
+  aantalRij($('artikelAantal'), tweedeKlad().aantal, (n) => {
     const oud = tweedeKlad().aantal; tweedeKlad().aantal = n; volgNormaal('aantal', oud); naarNormaalTonen();
   }, 'Aantal',
     artikelBewerk.verp, (v) => {
@@ -10270,10 +10272,10 @@ function artikelAantalVelden() {
       /* Half of heel: altijd 1, ook deze keer ("?" blijft "?"). */
       if (ZONDER_GETAL.has(v)) for (const k of [nm, dk]) k.aantal = Math.min(k.aantal, 1);
       blokkenTonen();
-    }));
-  $('artikelOpAantalPlek').appendChild(aantalRij('artikelOpAantal', dk.aantal, (n) => { dk.aantal = n; dk.zelf = true; naarNormaalTonen(); }, 'Aantal'));
+    });
+  aantalRij($('artikelOpAantal'), dk.aantal, (n) => { dk.aantal = n; dk.zelf = true; naarNormaalTonen(); }, 'Aantal');
   const nn = document.createElement('button');
-  Object.assign(nn, { id: 'artikelNaarNormaal', type: 'button' });
+  nn.id = 'artikelNaarNormaal'; nn.type = 'button';
   nn.setAttribute('aria-label', 'Deze keer zoals normaal');
   nn.appendChild(document.createElement('b')).textContent = 'normaal';
   nn.addEventListener('click', naarNormaal);
