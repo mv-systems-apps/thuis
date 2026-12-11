@@ -790,7 +790,7 @@ async def main():
   }
   return [...fout];
 }"""
-        q3 = await vers(None); contrast = []
+        q3 = await vers(); contrast = []
         stappen = [('artikelen', "toonScherm('artikelen')"), ('artikel', "artikelOpenen('a01')"), ('boodschappen', "artikelDicht(); toonScherm('boodschappen')"),
           ('doen', "toonScherm('doen')"), ('instellingen', "toonScherm('instellingen'); document.getElementById('donkerModus').scrollIntoView({ block: 'center' })"),
           ('keuze', "document.getElementById('donkerModus').click()"), ('winkels', "sluitKeuze(); toonScherm('winkels')"), ('winkel', "winkelOpenen('pls')"),
