@@ -653,6 +653,18 @@ controle('recepten: hernoemd → het regeltje noemt de nieuwe naam (en na verwij
   const b = vt(k.voorVan(m.artikelen.get('mel01'), m));
   return gelijk(a + '|' + b, 'Lasagne veggie|Lasagne veggie');
 });
+controle('recepten: voor met bewaarde hoeveel/verp/notitie (recept weg): geldige waarden over, ongeldige niet; zonder: die van nu', () => {
+  const k = kern(); const m = lees(RB);
+  k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'oud01', naam: 'Stoofpot', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'grof' }));
+  const a = m.artikelen.get('geh01').voor.get('oud01');
+  k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'oud01', naam: 'Stoofpot', aantal: '2' }));
+  const b = m.artikelen.get('geh01').voor.get('oud01');
+  k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'mel01', recept: 'oud01', naam: 'Stoofpot', aantal: '1', hoeveel: 'a;b', verp: 'kist', notitie: 7 }));
+  const c = m.artikelen.get('mel01').voor.get('oud01');
+  const v = k.voorVan(m.artikelen.get('geh01'), m).voor[0];
+  return gelijk([a.hoeveel, a.verp, a.notitie, b.aantal, b.hoeveel, b.notitie, c.hoeveel, c.verp, c.notitie, v.receptWeg, v.hoeveel].join('|'),
+    '250 g|pak|grof|2|250 g|grof||||true|250 g');
+});
 controle('recepten: alleen voor een recept → eigen deel 0 ("?") voor alle soorten; geen normaal', () => {
   const k = kern(); const m = lees(RB);
   k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'geh01', recept: 'las01', naam: 'Lasagne', aantal: '2' }));

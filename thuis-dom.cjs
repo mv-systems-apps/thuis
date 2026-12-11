@@ -1464,6 +1464,24 @@ const BEGIN = [
   }
 
   /* 5z4g. Een ingrediënt wijzigen dat voor het recept op de lijst staat: de voor-handeling hoort bij die keer (keer, bron). */
+  if (deel('5z4h recepten: recept weg, afvinken en terug: hoeveelheid, verpakking en notitie blijven')) {
+    const od = onedrive('artikel;Melk\n'), w = await start(od); await rust(800);
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcz4h', velden: { naam: 'Lasagne' } },
+      { actie: 'ingredient', soort: 'recept', id: 'rcz4h', ingredient: 'ing4h', naam: 'Boter4h', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'ongezouten' },
+      { actie: 'nieuw', soort: 'artikel', id: 'bot4h', velden: { naam: 'Boter4h', soort: 'wekelijks' } }])`); await slaap(30);
+    w.eval("handelen(voorHandelingen(receptOpId.get('rcz4h'), receptOpId.get('rcz4h').ingredienten[0], 1))"); await slaap(30);
+    const st = () => w.eval("(() => { const a = artikelOpId.get('bot4h'); return [!!a.op, a.voor.map((v) => [v.naam, v.hoeveel, v.verp, v.notitie].join(':')).join()].join('|'); })()");
+    w.eval("handelen([{ actie: 'weg', soort: 'recept', id: 'rcz4h' }])"); await slaap(30);
+    const weg = st();
+    w.eval("afvinken(artikelOpId.get('bot4h'))"); await slaap(30);
+    w.eval("terugOpLijst('bot4h')"); await slaap(30);
+    const terug = st();
+    await rust(2500);
+    const bestand = (JSON.parse(od.bestanden['thuis.json'].tekst).artikelen.bot4h || {}).voor;
+    controle('recept weg, afgevinkt en teruggetikt: 250 g, pak en de notitie blijven bij de receptregel (ook in het bestand)',
+      weg === 'true|Lasagne:250 g:pak:ongezouten' && terug === weg && !!bestand && JSON.stringify(bestand).includes('ongezouten'), [weg, terug, JSON.stringify(bestand)].join(' || '));
+    w.close();
+  }
   if (deel('5z4g recepten: ingrediënt wijzigen op de lijst → voor met keer (en bron bij een nieuwe naam)')) {
     const w = await start(onedrive('artikel;Melk\n')); await rust(800);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcg01', velden: { naam: 'Lasagne' } },
