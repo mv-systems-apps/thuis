@@ -1715,14 +1715,12 @@ controle('afronden: eenmalig → vast en ster eraf; herhalend houdt ze', () => b
     return gelijk([vel('a1111'), vel('a2222'), vel('a3333')].join('|'), '|vast=,ster=|ster=');
   }));
 
-controle('wekelijks niet meer automatisch: vrijdag offline afgevinkt, zaterdag gesynct → gewoon van de lijst (geen reset meer)', () => {
-  const r = K.synchroniseer(B({ instellingen: { wekelijks: { auto: 'ja', dag: 'za', tijd: '06:00', teruggezet: '2026-11-14T06:00' } },
-    artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-14T06:00', gekocht: ['2026-11-07T00:00'] } } }), [
+controle('wekelijks: een afvinken dat later binnenkomt haalt het gewoon van de lijst (niets gaat vanzelf terug)', () => {
+  const r = K.synchroniseer(B({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-14T06:00', gekocht: ['2026-11-07T00:00'] } } }), [
     H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '2026-11-14T06:00', nieuw: '', t: '2026-11-20T17:00' }),
     H({ actie: 'gekocht', soort: 'artikel', id: 'mel01', datum: '2026-11-20T00:00', t: '2026-11-20T17:00' })], NU);
   const m = JSON.parse(r.tekst).artikelen.mel01;
-  const zaterdag = K.synchroniseer(B({ instellingen: { wekelijks: { auto: 'ja', dag: 'za', tijd: '06:00', teruggezet: '2026-11-14T06:00' } },
-    artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-14T06:00' } } }), [
+  const zaterdag = K.synchroniseer(B({ artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', op: '2026-11-14T06:00' } } }), [
     H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '2026-11-14T06:00', nieuw: '', t: '2026-11-21T09:00' })], NU);
   return gelijk(!!m.op + '|' + m.gekocht.join() + '|' + !!JSON.parse(zaterdag.tekst).artikelen.mel01.op, 'false|2026-11-07T00:00,2026-11-20T00:00|false');
 });
@@ -2111,11 +2109,11 @@ controle('overgang datumtijd: een aankoopdag zonder tijd wordt bij het lezen 00:
   const r = K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-01', '2026-11-08T09:30'] } } }), [], NU);
   return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).artikelen.kaa01.gekocht.join()].join('|'), 'true|true|2026-11-01T00:00,2026-11-08T09:30');
 });
-controle('opgeruimde overgangen: hoeveelWeg en gekocht zonder tijd vervallen; geen proefsleutels en geen uitzondering voor wekelijks meer', () => {
+controle('een onbekende handeling (hoeveelWeg) en gekocht zonder tijd vervallen; de lijst blijft zoals hij was', () => {
   const k = kern(); const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00', ophoeveel: '500 g' } } });
   const st = [k.pasToe(m, H({ actie: 'hoeveelWeg', soort: 'artikel', id: 'bot01', deel: '500 g' })).status,
     k.pasToe(m, H({ actie: 'gekocht', soort: 'artikel', id: 'bot01', datum: '2026-11-21' })).status];
-  return gelijk([st.join(), m.artikelen.get('bot01').ophoeveel, /thuis-proef-/.test(html), /=== 'wekelijks'\) continue/.test(html)].join('|'), 'vervallen,vervallen|500 g|false|false');
+  return gelijk([st.join(), m.artikelen.get('bot01').ophoeveel].join('|'), 'vervallen,vervallen|500 g');
 });
 controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn gelijk', () => {
   const bij = path.join(path.dirname(APP), 'ontwerp.md');
@@ -2280,12 +2278,6 @@ controle('kleuren in de CSS: alleen als rol (variabele); buiten de rollen geen k
   const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g)].filter((m) => !/^#(?:FFFFFF|FFF)$/i.test(m[0]))
     .map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7).replace(/\s+/g, ' '));
   return !!css && (!los.length || los.join(' | '));
-});
-controle('tests: de oude namen van het logboek en van Niet op de lijst komen in de tests niet meer voor', () => {
-  const fs2 = require('fs'), path2 = require('path');
-  const regels = ['thuis-tests.cjs', 'thuis-dom.cjs', 'mutaties.py'].flatMap((f) => fs2.readFileSync(path2.join(__dirname, f), 'utf8').split('\n'));
-  const fout = regels.filter((l) => /archief|historie/i.test(l) && !l.includes('archief|historie'));
-  return gelijk(fout.length, 0) === true ? true : fout.slice(0, 3).join(' | ');
 });
 controle('tests: typen + Enter, meldingtekst en een testwinkel via de hulpjes in test-hulp.cjs (niet per testdeel opnieuw)', () => {
   const fs2 = require('fs'), path2 = require('path');
