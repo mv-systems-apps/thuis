@@ -215,6 +215,7 @@ MUTATIES = [
   ("bewerken: alleen hoeveelheid bij alleen voor recepten telt niet", "@bouwAantalHoeveel", "(dk > 0 || w.dkHoeveel !== null)", "dk > 0"),
   ("bewerken: Deze keer volgt Normaal niet", "@volgNormaal", "  dk[veld] = nm[veld];\n", "", 'dom:5z9s'),
   ("bewerken: aangeraakte Deze keer volgt toch", "@volgNormaal", "tweedeKlad() !== nm || dk.zelf || ", "tweedeKlad() !== nm || ", 'dom:5z9s'),
+  ("bewaarde versie: ook caches van een app met dezelfde stam", "@cachedVersionStamp", "n.startsWith(CACHE_PREFIX + 'v'));", "n.startsWith(CACHE_PREFIX));", 'dom:5z81c'),
   ("vol: map koppelen plant geen directe ronde", "@mapKoppelen", "if (!vraag) planSync(0, true);", "if (!vraag) planSync(0);", 'dom:5z4e2'),
   ("koppelen: ronde tijdens de vraag", "@mapKoppelen", "      vraag = true;\n", "", 'dom:5z20b'),
   ("vol: terugzetten vanaf telefoon plant geen directe ronde", "@bestandTerugVanTelefoon", "planSync(0, true);", "planSync(0);", 'dom:5z4e2'),

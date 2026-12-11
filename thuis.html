@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-g1zFmGH//MKPlfTR1TowjOeI5F/qs/hxm2iOfPUZoo8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-WtnnGgEw3ypO67l5YXp0aCLewT4RFj4+LsLCNAFtqYg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-016</div>
   </section>
 </main>
 
@@ -4843,9 +4843,9 @@ async function stempelUitResponse(resp) {
 
 async function cachedVersionStamp() {
   if (!('caches' in window)) return null;
-  /* De cache is van het hele domein (ook golf-score, trends en events): alleen de
-     eigen caches tellen, en zonder eigen cache meldt de app niets. */
-  const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX));
+  /* De cache is van het hele domein (ook die van de andere apps): alleen de eigen caches tellen (thuis-v…, zoals de
+     service worker; thuis-extra is niet van ons), en zonder eigen cache meldt de app niets. */
+  const namen = (await caches.keys()).filter((n) => n.startsWith(CACHE_PREFIX + 'v'));
   if (!namen.length) return null;
   let nieuwste = null;
   for (const naam of namen) {

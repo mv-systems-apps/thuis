@@ -4541,6 +4541,14 @@ const BEGIN = [
       controle('versiestempel met letter (135290A): geldt als nieuwer dan 1352909-…, en niet andersom', a1 && !w.eval('window.__balk'));
       w.close();
     }
+    { /* Alleen eigen caches (thuis-v…), zoals de service worker: een cache van een app met dezelfde stam telt niet. */
+      const w = await start(onedrive('artikel;Melk\n')); await rust(800);
+      w.eval(`window.caches = { keys: async () => ['thuis-v5', 'thuis-extra-v9'], open: async (n) => ({ match: async () => ({
+        text: async () => '<div class="stempel" id="app-version-stamp">Versie ' + (n === 'thuis-v5' ? '1352901-001' : '1352999-001') + '</div>' }) }) }`);
+      const st = await w.eval('cachedVersionStamp()');
+      controle('bewaarde versie: alleen uit eigen caches (thuis-v…), niet uit thuis-extra', st === '1352901-001', String(st));
+      w.close();
+    }
     { /* Korte namen in het regeltje: Wk →, Wk 52, dec, Kw. 4, ⟳ Wk/Mnd/Kw./½ jr/Jr; icoon en woord bij elkaar. */
       const od = onedrive('artikel;Melk\n'); const w = await start(od); await rust(1500); const d = w.document;
       w.eval(`(() => { const v = datumTekst(new Date()), wk = weekVan(v);
