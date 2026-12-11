@@ -11,10 +11,10 @@
    CACHE_VERSION is de naam van de cache. update_cache_version.py verhoogt hem,
    en dat hoort zodra dit bestand of de lijst met appbestanden wijzigt: anders
    installeert de nieuwe worker in dezelfde cache waaruit de oude nog bedient.
-   Het versiestempel in thuis.html is een eigen teller en gaat met de hand
-   omhoog. */
+   Het versiestempel in thuis.html is een eigen teller; release.py klaarzetten
+   zet het (zie ontwerp.md §8). */
 
-const CACHE_VERSION = 48;
+const CACHE_VERSION = 49;
 const CACHE_NAME = 'thuis-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches

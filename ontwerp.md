@@ -1381,6 +1381,9 @@ koppen in volgorde (kerntest), en elk scherm heet in de code zoals zijn tabblad 
 - Afgeronde hoeken (6px knoppen en velden, 10px kaarten); de andere apps hebben rechte hoeken.
 - Meldingen met Ongedaan maken verdwijnen na 6 s vanzelf (met aftelbalkje en een
   vinkje om meteen te sluiten); alle andere meldingen blijven tot je ze wegtikt.
+- Het versiestempel mag een script zetten (conventies §1: met de hand): `release.py klaarzetten` zet het in vaste
+  volgorde met de scripthash, kerntests, cacheversie en check_app, zodat het niet vergeten wordt; je ziet het stempel
+  in de samenvatting voordat je commit. `update_cache_version.py` raakt het stempel niet.
 
 Opslag en de meldingen met Ongedaan maken staan ook in conventies.md §4. De reset wist ook token, wachtrij, de laatste
 winkel en de koppeling met de map.

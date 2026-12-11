@@ -3,17 +3,8 @@
 Hoogt de cache-versie in sw-thuis.js met 1 op, zodat gebruikers na een update de
 nieuwste bestanden krijgen.
 
-Het VERSIESTEMPEL in thuis.html hoogt dit script niet op. Dat gaat met de hand,
-zoals de gedeelde conventies het voorschrijven: een script verhoogt het stempel
-ook bij een wijziging die niemand hoeft te zien, en dan staat er een
-nieuwe-versie-melding tegenover niets.
-
-Dit script deed dat eerder wél, met een goede reden: het stempel werd vergeten,
-en dan ziet de updatecontrole geen nieuwe versie en blijft de melding uit. Die
-reden is nu afgedekt door check_app.py in apps-basis, dat waarschuwt zodra
-thuis.html is gewijzigd terwijl het stempel nog op de oude waarde staat --
-zowel vóór het committen als wanneer de laatste commit het heeft laten staan.
-Dus: dit script voor de cachenaam, check_app.py als vangnet voor het stempel.
+Het VERSIESTEMPEL in thuis.html hoogt dit script niet op: dat doet `release.py klaarzetten` (of je doet het met
+de hand). check_app.py in apps-basis waarschuwt als thuis.html gewijzigd is terwijl het stempel nog oud is.
 
 Daarnaast zet het de hash van het script in de CSP van thuis.html (script-src zonder 'unsafe-inline',
 conventies.md); alleen dat: python3 update_cache_version.py --alleen-hash
@@ -74,8 +65,7 @@ def main():
     SW_PATH.write_text(new_text, encoding="utf-8")
     script_hash()
     print(f"Cache-versie bijgewerkt: thuis-v{old_version} -> thuis-v{new_version}")
-    print("Het versiestempel in thuis.html is NIET aangeraakt: dat gaat met de hand.")
-    print("Vergeet niet thuis.html en sw-thuis.js samen opnieuw te uploaden.")
+    print("Het versiestempel in thuis.html is niet aangeraakt (release.py klaarzetten zet het).")
 
 
 if __name__ == "__main__":
