@@ -6170,6 +6170,15 @@ const BEGIN = [
     const bot = w.eval("(() => { const a = artikelOpId.get('bot9t'); return [a.eigen, !!a.opvoor].join(); })()");
     controle('alleen voor recepten: Normaal 500 g laat Deze keer leeg en zet het artikel niet zelf op de lijst',
       dkVeld === '' && bot === '0,true', dkVeld + ' | ' + bot);
+    /* Ook alleen voor recepten: na de knop normaal volgt Deze keer wel (zonder eigen afwijking bij Opslaan). */
+    w.eval("artikelOpenen('bot9t')"); await slaap(20);
+    d.getElementById('artikelNaarNormaal').click(); await slaap(10);
+    d.querySelector('#artikelAantal .meer').click(); await slaap(20);
+    const knopVolgt = d.querySelector('#artikelOpAantal .n').textContent + '/' + d.querySelector('#artikelAantal .n').textContent;
+    w.eval('artikelOpslaan()'); await slaap(50);
+    const botNa = w.eval("(() => { const r = model.artikelen.get('bot9t'); return [r.aantal, r.opaantal || '-'].join(); })()");
+    controle('alleen voor recepten, na de knop normaal: Deze keer volgt Normaal (3/3), opgeslagen zonder eigen lijstaantal',
+      knopVolgt === '3/3' && botNa === '3,-', knopVolgt + ' | ' + botNa);
     /* Na de knop normaal volgt Deze keer weer, ook als het artikel een eigen lijstaantal had. */
     w.eval(`handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa9t', velden: { naam: 'Kaas9t', soort: 'wekelijks', aantal: '3', hoeveel: '200 g', op: tijdstipTekst(new Date()), opaantal: '5', ophoeveel: '400 g' } }])`);
     await slaap(20);
