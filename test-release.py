@@ -43,20 +43,25 @@ r = subprocess.run([sys.executable, str(m / 'release.py'), 'klaarzetten', '--bas
 check('klaarzetten: een rode kerntest stopt, en stempel en cacheversie blijven staan', r.returncode != 0 and lees(m) == voor and 'Gestopt: kerntests' in r.stdout + r.stderr, [r.returncode, lees(m), voor])
 shutil.rmtree(m)
 
-# nagaan: een gewijzigd of nieuw bestand dat niet klaarstaat, stopt de release (behalve de eigen notities).
+# nagaan: een gewijzigd of nieuw bestand dat niet klaarstaat, stopt de release. Eigen notities staan in
+# .git/info/exclude en tellen daardoor niet mee; release.py kent zelf geen namen van notities.
 m = kopie()
 g = lambda *x: subprocess.run(['git', *x], cwd=m, capture_output=True, text=True)
 g('init', '-q'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t.invalid', 'commit', '-qm', 'begin')
 nag = lambda: subprocess.run([sys.executable, str(m / 'release.py'), 'nagaan'], capture_output=True, text=True)
 (m / 'manifest.json').write_text((m / 'manifest.json').read_text() + ' ', encoding='utf-8')
 r1 = nag()
-g('add', 'manifest.json'); (m / 'suggesties.md').write_text('eigen', encoding='utf-8'); (m / 'review_28nov.md').write_text('eigen', encoding='utf-8')
+g('add', 'manifest.json'); (m / 'eigen.md').write_text('eigen', encoding='utf-8')
+with open(m / '.git' / 'info' / 'exclude', 'a', encoding='utf-8') as f: f.write('\neigen.md\n')
 r2 = nag()
 (m / 'nieuw.txt').write_text('x', encoding='utf-8')
 r3 = nag()
-check('nagaan: een gewijzigd bestand dat niet klaarstaat stopt; klaargezet en de eigen notities: goed; een nieuw bestand stopt',
-      r1.returncode != 0 and 'manifest.json' in r1.stdout + r1.stderr and r2.returncode == 0 and r3.returncode != 0 and 'nieuw.txt' in r3.stdout + r3.stderr,
-      [r1.returncode, r2.returncode, r3.returncode, (r1.stdout + r1.stderr)[-200:]])
+(m / 'nieuw.txt').unlink(); (m / 'suggesties.md').write_text('x', encoding='utf-8')
+r4 = nag()
+check('nagaan: niet klaargezet stopt; klaargezet en uitgesloten notities: goed; een nieuw bestand stopt, ook met de naam van een oude notitie',
+      r1.returncode != 0 and 'manifest.json' in r1.stdout + r1.stderr and r2.returncode == 0 and r3.returncode != 0 and 'nieuw.txt' in r3.stdout + r3.stderr
+      and r4.returncode != 0 and 'suggesties.md' in r4.stdout + r4.stderr,
+      [r1.returncode, r2.returncode, r3.returncode, r4.returncode, (r1.stdout + r1.stderr)[-200:]])
 shutil.rmtree(m)
 
 # nagaan: staat Doen ernaast, dan de gedeelde code vergelijken (check_gedeeld.py van apps-basis): een waarschuwing, geen stop.

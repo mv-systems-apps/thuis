@@ -34,8 +34,7 @@ Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag 
 
 Een release: `python3 release.py klaarzetten --basis ../apps-basis` (scripthash, kerntests, stempel van vandaag met het
 volgende nummer, cacheversie, check_app; `--sw` ook de service worker-tests), dan `git add`, dan `python3 release.py
-nagaan` (stopt als een gewijzigd of nieuw bestand niet klaarstaat; de eigen notities review_28nov.md en suggesties.md
-blijven buiten git; staat `../doen` ernaast, dan waarschuwt het als code die Thuis en Doen delen niet meer gelijk is,
+nagaan` (stopt als een gewijzigd of nieuw bestand niet klaarstaat; eigen notities horen in `.git/info/exclude`; staat `../doen` ernaast, dan waarschuwt het als code die Thuis en Doen delen niet meer gelijk is,
 zie check_gedeeld.py in apps-basis), dan zelf committen en pushen, dan `python3 release.py zip --basis ../apps-basis` (de zip uit wat
 gepusht is, als thuis-JJJJMMDD-UUMM.zip, en een tag met de versie op die commit, ook op GitHub).
 

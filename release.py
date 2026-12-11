@@ -13,8 +13,8 @@ Commit en push doet dit script nooit: dat blijft een losse stap.
         5. een samenvatting: oud en nieuw stempel, cacheversie, gewijzigde bestanden (git status).
 
     python3 release.py nagaan [--basis ../apps-basis] [--doen ../doen/doen.html]
-        Na git add, vóór de commit: weigert als er een gewijzigd of nieuw bestand niet klaarstaat (behalve de eigen
-        notities review_28nov.md en suggesties.md), zodat er niets vergeten wordt (zoals manifest.json). Staat Doen
+        Na git add, vóór de commit: weigert als er een gewijzigd of nieuw bestand niet klaarstaat, zodat er niets
+        vergeten wordt (zoals manifest.json). Eigen notities horen in .git/info/exclude; dan ziet git ze niet. Staat Doen
         ernaast, dan ook de code die Thuis en Doen delen vergelijken (check_gedeeld.py): een verschil is een waarschuwing.
 
     python3 release.py zip [--basis ../apps-basis] [--uit map]
@@ -32,7 +32,6 @@ HTML = HIER / 'thuis.html'
 SW = HIER / 'sw-thuis.js'
 STEMPEL = re.compile(r'(<div class="stempel" id="app-version-stamp">Versie )([0-9A-F]{7})-([0-9A-F]{3})(</div>)')
 TZ = ZoneInfo('Europe/Amsterdam')
-NOTITIES = {'review_28nov.md', 'suggesties.md'}
 
 
 def vandaag():
@@ -103,12 +102,12 @@ def klaarzetten(a):
 
 
 def niet_klaar(map_=HIER):
-    """De bestanden die gewijzigd of nieuw zijn maar niet klaarstaan voor de commit (zonder de eigen notities)."""
+    """De bestanden die gewijzigd of nieuw zijn maar niet klaarstaan voor de commit."""
     st = subprocess.run(['git', 'status', '--porcelain'], cwd=map_, capture_output=True, text=True).stdout.splitlines()
     uit = []
     for r in st:
         werk, naam = r[1], r[3:].strip().strip('"')
-        if (r.startswith('??') or werk != ' ') and naam not in NOTITIES and not naam.startswith('__pycache__'):
+        if (r.startswith('??') or werk != ' ') and not naam.startswith('__pycache__'):
             uit.append(naam)
     return uit
 
@@ -117,7 +116,7 @@ def nagaan(a):
     mis = niet_klaar()
     if mis:
         raise SystemExit('Niet klaargezet voor de commit (git add vergeten?): ' + ', '.join(mis))
-    print('Alles klaargezet; de eigen notities blijven erbuiten.')
+    print('Alles klaargezet.')
     gedeeld_nagaan(a)
 
 
