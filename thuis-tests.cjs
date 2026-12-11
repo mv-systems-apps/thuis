@@ -2120,6 +2120,10 @@ controle('elke id die het script opvraagt (ook via querySelector(\'#…\')) staa
     .concat([...scripts.matchAll(/querySelector(?:All)?\(\s*["'](?:[^"']*\s)?#([A-Za-z][\w-]*)/g)].map((m) => m[1])));
   return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
 });
+controle('DOM-tests: elk deelnummer één keer (DEEL= en de mutaties kiezen op nummer)', () => {
+  const nrs = [...fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').matchAll(/^  if \(deel\('([^ ']+)/gm)].map((m) => m[1]);
+  return gelijk(nrs.filter((n, i) => nrs.indexOf(n) !== i).join(), '');
+});
 controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorlopend scenario); los draaien blijft snel', () => {
   const L = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').split('\n'), kop = [];
   L.forEach((l, i) => { const m = l.match(/^  if \(deel\('([^ ']+)/); if (m) kop.push([m[1], i]); });

@@ -27,7 +27,8 @@ const DELEN = (process.env.DEEL || '').toLowerCase().split(',').map((x) => x.tri
 function deel(naam) {
   /* Een nummer (5z1) telt alleen als het precies klopt; een woord zoekt in de titel. */
   const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
-  const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) ? x === nummer : titel.includes(x)));
+  /* "basis" is ook een nummer (geen woord): anders draait het receptendeel "… basis en receptscherm" mee. */
+  const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) || x === 'basis' ? x === nummer : titel.includes(x)));
   if (ja) vensters.length = 0;
   return ja;
 }
@@ -1480,8 +1481,8 @@ const BEGIN = [
     w.close();
   }
 
-  /* 5z4g. Een ingrediënt wijzigen dat voor het recept op de lijst staat: de voor-handeling hoort bij die keer (keer, bron). */
-  if (deel('5z4h recepten: recept weg, afvinken en terug: hoeveelheid, verpakking en notitie blijven')) {
+  /* 5z4m. Recept verwijderd, dan afgevinkt en teruggetikt: wat bij het verwijderen bewaard is, komt mee terug. */
+  if (deel('5z4m recepten: recept weg, afvinken en terug: hoeveelheid, verpakking en notitie blijven')) {
     const od = onedrive('artikel;Melk\n'), w = await start(od); await rust(800);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcz4h', velden: { naam: 'Lasagne' } },
       { actie: 'ingredient', soort: 'recept', id: 'rcz4h', ingredient: 'ing4h', naam: 'Boter4h', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'ongezouten' },
@@ -1499,6 +1500,7 @@ const BEGIN = [
       weg === 'true|Lasagne:250 g:pak:ongezouten' && terug === weg && !!bestand && JSON.stringify(bestand).includes('ongezouten'), [weg, terug, JSON.stringify(bestand)].join(' || '));
     w.close();
   }
+  /* 5z4g. Een ingrediënt wijzigen dat voor het recept op de lijst staat: de voor-handeling hoort bij die keer (keer, bron). */
   if (deel('5z4g recepten: ingrediënt wijzigen op de lijst → voor met keer (en bron bij een nieuwe naam)')) {
     const w = await start(onedrive('artikel;Melk\n')); await rust(800);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcg01', velden: { naam: 'Lasagne' } },
