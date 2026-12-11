@@ -698,7 +698,7 @@ const BEGIN = [
     rij('Melk').querySelector('.tekst').click(); await slaap(20);
     controle('artikel op Op de lijst: tik op de naam opent meteen het bewerkscherm (31), invoer weg, Opslaan-balk in beeld',
       open() && d5.getElementById('artikelNaam').value === 'Melk' && d5.getElementById('balk-artikelen').hidden && !d5.getElementById('balk-artikel').hidden && d5.getElementById('lijst').offsetParent !== undefined);
-    controle('artikel: soort Wekelijks gekozen', d5.querySelector('.soorten [aria-checked="true"]').textContent === 'Wekelijks');
+    controle('artikel: soort Wekelijks gekozen', d5.querySelector('.soorten [aria-pressed="true"]').textContent === 'Wekelijks');
     const plusRij = () => [...d5.querySelectorAll('#plekken .plekrij')].find((r) => /Plus/.test(r.textContent));
     controle('artikel: te koop bij, onbekende afdeling: rechts het afdelingicoon voor het pijltje ("Afdeling?" voor de schermlezer), rechts "2"',
       plekTekst() === 'Albert HeijnZuivel|PlusAfdeling?' && d5.getElementById('plekTal').textContent === '2' && !!plusRij().querySelector('.afdic svg')
@@ -738,7 +738,7 @@ const BEGIN = [
     d5.getElementById('tab-artikelen').click(); await slaap(20);
     /* naam, plek weghalen, winkel toevoegen (nieuw) met nieuwe afdeling */
     rij('Melk').querySelector('.tekst').click(); await slaap(20);
-    controle('artikel: soort Regelmatig is bewaard', d5.querySelector('.soorten [aria-checked="true"]').textContent === 'Regelmatig');
+    controle('artikel: soort Regelmatig is bewaard', d5.querySelector('.soorten [aria-pressed="true"]').textContent === 'Regelmatig');
     nm.value; const nm2 = d5.getElementById('artikelNaam'); nm2.value = 'Halfvolle melk'; nm2.dispatchEvent(new w5.Event('input'));
     [...d5.querySelectorAll('#plekken .plekrij')].find((r) => /Plus/.test(r.textContent)).querySelector('.icoonknop').click(); await slaap(20);
     controle('artikel: plek weghalen (nog niet bewaard)', plekTekst() === 'Albert HeijnZuivel', plekTekst());
@@ -1018,12 +1018,12 @@ const BEGIN = [
     controle('doen: nieuwe acties in Alles, onder de kop "Acties" met het aantal, zonder datum', /^Acties2?$/.test(groepen()) && dC.querySelectorAll('#doenLijst .actierij').length === 2 && !rijC('Lamp vervangen').querySelector('.wanneer'), groepen());
     rijC('Vuilnis buiten zetten').querySelector('.tekst').click(); await slaap(30);
     controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (niets gekozen, Herh. uit en vaag), geen Herhalen', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
-      && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [aria-checked="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
+      && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [aria-pressed="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
     [...dC.querySelectorAll('#wanneerSoort button')][0].click(); await slaap(10);
     controle('doen: Dag gekozen: Herh. te kiezen, Herhalen nog niet in beeld', !dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && dC.getElementById('herhaalVeld').hidden);
     dC.getElementById('herhaalAan').click(); await slaap(10);
     const vandaag = wC.eval('datumTekst(new Date())');
-    controle('doen: Dag begint bij vandaag; Herh. aan: Herhalen met Wk/Mnd/Kw./½ jr/Jr, elke week gekozen', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Wk,Mnd,Kw.,½ jr,Jr' && dC.querySelector('#herhaalSoort [aria-checked="true"]').textContent === 'Wk' && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true'
+    controle('doen: Dag begint bij vandaag; Herh. aan: Herhalen met Wk/Mnd/Kw./½ jr/Jr, elke week gekozen', !dC.getElementById('herhaalVeld').hidden && [...dC.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent).join() === 'Wk,Mnd,Kw.,½ jr,Jr' && dC.querySelector('#herhaalSoort [aria-pressed="true"]').textContent === 'Wk' && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'true'
       && /^vandaag, [a-z]{2} \d{1,2} [a-z]{3}$/.test(dC.querySelector('.blader label').textContent), dC.querySelector('.blader label').textContent); // korte maand
     dC.querySelector('.blader button[aria-label="Eerder"]').click(); await slaap(10);
     dC.getElementById('actieOpslaan').click(); await slaap(50);
@@ -2311,7 +2311,7 @@ const BEGIN = [
     controle('Herhalend: alle herhalende acties (helemaal rechts)', namen() === 'Volgend jaar' && koppen() === 'Herhalend' && /Herhalend:1\*$/.test(knoppen()), knoppen() + ' ' + namen());
     dF.getElementById('tab-instellingen').click(); await slaap(30);
     const st = [...dF.querySelectorAll('#doenStandaard button')];
-    controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit,Herhaal' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-checked') === 'true');
+    controle('instelling: Doen standaard, Alles gekozen; icoon met de kortste naam', st.map((b) => b.textContent).join() === 'Alles,Nu,Later,Ooit,Herhaal' && st.every((b) => !!b.querySelector('svg')) && st[0].getAttribute('aria-pressed') === 'true');
     st[1].click(); await slaap(30);
     dF.getElementById('tab-doen').click(); await slaap(30);
     controle('instelling: Doen opent op Nu; bewaard per telefoon (niet in het bestand)', /Nu:\d\*/.test(knoppen()) && !/doenStandaard|standaard/.test(R(odF.bestanden['thuis.json'].tekst)) && wF.eval('doen.standaard') === 'nu', knoppen());
@@ -3328,7 +3328,7 @@ const BEGIN = [
     const label = () => dW.querySelector('#wanneerBlader label') ? dW.querySelector('#wanneerBlader label').firstChild.textContent : '';
     controle('Week kiezen: deze week, met kalender (dag in die week) en "Deze week" (grijs)', label().startsWith('deze wk (') && /\(\d+( [a-z]{3})?( – |–)\d+ [a-z]{3}\)$/.test(label()) && !!dW.querySelector('#wanneerBlader input[type="date"]') && dW.querySelector('#wanneerNu button').textContent === 'Deze week' && dW.querySelector('#wanneerNu button').disabled, label());
     dW.getElementById('herhaalAan').click(); await slaap(10);
-    controle('Week, Herh. aan: alle vijf, alleen Wk te kiezen en gekozen', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-' && dW.querySelector('#herhaalSoort [aria-checked="true"]').textContent === 'Wk');
+    controle('Week, Herh. aan: alle vijf, alleen Wk te kiezen en gekozen', [...dW.querySelectorAll('#herhaalSoort button')].map((b) => b.textContent + (b.disabled ? '-' : '')).join() === 'Wk,Mnd-,Kw.-,½ jr-,Jr-' && dW.querySelector('#herhaalSoort [aria-pressed="true"]').textContent === 'Wk');
     dW.getElementById('herhaalAan').click(); await slaap(10);
     controle('Herh. weer uit: Herhalen weg, geen herhaling', dW.getElementById('herhaalVeld').hidden && wW.eval('actieBewerk.herhaal') === '');
     /* Andere periode met herhaling aan: de herhaling van die periode, niet uit (zoals Doen). */
@@ -3981,7 +3981,7 @@ const BEGIN = [
     const wN = await start(odN); await rust(1500); const dN = wN.document;
     wN.eval("actieOpenen(acties[0].id)"); await slaap(30);
     const kn = [...dN.querySelectorAll('#herhaalSoort button')];
-    controle('Herhalen: groen (zoals het filter Herhaal), geen Nee meer, wat niet kan uit', kn.length === 5 && !kn.some((x) => /Nee/.test(x.textContent)) && /stroke="#2F7D32"/.test(kn[1].innerHTML) && kn[1].disabled && !kn[0].disabled && kn[0].getAttribute('aria-checked') === 'true' && dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', kn.map((x) => x.textContent + x.disabled).join());
+    controle('Herhalen: groen (zoals het filter Herhaal), geen Nee meer, wat niet kan uit', kn.length === 5 && !kn.some((x) => /Nee/.test(x.textContent)) && /stroke="#2F7D32"/.test(kn[1].innerHTML) && kn[1].disabled && !kn[0].disabled && kn[0].getAttribute('aria-pressed') === 'true' && dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', kn.map((x) => x.textContent + x.disabled).join());
     wN.close();
   }
   if (deel('5z77 app: notitie: regel bovenaan en onderaan')) {

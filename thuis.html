@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-XL6Rkz6Rm6a5mXabDWfbDDYFBtcnbdreVLJ1ZMAQJzk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-py6pl3BVTf1s7PG6ILeI9rOFefr3sswndRJxy8FlSIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -102,7 +102,7 @@ try {
   .label2{font-size:17px;color:var(--grijs)}
   .dagen{display:flex;gap:4px}
   .dagen button{flex:1;min-width:0;height:44px;border:0;background:var(--knop);color:var(--paars);font-size:17px;font-weight:600}
-  .dagen button[aria-checked="true"]{background:var(--paarsv);color:#FFFFFF}
+  .dagen button[aria-pressed="true"]{background:var(--paarsv);color:#FFFFFF}
   .dagen button.doenkeuze{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:15px;
     font-weight:400;padding:0 2px} /* 15 px, zoals Doen */
   /* Tijd en aantal in Instellingen: een knop met de waarde; kiezen in een eigen paneel (UI). */
@@ -228,8 +228,8 @@ try {
   .actierij.vertrekt{opacity:.55}
   .segment{display:flex;gap:4px}
   .segment button{flex:1;min-width:0;height:44px;border:0;padding:0;background:var(--knop);color:var(--paars);font-size:17px;font-weight:600}
-  .segment button[aria-checked="true"]{background:var(--paarsv);color:#FFFFFF}
-  .segment button:not([aria-checked="true"]){background:transparent} /* alleen de gekozen met achtergrond (rustiger) */
+  .segment button[aria-pressed="true"]{background:var(--paarsv);color:#FFFFFF}
+  .segment button:not([aria-pressed="true"]){background:transparent} /* alleen de gekozen met achtergrond (rustiger) */
   .segment button.segic{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1;font-size:17px;
     font-weight:400}
   .blader{display:flex;align-items:center;height:52px;background:var(--vlak);border:1px solid var(--lijn)}
@@ -248,7 +248,7 @@ try {
   #wanneerSoort .herhaalaan{background:transparent;color:var(--herhaal)}
   #wanneerSoort .herhaalaan[aria-checked="true"]{background:var(--herhaalv);color:#FFFFFF}
   .segment button:disabled{opacity:.35;cursor:default}
-  #herhaalSoort button[aria-checked="true"]{background:var(--herhaalv)}
+  #herhaalSoort button[aria-pressed="true"]{background:var(--herhaalv)}
   #herhaalVeld{scroll-margin-bottom:16px}
   .wkop{display:flex;align-items:center;justify-content:space-between;min-height:24px}
   #wanneerNu{display:flex;justify-content:flex-end;margin:-12px 0}
@@ -946,7 +946,7 @@ try {
         stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="geldt alleen op deze telefoon"><rect x="6.5" y="2.5" width="11" height="19"
         rx="2"></rect><path d="M11 18h2"></path></svg></div>
       <div class="kaart">
-        <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="radiogroup"
+        <div class="veld"><span class="label2">Standaard tonen</span><div class="dagen" id="doenStandaard" role="group"
           aria-label="Standaard tonen"></div></div>
         <div class="rij metmveld"><span class="label" id="volgendeWeekLabel">Volgende week vanaf</span><button class="mveld" id="volgendeWeek" type="button"
           aria-labelledby="volgendeWeekLabel volgendeWeek" aria-haspopup="dialog"><span></span></button></div>
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-007</div>
   </section>
 </main>
 
@@ -6255,12 +6255,13 @@ function inFilter(a, k, vandaag, zoekend) {
 }
 /* Een keuzeknop (filters in Artikelen en Doen, Standaard tonen, soort in Artikel bewerken): het icoon in de eigen
    kleur; gekozen = wit op die kleur, anders zonder achtergrond. pad: een pad of een functie van de kleur; tal: het
-   aantal naast het icoon; naam: de tekst eronder; rol 'radio' (één uit de rij) of 'pressed' (aan/uit). */
-function keuzeKnop({ pad, kleur, aan, label, tal, naam, rol = 'pressed', klasse = '', maat = 22 }) {
+   aantal naast het icoon; naam: de tekst eronder. Gekozen = aria-pressed (een gewone knop; ook in een rij waarvan er één
+   gekozen is: zonder pijltjesbediening zou een radiogroep meer beloven dan hij doet). */
+function keuzeKnop({ pad, kleur, aan, label, tal, naam, klasse = '', maat = 22 }) {
   const b = document.createElement('button'), kl = aan ? KL.wit : kleur;
   b.type = 'button';
   if (klasse) b.className = klasse;
-  if (rol === 'radio') { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(aan)); } else b.setAttribute('aria-pressed', String(aan));
+  b.setAttribute('aria-pressed', String(aan));
   if (label) b.setAttribute('aria-label', label);
   b.style.background = aan ? kleur : 'transparent';
   b.style.color = klVar(kl);
@@ -10173,7 +10174,7 @@ function bewerkFocus(doel, naamId) {
 function artikelSchermHtml() {
   return '<div class="wdkop"><span class="kopicoon" id="artikelKopIcoon"></span><h2>Artikel</h2><button class="icoonknop" id="artikelDicht" type="button" ' +
     'aria-label="Sluiten">' + KRUIS + '</button></div>' +
-    '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="radiogroup" aria-labelledby="soortLabel"></div></div>' +
+    '<div class="veld"><span class="vh" id="soortLabel">Soort</span><div class="soorten" role="group" aria-labelledby="soortLabel"></div></div>' +
     '<div class="veld"><label for="artikelNaam">Naam</label><textarea id="artikelNaam" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="done"></textarea></div>' +
     '<div class="blok dkblok kader" id="artikelDezeKeer" data-kl="E" role="group" aria-labelledby="artikelDezeKeerTitel" hidden><div class="kopbalk">' +
@@ -10353,7 +10354,7 @@ function tekenSoorten() {
   if ($('artikelKopIcoon')) $('artikelKopIcoon').innerHTML = svgIcoon(PADEN[artikelBewerk.soort], KLEUR[artikelBewerk.soort], 24);
   blokkenTonen();
   for (const k of ['E', 'W', 'R']) {
-    const b = keuzeKnop({ pad: PADEN[k], kleur: KLEUR[k], aan: artikelBewerk.soort === k, naam: SOORTNAAM[k], rol: 'radio' });
+    const b = keuzeKnop({ pad: PADEN[k], kleur: KLEUR[k], aan: artikelBewerk.soort === k, naam: SOORTNAAM[k] });
     b.addEventListener('click', () => { artikelBewerk.soort = k; tekenSoorten(); });
     doel.appendChild(b);
   }
@@ -11064,7 +11065,7 @@ enterSluit($('logZoek'));
    zet "#tag" in het vak en sluit het toetsenbord, zodat je de treffers ziet. */
 const tagLijst = document.createElement('div');
 tagLijst.id = 'tagLijst';
-tagLijst.setAttribute('role', 'listbox');
+tagLijst.setAttribute('role', 'group');
 tagLijst.setAttribute('aria-label', 'Tags');
 tagLijst.hidden = true;
 document.body.appendChild(tagLijst);
@@ -11085,7 +11086,7 @@ const lijstje = {
      sub: een grijs regeltje eronder; rechts: [klasse, tekst] achter de naam. */
   optie({ voor = '', naam, plus, sub, rechts, na = '', label, nieuw, klik }) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tagoptie' + (nieuw ? ' nieuw' : '') + (sub ? ' metsub' : ''); b.setAttribute('role', 'option');
+    b.type = 'button'; b.className = 'tagoptie' + (nieuw ? ' nieuw' : '') + (sub ? ' metsub' : '');
     b.innerHTML = voor + '<span class="nm"></span>' + (rechts ? '<span class="' + rechts[0] + '"></span>' : '') + na;
     const nm = b.querySelector('.nm');
     if (plus) plusNaam(nm, plus, naam); else nm.textContent = naam;
@@ -11284,8 +11285,8 @@ function actieOpenen(id) {
     '<div class="veld"><label for="actieNotitie">Notitie</label><textarea id="actieNotitie" rows="1" autocomplete="off" autocapitalize="sentences" ' +
       'enterkeyhint="enter"></textarea></div>' +
     '<div class="veld"><div class="wkop"><span class="label2" id="wanneerLabel" style="font-weight:600;color:var(--paars)">Wanneer</span><div id="wanneerNu">' +
-      '</div></div><div class="segment" id="wanneerSoort" role="radiogroup" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
-    '<div class="veld" id="herhaalVeld"><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="radiogroup" ' +
+      '</div></div><div class="segment" id="wanneerSoort" role="group" aria-labelledby="wanneerLabel"></div><div id="wanneerBlader"></div></div>' +
+    '<div class="veld" id="herhaalVeld"><div id="herhaalUitleg" aria-live="polite"></div><div class="segment" id="herhaalSoort" role="group" ' +
       'aria-label="Herhalen"></div></div>' +
     '<div class="veld"><label for="actieLink">Link</label><textarea id="actieLink" class="eenregel" rows="1" wrap="off" ' +
       'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>';
@@ -11345,8 +11346,7 @@ function segment(doel, opties, nu, kies, kleur) {
     b.innerHTML = svgIcoon(g.pad(kl), kl, 20) + '<span></span>';
     b.lastChild.textContent = g.kort;
     b.setAttribute('aria-label', g.lang);
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(aan));
+    b.setAttribute('aria-pressed', String(aan));
     /* Kan niet bij deze periode: vaag en uit (zoals Doen). */
     if (uit) b.disabled = true;
     b.addEventListener('click', () => kies(waarde));
@@ -11552,7 +11552,7 @@ function tekenInstellingen() {
   for (const k of DOEN_FILTERS) {
     /* Hetzelfde icoon en dezelfde kleur als het filter in Doen, met de kortste naam. */
     const b = keuzeKnop({
-      pad: DOEN_PAD[k], kleur: DOEN_KLEUR[k], aan: doen.standaard === k, label: DOEN_LANG[k], naam: DOEN_KORT[k], rol: 'radio', klasse: 'doenkeuze', maat: 20
+      pad: DOEN_PAD[k], kleur: DOEN_KLEUR[k], aan: doen.standaard === k, label: DOEN_LANG[k], naam: DOEN_KORT[k], klasse: 'doenkeuze', maat: 20
     });
     b.addEventListener('click', () => { doen.standaard = k; doen.filter = k; keuzeBewaren('doenStandaard'); tekenInstellingen(); });
     ds.appendChild(b);

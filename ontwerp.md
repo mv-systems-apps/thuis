@@ -1322,6 +1322,8 @@ Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het
   naam van de telefoon staat alleen in het tijdelijke bezig-bestandje.
 - "Gekocht vandaag" in plaats van de winkelmand: de mand wordt niet vanzelf leeg (een deel
   vrijdag, de rest zaterdag), dus "vandaag" past niet; de winkelmand blijft.
+- Radiogroepen en een listbox met pijltjesbediening: keuzerijen zijn gewone knoppen met `aria-pressed`, het lijstje
+  boven de balk een groep knoppen (de rollen beloofden pijltjestoetsen die er niet waren).
 - Browsers zonder `:has` (iOS 15.0–15.3): beide telefoons draaien Android met Edge of Chrome; zonder `:has` is
   alleen een kop zonder kaart eronder niet helemaal rond.
 
