@@ -14,7 +14,7 @@
    Het versiestempel in thuis.html is een eigen teller; release.py klaarzetten
    zet het (zie ontwerp.md §8). */
 
-const CACHE_VERSION = 49;
+const CACHE_VERSION = 50;
 const CACHE_NAME = 'thuis-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches
@@ -108,7 +108,7 @@ function haal(url) {
 /* Een optioneel bestand dat niet binnenkwam, overnemen uit de nieuwste vorige
    eigen cache, zodat het niet ontbreekt tot de achtergrondverversing het aanvult.
    Alleen eigen caches, op nummer gesorteerd (thuis-v10 is nieuwer dan thuis-v9):
-   caches.match() zou ook in die van Golf Score en Events zoeken. Lukt het niet,
+   caches.match() zou ook in die van de andere apps zoeken. Lukt het niet,
    dan is er niets verloren. */
 async function uitVorigeCache(cache, u) {
   try {
@@ -230,9 +230,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       // Alle apps op deze origin delen dezelfde cacheopslag: alleen eigen oude
-      // caches opruimen. Pas bij activeren, zodat de vorige cache blijft staan tot
+      // caches opruimen (VOORVOEGSEL: een app met een naam als thuis-extra telt niet mee).
+      // Pas bij activeren, zodat de vorige cache blijft staan tot
       // de nieuwe versie het werkelijk overneemt.
-      Promise.all(keys.filter((key) => key.startsWith('thuis-') && key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.filter((key) => key.startsWith(VOORVOEGSEL) && key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
