@@ -6492,7 +6492,13 @@ const BEGIN = [
     link.value = 'https://a.nl\nb'; link.dispatchEvent(new w.Event('input'));
     controle('Artikel bewerken: Hoeveelheid en Link één regel; Enter geen nieuwe regel; plakken met regelovergang = spatie',
       art === 'TEXTAREA.eenregel,TEXTAREA.eenregel' && ev.defaultPrevented && link.value === 'https://a.nl b', art + ' | ' + link.value);
+    /* Een toets in de naam meet alleen de naam (één keer opmaak berekenen), een regelovergang wordt een spatie. */
+    w.eval("window.__gemeten = []; { const echt = vakGroei; vakGroei = (v) => { window.__gemeten.push(v.id); return echt(v); }; }");
+    const naamVak = d.getElementById('artikelNaam'); naamVak.value = 'Veld\ntest'; naamVak.dispatchEvent(new w.Event('input'));
+    controle('Artikel bewerken: een toets in de naam meet alleen de naam; regelovergang = spatie', w.eval('window.__gemeten.join()') === 'artikelNaam' && naamVak.value === 'Veld test',
+      w.eval('window.__gemeten.join()') + ' | ' + naamVak.value);
     w.eval('artikelDicht()'); await slaap(20);
+    if (d.getElementById('keuze')) { [...d.querySelectorAll('#keuze .knop')].find((b) => /Weggooien|Niet opslaan/.test(b.textContent)).click(); await slaap(20); }
     d.getElementById('tab-doen').click(); await slaap(20);
     w.eval("actieOpenen('vel92')"); await slaap(30);
     controle('Actie: Link één regel', soortVan('actieLink') === 'TEXTAREA.eenregel', soortVan('actieLink'));

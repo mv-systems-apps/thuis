@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-8aZtfrWC9lFtbC5q7SarJgMRC75FW2m8meUIfAKj0Gw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-b1t/DsAGPLewv9wHpaoxjWO8qM5YGNSbcfYfeB0Ly9k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -71,7 +71,6 @@ try {
   textarea.eenregel{display:block;white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;resize:none;line-height:26px;
     padding-top:9px;padding-bottom:9px}
   textarea.eenregel::-webkit-scrollbar{display:none}
-  textarea.groei{display:block;white-space:pre-wrap;overflow:hidden;resize:none;line-height:26px;min-height:48px;padding-top:9px;padding-bottom:9px}
   textarea.mveld{display:block;padding:9px 10px 7px;line-height:24px}
   /* Vaste kop, scrollend midden, vaste tabbalk: de navigatie scrollt niet weg. */
   header{flex-shrink:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#FFFFFF;
@@ -1000,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-025</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-026</div>
   </section>
 </main>
 
@@ -10216,14 +10215,14 @@ function enterSluit(v) { bijEnter(v, () => v.blur()); }
    Naam en notitie groeien mee; naam en link blijven één regel en Enter sluit daar het toetsenbord. Geeft de functie
    die de hoogte bijwerkt. */
 function tekstvakken(staat, vakken) {
-  const groeit = vakken.filter(([, veld]) => veld !== 'link').map(([v]) => v);
-  const hoogte = () => { for (const v of groeit) vakGroei(v); };
   for (const [v, veld] of vakken) {
     v.value = staat[veld];
-    if (veld !== 'notitie') { eenRegel(v); enterSluit(v); }
-    v.addEventListener('input', () => { staat[veld] = v.value; if (veld !== 'link') hoogte(); });
+    /* Elk vak meet alleen zichzelf bij een toets (één keer opmaak berekenen, niet alle vakken). */
+    if (veld !== 'notitie') { eenRegel(v, veld === 'naam'); enterSluit(v); } else v.addEventListener('input', () => vakGroei(v));
+    v.addEventListener('input', () => { staat[veld] = v.value; });
   }
-  return hoogte;
+  const groeit = vakken.filter(([, veld]) => veld !== 'link').map(([v]) => v);
+  return () => { for (const v of groeit) vakGroei(v); };
 }
 /* Opent als deelscherm, vanaf Artikelen of vanuit een winkel; sluiten brengt je terug. */
 function artikelOpenen(id) {
