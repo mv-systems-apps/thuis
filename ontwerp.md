@@ -1283,9 +1283,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   en `deelDicht()`. Ze openen in één laag (`#deel`) boven het tabblad waar je bent; dat tabblad blijft
   staan, dus bij sluiten zijn open afdelingen en scrollpositie er nog. Een editor kan zo vanaf elk
   tabblad openen. Met een deelscherm open tekent alleen dat; het tabblad tekent bij sluiten.
-- Opslag: alles met de gedeelde map via `OPSLAG` (nu `ONEDRIVE`; ook "wie is er bezig"): koppel, ophalen, schrijven
+- Opslag: alles met de gedeelde map via `OPSLAG` (`ONEDRIVE`; ook "wie is er bezig"): koppel, ophalen, schrijven
   (met voorwaarde), maken (alleen als nieuw), vervangen, lijst, inhoud, inhoudOpNaam, weg. `ONEDRIVE` komt alleen in
-  zijn eigen object voor (kerntest), zodat een tweede dienst alleen `OPSLAG` hoeft te vervangen. Geen verbinding is
+  zijn eigen object voor (kerntest): de rest van de app en de tests kennen de dienst niet. Een andere dienst dan
+  OneDrive is niet gepland. Geen verbinding is
   een kenmerk van de fout (`geenVerbinding`). `nieuweKopie` maakt de kopie.
 - Tests: kern (`thuis-tests.cjs`), schermen (`thuis-dom.cjs`, ook netwerkfouten: vastgelopen download, upload
   gelukt maar antwoord kwijt), opmaak en SW (Chrome), mutaties (`mutaties.py`) en prestaties
@@ -1295,7 +1296,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet een gerichte controle rood maken;
   een vastgelopen test telt niet (dat kan een andere oorzaak hebben). Elke mutatie
   noemt haar functie en een kort stuk dat daarin precies één keer staat (witruimte mag anders zijn: een regel op een
-  andere plek afgebroken); `--controleer` kijkt alleen of ze aangrijpen. `test-delen-los.py` draait elk deel van de
+  andere plek afgebroken); `--controleer` draait niets, maar kijkt of elke mutatie aangrijpt, niet dubbel is, haar testdeel
+  bestaat en geldige JavaScript oplevert. `test-delen-los.py` draait elk deel van de
   schermtests los: een deel mag niet leunen op wat ervoor draait. Een deel is hooguit 250 regels (kerntest), behalve
   `basis`: dat is één doorlopend scenario. Nieuwe en gewijzigde testregels breken af zoals in de app (±160 tekens);
   oude lange regels blijven tot ze toch al veranderen.
@@ -1320,14 +1322,6 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Release: `release.py klaarzetten` zet in vaste volgorde scripthash, kerntests, stempel (vandaag in hex met het
   volgende nummer van die dag), cacheversie en check_app; commit en push blijven een losse stap; `release.py zip`
   maakt daarna de zip uit wat gepusht is. Eén werkkopie, met git op de stand van GitHub.
-
-### Google Drive later (voorbereid, niet gebouwd)
-Een tweede object met dezelfde functies naast `ONEDRIVE`, plus een keuze bij het koppelen. Na te gaan:
-- Schrijven met een voorwaarde: Drive API v3 kent geen eTag/If-Match meer (v2 wel). Zonder voorwaarde
-  is samen bewerken niet veilig; dus v2 of een andere veilige vorm.
-- Aanmelden: nagaan of een browser-app zonder server een vernieuwbare aanmelding krijgt (Microsoft: 24 uur).
-- Toegang tot een map van de ander met beperkte rechten (alleen eigen of gekozen bestanden).
-- CSP (connect-src) en de aanmeldknop; `aanmelden`, `toegang` en `wieBenIk` zijn nu Microsoft-specifiek.
 
 ### Bewust niet
 - Seconden in de aankooptijd.

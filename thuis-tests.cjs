@@ -2260,7 +2260,7 @@ controle('geen functie langer dan 50 regels (bovenin het script)', () => {
   }
   return gelijk(lang.join(', '), '');
 });
-controle('opslag: alles via OPSLAG; ONEDRIVE alleen in zijn eigen object (een tweede dienst vervangt alleen OPSLAG)', () => {
+controle('opslag: alles via OPSLAG; ONEDRIVE alleen in zijn eigen object', () => {
   const i = scripts.indexOf('const ONEDRIVE = {'), j = scripts.indexOf('\n};\n', i);
   const buiten = scripts.slice(0, i) + scripts.slice(j);
   const lek = (buiten.match(/ONEDRIVE\.\w+/g) || []);

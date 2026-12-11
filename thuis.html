@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-iTn2BqwOSuqssR1Q4T0MLjmCVH9DXuBwn3tOWFRIfec='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-pprGwXBc7++SYpocHalJg4iNQrP7LLwHAqS36m4yHm4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-027</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295B-028</div>
   </section>
 </main>
 
@@ -5304,13 +5304,11 @@ function serverDag(item) {
   return d && !isNaN(d) ? datumTekst(d) : '';
 }
 /* ---------- opslag: de gedeelde map ----------
-   Alles wat de app met de gedeelde map doet, gaat via OPSLAG. Nu is dat OneDrive
-   (Microsoft Graph). Een andere dienst, zoals Google Drive, is een tweede object met
-   dezelfde functies en dezelfde vormen; de rest van de app merkt het verschil niet.
+   Alles wat de app met de gedeelde map doet, gaat via OPSLAG (OneDrive, Microsoft Graph): op één plek, zodat de rest
+   van de app en de tests de dienst niet kennen.
    item: { id, eTag, gewijzigd } (gewijzigd = tijd van de laatste wijziging volgens
    de server, voor de klok). map: wat koppel() teruggaf (bewaard onder "map").
-   Vereist van een dienst: schrijven met een voorwaarde op de versie (If-Match/eTag),
-   anders is samen bewerken niet veilig. Zie ontwerp.md §7a (Google Drive later). */
+   Schrijven gaat altijd met een voorwaarde op de versie (If-Match/eTag): anders is samen bewerken niet veilig. */
 const JSON_KOP = { 'Content-Type': 'application/json; charset=utf-8' };
 function nieuweKopie(tekst, item, scheef) {
   return {

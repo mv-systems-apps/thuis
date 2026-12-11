@@ -18,18 +18,18 @@ Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag 
 - `node thuis-tests.cjs` — kern (bestand, samenvoegen, bouwers) en bewakers van de opbouw; `APP=<pad>` voor een andere versie
 - `NODE_PATH=<map> node thuis-dom.cjs` — schermtests in jsdom met een gesimuleerde OneDrive (`npm i jsdom
   fake-indexeddb` in die map), op een testklok (±55 s; `KLOK=echt` wacht echt). `DEEL=recepten` (of `DEEL=5z30,winkels`)
-  draait alleen de delen met dat woord in hun nummer of titel. Elk deel heet `<nummer> <scherm>: …` (winkels,
+  draait alleen die delen: een nummer (en `basis`) precies, een woord ergens in de titel. Elk deel heet `<nummer> <scherm>: …` (winkels,
   artikelen, recepten, boodschappen, doen, instellingen, sync, app); een nummer is uniek, mutaties gebruiken het.
 - `test-hulp.cjs` — korte regelopmaak met namen voor de testgegevens, omgezet naar en van thuis.json (ook recepten)
 - `python3 mutaties.py` — sloopt de kern (en met `dom:<deel>` het scherm) op bekende plekken; elke mutatie moet een gerichte
-  controle rood maken (een vastgelopen test telt niet)
+  controle rood maken (een vastgelopen test telt niet); `--controleer` draait niets maar kijkt of elke mutatie aangrijpt,
+  niet dubbel is, haar testdeel bestaat en geldige JavaScript oplevert
 - `python3 test-opmaak.py` — opmaak en gedrag in een echte browser (Playwright, `testklok.py`, `testdata.py`)
 - `python3 test-beeld.py [ref]` — bij een opknapbeurt: dezelfde schermen (licht en donker) van een vorige versie uit git en
   van de werkmap pixel voor pixel vergeleken; bij een verschil de plaatjes in /tmp/thuis-beeld (geen vaste test)
 - `python3 test-prestaties.py` — 2000 artikelen op een 4x tragere processor
 - `python3 test-delen-los.py` — draait elk schermtestdeel los: een deel mag niet leunen op wat ervoor draait
 - `python3 test-sw-*.py` (zeven) — service worker in een echte browser, gelijk aan die van de andere apps (conventies.md §3)
-
 - `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie (stempel, cacheversie, hash, stoppen bij rood,
   nagaan, de tag bij de zip)
 
