@@ -1465,7 +1465,7 @@ const BEGIN = [
   }
 
   /* 5z4f. Typen bij een artikel dat alleen voor een recept op de lijst staat ("?"): telt als zelf op de lijst zetten. */
-  if (deel('5z4f invoer: typen bij een artikel alleen voor recepten = zelf op de lijst; blijft als het recept uitgaat')) {
+  if (deel('5z4f artikelen: typen bij een artikel alleen voor recepten = zelf op de lijst; blijft als het recept uitgaat')) {
     const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rcz01', velden: { naam: 'Lasagne' } },
       { actie: 'ingredient', soort: 'recept', id: 'rcz01', ingredient: 'ingz1', naam: 'Boter', aantal: '1', hoeveel: '250 g' },
@@ -1519,7 +1519,7 @@ const BEGIN = [
   }
 
   /* 5z4h. "half brood" typen bij een Brood dat al op de lijst staat (nog zonder verpakking): half = 1, geen "2× half". */
-  if (deel('5z4h invoer: half typen bij een artikel op de lijst → aantal 1')) {
+  if (deel('5z4h artikelen: half typen bij een artikel op de lijst → aantal 1')) {
     const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
     w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'brh01', velden: { naam: 'Brood', soort: 'eenmalig', op: tijdstipTekst(new Date()) } }])"); await slaap(30);
     const i = d.getElementById('invoerTekst'); i.value = 'half brood'; i.dispatchEvent(new w.Event('input')); d.getElementById('invoerPlus').click(); await slaap(80);
@@ -1542,7 +1542,7 @@ const BEGIN = [
   }
 
   /* 5z4j. Eenheid kiezen: de volledige naam tussen haakjes bij een afkorting; zoeken vindt ook het volledige woord. */
-  if (deel('5z4j eenheid: volledige naam bij de afkorting, zoeken op het volledige woord')) {
+  if (deel('5z4j artikelen: eenheid: volledige naam bij de afkorting, zoeken op het volledige woord')) {
     const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
     w.eval("eenheidKeuze(document.body, '', () => {})"); await slaap(30);
     const uitleg = (t) => { const o = [...d.querySelectorAll('#keuze .groeplijst .optie')].find((x) => x.textContent === t); return o ? o.dataset.uitleg || '-' : 'geen'; };
@@ -1554,7 +1554,7 @@ const BEGIN = [
   }
 
   /* 5z4k. De + in de invoerbalk houdt de focus alleen vast als je aan het typen bent (anders gewoon een knop). */
-  if (deel('5z4k invoer: + houdt de focus alleen vast tijdens typen')) {
+  if (deel('5z4k artikelen: + houdt de focus alleen vast tijdens typen')) {
     const w = await start(onedrive('artikel;Melk\n')), d = w.document; await rust(800);
     const druk = () => ['pointerdown', 'mousedown'].map((t) => { const e = new w.MouseEvent(t, { bubbles: true, cancelable: true }); d.getElementById('invoerPlus').dispatchEvent(e); return e.defaultPrevented; }).join();
     d.getElementById('invoerTekst').blur(); const buiten = druk();
@@ -4412,7 +4412,7 @@ const BEGIN = [
       wA.close(); wB.close();
     }
   }
-  if (deel('5z81c weergave en bewerken: diverse randgevallen')) {
+  if (deel('5z81c app: weergave en bewerken, diverse randgevallen')) {
     { /* Bewerkpaneel (recept; een winkel heeft sinds 3 dec geen notitieknoppen): alleen een lege regel is geen wijziging. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
       w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'soe01', velden: { naam: 'Soep' } }])"); await slaap(30);
@@ -6120,7 +6120,7 @@ const BEGIN = [
     w.close();
   }
   /* 5z9j. Eenmalig op de lijst: Hoeveelheid in het bewerkscherm is die van deze keer ("4l melk"), net als het aantal. */
-  if (deel('5z9j artikel: eenmalige hoeveelheid in het bewerkscherm')) {
+  if (deel('5z9j artikelen: eenmalige hoeveelheid in het bewerkscherm')) {
     const w = await start(onedrive('winkel;Plus\nartikel;Koffie;soort=wekelijks;hoeveel=500 g\n')), d = w.document; await rust(1200);
     const vak = d.getElementById('invoerTekst');
     await typEnter(w, vak, '4l melk');
@@ -6505,7 +6505,7 @@ const BEGIN = [
     controle('Verpakking: ook een zoekbalk; geen verpakking heet "?" (schermlezer: onbekend); "fl" = fles en flesje ("?" weg); "onb" en "?" = "?"',
       vleeg && /^\w+\(2:fles flesje\)$/.test(fl) && onb === '?' && vraag === '?' && lab === 'onbekend', [vleeg, fl, onb, vraag, lab].join(' | '));
   }
-  if (deel('5z9r opslag: afgebroken vastleggen (volle schijf, alleen abort) geeft de melding en laat de app niet hangen')) {
+  if (deel('5z9r app: opslag: afgebroken vastleggen (volle schijf, alleen abort) geeft de melding en laat de app niet hangen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(800);
     const dbv = await w.eval('db()'), echt = dbv.transaction.bind(dbv);
     /* Na de laatste gelukte put breekt het vastleggen af: zoals bij een volle schijf alleen 'abort', geen 'error'. */
@@ -6868,7 +6868,7 @@ const BEGIN = [
     wG.close();
   }
 
-  if (deel('bestand sync: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
+  if (deel('5z9u sync: bestand: geen UTF-8, kapot, nieuwer formaat, nog geen bestand')) {
   let od, w;
   /* 6. Een bestand dat geen UTF-8 is: melding, niets geschreven. */
   od = onedrive(null);
