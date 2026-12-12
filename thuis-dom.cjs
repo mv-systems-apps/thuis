@@ -5724,6 +5724,15 @@ const BEGIN = [
       return r ? (r.querySelector('.aantal') || { textContent: '-' }).textContent : 'geen'; };
     const lijst = aantal('L'), wek = aantal('W');
     controle('op de lijst met "?": Op de lijst en Wekelijks allebei "?×" (niet niets, niet het vaste aantal)', lijst === '?×' && wek === '?×', lijst + ' | ' + wek);
+    /* Schermlezer: "?×" niet letterlijk ("vraagteken maal") maar "aantal: kijk zelf", ook in Boodschappen. */
+    w.eval("scherm.filter = 'L'; tekenArtikelen()");
+    const rijL = d.querySelector('#scherm-artikelen .item[data-id="mlk4h"]'), knopL = rijL.querySelector('.tekstknop');
+    const leesL = [...knopL.querySelectorAll('.naam > *')].filter((e) => e.getAttribute('aria-hidden') !== 'true').map((e) => e.textContent).join(' ');
+    w.eval("boodschappenStand.id = ''"); d.getElementById('tab-boodschappen').click(); await slaap(30);
+    const vink = [...d.querySelectorAll('#winkelLijst .wrij')].find((r) => /Melk4h/.test(r.textContent));
+    const leesB = vink ? vink.querySelector('.vinkrond').getAttribute('aria-label') : 'geen';
+    d.getElementById('tab-artikelen').click(); await slaap(20);
+    controle('schermlezer bij "?×": Artikelen en Boodschappen zeggen "aantal: kijk zelf"', /aantal: kijk zelf/.test(leesL) && !/\?×/.test(leesL) && /aantal: kijk zelf/.test(leesB), leesL + ' | ' + leesB);
     w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'rc44h', velden: { naam: 'Pap' } },
       { actie: 'nieuw', soort: 'artikel', id: 'mlk4h', velden: { naam: 'Melk4h', soort: 'wekelijks', aantal: '3' } }])`);
     w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: 'mlk4h', veld: 'op', oud: '', nieuw: '' }])");

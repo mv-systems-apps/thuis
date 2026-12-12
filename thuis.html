@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-bE2yFhJ5UL55MjLDmsPyOOQU2BHXOorLC9QBGzpYPNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-NCrs4Oy1YlFjGgqQsjPc45bbQweSz4o3L83QUqmY0ac='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-002</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-003</div>
   </section>
 </main>
 
@@ -6393,7 +6393,7 @@ function artikelRijVullen(rij, a, opties, { n, tal, normaal, hoeveel, notitieEl 
   if (normaal) normaalVullen(rij.querySelector('.normaal'), normaal, a.verp);
   /* "?×" bij "?" en bij alleen voor recepten (oranje, zoals de doorstreping: kijk zelf hoeveel). Met een verpakking
      altijd, ook bij 1: "1 pakje", "2 pakken". */
-  if (tal) rij.querySelector('.aantal').textContent = tal.tekst;
+  if (tal) { rij.querySelector('.aantal').textContent = tal.tekst; if (tal.onbekend) kijkZelf(rij.querySelector('.aantal')); }
   if (notitieEl) rij.querySelector('.notitie').replaceWith(notitieEl);
   hintVullen(rij.querySelector('.hint'), opties.sug ? suggestieRegel(opties.sug) : opties.hint);
   rij.querySelector('.rondje').setAttribute('aria-label', a.op ? a.naam + ' staat op de lijst; van de lijst halen'
@@ -6455,6 +6455,14 @@ const EXTERN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 function aantalWeergave(a, tal, normaal, vraagMag) {
   if (!(tal > 1 || normaal || (vraagMag && !tal) || (tal && a.verp))) return null;
   return { tekst: tal ? aantalTekst(tal, a.verp) : '?×', onbekend: !tal };
+}
+/* "?×" (kijk zelf hoeveel): een schermlezer hoort "aantal: kijk zelf" in plaats van "vraagteken maal" (verborgen tekst
+   ervoor, het teken zelf verborgen; aria-label op een span wordt vaak genegeerd). */
+const KIJK_ZELF = 'aantal: kijk zelf';
+function kijkZelf(el) {
+  el.setAttribute('aria-hidden', 'true');
+  const v = document.createElement('span'); v.className = 'vh'; v.textContent = KIJK_ZELF;
+  el.before(v);
 }
 /* Het doorgestreepte "normaal"-aantal; een schermlezer hoort "normaal 3" (verborgen woord, aria-label op <s> wordt vaak genegeerd). */
 function normaalVullen(el, n, verp) {
@@ -8474,6 +8482,7 @@ function wrijAantal(nm, a, tal, normaal) {
     n.className = 'aantal' + (aw.onbekend ? ' onbekend' : '');
     n.textContent = aw.tekst;
     nm.appendChild(n);
+    if (aw.onbekend) kijkZelf(n);
   }
   return aw;
 }
@@ -8512,7 +8521,8 @@ function winkelRij(a, soort) {
   const hvLees = !gedaan && a.op ? hoeveelTonen(a.hoeveelTotaal) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
   b.querySelector('.vinkrond').setAttribute('aria-label',
     (aw && !aw.onbekend && (tal > 1 || a.verp) ? aw.tekst + ' ' : '') +
-    (gedaan ? a.naam + ', in de winkelmand; terugzetten' : a.naam + (hvLees ? ', ' + hvLees.tekst + ',' : '') + ' afvinken'));
+    (gedaan ? a.naam + ', in de winkelmand; terugzetten'
+      : a.naam + (aw && aw.onbekend ? ', ' + KIJK_ZELF + ',' : '') + (hvLees ? ', ' + hvLees.tekst + ',' : '') + ' afvinken'));
   if (!gedaan && isNieuw(a)) {
     const n = document.createElement('span'); n.className = 'nieuw'; n.textContent = 'nieuw';
     b.appendChild(n);
