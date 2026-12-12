@@ -1731,7 +1731,6 @@ const BEGIN = [
     wH2.close();
   }
 
-  /* 5z12. L12: afmelden wist alles van deze telefoon. */
   if (deel('5z11b doen: Afgerond: datum en notitie zoals Doen, notitie te bewerken')) {
     const od = onedrive('actie;Bellen;datum=2026-11-28;herhaal=week;notitie=teruggebeld, nummer 123 #gemeente\nactie;Ramen\n');
     const w = await start(od); await rust(800); const d = w.document;
@@ -1751,6 +1750,12 @@ const BEGIN = [
     const gevonden = [...d.querySelectorAll('#afgerondScherm .aankooprij')].map((r) => r.querySelector('.nm').firstChild.textContent).join();
     zk.value = ''; zk.dispatchEvent(new w.Event('input')); await slaap(30);
     controle('afgerond: zoeken vindt ook op de notitie', gevonden === 'Bellen', gevonden);
+    controle('afgerond: de schermlezer hoort de periode en de herhaling voluit en alleen de eerste regel van de notitie, zonder tags',
+      rij('Bellen').getAttribute('aria-label') === 'Bellen, za 28 november, elke week, teruggebeld, nummer 123, opnieuw of verwijderen', rij('Bellen').getAttribute('aria-label'));
+    zk.focus(); zk.value = '#'; zk.dispatchEvent(new w.Event('input')); await slaap(30);
+    const tagLijst = d.getElementById('tagLijst'), tl = tagLijst && !tagLijst.hidden ? tagLijst.textContent : 'dicht';
+    zk.value = ''; zk.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('afgerond: "#" in het zoekvak geeft de tags uit Afgerond', /gemeente/.test(tl), tl);
     rij('Bellen').click(); await slaap(30);
     const k = d.getElementById('keuze'), vak = k.querySelector('#lzNotitie');
     const kn = [...k.querySelectorAll('.notknop')].map((x) => x.getAttribute('aria-label')).join();
@@ -1759,9 +1764,15 @@ const BEGIN = [
     controle('afgerond bewerken: notitieveld met de notitie, Datum en Tag erboven; Datum zet een nieuwe eerste regel', kn === 'Datum bovenaan,Tag' && vak.value === dk + '\nteruggebeld, nummer 123 #gemeente', kn + ' ' + JSON.stringify(vak.value));
     vak.value = 'aanvulling'; k.querySelector('#lzOpslaan').click(); await slaap(1700); await rust(600);
     const na = w.eval("[...model.afgerond.values()].find((x) => x.naam === 'Bellen').notitie");
-    controle('afgerond bewerken: Opslaan bewaart de notitie (de regel blijft, datum en herhaling ook)', na === 'aanvulling' && /^afgerond;Bellen;.*notitie=aanvulling/m.test(R(od.bestanden['thuis.json'].tekst)), na);
+    const regelNa = (R(od.bestanden['thuis.json'].tekst).match(/^afgerond;Bellen;.*$/m) || [''])[0];
+    controle('afgerond bewerken: Opslaan bewaart de notitie; datum en herhaling blijven', na === 'aanvulling' && /notitie=aanvulling/.test(regelNa) && /datum=2026-11-28/.test(regelNa) && /herhaal=week/.test(regelNa), regelNa);
+    w.eval("handelen([...model.acties.values()].filter((a) => a.naam === 'Bellen').map((a) => ({ actie: 'weg', soort: 'actie', id: a.id })))"); await slaap(30);
+    w.eval("logOpnieuw('afgerond', [...model.afgerond.values()].find((x) => x.naam === 'Bellen').id)"); await slaap(30);
+    const nieuw = w.eval("JSON.stringify([...model.acties.values()].filter((a) => a.naam === 'Bellen').map((a) => [a.notitie || '', a.datum || '']))");
+    controle('afgerond: Opnieuw (actie bestaat niet meer) maakt een actie met de notitie van toen, zonder datum (zoals Doen)', nieuw === JSON.stringify([['aanvulling', '']]), nieuw);
     w.close();
   }
+  /* 5z12. Afmelden wist alles van deze telefoon. */
   if (deel('5z12 instellingen: afmelden wist alles van deze telefoon.')) {
     const odU = onedrive('winkel;Plus\nartikel;Melk;op=2026-11-20T10:00\n');
     const wU = await start(odU, { mandje: [{ id: 'x1234', naam: 'Kaas' }], favorieten: ['abc12'], doenStandaard: 'maand', logboek: ['2026-11-23 10:00 · test'] });
@@ -4107,7 +4118,11 @@ const BEGIN = [
     controle('tag na lege regels: die vallen weg', va.value === 'nummer\n#', JSON.stringify(va.value));
     va.value = ''; wR.eval("regelErbij(document.getElementById('actieNotitie'), 'tag')");
     controle('tag in een lege notitie: alleen #', va.value === '#', JSON.stringify(va.value));
-    dR.getElementById('actieDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
+    va.value = 'nummer'; va.dispatchEvent(new wR.Event('input', { bubbles: true })); knop(as, 'Tag').click(); await slaap(20);
+    dR.getElementById('actieDicht').click(); await slaap(20);
+    const vraag = dR.getElementById('keuze') ? dR.getElementById('keuze').getAttribute('aria-label') : 'geen';
+    controle('alleen een tik op Tag (een losse #) is geen wijziging: sluiten zonder "Wijzigingen opslaan?"', vraag !== 'Wijzigingen opslaan?', vraag);
+    { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
     wR.close();
   }
   if (deel('5z78 instellingen: offline terugzetten uit bestand')) {

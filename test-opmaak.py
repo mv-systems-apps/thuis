@@ -9,7 +9,7 @@ Delen (DEEL=<naam> draait er één; een woord kiest elk deel met dat woord in de
   tekst        lange winkelnaam op twee regels, niets vet, Standaard tonen kort
   laptop       geen knijpzoom, tabknoppen, echte scrollbalk
   notitie      notitie met meer regels: in een lijst één regel, in de band alles
-  notitieknoppen Datum en Tag bij een lange notitie: de cursorregel in beeld
+  notitieknoppen Datum en Tag bij een lange notitie: de cursorregel in beeld; vensters scrollen, Opslaan in beeld
   scrollbalk   scrollbalk verspringt niet; Wanneer: knop terug naar nu
   vegen        vegen in Boodschappen en de andere lijsten, lang indrukken, tabwissel
   kleur        kleur van notities (paars, uit een recept bruinrood) en regelafstand in detailschermen
@@ -44,7 +44,7 @@ DELEN = [
     ('tekst', 'lange winkelnaam op twee regels, niets vet, Standaard tonen kort'),
     ('laptop', 'geen knijpzoom, tabknoppen, echte scrollbalk'),
     ('notitie', 'notitie met meer regels: in een lijst één regel, in de band alles'),
-    ('notitieknoppen', 'Datum en Tag bij een lange notitie: de cursorregel in beeld'),
+    ('notitieknoppen', 'Datum en Tag bij een lange notitie: de cursorregel in beeld; vensters scrollen, Opslaan in beeld'),
     ('scrollbalk', 'scrollbalk verspringt niet; Wanneer: knop terug naar nu'),
     ('vegen', 'vegen in Boodschappen en de andere lijsten, lang indrukken, tabwissel'),
     ('kleur', 'kleur van notities (paars, uit een recept bruinrood) en regelafstand in detailschermen'),
@@ -333,6 +333,18 @@ async def main():
                 d, tg = uit
                 await pg.evaluate("() => { document.getElementById('actieDicht').click(); const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')].pop().click(); }")
                 check('notitie van 60 regels: Datum (onderaan gescrold) en Tag (bovenaan gescrold) zetten de regel met de cursor in beeld, ook als het toetsenbord daarna opkomt', d == tg == 'true,true,true', [d, tg])
+                # Vensters (Afgerond bewerken, het bewerkpaneel van een recept): de velden scrollen, Opslaan blijft in beeld.
+                LANG = "Array.from({ length: 40 }, (_, i) => 'regel ' + (i + 1)).join('\\n')"
+                KNOP = "() => { const r = document.querySelector('#keuze .bewerkknoppen').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= 0; }"
+                vensters = []
+                for hoog in (700, 400):
+                    await pg.set_viewport_size({'width': 360, 'height': hoog}); await pg.wait_for_timeout(100)
+                    await pg.evaluate("() => { handelen([{ actie: 'afgerond', soort: 'afgerond', id: 'hv001', naam: 'Lang', tijd: '2026-11-20T10:00', notitie: " + LANG + " }]); logRegelWeg('afgerond', 'hv001'); }")
+                    await pg.wait_for_timeout(150); vensters.append(await pg.evaluate(KNOP)); await pg.evaluate('() => sluitKeuze()')
+                    await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'recept', id: 'rlv01', velden: { naam: 'Lang', notitie: " + LANG + " } }]); receptBewerken(recepten.find((r) => r.id === 'rlv01')); }")
+                    await pg.wait_for_timeout(150); vensters.append(await pg.evaluate(KNOP)); await pg.evaluate('() => sluitKeuze()')
+                await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.evaluate("() => { logSluiten(); handelen([{ actie: 'weg', soort: 'afgerond', id: 'hv001' }, { actie: 'weg', soort: 'recept', id: 'rlv01' }]); }")
+                check('vensters met een notitie van 40 regels (Afgerond, recept), ook met het toetsenbord open: Opslaan blijft in beeld', vensters == [True] * 4, vensters)
             except Exception as e: kon_niet('notitieknoppen', e)
 
         if deel('scrollbalk'):

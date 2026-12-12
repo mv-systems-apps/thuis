@@ -231,6 +231,8 @@ controle('id: ook uniek tegenover ingrediënten van recepten', () => {
 });
 controle('notitie: meer regels blijven; per regel opgeschoond, geen lege regels aan begin/eind, hooguit één lege regel', () =>
   gelijk(JSON.stringify(K.schoonNotitie('\n\n  Halfvol  \r\nNiet  de grote\n\n\n\nVraag <b>Sanne</b>\n\n')), JSON.stringify('Halfvol\nNiet de grote\n\nVraag Sanne')));
+controle('notitie: een losse "#" onderaan (na de knop Tag niets getypt) valt weg; een # midden in de tekst of een tag blijft', () =>
+  gelijk(JSON.stringify(['nummer\n#', 'nummer\n#\n\n#', '#', 'a\n#\nb', 'a #tag\n#zuivel'].map(K.schoonNotitie)), JSON.stringify(['nummer', 'nummer', '', 'a\n#\nb', 'a #tag\n#zuivel'])));
 controle('invoer: stuurtekens en spaties opgeschoond', () => gelijk(K.schoonTekst('  Melk;\nhalfvol | 1 L  '), 'Melk; halfvol | 1 L'));
 controle('naam vergelijken: hoofdletters, spaties en NFC', () => gelijk(K.normNaam('  Crème   Fraîche ') === K.normNaam('crème fraîche'), true));
 
@@ -380,6 +382,14 @@ controle('bouwLogWeg: aankoop weg neemt de dag bij het artikel mee, tenzij er di
   return gelijk([b1.hs.map((h) => h.actie).join('+'), (na1.artikelen.kaa01.gekocht || []).length, !!(na1.aankopen || {}).ak001,
     terug1.artikelen.kaa01.gekocht.join(), terug1.aankopen.ak001.winkel, b2.hs.map((h) => h.actie).join('+'), uit(k, m2).artikelen.kaa01.gekocht.length, K.bouwLogWeg(m2, 'aankoop', 'xx') === null].join('|'),
     'nietGekocht+weg|0|false|2026-11-21T10:15|w0001|weg|1|true');
+});
+controle('bouwLogWeg: afgerond weg en terug houdt notitie, datum en herhaling', () => {
+  const k = kern();
+  const m = lees({ afgerond: { hf001: { naam: 'Huur', tijd: '2026-11-21T10:15', notitie: 'overgemaakt', datum: '2026-11-21', herhaal: 'maand' } } });
+  const b = K.bouwLogWeg(m, 'afgerond', 'hf001');
+  b.hs.forEach((h) => k.pasToe(m, H(h))); const weg = !(uit(k, m).afgerond || {}).hf001;
+  b.terug.forEach((h) => k.pasToe(m, H(h)));
+  return gelijk(weg + '|' + JSON.stringify(uit(k, m).afgerond.hf001), 'true|' + JSON.stringify({ naam: 'Huur', tijd: '2026-11-21T10:15', notitie: 'overgemaakt', datum: '2026-11-21', herhaal: 'maand' }));
 });
 controle('bouwLogZet: alleen wat veranderde; andere naam of dag bij een aankoop: de aankoopdag verhuist mee', () => {
   const k = kern();

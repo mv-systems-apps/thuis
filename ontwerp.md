@@ -999,6 +999,11 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer veranderde: `wijzigingen.md` en git.
 
 ### Bestand en synchroniseren
+- Een oudere versie in een tweede venster op hetzelfde toestel verwerkt een afronding of een notitiewijziging in
+  Afgerond zonder de nieuwe velden (notitie, datum, herhaal); die vallen daar weg. Tussen telefoons speelt dit niet (een
+  oudere app bewaart onbekende velden). Zeldzaam en weg na bijwerken: geen eigen actienaam.
+- Een losse "#" onderaan een notitie (na de knop Tag niets getypt) is geen tag: schoonNotitie haalt hem weg, dus het
+  telt niet als wijziging en wordt niet bewaard.
 - Een leeg, onleesbaar, nieuwer of verdwenen thuis.json: niets schrijven, melding, verder op de kopie van
   de telefoon; niet steeds opnieuw proberen tot er iets verandert (app openen, Nu synchroniseren, de
   gewone ronde). Nieuwer formaat: knop "App bijwerken". Beschadigd: knop "Backups"; terugzetten mag dan
@@ -1097,7 +1102,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   onder "Elders" legt níet vast dat het daar te koop is; de aankoop krijgt wel de
   winkel met een vraagteken (in Aankopen "Plus?"; veld `onzeker`).
   Aankopen bijhouden: 50, 100, 250 of 500 (standaard); lager dan het huidige aantal vraagt eerst; 0 = geen aankopen.
-- Afgerond (het logboek onder Doen; in de code en het bestand `afgerond`): elke afgeronde actie (ook herhalend), naam en moment; onder de naam (zoals Doen) de datum van de actie (grijs kalendertje, de periode van toen, met de herhaling) en de eerste regel van de notitie. Zoeken ook op de notitie. In het bewerkvenster de notitie te wijzigen, met Datum en Tag erboven als hij de focus heeft (zoals Actie bewerken). Meteen terugtikken (binnen 1,5 s)
+- Afgerond (het logboek onder Doen; in de code en het bestand `afgerond`): elke afgeronde actie (ook herhalend), naam en moment; onder de naam (zoals Doen) de datum van de actie (grijs kalendertje, de periode van toen, met de herhaling) en de eerste regel van de notitie. Zoeken ook op de notitie, met de tagkeuze bij "#". In het bewerkvenster (de velden scrollen, Opslaan blijft in beeld) de notitie te wijzigen, met Datum en Tag erboven als hij de focus heeft (zoals Actie bewerken). Meteen terugtikken (binnen 1,5 s)
   maakt geen regel; later heropenen haalt hem niet weg. Afgerond bijhouden (blok Bewaren, regel "Afgerond", zoals
   Aankopen): schakelaar en 50/100/250/500 regels (standaard 500; instelling `afgerond`); uit = geen regels meer en,
   na een vraag, alles weg. De groep Gedaan in Doen ruimt de app niet op: rechts in de kop een knop (het archiefdoosje
@@ -1117,7 +1122,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   als dat bestaat). Verwijderen (ook naar links vegen) geeft Ongedaan maken.
   Opnieuw (ook naar rechts vegen, paars met hetzelfde icoon) = "nog een keer"; de regel blijft staan: een
   aankoop zet het artikel met die naam weer op de lijst (het vaste aantal), een afgeronde actie gaat weer
-  open; bestaat het niet meer, dan een nieuw eenmalig artikel of een nieuwe actie zonder datum; staat het al
+  open; bestaat het niet meer, dan een nieuw eenmalig artikel of een nieuwe actie zonder datum (met de notitie van toen); staat het al
   op de lijst of open, dan alleen een melding. Met Ongedaan maken.
   Zonder tijdstip (de dag zegt genoeg). Bij een aankoop grijs de winkel eronder (een
   aankoop onthoudt de winkel, optioneel veld `winkel`; oudere aankopen hebben hem niet),

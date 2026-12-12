@@ -9,6 +9,10 @@ in git.
 - Afgerond zoals Doen: onder de naam de datum van de actie (met herhaling) en de eerste regel van de notitie; zoeken ook
   op de notitie; de notitie achteraf te wijzigen, met de notitieknoppen. Nieuwe optionele velden (notitie, datum,
   herhaal); oudere regels hebben ze niet.
+- Na review: vensters (Afgerond, recept) scrollen bij een lange notitie, Opslaan blijft in beeld; Ongedaan maken en
+  Opnieuw in Afgerond houden de notitie; tagkeuze bij zoeken in Afgerond; de schermlezer hoort alleen de eerste
+  notitieregel; een losse "#" na Tag telt niet. Opgeruimd: één notitieVak, één luisteraar voor de cursor, een korte
+  vingerafdruk als sleutel voor Aankopen en Afgerond.
 - Typen telt niet meer op: wat je typt vervangt aantal en hoeveelheid van deze keer, net als Deze keer in Artikel
   bewerken (optellen gaf verwarring; typen jullie het allebei, dan stond het dubbel). Een oudere versie kan de oude
   erbij-handeling nog sturen (overgang hoeveelerbij).

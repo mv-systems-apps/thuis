@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-UDZTymsMUkHaFGsajpqKhlZCzGMsEmTPHK92B5MytlY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-fvuz+III0h8GHSGGLtNjGUs6KkDNFNDyQogtFEHVR/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -588,6 +588,9 @@ try {
   #keuze .bewerkknoppen{display:flex;gap:10px;padding:0 16px 14px}
   #keuze .bewerkknoppen .knop{flex:1;min-height:48px;font-size:18px}
   #keuze .bewerkknoppen .opnknop{flex:0 0 48px;padding:0;display:flex;align-items:center;justify-content:center}
+  /* De velden van een venster scrollen zelf (zoals Doen): bij een lange notitie of met het toetsenbord open blijven de
+     knoppen eronder in beeld. */
+  #keuze .logvelden,#keuze .paneelvelden{flex:0 1 auto;min-height:0;overflow-y:auto}
   .logvelden .lzrij{flex-direction:row;gap:10px}
   .logvelden .lzrij > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .logvelden .lzrij > div:first-child{flex:1.4}
@@ -1004,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-016</div>
   </section>
 </main>
 
@@ -1155,7 +1158,8 @@ document.documentElement.classList.add('klaar');
      vanaf; gaat als invoer naar de kern).
    Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · lijstje
      (welk lijstje boven een veld, voor welk vak, en waar) · formaatTimer, formaatBreedte (schermbreedte) · veeg
-     (vegen tussen tabbladen) · vakMeter (verborgen kopie om de cursor in een veld te meten). */
+     (vegen tussen tabbladen) · vakMeter (verborgen kopie om de cursor in een veld te meten) · cursorWacht (welk veld
+     na Datum of Tag de cursor in beeld houdt als het toetsenbord opkomt, en tot wanneer). */
 
 /* Alle meldingen: één naam per soort melding, hier bij elkaar zodat twee soorten nooit dezelfde naam
    krijgen (een melding met dezelfde naam vervangt de vorige). Eindigt een naam op '-', dan volgt er een id. */
@@ -1552,12 +1556,13 @@ function schoonTekst(s) {
     .replace(/\s+/g, ' ').trim();
 }
 /* Een notitie mag meer regels hebben: elke regel opgeschoond als invoer, zonder lege regels aan begin
-   en eind en hooguit één lege regel achter elkaar. */
+   en eind (en zonder een losse "#" onderaan) en hooguit één lege regel achter elkaar. */
 function schoonNotitie(s) {
   const regels = String(s).replace(/\r\n?/g, '\n').split('\n').map(schoonTekst);
   const uit = [];
   for (const r of regels) if (r || (uit.length && uit[uit.length - 1])) uit.push(r);
-  while (uit.length && !uit[uit.length - 1]) uit.pop();
+  /* Onderaan ook een losse "#" (na de knop Tag niets getypt): geen tag, telt niet en wordt niet bewaard. */
+  while (uit.length && (!uit[uit.length - 1] || uit[uit.length - 1] === '#')) uit.pop();
   return uit.join('\n');
 }
 
@@ -3198,7 +3203,7 @@ function actieLijst(model) {
    ze krijgen het afgeleide artikel (artikelLijst) of de actie (actieLijst) en de omstandigheden (tijd, id's) en
    geven de handelingen terug. Geen DOM, geen klok, geen opslag: zo gaan ze door de kerntests en mutaties. De app
    (UI) kiest wanneer, en doet het lokale (mandje, "Van de lijst gehaald", Ongedaan maken). */
-/* Een regel in Aankopen of Afgerond wijzigen (st: { naam, tijd, winkel, onzeker }, al gecontroleerd): alleen wat
+/* Een regel in Aankopen of Afgerond wijzigen (st: { naam, tijd, winkel, onzeker, notitie }, al gecontroleerd): alleen wat
    veranderde (logZet). Een andere naam of dag bij een aankoop: ook de aankoopdag bij het artikel mee (oude dag eraf,
    nieuwe erbij), zodat "laatst gekocht" en de suggesties blijven kloppen. Geeft [] als er niets veranderde. */
 function bouwLogZet(model, soort, id, st) {
@@ -3231,7 +3236,7 @@ function bouwLogWeg(model, soort, id) {
   if (!x) return null;
   const terug = [Object.assign({
     actie: soort, soort, id, naam: x.naam, tijd: x.tijd
-  }, x.winkel ? { winkel: x.winkel } : {}, x.hoeveel ? { hoeveel: x.hoeveel } : {}, x.onzeker ? { onzeker: x.onzeker } : {})];
+  }, ...['winkel', 'hoeveel', 'onzeker', 'notitie', 'datum', 'herhaal'].map((k) => (x[k] ? { [k]: x[k] } : {})))];
   const hs = [{ actie: 'weg', soort, id }];
   if (soort === 'aankoop') {
     const art = zoekOpNaam(model.artikelen, x.naam), dag = String(x.tijd || '').slice(0, 10);
@@ -6882,7 +6887,7 @@ function paneelVegen(k) {
 
 /* "3 afdelingen", "1 artikel": voor subregels en meldingen (in koppen staat alleen het getal). */
 function telTekst(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
-function notitieDatum(d) { return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + ' '; }
+function notitieDatum(d) { return tweeCijfers(d.getDate()) + '-' + tweeCijfers(d.getMonth() + 1) + ' '; }
 function notitieKnoppen(vak) {
   const lab = vak && vak.parentElement && vak.parentElement.querySelector('label[for="' + vak.id + '"]');
   if (!lab || lab.parentElement.classList.contains('notkop')) return;
@@ -6926,10 +6931,16 @@ function regelErbij(vak, waar) {
      Nu en nog eens na het meegroeien. Komt het toetsenbord nu pas op, dan wordt het scherm daarna kleiner: bij elke
      verandering van het formaat in de eerste anderhalve seconde opnieuw (zoals Doen). */
   cursorInBeeld(vak); setTimeout(() => cursorInBeeld(vak), 0);
-  const vv = window.visualViewport || window, tot = Date.now() + 1500;
-  const opnieuw = () => { if (Date.now() > tot || document.activeElement !== vak) { vv.removeEventListener('resize', opnieuw); return; } cursorInBeeld(vak); };
-  vv.addEventListener('resize', opnieuw);
+  cursorWacht.vak = vak; cursorWacht.tot = Date.now() + 1500;
 }
+/* Eén luisteraar voor alle knoppen: welk veld de cursor nog in beeld moet houden, en tot wanneer. */
+const cursorWacht = { vak: null, tot: 0 };
+(window.visualViewport || window).addEventListener('resize', () => {
+  const c = cursorWacht;
+  if (!c.vak) return;
+  if (Date.now() > c.tot || document.activeElement !== c.vak) { c.vak = null; return; }
+  cursorInBeeld(c.vak);
+});
 /* De scrollende ouder van een veld (het bewerkscherm), of null. */
 function scrollOuder(el) {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -6968,7 +6979,7 @@ function cursorInBeeld(v) {
 
 /* De velden van het bewerkpaneel: naam; bij een ingrediënt aantal en hoeveelheid; notitie en link als die erbij horen. */
 function bewerkVelden(opt) {
-  return '<div class="paneelmeldingen"></div>' +
+  return '<div class="paneelmeldingen"></div><div class="paneelvelden">' +
     '<div class="naamveld"><label for="bewerkNaam">Naam</label><textarea id="bewerkNaam" class="groei" rows="1" autocomplete="off" ' +
       'autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     (opt.aantal ? '<div class="aantalrij" id="bewerkAantal"></div>' +
@@ -6980,18 +6991,20 @@ function bewerkVelden(opt) {
       (opt.geenLink ? '' :
         '<div class="naamveld"><label for="bewerkLink">Link</label><textarea id="bewerkLink" class="eenregel" rows="1" wrap="off" ' +
         'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>') : '') +
-    '<div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK + '</button><button class="knop" type="button">Opslaan</button></div>';
+    '</div><div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK + '</button><button class="knop" type="button">Opslaan</button></div>';
 }
 /* Het notitieveld (en de link) in het bewerkpaneel: tags kiezen, de knoppen erboven, meegroeien over meer regels. */
 function bewerkNotitie(k, opt) {
   const nt = k.querySelector('#bewerkNotitie');
-  nt.value = opt.notitie || ''; tagKeuze(nt, alleNotities, true);
   if (!opt.geenLink) { k.querySelector('#bewerkLink').value = linkTekst(opt.link); eenRegel(k.querySelector('#bewerkLink')); }
-  if (!opt.zonderNotitieKnoppen) notitieKnoppen(nt); // bij een winkel niet
-  /* Groeit mee over meerdere regels; Enter = een nieuwe regel (een notitie mag meer regels hebben). */
-  const hoog = () => vakGroei(nt);
-  nt.addEventListener('input', hoog);
-  setTimeout(hoog, 0);
+  notitieVak(nt, opt.notitie || '', !opt.zonderNotitieKnoppen); // bij een winkel geen knoppen
+}
+/* Een notitieveld in een venster klaarzetten: de tekst, tags kiezen, de knoppen Datum en Tag erboven (knoppen) en
+   meegroeien over meer regels (Enter = een nieuwe regel: een notitie mag meer regels hebben). */
+function notitieVak(v, tekst, knoppen) {
+  v.value = tekst; tagKeuze(v, alleNotities, true);
+  if (knoppen) notitieKnoppen(v);
+  v.addEventListener('input', () => vakGroei(v)); setTimeout(() => vakGroei(v), 0);
 }
 /* Wat het bewerkpaneel naast de naam bewaart: notitie, link, en bij een ingrediënt aantal, verpakking en hoeveelheid.
    null als de link niet veilig is. */
@@ -9480,7 +9493,7 @@ const LOG = {
   aankoop: { titel: 'Aankopen', doel: 'aankopenScherm', terug: 'Terug naar Boodschappen', leeg: 'Geen aankopen' },
   afgerond: { titel: 'Afgerond', doel: 'afgerondScherm', terug: 'Terug naar Doen', leeg: 'Geen acties afgerond' }
 };
-const logStand = { open: '', laag: null, max: perLijst, z: '', dagOpen: new Set(), stdDag: '' };
+const logStand = { open: '', laag: null, max: perLijst, z: '', dagOpen: new Set(), stdDag: '', sleutel: '' };
 function logRij(doel, soort) {
   const verz = verzameling(model, soort);
   /* Aankopen of Afgerond uit (0) en niets bewaard: geen regel. */
@@ -9497,7 +9510,7 @@ function logRij(doel, soort) {
 function aankopenRij(doel) { logRij(doel, 'aankoop'); }
 function logOpenen(soort) {
   const c = LOG[soort];
-  logStand.open = soort; logStand.max = perLijst; logStand.z = '';
+  logStand.open = soort; logStand.max = perLijst; logStand.z = ''; logStand.sleutel = '';
   /* Elke dag een inklapkop; bij openen alleen vandaag open. */
   /* Niets vandaag: de meest recente dag open. */
   const l = opTijd(verzameling(model, soort)), vandaag = datumTekst(new Date());
@@ -9525,15 +9538,15 @@ function tekenLog() {
   const c = LOG[soort];
   const lijstEl = $(c.doel).querySelector('.loglijst');
   if (!lijstEl) return;
-  const z = zoekVorm($('logZoek').value);
+  const z = zoekVorm($('logZoek').value), vandaag = datumTekst(new Date());
   /* Per 50; een andere zoekterm begint weer bij 50. */
   if (z !== logStand.z) { logStand.z = z; logStand.max = perLijst; }
   const verz = verzameling(model, soort);
-  /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. Een regel kan gewijzigd
-     worden (naam, tijd, winkel, onzeker) en een winkel hernoemd: die tellen mee in de sleutel. */
-  const sleutel = logSleutel(soort, verz, z);
-  if (lijstEl.dataset.sleutel === sleutel) return;
-  lijstEl.dataset.sleutel = sleutel;
+  /* Niets veranderd (zelfde regels, zelfde zoekterm, zelfde dag): niet opnieuw opbouwen. Alles wat een regel toont
+     (naam, tijd, hoeveelheid, winkel, onzeker, notitie, datum, herhaling) telt mee, ook een hernoemde winkel. */
+  const sleutel = logSleutel(soort, verz, z, vandaag);
+  if (logStand.sleutel === sleutel && lijstEl.firstChild) return;
+  logStand.sleutel = sleutel;
   const alle = opTijd(verz).filter((x) => !z || logZoekVorm(x).indexOf(z) !== -1);
   lijstEl.innerHTML = '';
   if (!alle.length) { lijstEl.appendChild(kaartLeeg(z ? 'Niets gevonden' : c.leeg)); return; }
@@ -9562,7 +9575,7 @@ function tekenLog() {
     if (dicht) continue;
     if (getoond >= logStand.max) { verwerkt--; break; }
     getoond++;
-    lijst.appendChild(logRegel(x, soort));
+    lijst.appendChild(logRegel(x, soort, vandaag));
   }
   if (verwerkt < alle.length) frag.appendChild(toonMeerKnop(alle.length - verwerkt, () => { logStand.max += perLijst; tekenLog(); }));
   /* Alles klappen: standaard de dag waarmee het opende open (logOpenen); dicht = alle dagen, ook die buiten beeld. */
@@ -9576,8 +9589,9 @@ function logDagKop(d, aantal, dicht) {
     tekenLog();
   });
 }
-/* Eén regel in Aankopen of Afgerond: de naam, de hoeveelheid van die keer en bij een aankoop eventueel de winkel. */
-function logRegel(x, soort) {
+/* Eén regel in Aankopen of Afgerond: de naam; bij een aankoop de hoeveelheid van die keer en eventueel de winkel; bij
+   Afgerond de datum van de actie en de eerste regel van de notitie. vandaag: één keer per tekening. */
+function logRegel(x, soort, vandaag) {
   const r = document.createElement('button'); r.type = 'button'; r.className = 'aankooprij'; r.dataset.id = x.id;
   /* Geen tijdstip (de dag zegt genoeg); bij een aankoop eventueel de winkel eronder. */
   r.innerHTML = '<span class="nm"></span>';
@@ -9590,36 +9604,38 @@ function logRegel(x, soort) {
   const wn = w ? w.naam + (x.onzeker ? '?' : '') : '';
   if (w) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = wn; r.querySelector('.nm').appendChild(sub); }
   /* Afgerond (zoals Doen): de datum van de actie (grijs kalendertje, met de herhaling) en de eerste regel van de notitie. */
-  const wt = soort === 'afgerond' && x.datum ? afgerondWanneer(x) : null;
+  const wt = soort === 'afgerond' && x.datum ? afgerondWanneer(x, vandaag) : null;
   if (wt) r.querySelector('.nm').appendChild(wt);
-  const nt = soort === 'afgerond' && x.notitie && notitieZonderTags(x.notitie) ? notitieRegel({ notitie: x.notitie }) : null;
-  if (nt) r.querySelector('.nm').appendChild(nt);
-  r.setAttribute('aria-label', x.naam + (hv ? ', ' + hv.tekst : '') + (w ? ', ' + wn : '') + (wt ? ', ' + wt.textContent : '') +
-    (nt ? ', ' + nt.textContent : '') + ', opnieuw of verwijderen');
+  const nz = soort === 'afgerond' && x.notitie ? notitieZonderTags(x.notitie) : '';
+  if (nz) r.querySelector('.nm').appendChild(notitieRegel({ notitie: x.notitie }));
+  /* Voor de schermlezer wat je ziet: de periode met de herhaling voluit, en alleen de eerste regel van de notitie. */
+  const wl = wt ? ', ' + periodeTekst(x.datum, vandaag, true) + (x.herhaal ? ', ' + herhaalWoord(x.herhaal) : '') : '';
+  r.setAttribute('aria-label', x.naam + (hv ? ', ' + hv.tekst : '') + (w ? ', ' + wn : '') + wl + (nz ? ', ' + nz.split('\n')[0] : '') +
+    ', opnieuw of verwijderen');
   return r;
 }
-/* De datumregel in Afgerond: de periode van toen (zonder "vandaag" of "morgen": dat was toen), grijs kalendertje,
-   de herhaling erachter. */
-function afgerondWanneer(x) {
+/* De datumregel in Afgerond (zoals Doen): de periode van toen zonder "vandaag" of "morgen" (dat was toen), grijs
+   kalendertje, de herhaling erachter. vandaag: één keer per tekening uitgerekend. */
+function afgerondWanneer(x, vandaag) {
   const w = document.createElement('span'); w.className = 'wanneer';
   w.innerHTML = KALENDER;
-  const s = periodeSoort(x.datum), d = s === 'dag' ? dagVan(x.datum) : null;
-  const tekst = d ? WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()] +
-    (x.datum.slice(0, 4) !== datumTekst(new Date()).slice(0, 4) ? ' ' + x.datum.slice(0, 4) : '') : periodeTekst(x.datum, datumTekst(new Date()));
-  w.appendChild(document.createTextNode(tekst));
-  if (x.herhaal) w.appendChild(document.createTextNode(' · ' + (eigen(HERHAAL_KORT, x.herhaal) ? HERHAAL_KORT[x.herhaal] : x.herhaal)));
+  let tekst = periodeTekst(x.datum, vandaag);
+  if (tekst === 'vandaag' || tekst === 'morgen') { const d = dagVan(x.datum); tekst = WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; }
+  w.appendChild(document.createTextNode(tekst + (x.herhaal ? ' · ' + HERHAAL_KORT[x.herhaal] : '')));
   return w;
 }
-/* Wat de lijst bepaalt (regels, zoekterm, dag, hoeveel getoond, open dagen): gelijk = niet opnieuw opbouwen. */
-function logSleutel(soort, verz, z) {
+/* Wat de lijst bepaalt (regels, zoekterm, dag, hoeveel getoond, open dagen): gelijk = niet opnieuw opbouwen. De regels
+   als één korte vingerafdruk (FNV-1a over alle velden), niet als lange tekst: bij elke toets in het zoekvak en elke
+   sync, tot 1000 regels, zonder tientallen KB tekst te bouwen en te bewaren. */
+function logSleutel(soort, verz, z, vandaag) {
   const metWinkel = soort === 'aankoop' && weergave.aankoopWinkel;
-  let regels = '';
-  for (const x of verz.values()) regels += x.id + '\u0002' + x.naam + '\u0002' + x.tijd + '\u0002' + (x.hoeveel || '') + '\u0002' + (x.notitie || '') +
-    '\u0002' + (x.datum || '') + '\u0002' + (x.herhaal || '') +
-    (metWinkel && x.winkel ? '\u0002' + (winkelOpId.get(x.winkel) || {}).naam + (x.onzeker ? '?' : '') : '') + '\u0003';
-  const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + metWinkel + '\u0001' +
-    [...logStand.dagOpen].join() + '\u0001' + regels;
-  return sleutel;
+  let h = 2166136261;
+  const meng = (s) => { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h = Math.imul(h ^ 1, 16777619); };
+  for (const x of verz.values()) {
+    meng(x.id); meng(x.naam); meng(x.tijd); meng(x.hoeveel || ''); meng(x.notitie || ''); meng(x.datum || ''); meng(x.herhaal || '');
+    if (metWinkel && x.winkel) meng((winkelOpId.get(x.winkel) || {}).naam + (x.onzeker ? '?' : ''));
+  }
+  return [soort, z, vandaag, logStand.max, metWinkel, [...logStand.dagOpen].join(), verz.size, h >>> 0].join('\u0001');
 }
 /* Zoekvorm per logboekregel één keer uitrekenen; opnieuw als naam of notitie gewijzigd is. Naam en notitie gescheiden,
    zodat een treffer niet over de grens loopt (zoals Doen). */
@@ -9633,8 +9649,8 @@ function logZoekVorm(x) {
   }
   return v.z;
 }
-/* Een regel in Aankopen of Afgerond: de velden te wijzigen (naam, datum, tijd; bij een aankoop de winkel,
-   ook "onzeker" weghalen), met onderin de prullenbak, Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje.
+/* Een regel in Aankopen of Afgerond: de velden te wijzigen (naam, datum, tijd; bij een aankoop de winkel, ook
+   "onzeker" weghalen; bij Afgerond de notitie), met onderin de prullenbak, Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje.
    st: wat er nu in de velden staat (blijft bewaard als je tussendoor een winkel kiest). */
 function logRegelWeg(soort, id, st) {
   const x = verzameling(model, soort).get(id);
@@ -9661,10 +9677,7 @@ function logRegelWeg(soort, id, st) {
   eenRegel(naamEl, true);
   datumEl.max = datumTekst(new Date());
   const notEl = k.querySelector('#lzNotitie');
-  if (notEl) {
-    notEl.value = st.notitie; tagKeuze(notEl, alleNotities, true); notitieKnoppen(notEl);
-    notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
-  }
+  if (notEl) notitieVak(notEl, st.notitie, true);
   const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; if (notEl) st.notitie = notEl.value; };
   if (aankoop) {
     const w = winkelOpId.get(st.winkel);
@@ -9750,7 +9763,8 @@ function logOpnieuw(soort, id) {
     return;
   }
   const nid = nieuweId();
-  handelen([{ actie: 'nieuw', soort: 'actie', id: nid, velden: { naam: x.naam } }]);
+  /* Met de notitie van toen (zoals Doen); zonder datum: die is voorbij. */
+  handelen([{ actie: 'nieuw', soort: 'actie', id: nid, velden: Object.assign({ naam: x.naam }, x.notitie ? { notitie: x.notitie } : {}) }]);
   ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], [{ actie: 'weg', soort: 'actie', id: nid }]);
 }
 /* Weg (bij allebei), met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd, winkel) terug.
@@ -11414,6 +11428,8 @@ const winkelArtNotities = () => {
 tagKeuze('winkelsTekst', () => (winkelsStand.open ? winkelArtNotities() : winkels.map((w) => w.notitie)), false,
   () => !!winkelsStand.open && schoonTekst($('winkelsTekst').value)[0] !== '#');
 tagKeuze('doenTekst', () => acties.map((a) => a.notitie));
+/* Zoeken in Afgerond: de tags uit Afgerond (zoals Doen in Gedaan); in Aankopen geen notities, dus geen lijstje. */
+tagKeuze('logZoek', () => (logStand.open === 'afgerond' ? [...model.afgerond.values()].map((x) => x.notitie || '') : []));
 /* Na de tagkeuzes (die het lijstje verbergen als er geen # staat). Het icoon volgt de soort die + maakt. */
 plusKeuze('invoerTekst', () => (receptStand.open ? '' : receptModus() ? 'K' : scherm.nieuwSoort),
   (nn) => (receptModus() ? recepten.some((r) => normNaam(r.naam) === nn) : artikelOpNaam.has(nn)), () => toevoegen());
