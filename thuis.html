@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-uz7XTnosVcgclhu/JljB0SqDK7uhHE18gyqXxTD6OPM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-0dMllp5XpLIOGIYIf3f9pNi5HYlfgdvurSUJ13oz2WM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-012</div>
   </section>
 </main>
 
@@ -1999,6 +1999,7 @@ const HANDELINGEN = {
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id', 'winkel'] },
   ingredient: { soort: 'recept', bestaand: true, doe: handelIngredient, ids: ['id', 'ingredient'], nieuweId: (h) => h.ingredient },
   voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing', 'bron'] },
+  /* overgang hoeveelerbij: alleen nog van een oudere versie of uit een wachtrij (handelHoeveel). */
   hoeveelErbij: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] }
 };
 function pasToe(model, h) {

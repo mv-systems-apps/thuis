@@ -1011,15 +1011,13 @@ controle('hoeveelheid tonen met tekst die geen maat is: telt niet mee, staat er 
 });
 controle('hoeveelheid maal het aantal (een recept voor 2): elk deel n keer, hooguit 99×', () =>
   gelijk([K.hoeveelMaal('250 g', 2), K.hoeveelMaal('2× 250 g; 1 el', 3), K.hoeveelMaal('250 g', 1), K.hoeveelMaal('', 4), K.hoeveelMaal('50× 1 g', 3)].join('|'), '2× 250 g|6× 250 g; 3× 1 el|250 g||99× 1 g'));
-controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; erbij typen telt vanaf normaal; deze keer gelijk aan normaal = leeg, geen = "-"', () => {
+controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; deze keer gelijk aan normaal = leeg, geen = "-"', () => {
   const k = kern();
   const m = lees({ artikelen: { pds01: { naam: 'Poedersuiker', soort: 'wekelijks', hoeveel: '250 g', op: '2026-11-21T09:00' } } });
   const a = () => k.artikelLijst(m)[0];
   const begin = K.aankoopHoeveel(a());
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'hoeveel', oud: '250 g', nieuw: '300 g' }));
   const volgt = K.aankoopHoeveel(a());
-  k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'pds01', deel: '250 g', keer: '2026-11-21T09:00' }));
-  const erbij = m.artikelen.get('pds01').ophoeveel;
   const dk = (delen) => k.bouwAantalHoeveel(a(), { soort: 'W', verp: '', aantal: 1, hoeveel: null, dkAantal: 1, dkNieuw: false, dkHoeveel: delen }, NU);
   const gelijkNormaal = dk('300 g').map((h) => h.nieuw).join();
   const geen = dk('').map((h) => h.nieuw).join();
@@ -1027,7 +1025,7 @@ controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; erbi
   const naGeen = K.aankoopHoeveel(a()) + '/' + a().hoeveelEigen;
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '2026-11-21T09:00', nieuw: '' }));
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '', nieuw: '2026-11-28T09:00' }));
-  return gelijk([begin, volgt, erbij, gelijkNormaal, geen, naGeen, K.aankoopHoeveel(a())].join('|'), '250 g|300 g|300 g; 250 g||-|/|300 g');
+  return gelijk([begin, volgt, gelijkNormaal, geen, naGeen, K.aankoopHoeveel(a())].join('|'), '250 g|300 g||-|/|300 g');
 });
 /* Typen bij een artikel dat niet op de lijst staat (opHoeveelWaarde): gelijk aan normaal = leeg, leeg = geen ("-")
    als er een normaal is; alleen voor recepten telt normaal niet. */
@@ -1149,17 +1147,23 @@ controle('CSV: aantal en hoeveelheid normaal (met verpakking), deze keer apart; 
   const csv = k.backupCsv(m);
   return gelijk([/\nArtikel;Poedersuiker;;wekelijks;;2 zakken;250 g;3 zakken, 500 g;;;;op de lijst\r/.test(csv), /\nIngrediënt;Knoflook;Lasagne;;;1;2 teentjes;;;;;\r/.test(csv), /\nAankoop;Boter;;;;;500 g;;;;14-11-2026 10:05;\r/.test(csv)].join(), 'true,true,true');
 });
-controle('hoeveelheid: erbij van twee telefoons tellen allebei; alleen op de lijst en voor deze keer; van de lijst = weg', () => {
-  const k = kern();
-  const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00' }, kaa01: { naam: 'Kaas', soort: 'regelmatig' } } });
-  const st = [k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '500 g', keer: '2026-11-21T09:00' })).status,
-    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 g', keer: '2026-11-21T09:00' })).status,
+/* De handeling hoeveelErbij maakt de app niet meer (typen vervangt); een oudere versie of een wachtrij kan hem nog sturen.
+   Alle gevallen hier bij elkaar, zodat de overgang in één keer weg kan (ontwerp.md, Overgangscode). */
+controle('overgang hoeveelerbij: erbij van twee telefoons tellen allebei, vanaf normaal; alleen op de lijst en voor deze keer; eenmalig wordt hoeveel; van de lijst = weg', () => {
+  const k = kern(), T = '2026-11-21T09:00';
+  const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: T }, kaa01: { naam: 'Kaas', soort: 'regelmatig' },
+    pds01: { naam: 'Poedersuiker', soort: 'wekelijks', hoeveel: '300 g', op: T }, mel01: { naam: 'Melk', soort: 'eenmalig', op: T, hoeveel: '1 l' } } });
+  k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'pds01', deel: '250 g', keer: T }));
+  k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'mel01', deel: '500 ml', keer: T }));
+  const normaal = m.artikelen.get('pds01').ophoeveel, eenmalig = m.artikelen.get('mel01').hoeveel + '/' + (m.artikelen.get('mel01').ophoeveel || '-');
+  const st = [k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '500 g', keer: T })).status,
+    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 g', keer: T })).status,
     k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '100 g', keer: '2026-11-20T09:00' })).status,
     k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'kaa01', deel: '100 g' })).status,
     k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 kg' })).status];
   const na = m.artikelen.get('bot01').ophoeveel;
-  k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'bot01', veld: 'op', oud: '2026-11-21T09:00', nieuw: '' }));
-  return gelijk([st.join(), na, m.artikelen.get('bot01').ophoeveel].join('|'), 'ok,ok,al,al,vervallen|500 g; 250 g|');
+  k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'bot01', veld: 'op', oud: T, nieuw: '' }));
+  return gelijk([st.join(), na, m.artikelen.get('bot01').ophoeveel, normaal, eenmalig].join('|'), 'ok,ok,al,al,vervallen|500 g; 250 g||300 g; 250 g|1 l; 500 ml/-');
 });
 controle('recepten: voor onthoudt het ingrediënt (ing), ook na schrijven en lezen; zonder ing blijft het leeg', () => {
   const k = kern(); const m = lees(RB);
@@ -1582,11 +1586,10 @@ controle('wekelijks: al op de lijst → ook de hoeveelheid van deze keer terug n
     const terug = uit(k, m).artikelen.mel01;
     return gelijk([K.aankoopHoeveel(na), naRec.opaantal || '', naRec.ophoeveel || '', terug.opaantal, terug.ophoeveel].join('|'), '3 l|||5|-');
   }));
-controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en blijft na het kopen; erbij telt daar ook; oud ophoeveel wordt hoeveel', () => {
+controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en blijft na het kopen; oud ophoeveel wordt hoeveel', () => {
   const T = '2026-11-21T10:00';
   const a = bouwTest({ artikelen: { mel01: { naam: 'Melk', soort: 'eenmalig' } } }, (k, m) => {
-    pas(k, m, [{ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '', nieuw: T }, { actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'ophoeveel', oud: '', nieuw: '1 l', keer: T },
-      { actie: 'hoeveelErbij', soort: 'artikel', id: 'mel01', deel: '500 ml', keer: T }]);
+    pas(k, m, [{ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: '', nieuw: T }, { actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'ophoeveel', oud: '', nieuw: '1 l', keer: T }]);
     const op = uit(k, m).artikelen.mel01;
     pas(k, m, [{ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'op', oud: T, nieuw: '' }]);
     const na = uit(k, m).artikelen.mel01;
@@ -1596,7 +1599,7 @@ controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en b
     rec01: { naam: 'Room', soort: 'eenmalig', op: T, opvoor: '1', ophoeveel: '200 ml', voor: { tar01: { naam: 'Taart', aantal: '1' } } } } });
   const j = JSON.parse(kern().schrijfBestand(m2)).artikelen;
   const b = [j.kaa01.hoeveel, j.kaa01.ophoeveel || '-', j.bro01.hoeveel || '-', j.bro01.ophoeveel || '-', j.rec01.ophoeveel, m2.rechtgezet].join('|');
-  return gelijk(a + ' / ' + b, '1 l; 500 ml|-|1 l; 500 ml|- / 2 l|-|-|-|200 ml|2');
+  return gelijk(a + ' / ' + b, '1 l|-|1 l|- / 2 l|-|-|-|200 ml|2');
 });
 controle('half uitgelezen: blijft er een aantal of verpakking in de naam over, dan is de hele tekst de naam', () => {
   const k = kern(), n = (t) => { const u = k.naamUitlezen(t, () => false); return [u.naam, u.aantal, u.deel, u.verp].join('/'); };
