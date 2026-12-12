@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-XD7PURmnO6w8yY5fr6Etx1n8cySJH2g3bNMwNKtYYHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-bE2yFhJ5UL55MjLDmsPyOOQU2BHXOorLC9QBGzpYPNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-001</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-002</div>
   </section>
 </main>
 
@@ -2091,8 +2091,9 @@ function handelTerug(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
   /* Artikel met een naam die intussen opnieuw gebruikt is: dat artikel is het. Wat dat artikel leeg liet (notitie,
      link, aantal, verpakking, hoeveelheid …), vult het teruggezette aan, zoals bij tegelijk aanmaken; de winkels die het
-     nog niet had, komen erbij (alleen winkels en afdelingen die nog bestaan). */
-  const zelfde = zoekOpNaam(verz, h.record.naam);
+     nog niet had, komen erbij (alleen winkels en afdelingen die nog bestaan). Een afgeronde kopie (van) heeft de naam
+     van zijn herhalende: niet op naam samenvoegen (zoals bij nieuw). */
+  const zelfde = h.record.van ? null : zoekOpNaam(verz, h.record.naam);
   if (zelfde && h.soort === 'artikel') {
     samenvoegVelden('artikel', zelfde, h.record);
     if (isObject(h.record.ligt)) for (const w of Object.keys(h.record.ligt)) {

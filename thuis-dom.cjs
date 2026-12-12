@@ -1976,6 +1976,19 @@ const BEGIN = [
   }
 
   /* 5z18. M5 ronde 4: herhalen uitzetten bij een eerder afgeronde actie → blijft open. */
+  /* 5z18b. De afgeronde kopie van een herhalende actie heeft diens naam: Ongedaan maken na Gedaan leegmaken zet hem
+     toch terug (niet op naam samengevoegd met de herhalende). */
+  if (deel('5z18b doen: Gedaan leegmaken en Ongedaan maken zet ook de kopie van een herhalende actie terug')) {
+    const w = await start(onedrive('actie;Vuilnis;datum=2026-11-30;herhaal=week\nactie;Keuken\n')), d = w.document; await rust(800);
+    const kopie = () => w.eval("(() => { const r = [...model.acties.values()].find((x) => x.van); return r ? r.naam + '/' + !!r.klaar : 'geen'; })()");
+    w.eval("toonScherm('doen'); actieAfronden(acties.find((a) => a.naam === 'Vuilnis')); actieAfronden(acties.find((a) => a.naam === 'Keuken'))"); await slaap(2500);
+    const voor = kopie();
+    w.eval("gedaanLeegmaken(acties.filter((a) => !a.open))"); await slaap(50);
+    const weg = kopie();
+    [...d.querySelectorAll('.melding button')].find((b) => b.textContent.includes('Ongedaan')).click(); await slaap(50);
+    controle('Gedaan leegmaken en Ongedaan maken: de kopie van de herhalende actie komt terug', voor === 'Vuilnis/true' && weg === 'geen' && kopie() === voor, [voor, weg, kopie()].join(' | '));
+    w.close();
+  }
   if (deel('5z18 doen: herhalen uitzetten bij een eerder afgeronde actie → blijft open.')) {
     const odH5 = onedrive('actie;Filter;datum=' + datumTekstT(7) + ';herhaal=week;klaar=' + datumTekstT(-1) + 'T09:00\n');
     const wH5 = await start(odH5); await rust(800);

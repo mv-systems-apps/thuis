@@ -319,6 +319,7 @@ MUTATIES = [
   ("tegelijk afgevinkt: twee aankopen", "@handelAankoop", "if (a && a.op !== h.keer) return { status: 'al' }; }", "}"),
   ("getal vooraan nooit uitgelezen", "@naamUitlezen", "const v = !a.aantal && bestaat && LOS_GETAL.exec(a.naam)", "const v = false"),
   ("getal vooraan altijd uitgelezen", "@naamUitlezen", "if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return", "if (n >= 1 && n <= 99) return"),
+  ("terug: kopie van een herhalende botst op naam", "@handelTerug", "const zelfde = h.record.van ? null : zoekOpNaam(verz, h.record.naam);", "const zelfde = zoekOpNaam(verz, h.record.naam);", 'dom:5z18b'),
   ("uit het recept: Ongedaan maken laat het eigen aantal op ?", "@ingredientUit", "if ((na[veld] || '') !== was[veld]) terug.push(", "if (false) terug.push(", 'dom:5z44i'),
   ("filters: bij \"?\" geen getal", "@artikelRij", "lijst || (!!a.op && !a.opvoor));", "lijst);", 'dom:5z44h'),
   ("filters: alleen voor recepten toch ?×", "@artikelRij", "lijst || (!!a.op && !a.opvoor));", "lijst || !!a.op);", 'dom:5z44h'),
