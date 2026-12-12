@@ -3,6 +3,27 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 12 december 2026
+(ook wat er op 11 december na de lijst hieronder bijkwam)
+- Typen telt niet meer op: wat je typt vervangt aantal en hoeveelheid van deze keer, net als Deze keer in Artikel
+  bewerken (optellen gaf verwarring; typen jullie het allebei, dan stond het dubbel). Een oudere versie kan de oude
+  erbij-handeling nog sturen (overgang hoeveelerbij).
+- De hoeveelheid van een recept is een hint, net als het aantal: op de rij je eigen deel, "Lasagne 250 g" eronder. De
+  aankoop bij afvinken bewaart wel het totaal.
+- Filters, zoeken en afdelingen tonen bij een artikel op de lijst het aantal van deze keer; bij "?" ook "?×".
+- Zoeken in Eenheid en Verpakking alleen op de keuzes, niet op de kop van een groep.
+- Ongedaan maken zet ook het eigen aantal terug (na uit het recept halen) en de afgeronde kopie van een herhalende actie.
+- De schermlezer zegt "aantal: kijk zelf" bij ?×, zonder dubbele komma.
+- Toch koppelen?: zolang het openstaat start geen ronde; OneDrive vol: eigen keuzes plannen meteen een ronde.
+- Een recept verwijderen laat hoeveelheid, verpakking en notitie bij afvinken en terugzetten staan.
+- Opknapbeurt zonder zichtbaar verschil: thuis.html onder kloppende koppen (alle iconen bij elkaar); één keuzeVeld in
+  Instellingen; meten via pasOf/pasLabel; de hoeveelheidsregel overal via hoeveelRegel; het totaal met recepten
+  alleen nog bij afvinken (aankoopHoeveel); dode parameters weg; tekstvakken, lijstje en tabblad-in-beeld elk op één
+  plek.
+- Tests: schermtestdelen met een nummer en een vast schermwoord, het deel in elke FOUT-regel; de opmaaktest in delen
+  (DEEL=); de bewakers in de kerntests bij elkaar onder één kop; mutaties.py --controleer kijkt ook op dubbele en
+  ongeldige mutaties; de overgang hoeveelerbij in één kerntest.
+
 ## 11 december 2026
 - Geen verwijzingen naar reviewpunten of oude versienummers meer, ook niet in de namen van de mutaties (kerntest).
 - Keuzerijen en het lijstje boven de balk zijn gewone knoppen (aria-pressed) in plaats van radiogroep en listbox.
