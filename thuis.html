@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-mC82Q2a3zx6etpBgBOxOXFgGVbSaKgQjMhbnOkcB01Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-Mb0t9rm8yK39IcrLEY75J/zRgZRtkzwiqrdoE15gvro='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -110,8 +110,9 @@ try {
   .mveld:disabled{opacity:.5}
   /* Een lang label loopt door op twee regels; de keuzevelden blijven even breed. */
   .rij.metmveld > .label{flex:1;min-width:0}
-  /* Past de lange tekst niet op één regel (smal scherm, grote systeemletter), dan de korte (pasOfKort). */
+  /* Past de lange tekst niet op één regel (smal scherm, grote systeemletter), dan de korte (pasLabel). Geen puntjes. */
   .pasofkort{white-space:nowrap;overflow:hidden}
+  .pas.pasofkort{text-overflow:clip}
   /* Naam op deze telefoon: het label zo breed als de tekst, het veld geeft mee tot 110 px. */
   .rij.metmveld > #telNaamLabel{flex:1 0 auto}
   .rij.metmveld > #telNaam{flex:0 1 150px;width:auto;min-width:110px}
@@ -999,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-006</div>
   </section>
 </main>
 
@@ -1147,8 +1148,8 @@ document.documentElement.classList.add('klaar');
    Doen: doen (filter, inklappen) · actieGeheugen · actieBewerk (actie bewerken) · volgendeWeekVanaf (Volgende week
      vanaf; gaat als invoer naar de kern).
    Opmaak en invoer: teMeten, meetGepland, meetRonde (meten van "pas") · volleHoogte (toetsenbord) · lijstje
-     (welk lijstje boven een veld, voor welk vak, en waar) · formaatTimer, formaatBreedte (schermbreedte) · pasDoel,
-     pasWacht, pasGevolgd (kort of lang) · veeg (vegen tussen tabbladen). */
+     (welk lijstje boven een veld, voor welk vak, en waar) · formaatTimer, formaatBreedte (schermbreedte) · veeg
+     (vegen tussen tabbladen). */
 
 /* Alle meldingen: één naam per soort melding, hier bij elkaar zodat twee soorten nooit dezelfde naam
    krijgen (een melding met dezelfde naam vervangt de vorige). Eindigt een naam op '-', dan volgt er een id. */
@@ -6972,6 +6973,7 @@ function dagTekst(datum, gewoon, langeMaand) {
    beeld komt (tabblad, formaat). Het element heeft de klasse "pas" (één regel, anders ... ). */
 const teMeten = new Set();
 let meetGepland = false, meetRonde = 1;
+const past = (x) => x.scrollWidth <= x.clientWidth + 1;
 function pasOf(el, kortMaken, langMaken) {
   el.classList.add('pas');
   el.kortMaken = kortMaken; el.langMaken = langMaken; el.gemeten = 0;
@@ -7000,9 +7002,24 @@ function meten() {
     if (!el.clientWidth) continue; // nog niet in beeld: later
     teMeten.delete(el);
     el.gemeten = meetRonde;
-    if (el.scrollWidth > el.clientWidth + 1) te.push(el);
+    if (!past(el) || (el.pasOuder && !past(el.parentElement))) te.push(el);
   }
   for (const el of te) el.kortMaken();
+}
+/* Een label of kop (klasse pasofkort): past de lange tekst (data-lang) niet, dan de korte (data-kort); zonder data-kort
+   alleen het icoon ernaast (klasse alleenicoon; de tekst blijft voor een schermlezer). Met data-kort is het label zo
+   breed als zijn tekst: dan telt of de regel (de ouder) overloopt. Eerst lang, dan gemeten (zoals pasOf; bij een
+   andere breedte opnieuw), en alleen geschreven als het anders moet: geen heen en weer op de grens. */
+function pasLabel(el) {
+  if (!el) return;
+  const kort = el.dataset.kort;
+  const lang = () => {
+    if (!kort) { el.classList.remove('alleenicoon'); return; }
+    const t = el.dataset.lang || ''; if (el.textContent !== t) el.textContent = t;
+  };
+  el.pasOuder = !!kort;
+  lang();
+  pasOf(el, () => { if (!kort) el.classList.add('alleenicoon'); else if (el.textContent !== kort) el.textContent = kort; }, lang);
 }
 /* De suggestieregel met gisteren/vandaag: "gisteren 27 nov · elke week". */
 function suggestieRegel(s) {
@@ -11304,7 +11321,7 @@ function actieOpenen(id) {
       'aria-label="Herhalen"></div></div>' +
     '<div class="veld"><label for="actieLink">Link</label><textarea id="actieLink" class="eenregel" rows="1" wrap="off" ' +
       'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>';
-  pasVolgen($('actieKop'));
+  pasLabel($('actieKop'));
   tagKeuze('actieNotitie', alleNotities, true);
   notitieKnoppen($('actieNotitie'));
   const hoogte = tekstvakken(actieBewerk, [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie'], [$('actieLink'), 'link']]);
@@ -12068,40 +12085,7 @@ function logTijd(t) {
 }
 $('naarLogboek').addEventListener('click', logboekOpenen);
 
-/* Lange tekst of kort, voor een smal scherm of een grote systeemletter: past de tekst van een
-   .pasofkort niet op één regel, dan data-kort (de lange staat in data-lang); zonder data-kort alleen het icoon
-   ernaast (de tekst onzichtbaar, voor een schermlezer blijft hij). Gemeten bij elke maatverandering (ook als het
-   scherm zichtbaar wordt), één keer per beeld, en alleen geschreven als de uitkomst anders is: dan kan een breedte
-   op de grens niet heen en weer laten springen.
-   Met data-kort is het label zo breed als zijn tekst: dan telt of de hele regel (de ouder) overloopt, en die wordt
-   gevolgd (het label zelf verandert niet van maat als het scherm smaller wordt). */
-const past = (x) => x.scrollWidth <= x.clientWidth + 1;
-function pasOfKort(el) {
-  if (!el.isConnected || !el.clientWidth) return;
-  const kort = el.dataset.kort;
-  if (!kort) { const weg = !past(el); if (el.classList.contains('alleenicoon') !== weg) el.classList.toggle('alleenicoon', weg); return; }
-  /* Meten met de lange tekst en in dezelfde taak de uitkomst zetten: het scherm ziet alleen de uitkomst, en die
-     verandert de maat van de gevolgde regel niet (die is zo breed als het scherm). */
-  const lang = el.dataset.lang || '', nu = el.textContent;
-  if (nu !== lang) el.textContent = lang;
-  const wordt = past(el) && past(el.parentElement) ? lang : kort;
-  if (el.textContent !== wordt) el.textContent = wordt;
-}
-const pasDoel = new WeakMap(), pasWacht = new Set();
-const pasWaarnemer = window.ResizeObserver ? new ResizeObserver((rs) => {
-  const leeg = !pasWacht.size;
-  for (const r of rs) { const el = pasDoel.get(r.target); if (el) pasWacht.add(el); }
-  if (leeg && pasWacht.size) requestAnimationFrame(() => { const els = [...pasWacht]; pasWacht.clear(); for (const el of els) pasOfKort(el); });
-}) : null;
-const pasGevolgd = {};
-/* Eén element per id volgen (een opnieuw opgebouwd scherm vervangt het vorige). */
-function pasVolgen(el) {
-  if (!el || !pasWaarnemer) return;
-  const doel = el.dataset.kort ? el.parentElement : el;
-  if (pasGevolgd[el.id] && pasGevolgd[el.id] !== doel) pasWaarnemer.unobserve(pasGevolgd[el.id]);
-  pasGevolgd[el.id] = doel; pasDoel.set(doel, el); pasWaarnemer.observe(doel);
-}
-pasVolgen($('telNaamLabel'));
+pasLabel($('telNaamLabel'));
 
 function bestandInhoud(map, itemId) { return OPSLAG.inhoud(map, itemId); }
 

@@ -642,10 +642,12 @@ async def main():
         await q.evaluate("() => { toonScherm('instellingen'); }")
         teksten = []
         for breed in list(range(390, 260, -6)) + list(range(260, 392, 6)):
-            await q.set_viewport_size({'width': breed, 'height': 700}); await q.wait_for_timeout(60)
+            # 220 ms: na een andere breedte meet de app opnieuw na 150 ms (zoals alle regels met lang of kort).
+            await q.set_viewport_size({'width': breed, 'height': 700}); await q.wait_for_timeout(220)
             teksten.append(await q.evaluate("() => document.getElementById('telNaamLabel').textContent"))
         wissels = sum(1 for x, y in zip(teksten, teksten[1:]) if x != y)
-        lg = await q.evaluate("""() => { const l = document.getElementById('telNaamLabel'); l.dataset.lang = 'Naam hier'; pasOfKort(l); const u = l.textContent; l.dataset.lang = 'Naam op deze telefoon'; pasOfKort(l); return u; }""")
+        lg = await q.evaluate("""async () => { const l = document.getElementById('telNaamLabel'), beeld = () => new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(k)));
+          l.dataset.lang = 'Naam hier'; pasLabel(l); await beeld(); const u = l.textContent; l.dataset.lang = 'Naam op deze telefoon'; pasLabel(l); await beeld(); return u; }""")
         await c.close()
         check('kort/lang: van breed naar smal en terug precies twee wissels, en weer voluit', wissels == 2 and teksten[0] == teksten[-1] == 'Naam op deze telefoon', [wissels, teksten[0], teksten[-1]])
         check('kort/lang: de lange tekst komt uit data-lang (een gewijzigde lange tekst blijft staan)', lg == 'Naam hier', lg)

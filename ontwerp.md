@@ -1244,7 +1244,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - "Winkel?" en "Afdeling?" grijs, als kop en als keuze (de klappijl donker); kiezen = zo laten.
 - Tekst nergens kleiner dan 17 px, ook op 320 px breed.
 - Smal scherm of grote systeemletter: de kop "Actie" alleen als hij past (anders alleen het icoon); "Naam op deze
-  telefoon" wordt "Mijn naam" (`pasOfKort`, lange tekst in `data-lang`).
+  telefoon" wordt "Mijn naam" (`pasLabel`, lange tekst in `data-lang`). Eén manier van meten voor alles wat lang of
+  kort kan (`pasOf`): eerst lang, na het tekenen in één keer meten, bij een andere breedte opnieuw (na 150 ms).
 - `color-scheme: only light` (in donker `dark`, alleen via de eigen instelling): automatisch donker in de browser kleurt
   de app niet om.
 - App-icoon met licht afgeronde hoeken; voor Android aparte maskable iconen met rechte hoeken.
