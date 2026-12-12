@@ -4948,6 +4948,23 @@ const BEGIN = [
       getypt === 'bakpoeder:1:7 g:- 1' && ing('Kaneel 5g') === 'Kaneel 5g:1:-:-' && ing('Vanillesuiker 8g') === 'weg' && ing('Gist 7g') === 'Gist 7g:1:-:-',
       [getypt, ing('Kaneel 5g'), ing('Gist 7g')].join(' | '));
   }
+  if (deel('5z66v3 artikelen: hoeveelheid van een recept is een hint')) {
+    const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
+    nieuweWinkel(w, 'ww005');
+    w.eval(`handelen([{ actie: 'nieuw', soort: 'recept', id: 'las3', velden: { naam: 'Lasagne' } },
+      { actie: 'nieuw', soort: 'artikel', id: 'bot3', velden: { naam: 'Boter', soort: 'wekelijks', op: tijdstipTekst(new Date()), ophoeveel: '500 g', ligt: { ww005: '' } } },
+      { actie: 'ingredient', soort: 'recept', id: 'las3', ingredient: 'bot3', naam: 'Boter', aantal: '1', hoeveel: '250 g' },
+      { actie: 'voor', soort: 'artikel', id: 'bot3', recept: 'las3', naam: 'Lasagne', aantal: '1', ing: 'bot3' }])`);
+    w.eval("scherm.filter = 'L'; toonScherm('artikelen')"); await slaap(30);
+    const ar = [...d.querySelectorAll('#lijst .item')].find((r) => r.dataset.id === 'bot3');
+    const art = ar ? [ar.querySelector('.hoeveel') ? ar.querySelector('.hoeveel').textContent : 'geen', /Lasagne\s250\sg/.test(ar.textContent.replace(/\u00A0/g, ' '))].join() : 'geen rij';
+    w.eval("boodschappenStand.id = 'ww005'; toonScherm('boodschappen')"); await slaap(30);
+    const br = [...d.querySelectorAll('#winkelLijst .wrij')].find((r) => r.querySelector('.nm').firstChild.textContent === 'Boter');
+    const bood = br ? [br.querySelector('.hoeveel') ? br.querySelector('.hoeveel').textContent : 'geen', /Lasagne\s250\sg/.test(br.textContent.replace(/\u00A0/g, ' ')),
+      br.querySelector('.vinkrond').getAttribute('aria-label')].join() : 'geen rij';
+    controle('hoeveelheid met een recept: op de rij (Artikelen en Boodschappen) en voor de schermlezer alleen je eigen 500 g; "Lasagne 250 g" staat eronder en telt niet mee',
+      art === '500 g,true' && bood === '500 g,true,Boter, aantal: kijk zelf, 500 g, afvinken', [art, bood].join(' | '));
+  }
   if (deel('5z66w artikelen: aantal en hoeveelheid normaal in Artikel bewerken')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'pds09', velden: { naam: 'Poedersuiker', soort: 'wekelijks' } }])");

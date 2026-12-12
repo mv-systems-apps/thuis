@@ -383,9 +383,11 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   en toont boven de balk namen die nog niet in het recept staan (artikelen en ingrediënten uit andere
   recepten, zodat de namen gelijk blijven; een artikel met het icoon van zijn soort, het blad alleen voor wat alleen
   als ingrediënt bestaat) en '+ Ingrediënt: "…"' (alleen een ingrediënt, geen artikel).
-- Hoeveelheden met recepten wel opgeteld (de "?×" blijft): eigen 500 g en Lasagne 250 g = "750 g (500 + 250)" en de
-  regel "Lasagne 250 g"; rondje uit haalt de 250 g eraf. Wijzig je de hoeveelheid in het recept, dan volgt de lijst.
-- Aantallen met recepten: niet opgeteld; een recept is een hint, je bepaalt zelf wat je koopt (de
+- Hoeveelheden en aantallen met recepten: niet opgeteld (bewuste keuze: anders is niet duidelijk of wat je bij Deze
+  keer typt je eigen deel is of het totaal). Op de rij en bij Deze keer je eigen 500 g, eronder de regel "Lasagne 250 g";
+  wijzig je de hoeveelheid in het recept, dan volgt die regel. De aankoop bij afvinken bewaart wel het totaal (wat je
+  echt kocht).
+- Aantallen met recepten: een recept is een hint, je bepaalt zelf wat je koopt (de
   standaard is misschien genoeg, je wilt wat extra, of je hebt nog wat liggen). Achter de naam je eigen
   aantal (deze keer; alleen als het meer dan 1 is), onder de notitie per recept een regel met het
   pannetje ("Lasagne 4×"; het aantal altijd erbij en niet vet: "4 Lasagne" las als vier lasagnes; met een hoeveelheid bij
@@ -562,8 +564,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   lang is), boven de eerste regel van de notitie, in Artikelen en in Boodschappen: turquoise met een gewichtje,
   opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en de delen grijs erachter ("750
   g (500 + 250)"). Op de lijst telt ook mee: de hoeveelheid normaal (als je deze keer niets anders zette; niet als het
-  alleen voor recepten op de lijst staat) en per recept de hoeveelheid van het ingrediënt maal het aantal voor dat
-  recept. Een punt met precies drie cijfers is bij g, ml en de eenheden zonder omrekening (el, tl, stuk, teentje …) een
+  alleen voor recepten op de lijst staat); de recepten niet (die staan eronder). Een punt met precies drie cijfers is bij g, ml en de eenheden zonder omrekening (el, tl, stuk, teentje …) een
   duizendtal ("1.000 g", "1.500 el"); bij kg, l en de andere eenheden met een omrekening (cl, dl, ons, pond) is een punt een komma ("1.5 kg", "kip 1.250 kg" = 1,25 kg). Gewicht en inhoud worden als kg of l getoond bij
   een ronde waarde (vanaf 1000 en een veelvoud van 10: 1,5 kg, 1,01 kg), anders in g of ml (1005 g), zodat er bij
   terugschrijven niets verloren gaat. 0 ("0 g") is geen hoeveelheid. Staat het artikel nog niet op de lijst, dan zijn
@@ -1294,7 +1295,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   gelukt maar antwoord kwijt), opmaak en SW (Chrome), mutaties (`mutaties.py`) en prestaties
   (`test-prestaties.py`: 2000 artikelen, 4x tragere processor, grenzen ±2,5x de gemeten stand). Schermtests in benoemde delen (`DEEL=…`; elk deel heet `<nummer> <scherm>: …`, het nummer is uniek) met een testklok (`test-klok.cjs`): timers en Date van de
   vensters lopen op testtijd, wachten schuift die klok op (een volledige run ±55 s; `KLOK=echt` wacht echt). Alle
-  testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`).
+  testsoorten draaien op dezelfde vaste testdatum (`TEST_DATUM`, ook Playwright via `testklok.py`). Testgegevens in een korte
+  regelopmaak met namen (`test-hulp.cjs`, heen en terug naar thuis.json, ook recepten).
   `mutaties.py` sloopt de kern (en met `dom:<deel>` het scherm) en elke mutatie moet een gerichte controle rood maken;
   een vastgelopen test telt niet (dat kan een andere oorzaak hebben). Elke mutatie
   noemt haar functie en een kort stuk dat daarin precies één keer staat (witruimte mag anders zijn: een regel op een

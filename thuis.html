@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-oID79GTWKIDDJcdCl0sKaLtrdGYIihT97oQhu3HpFxI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-TFLTXchDciDW+2B9CgGXXgsy1FX+adsSZYbzsDxd0YM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-008</div>
   </section>
 </main>
 
@@ -7591,8 +7591,9 @@ function artikelRij(a, opties) {
   rij.dataset.id = a.id;
   if (lijst) rij.dataset.lijst = '1';
   const nieuw = isNieuw(a);
-  /* Op de lijst: de hoeveelheid van deze keer ("750 g", met de delen grijs erachter). */
-  const hoeveel = a.op ? hoeveelTonen(a.hoeveelTotaal) : null;
+  /* Op de lijst: je eigen hoeveelheid van deze keer ("750 g", met de delen grijs erachter); de recepten staan eronder
+     (een hint, telt niet mee, net als bij het aantal). */
+  const hoeveel = a.op ? hoeveelTonen(a.hoeveelEigen) : null;
   const notitieEl = artikelNotitie(a, opties, lijst);
   const metNotitie = !!(notitieEl && notitieEl.childNodes.length);
   rij.innerHTML =
@@ -9115,8 +9116,8 @@ function wrijOnder(nm, a, soort, gedaan) {
     s.textContent = winkelsRegel(a);
     nm.appendChild(s);
   }
-  /* De hoeveelheid van deze keer: een eigen regel onder de naam (heel), boven de notitie. */
-  const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveelTotaal) : null;
+  /* Je eigen hoeveelheid van deze keer: een eigen regel onder de naam (heel), boven de notitie; de recepten daaronder. */
+  const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen) : null;
   if (hv) nm.appendChild(hoeveelRegel(hv));
   if (!gedaan && (a.notitie || a.link || (a.op && a.voor.length))) {
     /* Zonder tags en link (ruimte); per recept een regel; de hele notitie met naar links vegen. */
@@ -9140,11 +9141,11 @@ function winkelRij(a, soort) {
   const tal = a.op ? a.eigen : a.aantal;
   const normaal = a.op ? a.normaal : 0;
   const aw = wrijAantal(b.querySelector('.nm'), a, tal, normaal);
-  const hvLees = !gedaan && a.op ? hoeveelTonen(a.hoeveelTotaal) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
+  const hvLees = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
   b.querySelector('.vinkrond').setAttribute('aria-label',
     (aw && !aw.onbekend && (tal > 1 || a.verp) ? aw.tekst + ' ' : '') +
     (gedaan ? a.naam + ', in de winkelmand; terugzetten'
-      : a.naam + (aw && aw.onbekend ? ', ' + KIJK_ZELF + ',' : '') + (hvLees ? ', ' + hvLees.tekst + ',' : '') + ' afvinken'));
+      : [a.naam, aw && aw.onbekend ? KIJK_ZELF : '', hvLees ? hvLees.tekst : '', 'afvinken'].filter(Boolean).join(', ')));
   if (!gedaan && isNieuw(a)) {
     const n = document.createElement('span'); n.className = 'nieuw'; n.textContent = 'nieuw';
     b.appendChild(n);
