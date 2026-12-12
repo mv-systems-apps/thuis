@@ -4061,29 +4061,22 @@ const BEGIN = [
     controle('Herhalen: groen (zoals het filter Herhaal), geen Nee meer, wat niet kan uit', kn.length === 5 && !kn.some((x) => /Nee/.test(x.textContent)) && /stroke="#2F7D32"/.test(kn[1].innerHTML) && kn[1].disabled && !kn[0].disabled && kn[0].getAttribute('aria-pressed') === 'true' && dN.getElementById('herhaalAan').getAttribute('aria-checked') === 'true', kn.map((x) => x.textContent + x.disabled).join());
     wN.close();
   }
-  if (deel('5z77 app: notitie: regel bovenaan en onderaan')) {
+  if (deel('5z77 app: notitie: datum en tag')) {
     const odR = onedrive('winkel;Plus;notitie=open zondag\nartikel;Melk;soort=wekelijks;notitie=#zuivel\nactie;Bellen;notitie=nummer\n');
     const wR = await start(odR); await rust(1500); const dR = wR.document;
     const knop = (doel, n) => doel.querySelector('.notknop[aria-label="' + n + '"]');
     wR.eval("actieOpenen(acties[0].id)"); await slaap(30);
-    const va = dR.getElementById('actieNotitie');
-    controle('actie: twee knoppen rechts naast Notitie', !!knop(dR.getElementById('actieScherm'), 'Regel bovenaan') && !!knop(dR.getElementById('actieScherm'), 'Regel onderaan') && va.previousElementSibling.classList.contains('notkop'));
-    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); await slaap(20);
-    controle('onderaan: lege regel erbij, cursor erop (een lege regel alleen telt niet als wijziging)', va.value === 'nummer\n' && dR.activeElement === va && va.selectionStart === va.value.length, JSON.stringify(va.value) + ' ' + (dR.activeElement === va) + ' ' + va.selectionStart + ' ' + wR.eval('bdGewijzigd()'));
-    knop(dR.getElementById('actieScherm'), 'Regel onderaan').click(); await slaap(20);
-    controle('nog eens onderaan: geen tweede lege regel', va.value === 'nummer\n');
-    knop(dR.getElementById('actieScherm'), 'Regel bovenaan').click(); await slaap(20);
-    controle('bovenaan: nieuwe eerste regel, cursor op plek 0', va.value === '\nnummer\n' && va.selectionStart === 0 && dR.activeElement === va);
+    const va = dR.getElementById('actieNotitie'), as = dR.getElementById('actieScherm');
+    controle('actie: rechts naast Notitie de knoppen Datum bovenaan en Tag (zoals Doen)', [...as.querySelectorAll('.notknop')].map((b) => b.getAttribute('aria-label')).join() === 'Datum bovenaan,Tag' && va.previousElementSibling.classList.contains('notkop'));
+    knop(as, 'Tag').click(); await slaap(20);
+    controle('tag: een # op een nieuwe laatste regel, cursor erachter', va.value === 'nummer\n#' && dR.activeElement === va && va.selectionStart === va.value.length, JSON.stringify(va.value) + ' ' + va.selectionStart);
+    knop(as, 'Tag').click(); await slaap(20);
+    controle('nog eens tag: geen tweede #', va.value === 'nummer\n#', JSON.stringify(va.value));
+    va.value = 'nummer\n\n'; wR.eval("regelErbij(document.getElementById('actieNotitie'), 'tag')");
+    controle('tag na lege regels: die vallen weg', va.value === 'nummer\n#', JSON.stringify(va.value));
+    va.value = ''; wR.eval("regelErbij(document.getElementById('actieNotitie'), 'tag')");
+    controle('tag in een lege notitie: alleen #', va.value === '#', JSON.stringify(va.value));
     dR.getElementById('actieDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
-    dR.getElementById('tab-artikelen').click(); await slaap(30);
-    wR.eval("artikelOpenen(artikelen[0].id)"); await slaap(30);
-    const vm = dR.getElementById('artikelNotitie');
-    knop(dR.getElementById('artikelScherm'), 'Regel bovenaan').click(); await slaap(30);
-    controle('artikel: bovenaan bij een notitie met een tag; geen "#…"-lijstje open', vm.value === '\n#zuivel' && vm.selectionStart === 0 && dR.getElementById('tagLijst').hidden);
-    dR.getElementById('artikelDicht').click(); await slaap(20); { const k = dR.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); } await slaap(20);
-    wR.eval("winkelBewerken(winkels[0])"); await slaap(30);
-    const kp = dR.getElementById('keuze');
-    controle('winkelpaneel: geen notitieknoppen', !!kp && !!dR.getElementById('bewerkNotitie') && !kp.querySelector('.notknop'));
     wR.close();
   }
   if (deel('5z78 instellingen: offline terugzetten uit bestand')) {
@@ -4413,13 +4406,12 @@ const BEGIN = [
     }
   }
   if (deel('5z81c app: weergave en bewerken, diverse randgevallen')) {
-    { /* Bewerkpaneel (recept; een winkel heeft sinds 3 dec geen notitieknoppen): alleen een lege regel is geen wijziging. */
+    { /* Bewerkpaneel (recept; een winkel heeft geen notitieknoppen): Tag werkt ook daar. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
       w.eval("handelen([{ actie: 'nieuw', soort: 'recept', id: 'soe01', velden: { naam: 'Soep' } }])"); await slaap(30);
       w.eval("receptBewerken(recepten[0])"); await slaap(30);
-      const k = d.getElementById('keuze'); k.querySelector('.notknop[aria-label="Regel onderaan"]').click(); await slaap(20);
-      k.querySelector('.kruis').click(); await slaap(30);
-      controle('alleen een lege regel: sluiten zonder vraag "Wijzigingen opslaan?"', !d.getElementById('keuze') || d.getElementById('keuze').getAttribute('aria-label') !== 'Wijzigingen opslaan?');
+      const k = d.getElementById('keuze'); k.querySelector('.notknop[aria-label="Tag"]').click(); await slaap(20);
+      controle('bewerkpaneel van een recept: Tag zet een # in de notitie', d.getElementById('bewerkNotitie').value === '#', d.getElementById('bewerkNotitie').value);
       w.close();
     }
     { /* Winkel? en Afdeling?: Huidig is "Winkel?" (niet de winkel bovenaan); grijs als kop en als keuze. */
@@ -4693,7 +4685,7 @@ const BEGIN = [
     d.querySelector('.notknop[aria-label="Datum bovenaan"]').click(); await slaap(10);
     const na1 = vak.value;
     d.querySelector('.notknop[aria-label="Datum bovenaan"]').click(); await slaap(10);
-    controle('notitie: knoppen Datum, Regel bovenaan, Regel onderaan; datum als nieuwe eerste regel, nog een tik voegt niets toe', kn.join() === 'Datum bovenaan,Regel bovenaan,Regel onderaan' && /^\d\d-\d\d $/.test(dk) && na1 === dk + '\neerder gebeld' && vak.value === na1 && vak.selectionStart === dk.length, JSON.stringify([kn, na1, vak.value]));
+    controle('notitie: knoppen Datum bovenaan en Tag; datum als nieuwe eerste regel, nog een tik voegt niets toe', kn.join() === 'Datum bovenaan,Tag' && /^\d\d-\d\d $/.test(dk) && na1 === dk + '\neerder gebeld' && vak.value === na1 && vak.selectionStart === dk.length, JSON.stringify([kn, na1, vak.value]));
     vak.value = '\nmeer'; w.eval("regelErbij(document.getElementById('actieNotitie'), 'datum')");
     controle('notitie: een lege eerste regel wordt de datumregel', vak.value === dk + '\nmeer', vak.value);
     w.close();
@@ -4705,7 +4697,7 @@ const BEGIN = [
     controle('winkel bewerken: notitie zonder de knoppen erboven', !!d.getElementById('bewerkNotitie') && !d.querySelector('#keuze .notknop'));
     w.eval('sluitKeuze()'); await slaap(10);
     w.eval("actieOpenen(acties[0].id)"); await slaap(30);
-    controle('actie bewerken: de notitieknoppen blijven', d.querySelectorAll('#actieScherm .notknop').length === 3);
+    controle('actie bewerken: de notitieknoppen blijven', d.querySelectorAll('#actieScherm .notknop').length === 2);
     w.eval('actieDicht()'); await slaap(10);
     w.close();
     /* De kopie staat in het bestand vóór de herhalende (zoals na een sync); Opnieuw op de regel in Afgerond → de

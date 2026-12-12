@@ -1167,11 +1167,12 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 
 - Volgorde in de editors: artikel Soort (knoppen, de schermlezer hoort "Soort"), Naam, Notitie, Te koop bij, Link,
   Gekocht; actie Naam, Notitie, Wanneer, Herhalen, Link.
-- Notitie (bewerkschermen en panelen, niet bij Winkel bewerken): rechts naast "Notitie" drie knoppen zonder
-  achtergrond, alleen zichtbaar als de notitie de focus heeft (de plek blijft, niets verspringt): regel
-  bovenaan, regel onderaan en Datum bovenaan ("03-12 " als nieuwe eerste regel, een logboekje). 30 px hoog, 44 px
-  breed (met een muis 24 px); de labelregel wordt niet hoger. Een tik zet een lege regel met de cursor erin; een
-  lege regel alleen telt niet als wijziging.
+- Notitie (bewerkschermen en panelen, niet bij Winkel bewerken): rechts naast "Notitie" twee knoppen zonder
+  achtergrond (zoals Doen), alleen zichtbaar als de notitie de focus heeft (de plek blijft, niets verspringt): Datum
+  bovenaan ("03-12 " als nieuwe eerste regel, een logboekje) en Tag (een # op een nieuwe laatste regel; de tagkeuze
+  komt dan op). 30 px hoog, 44 px breed (met een muis 24 px); de labelregel wordt niet hoger. De regel met de cursor
+  komt in beeld, ook bij een notitie hoger dan het scherm en als het toetsenbord daarna opkomt (zoals Doen:
+  cursorInBeeld); meegroeien houdt de scrollstand (vakGroei).
 - Opslaan, prullenbak en de knoppen in vragen 48 px hoog, zo hoog als de invoerbalk. De prullenbak is wit met een rode rand en een rood icoon (zoals
   Doen). Knoppen rechtsboven in Actie 8 px uit elkaar.
 - Koppen: icoon voor de naam (winkel, afdeling, artikel volgt de soort, actie, recept); lange naam ingekort, een tik

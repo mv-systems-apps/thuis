@@ -322,6 +322,8 @@ MUTATIES = [
   ("getal vooraan altijd uitgelezen", "@naamUitlezen", "if (n >= 1 && n <= 99 && bestaat(schoonTekst(v[2]))) return", "if (n >= 1 && n <= 99) return"),
   ("schermlezer: ?× letterlijk in Artikelen", "@artikelRijVullen", " if (tal.onbekend) kijkZelf(rij.querySelector('.aantal'));", "", 'dom:5z44h'),
   ("schermlezer: ?× niet in Boodschappen", "@winkelRij", "aw && aw.onbekend ? KIJK_ZELF : ''", "''", 'dom:5z44h'),
+  ("notitie: tag zet een tweede #", "@regelErbij", "if (!/(^|\\n)#$/.test(t)) vak.value", "if (true) vak.value", 'dom:5z77'),
+  ("notitie: tag laat lege regels staan", "@regelErbij", "t.replace(/\\n+$/, '') + '\\n#'", "t + '\\n#'", 'dom:5z77'),
   ("hoeveelheid: recept telt mee op de rij in Artikelen", "@artikelRij", "hoeveelTonen(a.hoeveelEigen)", "hoeveelTonen(aankoopHoeveel(a))", 'dom:5z66v3'),
   ("hoeveelheid: recept telt mee in Boodschappen (regel en schermlezer)", "@winkelRij", "const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen)", "const hv = !gedaan && a.op ? hoeveelTonen(aankoopHoeveel(a))", 'dom:5z66v3'),
   ("schermlezer: dubbele komma na kijk zelf", "@winkelRij", "aw && aw.onbekend ? KIJK_ZELF : ''", "aw && aw.onbekend ? KIJK_ZELF + ',' : ''", 'dom:5z66v3'),

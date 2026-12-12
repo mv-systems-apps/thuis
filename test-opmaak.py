@@ -9,6 +9,7 @@ Delen (DEEL=<naam> draait er één; een woord kiest elk deel met dat woord in de
   tekst        lange winkelnaam op twee regels, niets vet, Standaard tonen kort
   laptop       geen knijpzoom, tabknoppen, echte scrollbalk
   notitie      notitie met meer regels: in een lijst één regel, in de band alles
+  notitieknoppen Datum en Tag bij een lange notitie: de cursorregel in beeld
   scrollbalk   scrollbalk verspringt niet; Wanneer: knop terug naar nu
   vegen        vegen in Boodschappen en de andere lijsten, lang indrukken, tabwissel
   kleur        kleur van notities (paars, uit een recept bruinrood) en regelafstand in detailschermen
@@ -43,6 +44,7 @@ DELEN = [
     ('tekst', 'lange winkelnaam op twee regels, niets vet, Standaard tonen kort'),
     ('laptop', 'geen knijpzoom, tabknoppen, echte scrollbalk'),
     ('notitie', 'notitie met meer regels: in een lijst één regel, in de band alles'),
+    ('notitieknoppen', 'Datum en Tag bij een lange notitie: de cursorregel in beeld'),
     ('scrollbalk', 'scrollbalk verspringt niet; Wanneer: knop terug naar nu'),
     ('vegen', 'vegen in Boodschappen en de andere lijsten, lang indrukken, tabwissel'),
     ('kleur', 'kleur van notities (paars, uit een recept bruinrood) en regelafstand in detailschermen'),
@@ -301,6 +303,37 @@ async def main():
                 een = nr[0][0]
                 check('notitie met meer regels: lijst 1 regel (rest afgekapt), band alles; tags en link eronder', een > 10 and abs(nr[1][0] - een) <= 2 and nr[1][1] and abs(nr[2][0] - 4 * een) <= 4 and not nr[2][1] and all(x[2] and x[3] for x in nr), nr)
             except Exception as e: kon_niet('notitie', e)
+
+        if deel('notitieknoppen'):
+            try:
+                # Datum en Tag bij een lange notitie: de regel met de cursor komt in beeld (boven het toetsenbord), ook als
+                # het veld hoger is dan het scherm en je aan de andere kant gescrold stond.
+                MEET = """async (waar) => {
+                  const vak = document.getElementById('actieNotitie');
+                  let s = vak.parentElement; while (s && !(['auto', 'scroll'].includes(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight)) s = s.parentElement;
+                  s.scrollTop = waar === 'datum' ? s.scrollHeight : 0; vak.blur();
+                  await new Promise((r) => setTimeout(r, 50));
+                  document.querySelector('#actieScherm .notknop[aria-label="' + (waar === 'datum' ? 'Datum bovenaan' : 'Tag') + '"]').click();
+                  await new Promise((r) => setTimeout(r, 120));
+                  return 'klaar'; }"""
+                LEES = """(waar) => {
+                  const vak = document.getElementById('actieNotitie');
+                  let s = vak.parentElement; while (s && !(['auto', 'scroll'].includes(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight)) s = s.parentElement;
+                  const sr = s.getBoundingClientRect(), vr = vak.getBoundingClientRect(), lh = parseFloat(getComputedStyle(vak).lineHeight);
+                  const kop = s.querySelector('.wdkop'), kopOnder = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().bottom : sr.top;
+                  const y = waar === 'datum' ? vr.top + parseFloat(getComputedStyle(vak).paddingTop) + lh : vr.bottom - parseFloat(getComputedStyle(vak).paddingBottom);
+                  return [y - lh >= kopOnder - 1, y <= Math.min(sr.bottom, innerHeight) + 1, document.activeElement === vak].join(); }"""
+                await pg.evaluate("""() => { toonScherm('doen'); actieOpenen(acties[0].id); const vak = document.getElementById('actieNotitie');
+                  vak.value = Array.from({ length: 60 }, (_, i) => 'regel ' + (i + 1)).join('\\n'); vak.dispatchEvent(new Event('input', { bubbles: true })); }""")
+                # Het toetsenbord komt pas na de tik op: het scherm wordt kleiner (hier: 700 → 420 px hoog).
+                uit = []
+                for waar in ('datum', 'tag'):
+                    await pg.evaluate(MEET, waar); await pg.set_viewport_size({'width': 360, 'height': 420}); await pg.wait_for_timeout(250)
+                    uit.append(await pg.evaluate(LEES, waar)); await pg.set_viewport_size({'width': 360, 'height': 700}); await pg.wait_for_timeout(100)
+                d, tg = uit
+                await pg.evaluate("() => { document.getElementById('actieDicht').click(); const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')].pop().click(); }")
+                check('notitie van 60 regels: Datum (onderaan gescrold) en Tag (bovenaan gescrold) zetten de regel met de cursor in beeld, ook als het toetsenbord daarna opkomt', d == tg == 'true,true,true', [d, tg])
+            except Exception as e: kon_niet('notitieknoppen', e)
 
         if deel('scrollbalk'):
             try:
