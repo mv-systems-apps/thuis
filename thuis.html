@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-VIwkzkY0rPeh1dLeIJiMroO8C6HjFC271RXp1NoWYBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-rAA2mYOJ7DI1En/2xULqDnJIBtDjX8OpWhk9vxUs7EE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-010</div>
   </section>
 </main>
 
@@ -1348,7 +1348,7 @@ const HOEVEEL_GEEN = '-';
 const DEZE_KEER = ['opvoor', 'opaantal', 'opvraag', 'ophoeveel'];
 function heeftDezeKeer(r) { return r.voor.size > 0 || DEZE_KEER.some((k) => r[k]); }
 /* Eenmalig heeft geen "deze keer" naast "normaal": de hoeveelheid hoort bij het artikel en blijft na het kopen, zoals het
-   aantal. Wat als ophoeveel binnenkomt (typen, Artikel bewerken, erbij, soortwissel, een ouder bestand) wordt hoeveel;
+   aantal. Wat als ophoeveel binnenkomt (typen, Artikel bewerken, soortwissel, een ouder bestand) wordt hoeveel;
    "-" (deze keer geen) = leeg. Niet bij alleen voor recepten: dan is ophoeveel wat je bij de recepten typte. */
 function eenmaligHoeveel(r) {
   if (r.soort !== 'eenmalig' || r.opvoor || !r.ophoeveel) return 0;
@@ -8605,15 +8605,15 @@ function toevoegen() {
   /* Met # vooraan is het zoeken op een tag, geen nieuw item: Enter tikt het bovenste resultaat aan. */
   if (receptModus()) { if (naam[0] === '#') bovensteTikken($('receptBlok')); else receptMaken(naam); return; }
   if (naam[0] === '#') { bovensteTikken($('lijst')); return; }
-  /* "koek 2x" / "2x koek": het artikel koek, met 2 als aantal deze keer (stond het er al op: erbij opgeteld);
-     "boter 250g": 250 g erbij in de hoeveelheid van deze keer, en 1 erbij in het aantal (een hoeveelheid zonder
-     aantal is 1×). Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat het artikel: niets uitlezen.
+  /* "koek 2x" / "2x koek": het artikel koek, met 2 als aantal deze keer (ook als het er al op stond: vervangen);
+     "boter 250g": 250 g als hoeveelheid van deze keer en aantal 1 (een maat zonder aantal is 1×).
+     Bestaat de hele getypte naam al ("Cola 1,5l"), dan is dat het artikel: niets uitlezen.
      In Wekelijks en Regelmatig gaat het om wat je normaal koopt: aantal en hoeveelheid worden het normale (vervangen), en
      het komt op de lijst met die waarden. */
   const metAantal = invoerUitlezen(naam);
   const normaalVak = scherm.filter === 'W' || scherm.filter === 'R';
   naam = metAantal.naam;
-  const erbij = metAantal.aantal || (deelTeltAlsStuk(metAantal.deel) ? 1 : 0);
+  const getyptAantal = metAantal.aantal || (deelTeltAlsStuk(metAantal.deel) ? 1 : 0);
   const nn = normNaam(naam); // één keer, niet per element
   const bestaand = artikelOpNaam.get(nn);
   const t = tijdstipTekst(new Date());
@@ -8630,13 +8630,13 @@ function toevoegen() {
        (half of heel: aantal 1). */
     const b = Object.assign({}, bestaand, alleenRecept ? { op: '', opvoor: false } : {}, verpErbij.length ? { verp: metAantal.verp } : {});
     const hs = (alleenRecept ? [zetA(id, 'op', bestaand.op, t)] : bestaand.op ? [] : opDeLijst(bestaand, t)).concat(verpErbij,
-      normaalVak ? normaalErbij(b, metAantal) : dezeKeerErbij(b, metAantal, erbij, t));
+      normaalVak ? normaalGetypt(b, metAantal) : dezeKeerGetypt(b, metAantal, getyptAantal, t));
     if (hs.length) handelen(hs);
   } else handelen([nieuwArtikel(id, naam, metAantal, normaalVak, t)]);
   naToevoegen(id);
 }
 /* Getypt in Wekelijks of Regelmatig, het artikel bestaat: aantal en hoeveelheid worden het normale (vervangen). */
-function normaalErbij(bestaand, metAantal) {
+function normaalGetypt(bestaand, metAantal) {
   const id = bestaand.id, n = metAantal.aantal, hs = [];
   if (n && Math.min(n, aantalMax(bestaand)) !== bestaand.aantal) hs.push(zetAantal(id, bestaand.aantal, Math.min(n, aantalMax(bestaand))));
   if (metAantal.deel && metAantal.deel !== bestaand.hoeveelNormaal) hs.push(zetA(id, 'hoeveel', bestaand.hoeveelNormaal, metAantal.deel));
@@ -8645,9 +8645,9 @@ function normaalErbij(bestaand, metAantal) {
 /* Getypt elders, het artikel bestaat: wat je typt wordt het aantal en de hoeveelheid van deze keer, ook als het er al
    op stond (vervangen, niet opgeteld: zelfde regel als Deze keer in Artikel bewerken; "melk 1 l" bij 3× en 3 l = 1× en
    1 l). Wat je niet typt, blijft. */
-function dezeKeerErbij(bestaand, metAantal, erbij, t) {
+function dezeKeerGetypt(bestaand, metAantal, getyptAantal, t) {
   const id = bestaand.id, op = bestaand.op || t, hs = [];
-  if (erbij) hs.push(...bouwAantalDezeKeer(bestaand, Math.min(99, erbij), op));
+  if (getyptAantal) hs.push(...bouwAantalDezeKeer(bestaand, getyptAantal, op));
   if (metAantal.deel) hs.push(zetA(id, 'ophoeveel', bestaand.rec.ophoeveel || '', opHoeveelWaarde(bestaand, metAantal.deel), { keer: op }));
   return hs;
 }
