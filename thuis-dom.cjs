@@ -1701,7 +1701,8 @@ const BEGIN = [
     const rondje = (n) => [...dH2.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n)).querySelector('.rondje');
     rondje('Afval').click(); rondje('Bellen').click(); await slaap(1700); await rust(2600);
     const tH = R(odH.bestanden['thuis.json'].tekst);
-    controle('afgerond: afronden (ook herhalend) staat in het bestand, naam en tijd', (tH.match(/^afgerond;(Afval|Bellen);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/gm) || []).length === 2, tH);
+    controle('afgerond: afronden (ook herhalend) staat in het bestand, naam en tijd; met de datum en herhaling van de actie (zoals Doen)',
+      /^afgerond;Bellen;tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/m.test(tH) && /^afgerond;Afval;tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2};datum=2026-11-28;herhaal=week$/m.test(tH), tH);
     const kop = [...dH2.querySelectorAll('#doenLijst .naaraankopen')].find((k) => /Afgerond/.test(k.textContent));
     controle('afgerond: kop onderaan Doen met het aantal', !!kop && /2/.test(kop.textContent));
     kop.querySelector('button').click(); await slaap(50);
@@ -1731,6 +1732,36 @@ const BEGIN = [
   }
 
   /* 5z12. L12: afmelden wist alles van deze telefoon. */
+  if (deel('5z11b doen: Afgerond: datum en notitie zoals Doen, notitie te bewerken')) {
+    const od = onedrive('actie;Bellen;datum=2026-11-28;herhaal=week;notitie=teruggebeld, nummer 123 #gemeente\nactie;Ramen\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    d.getElementById('tab-doen').click(); await slaap(30);
+    w.eval("doen.filter = 'alles'; tekenDoen()");
+    const rondje = (n) => [...d.querySelectorAll('#doenLijst .actierij')].find((r) => r.textContent.includes(n)).querySelector('.rondje');
+    rondje('Bellen').click(); rondje('Ramen').click(); await slaap(1700); await rust(300);
+    const rec = w.eval("JSON.stringify([...model.afgerond.values()].filter((x) => x.naam === 'Bellen').map((x) => [x.notitie, x.datum, x.herhaal]))");
+    w.eval("logOpenen('afgerond')"); await slaap(30);
+    const rij = (n) => [...d.querySelectorAll('#afgerondScherm .aankooprij')].find((r) => r.querySelector('.nm').firstChild.textContent === n);
+    const b = rij('Bellen'), r2 = rij('Ramen');
+    const regels = [b.querySelector('.wanneer') ? b.querySelector('.wanneer').textContent : 'geen', b.querySelector('.ntekst') ? b.querySelector('.ntekst').textContent : 'geen',
+      !!r2.querySelector('.wanneer') || !!r2.querySelector('.notitie')].join('|');
+    controle('afgerond: onder de naam de datum van de actie (met herhaling) en de notitie; zonder datum of notitie niets; zo ook in het bestand',
+      rec === JSON.stringify([['teruggebeld, nummer 123 #gemeente', '2026-11-28', 'week']]) && regels === 'za 28 nov · Wk|teruggebeld, nummer 123|false', rec + ' ' + regels);
+    const zk = d.getElementById('logZoek'); zk.value = 'nummer'; zk.dispatchEvent(new w.Event('input')); await slaap(30);
+    const gevonden = [...d.querySelectorAll('#afgerondScherm .aankooprij')].map((r) => r.querySelector('.nm').firstChild.textContent).join();
+    zk.value = ''; zk.dispatchEvent(new w.Event('input')); await slaap(30);
+    controle('afgerond: zoeken vindt ook op de notitie', gevonden === 'Bellen', gevonden);
+    rij('Bellen').click(); await slaap(30);
+    const k = d.getElementById('keuze'), vak = k.querySelector('#lzNotitie');
+    const kn = [...k.querySelectorAll('.notknop')].map((x) => x.getAttribute('aria-label')).join();
+    { const dkn = k.querySelector('.notknop[aria-label="Datum bovenaan"]'); if (dkn) dkn.click(); } await slaap(10);
+    const dk = w.eval('notitieDatum(new Date())');
+    controle('afgerond bewerken: notitieveld met de notitie, Datum en Tag erboven; Datum zet een nieuwe eerste regel', kn === 'Datum bovenaan,Tag' && vak.value === dk + '\nteruggebeld, nummer 123 #gemeente', kn + ' ' + JSON.stringify(vak.value));
+    vak.value = 'aanvulling'; k.querySelector('#lzOpslaan').click(); await slaap(1700); await rust(600);
+    const na = w.eval("[...model.afgerond.values()].find((x) => x.naam === 'Bellen').notitie");
+    controle('afgerond bewerken: Opslaan bewaart de notitie (de regel blijft, datum en herhaling ook)', na === 'aanvulling' && /^afgerond;Bellen;.*notitie=aanvulling/m.test(R(od.bestanden['thuis.json'].tekst)), na);
+    w.close();
+  }
   if (deel('5z12 instellingen: afmelden wist alles van deze telefoon.')) {
     const odU = onedrive('winkel;Plus\nartikel;Melk;op=2026-11-20T10:00\n');
     const wU = await start(odU, { mandje: [{ id: 'x1234', naam: 'Kaas' }], favorieten: ['abc12'], doenStandaard: 'maand', logboek: ['2026-11-23 10:00 · test'] });

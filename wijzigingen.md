@@ -5,6 +5,10 @@ in git.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
+- Notitieknoppen zoals Doen: Datum bovenaan en Tag (regel boven en regel onder weg); de regel met de cursor komt in beeld.
+- Afgerond zoals Doen: onder de naam de datum van de actie (met herhaling) en de eerste regel van de notitie; zoeken ook
+  op de notitie; de notitie achteraf te wijzigen, met de notitieknoppen. Nieuwe optionele velden (notitie, datum,
+  herhaal); oudere regels hebben ze niet.
 - Typen telt niet meer op: wat je typt vervangt aantal en hoeveelheid van deze keer, net als Deze keer in Artikel
   bewerken (optellen gaf verwarring; typen jullie het allebei, dan stond het dubbel). Een oudere versie kan de oude
   erbij-handeling nog sturen (overgang hoeveelerbij).

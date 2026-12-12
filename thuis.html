@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-PgMJKmV8dY19DMnRzRf9vU+g2xVBoIZ7i+xzgY5qYl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-UDZTymsMUkHaFGsajpqKhlZCzGMsEmTPHK92B5MytlY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -129,6 +129,8 @@ try {
   .aankooprij:first-child{border-top:0}
   .aankooprij .nm{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
   .aankooprij .sub{display:block;font-size:17px;color:var(--grijs)}
+  .aankooprij .wanneer{display:block;font-size:17px;line-height:1.3;color:var(--grijs)}
+  .aankooprij .wanneer svg{vertical-align:-2px;margin-right:6px}
   .aankoopgroep{margin-bottom:12px}
   /* ---------- artikel bewerken ---------- */
   #artikelScherm{display:flex;flex-direction:column;gap:12px}
@@ -433,7 +435,8 @@ try {
   /* Een notitie kan meer regels hebben; in lijsten één regel per notitie (de eerste, met …), in de band
      onder de titel en in de detailschermen alles. */
   .notitie .ntekst{white-space:pre-line}
-  .item .notitie .ntekst,.wrij .notitie .ntekst,.actierij .notitie .ntekst,.winkelrij .notitie .ntekst,.notitie .rregel{display:-webkit-box;
+  .item .notitie .ntekst,.wrij .notitie .ntekst,.actierij .notitie .ntekst,.winkelrij .notitie .ntekst,.aankooprij .notitie .ntekst,
+    .notitie .rregel{display:-webkit-box;
     -webkit-line-clamp:1;line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .notitie .ntags{display:flex;flex-wrap:wrap;column-gap:12px}
   /* Paars = gewone notitie (artikel, winkel, actie); bruinrood (receptkleur) = alles uit een recept: de notitie
@@ -451,7 +454,8 @@ try {
   .notitie .link{cursor:pointer;white-space:nowrap}
   .notitie .link .lt{text-decoration:underline;white-space:normal}
   .notitie .link svg{margin-left:4px;vertical-align:-1px}
-  .item .notitie,.wrij .notitie,.actierij .notitie,.winkelrij .notitie{display:block;font-size:17px;font-weight:400;color:var(--paars);line-height:1.3;
+  .item .notitie,.wrij .notitie,.actierij .notitie,.winkelrij .notitie,.aankooprij .notitie{
+    display:block;font-size:17px;font-weight:400;color:var(--paars);line-height:1.3;
     margin-top:-2px;padding-bottom:4px;overflow-wrap:anywhere}
   .wrij .winkels{display:block;font-size:17px;font-weight:400;color:var(--grijs);line-height:1.3;margin-top:-2px;padding-bottom:4px}
   /* In de winkelmand: de winkel niet doorgestreept (inline-block houdt de doorhaling van de naam tegen). */
@@ -1000,7 +1004,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-015</div>
   </section>
 </main>
 
@@ -1498,7 +1502,12 @@ const SCHEMA = {
       type: 'tekst', geldig: OOK_LEEG(hoeveelGeldig)
     }, onzeker: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') }, gewijzigd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) }
   },
-  afgerond: { tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) } }
+  /* notitie, datum en herhaal: van de actie op het moment van afronden (zoals Doen), om terug te zien; optioneel (oudere
+     regels hebben ze niet). De notitie is achteraf te wijzigen. */
+  afgerond: {
+    tijd: { type: 'tijdstip' }, gewijzigd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) }, notitie: { type: 'tekst' },
+    datum: { type: 'tekst', geldig: OOK_LEEG((v) => !!periodeSoort(v)) }, herhaal: { type: 'tekst', geldig: OOK_LEEG((v) => HERHAAL_BIJ.dag.indexOf(v) !== -1) }
+  }
 };
 const VELDEN = {};
 for (const soort of Object.keys(SCHEMA)) VELDEN[soort] = ['naam'].concat(Object.keys(SCHEMA[soort]));
@@ -2205,6 +2214,12 @@ function handelAankoop(model, h, verz) {
   if (h.soort === 'aankoop' && h.onzeker === '1') o.onzeker = '1';
   /* De hoeveelheid van die keer (zoals op de lijst stond), om later terug te zien. */
   if (h.soort === 'aankoop' && isTekst(h.hoeveel) && h.hoeveel && hoeveelGeldig(h.hoeveel)) o.hoeveel = h.hoeveel;
+  /* Afgerond: notitie, datum en herhaling van de actie (een ongeldige datum of herhaling valt weg, de regel blijft). */
+  if (h.soort === 'afgerond') {
+    if (isTekst(h.notitie) && h.notitie) o.notitie = schoonNotitie(h.notitie);
+    if (isTekst(h.datum) && periodeSoort(h.datum)) o.datum = h.datum;
+    if (isTekst(h.herhaal) && HERHAAL_BIJ.dag.indexOf(h.herhaal) !== -1) o.herhaal = h.herhaal;
+  }
   try { verz.set(h.id, recordUitJson(h.soort, h.id, o)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
   return { status: 'ok' };
 }
@@ -2217,7 +2232,7 @@ function handelLogZet(model, h, verz, r) {
   if (h.soort !== 'aankoop' && h.soort !== 'afgerond') return { status: 'vervallen', reden: 'onbekend' };
   const t = handelingTijd(h);
   if (t && r.gewijzigd && t < r.gewijzigd) return { status: 'vervallen', reden: 'later-gewijzigd' };
-  const velden = h.soort === 'aankoop' ? ['naam', 'tijd', 'winkel', 'onzeker'] : ['naam', 'tijd'];
+  const velden = h.soort === 'aankoop' ? ['naam', 'tijd', 'winkel', 'onzeker'] : ['naam', 'tijd', 'notitie'];
   const o = recordNaarJson(h.soort, r);
   let anders = false;
   for (const k of velden) {
@@ -2225,7 +2240,7 @@ function handelLogZet(model, h, verz, r) {
     if (!isTekst(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
     if (k === 'onzeker' && h[k] !== '' && h[k] !== '1') return { status: 'vervallen', reden: 'ongeldig' };
     if (k === 'tijd' && !TIJDSTIP.test(h[k])) return { status: 'vervallen', reden: 'ongeldig' };
-    const v = k === 'naam' ? schoonTekst(h[k]) : h[k];
+    const v = k === 'naam' ? schoonTekst(h[k]) : k === 'notitie' ? schoonNotitie(h[k]) : h[k];
     if ((o[k] || '') === v) continue;
     anders = true;
     if (v === '') delete o[k]; else o[k] = v;
@@ -3195,7 +3210,7 @@ function bouwLogZet(model, soort, id, st) {
   if (soort === 'aankoop') {
     if ((st.winkel || '') !== (x.winkel || '')) h.winkel = st.winkel || '';
     if ((st.onzeker || '') !== (x.onzeker || '')) h.onzeker = st.onzeker || '';
-  }
+  } else if (st.notitie !== undefined && schoonNotitie(st.notitie) !== (x.notitie || '')) h.notitie = schoonNotitie(st.notitie);
   if (Object.keys(h).length === 3) return [];
   const hs = [h];
   /* Ook alleen een andere tijd (zelfde dag): het artikel krijgt de nieuwe tijd mee. */
@@ -3592,7 +3607,14 @@ function bouwWekelijks(wek, t) {
 function bouwAfronden(a, record, t, vandaag, afgerondId, kopieId) {
   const hs = [];
   const keer = a.herhaal ? { bij: a.id, voorKlaar: record.klaar || '' } : {};
-  if (afgerondId) hs.push(Object.assign({ actie: 'afgerond', soort: 'afgerond', id: afgerondId, naam: a.naam, tijd: t }, keer));
+  if (afgerondId) {
+    /* De notitie, de datum en de herhaling van de actie gaan mee (in Afgerond zie je ze terug). */
+    const mee = {};
+    if (record.notitie) mee.notitie = record.notitie;
+    if (a.datum) mee.datum = a.datum;
+    if (a.herhaal) mee.herhaal = a.herhaal;
+    hs.push(Object.assign({ actie: 'afgerond', soort: 'afgerond', id: afgerondId, naam: a.naam, tijd: t }, mee, keer));
+  }
   if (a.herhaal && kopieId) {
     const v = { naam: a.naam, datum: a.datum, klaar: t, van: a.id };
     if (record.notitie) v.notitie = record.notitie;
@@ -9567,26 +9589,46 @@ function logRegel(x, soort) {
   /* "Plus?": afgevinkt onder "Elders" in de Plus (de app nam aan dat het daar te koop was). */
   const wn = w ? w.naam + (x.onzeker ? '?' : '') : '';
   if (w) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = wn; r.querySelector('.nm').appendChild(sub); }
-  r.setAttribute('aria-label', x.naam + (hv ? ', ' + hv.tekst : '') + (w ? ', ' + wn : '') + ', opnieuw of verwijderen');
+  /* Afgerond (zoals Doen): de datum van de actie (grijs kalendertje, met de herhaling) en de eerste regel van de notitie. */
+  const wt = soort === 'afgerond' && x.datum ? afgerondWanneer(x) : null;
+  if (wt) r.querySelector('.nm').appendChild(wt);
+  const nt = soort === 'afgerond' && x.notitie && notitieZonderTags(x.notitie) ? notitieRegel({ notitie: x.notitie }) : null;
+  if (nt) r.querySelector('.nm').appendChild(nt);
+  r.setAttribute('aria-label', x.naam + (hv ? ', ' + hv.tekst : '') + (w ? ', ' + wn : '') + (wt ? ', ' + wt.textContent : '') +
+    (nt ? ', ' + nt.textContent : '') + ', opnieuw of verwijderen');
   return r;
+}
+/* De datumregel in Afgerond: de periode van toen (zonder "vandaag" of "morgen": dat was toen), grijs kalendertje,
+   de herhaling erachter. */
+function afgerondWanneer(x) {
+  const w = document.createElement('span'); w.className = 'wanneer';
+  w.innerHTML = KALENDER;
+  const s = periodeSoort(x.datum), d = s === 'dag' ? dagVan(x.datum) : null;
+  const tekst = d ? WEEKDAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()] +
+    (x.datum.slice(0, 4) !== datumTekst(new Date()).slice(0, 4) ? ' ' + x.datum.slice(0, 4) : '') : periodeTekst(x.datum, datumTekst(new Date()));
+  w.appendChild(document.createTextNode(tekst));
+  if (x.herhaal) w.appendChild(document.createTextNode(' · ' + (eigen(HERHAAL_KORT, x.herhaal) ? HERHAAL_KORT[x.herhaal] : x.herhaal)));
+  return w;
 }
 /* Wat de lijst bepaalt (regels, zoekterm, dag, hoeveel getoond, open dagen): gelijk = niet opnieuw opbouwen. */
 function logSleutel(soort, verz, z) {
   const metWinkel = soort === 'aankoop' && weergave.aankoopWinkel;
   let regels = '';
-  for (const x of verz.values()) regels += x.id + '\u0002' + x.naam + '\u0002' + x.tijd + '\u0002' + (x.hoeveel || '') +
+  for (const x of verz.values()) regels += x.id + '\u0002' + x.naam + '\u0002' + x.tijd + '\u0002' + (x.hoeveel || '') + '\u0002' + (x.notitie || '') +
+    '\u0002' + (x.datum || '') + '\u0002' + (x.herhaal || '') +
     (metWinkel && x.winkel ? '\u0002' + (winkelOpId.get(x.winkel) || {}).naam + (x.onzeker ? '?' : '') : '') + '\u0003';
   const sleutel = soort + '\u0001' + z + '\u0001' + datumTekst(new Date()) + '\u0001' + logStand.max + '\u0001' + metWinkel + '\u0001' +
     [...logStand.dagOpen].join() + '\u0001' + regels;
   return sleutel;
 }
-/* Zoekvorm per logboekregel één keer uitrekenen; opnieuw als de naam gewijzigd is. */
+/* Zoekvorm per logboekregel één keer uitrekenen; opnieuw als naam of notitie gewijzigd is. Naam en notitie gescheiden,
+   zodat een treffer niet over de grens loopt (zoals Doen). */
 const logZoekGeheugen = new Map();
 function logZoekVorm(x) {
   let v = logZoekGeheugen.get(x.id);
-  if (!v || v.naam !== x.naam) {
+  if (!v || v.naam !== x.naam || v.notitie !== (x.notitie || '')) {
     if (logZoekGeheugen.size > 3000) logZoekGeheugen.clear();
-    v = { naam: x.naam, z: zoekVorm(x.naam) };
+    v = { naam: x.naam, notitie: x.notitie || '', z: zoekVorm(x.naam) + (x.notitie ? '\u0001' + zoekVorm(x.notitie) : '') };
     logZoekGeheugen.set(x.id, v);
   }
   return v.z;
@@ -9598,11 +9640,15 @@ function logRegelWeg(soort, id, st) {
   const x = verzameling(model, soort).get(id);
   if (!x) return;
   const aankoop = soort === 'aankoop';
-  st = st || { naam: x.naam, datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '', onzeker: x.onzeker || '' };
+  st = st || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '',
+    onzeker: x.onzeker || '' };
   const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false);
   k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">' + (aankoop ? 'Artikel' : 'Actie') +
       '</label><textarea id="lzNaam" class="groei" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
+    /* Afgerond: de notitie achteraf aanvullen, met Datum en Tag erboven (zoals Actie bewerken). */
+    (aankoop ? '' : '<div class="veld"><label for="lzNotitie">Notitie</label><textarea id="lzNotitie" rows="1" autocomplete="off" ' +
+      'autocapitalize="sentences" enterkeyhint="enter"></textarea></div>') +
     '<div class="veld lzrij"><div><label for="lzDatum">Datum</label><input id="lzDatum" type="date"></div><div><label for="lzTijd">Tijd</label><input ' +
       'id="lzTijd" type="time"></div></div>' +
     (aankoop ? '<div class="veld"><span class="label2" id="lzWinkelLabel">Winkel</span><button class="mveld" id="lzWinkel" type="button" ' +
@@ -9614,7 +9660,12 @@ function logRegelWeg(soort, id, st) {
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   eenRegel(naamEl, true);
   datumEl.max = datumTekst(new Date());
-  const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; };
+  const notEl = k.querySelector('#lzNotitie');
+  if (notEl) {
+    notEl.value = st.notitie; tagKeuze(notEl, alleNotities, true); notitieKnoppen(notEl);
+    notEl.addEventListener('input', () => vakGroei(notEl)); setTimeout(() => vakGroei(notEl), 0);
+  }
+  const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; if (notEl) st.notitie = notEl.value; };
   if (aankoop) {
     const w = winkelOpId.get(st.winkel);
     k.querySelector('#lzWinkel span').textContent = st.winkel ? (w ? w.naam : 'Verwijderde winkel') + (st.onzeker ? '?' : '') : 'Onbekend';
@@ -9663,7 +9714,7 @@ function logOpslaan(soort, id, st) {
   if (!TIJDSTIP.test(tijd)) { sluitMelding(M.fout, 'Geef een datum en een tijd.', 'fout'); return false; }
   /* Niet in de toekomst: dat zou bij het artikel als "laatst gekocht" blijven staan. */
   if (tijd > tijdstipTekst(new Date())) { sluitMelding(M.fout, 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
-  const hs = bouwLogZet(model, soort, id, { naam, tijd, winkel: st.winkel, onzeker: st.onzeker });
+  const hs = bouwLogZet(model, soort, id, { naam, tijd, winkel: st.winkel, onzeker: st.onzeker, notitie: st.notitie });
   if (!hs.length) return true;
   /* Naar een andere dag verzet: die dag open, zodat de regel in beeld blijft. */
   logStand.dagOpen.add(tijd.slice(0, 10));

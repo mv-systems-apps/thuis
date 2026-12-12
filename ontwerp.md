@@ -171,7 +171,7 @@ om met de hand te bewerken.
 | `recepten` | `naam`, `notitie` (met #tags), `link`, `ingredienten` (id → { `naam`, `aantal` "1" t/m "99", `notitie`, `hoeveel` (per stuk, delen als bij een artikel) en `verp` optioneel }): eigen ingrediënten, los van de artikelen (een kladblok); aanvinken zet het artikel met dezelfde naam op de lijst |
 | `acties` | `naam`, `datum` (dag "2026-11-28", week "2026-W49" (ISO), maand "2026-12", kwartaal "2026-K4", jaar "2026"), `herhaal` (week, maand, kwartaal, jaar; bij een week alleen week), `maanddag`, `notitie`, `link`, `klaar`, `vast` en `ster` ("1" of weg). Geen eigenaar of wie: ook niet in de handelingen |
 | `aankopen` | per id `naam`, `tijd`, optioneel `winkel` (winkel-id), `hoeveel` (de hoeveelheid van die keer, zoals `ophoeveel`) en `onzeker` ("1": afgevinkt onder Elders); niet wie |
-| `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie). |
+| `afgerond` | per id `naam`, `tijd` (het logboek Afgerond: actie afgerond; niet wie); optioneel `notitie`, `datum`, `herhaal` van de actie bij het afronden (zoals Doen; de notitie is achteraf te wijzigen). |
 | `verwerkt` | per telefoon (de vaste id, `telId`) de `hid` van de laatste handeling die in het bestand staat (optioneel deel, een oudere app laat het staan). Komt dezelfde wachtrij nog eens (antwoord op een upload kwijt), dan slaat de kern over wat er al in staat (`alVerwerkt`); was alles al verwerkt, dan wordt er niets geschreven |
 
 Datums: dag `2026-11-19`, maand `2026-12`, kwartaal `2027-K1`, jaar `2027`;
@@ -1097,7 +1097,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   onder "Elders" legt níet vast dat het daar te koop is; de aankoop krijgt wel de
   winkel met een vraagteken (in Aankopen "Plus?"; veld `onzeker`).
   Aankopen bijhouden: 50, 100, 250 of 500 (standaard); lager dan het huidige aantal vraagt eerst; 0 = geen aankopen.
-- Afgerond (het logboek onder Doen; in de code en het bestand `afgerond`): elke afgeronde actie (ook herhalend), naam en moment. Meteen terugtikken (binnen 1,5 s)
+- Afgerond (het logboek onder Doen; in de code en het bestand `afgerond`): elke afgeronde actie (ook herhalend), naam en moment; onder de naam (zoals Doen) de datum van de actie (grijs kalendertje, de periode van toen, met de herhaling) en de eerste regel van de notitie. Zoeken ook op de notitie. In het bewerkvenster de notitie te wijzigen, met Datum en Tag erboven als hij de focus heeft (zoals Actie bewerken). Meteen terugtikken (binnen 1,5 s)
   maakt geen regel; later heropenen haalt hem niet weg. Afgerond bijhouden (blok Bewaren, regel "Afgerond", zoals
   Aankopen): schakelaar en 50/100/250/500 regels (standaard 500; instelling `afgerond`); uit = geen regels meer en,
   na een vraag, alles weg. De groep Gedaan in Doen ruimt de app niet op: rechts in de kop een knop (het archiefdoosje

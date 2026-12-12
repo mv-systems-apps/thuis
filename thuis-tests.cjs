@@ -2262,8 +2262,9 @@ controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listb
    Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
    Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. Verandert alleen een regel zonder dat er een
    waarde bij komt die een oudere app niet kent (zoals eenmaligHoeveel: ophoeveel wordt hoeveel, of een andere naam
-   voor dezelfde constante: LOG_BEWAREN_), dan alleen de vingerafdruk. */
-const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: 'c393908688916afa' };
+   voor dezelfde constante: LOG_BEWAREN_), of komen er alleen nieuwe optionele velden bij (een oudere app bewaart die als
+   onbekend veld, zoals notitie, datum en herhaal in Afgerond), dan alleen de vingerafdruk. */
+const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: 'ea9e19861d3822f1' };
 function toegestaanVingerafdruk() {
   const regels = [];
   for (const [soort, velden] of Object.entries(K.SCHEMA)) {
