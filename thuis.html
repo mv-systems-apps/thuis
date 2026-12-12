@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-UKm63b1qtBZCA5uy96T6tp+qi38ZVoqqmQXZflnTWMY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-XD7PURmnO6w8yY5fr6Etx1n8cySJH2g3bNMwNKtYYHY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295B-02B</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-001</div>
   </section>
 </main>
 
@@ -7622,12 +7622,18 @@ function ingredientUit(r, x) {
   const terug = [Object.assign({
     actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id, naam: x.naam, aantal: String(x.aantal)
   }, x.notitie ? { notitie: x.notitie } : {}, x.hoeveel ? { hoeveel: x.hoeveel } : {}, x.verp ? { verp: x.verp } : {})];
+  /* Stond het er ook zelf op, dan maakt het weghalen je eigen aantal weer de vraag ("?"): Ongedaan maken zet dat terug. */
+  const was = a && { opvraag: a.rec.opvraag || '', opaantal: a.rec.opaantal || '', op: a.op };
   if (a) {
     const op = a.voor.find((v) => v.recept === r.id);
     hs.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, aantal: '' });
     terug.push({ actie: 'voor', soort: 'artikel', id: a.id, recept: r.id, naam: r.naam, aantal: String(op.aantal), ing: x.id });
   }
   handelen(hs);
+  const na = a && model.artikelen.get(a.id);
+  if (na) for (const veld of ['opvraag', 'opaantal']) {
+    if ((na[veld] || '') !== was[veld]) terug.push(zetA(a.id, veld, na[veld] || '', was[veld], veld === 'opaantal' ? { keer: was.op } : {}));
+  }
   ongedaanMelding([{ vet: x.naam }, ' uit ', { vet: r.naam }, ' gehaald.'], terug);
 }
 /* Tik op icoon, aantal of naam: naam, aantal, hoeveelheid en notitie van het ingrediënt (of het weghalen). De naam

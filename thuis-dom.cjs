@@ -5719,6 +5719,20 @@ const BEGIN = [
     controle('alleen voor een recept op de lijst: in Wekelijks geen getal', voor === 'true/true' && wekVoor === '-', voor + ' | ' + wekVoor);
     w.close();
   }
+  /* 5z44i. Zelf op de lijst (deze keer 3×) én voor een recept; uit het recept halen en Ongedaan maken: weer 3×. */
+  if (deel('5z44i recepten: uit het recept halen en Ongedaan maken zet het eigen aantal terug')) {
+    const w = await start(onedrive('artikel;Melk;soort=wekelijks;op=2026-11-20T10:00\nrecept;Pap;ingredienten={"i0001":{"naam":"Melk","aantal":"1","hoeveel":"500 ml"}}\n')), d = w.document;
+    await rust(800);
+    const st = () => w.eval("(() => { const r = model.artikelen.get(artikelen.find((a) => a.naam === 'Melk').id); return [r.opaantal || '-', r.opvraag || '-', r.voor ? Object.keys(r.voor).length : 0].join(); })()");
+    w.eval("(() => { const r = recepten[0]; ingredientRondje(r, r.ingredienten[0]); })()"); await slaap(50);
+    w.eval("(() => { const a = artikelen.find((a) => a.naam === 'Melk'); handelen([zetA(a.id, 'opvraag', a.rec.opvraag, ''), zetA(a.id, 'opaantal', '', '3', { keer: a.op })]); })()"); await slaap(30);
+    const voor = st();
+    w.eval("(() => { const r = recepten[0]; ingredientUit(r, r.ingredienten[0]); })()"); await slaap(50);
+    [...d.querySelectorAll('.melding button')].find((b) => b.textContent.includes('Ongedaan')).click(); await slaap(50);
+    const na = st();
+    controle('uit het recept gehaald en Ongedaan maken: eigen aantal weer 3× (geen "?"), het recept weer op de lijst', voor.startsWith('3,-') && na === voor, voor + ' → ' + na);
+    w.close();
+  }
   if (deel('5z44d recepten: Deze keer en lijstaantal')) {
     const wR = await receptStart(false); const dR = wR.document;
     const { filters, sug, rec, vak, rijR, regels, melk, keuze, rijL, rijW, geh, wrij, balk, melkRij, tel, mk, wm, lamp, sto, prei, kaas } = receptHulp(wR);
