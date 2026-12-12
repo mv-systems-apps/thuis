@@ -2179,9 +2179,9 @@ if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) cons
 /* Toegestane waarden: een oudere app maakt een waarde die hij niet kent leeg (geldig/rechtzet) en schrijft dat terug.
    Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
    Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. Verandert alleen een regel zonder dat er een
-   waarde bij komt die een oudere app niet kent (zoals eenmaligHoeveel: ophoeveel wordt hoeveel), dan alleen de
-   vingerafdruk. */
-const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: 'afbb4cd71a3004e3' };
+   waarde bij komt die een oudere app niet kent (zoals eenmaligHoeveel: ophoeveel wordt hoeveel, of een andere naam
+   voor dezelfde constante: LOG_BEWAREN_), dan alleen de vingerafdruk. */
+const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: 'c393908688916afa' };
 function toegestaanVingerafdruk() {
   const regels = [];
   for (const [soort, velden] of Object.entries(K.SCHEMA)) {

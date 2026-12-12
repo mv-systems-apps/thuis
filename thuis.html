@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-tz/YsCS6Tg1bnBhmvvzLm5uuNw5dWJvDliaTel5Sum0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-mC82Q2a3zx6etpBgBOxOXFgGVbSaKgQjMhbnOkcB01Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-005</div>
   </section>
 </main>
 
@@ -1510,9 +1510,9 @@ const DEEL = { winkels: 'winkel', artikelen: 'artikel', recepten: 'recept', acti
 const LOG_SOORTEN = ['aankoop', 'afgerond'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 /* Aankopen en afgerond: gedeelde logboeken (wat, wanneer; niet wie). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
-const AANKOPEN_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
-const AANKOPEN_STANDAARD = 500;
-const AANKOPEN_KEUZES = [50, 100, 250, 500];
+const LOG_BEWAREN_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
+const LOG_BEWAREN_STANDAARD = 500;
+const LOG_BEWAREN_KEUZES = [50, 100, 250, 500];
 
 /* Vergelijkingsvorm van een naam: NFC, spaties samengevoegd, zonder hoofdletters. */
 function normNaam(s) {
@@ -2423,9 +2423,9 @@ const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
    Lezen, wijzigen en de schermen gebruiken deze tabel; een nieuwe instelling = één
    regel hier. Laatste wint. */
 const INSTELLINGEN = {
-  aankopen: { velden: { bewaren: { geldig: (v) => AANKOPEN_BEWAREN.test(v), zet: true, standaard: String(AANKOPEN_STANDAARD) } } },
+  aankopen: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_BEWAREN.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
   /* Afgerond (het logboek onder Doen): hoeveel regels blijven, zoals Aankopen (0 = uit). */
-  afgerond: { velden: { bewaren: { geldig: (v) => AANKOPEN_BEWAREN.test(v), zet: true, standaard: String(AANKOPEN_STANDAARD) } } },
+  afgerond: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_BEWAREN.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
   /* Niet op de lijst: eenmalige artikelen die niet op de lijst staan; weg als ze zo lang niet gekocht zijn. */
   nietOpLijst: { velden: { bewaren: { geldig: IN_BEWAREN, zet: true, standaard: '1j' } } },
   /* Na het terugzetten van een backup: tot en met die dag niet opruimen. */
@@ -11546,16 +11546,30 @@ $('actieWeg').innerHTML = PRULLENBAK;
 
 /* ---------- tabblad Instellingen: weergave, Doen, bewaren, backups, logboek ---------- */
 const VOLGENDE_WEEK = ['n.v.t.', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
-$('volgendeWeek').addEventListener('click', () => keuzeLijst({ titel: 'Volgende week vanaf',
-  secties: [{ opties: VOLGENDE_WEEK.map((n, i) => ({ id: String(i), naam: n, actief: volgendeWeekVanaf === i })) }],
-  kies: (id) => { KEUZES.volgendeWeek.lees(+id); keuzeBewaren('volgendeWeek'); tekenInstellingen(); tekenDoen(); } }));
+/* Een keuzeveld in Instellingen: de waarde als tekst op de knop, een tik opent de keuzelijst; dezelfde kiezen doet
+   niets. keuzes null: de rij verborgen; uit: de knop uit (niet gekoppeld). kies(k): zetten en bewaren (mag eerst vragen). */
+function keuzeVeld({ id, titel, waarde, keuzes, tekst, kies, uit }) {
+  const knop = $(id), rij = knop.closest('.rij');
+  if (rij) rij.hidden = keuzes === null;
+  if (keuzes === null) return;
+  knop.querySelector('span').textContent = tekst(waarde);
+  if (uit !== undefined) knop.disabled = uit;
+  knop.onclick = () => keuzeLijst({
+    titel, secties: [{ opties: keuzes.map((k) => ({ id: String(k), naam: tekst(k), actief: k === waarde })) }],
+    kies: (id2) => {
+      const k = keuzes.find((x) => String(x) === id2);
+      if (k !== undefined && k !== waarde) kies(k);
+    }
+  });
+}
 function tekenInstellingen() {
   if (!model || !inBeeld('instellingen')) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
   if (document.activeElement !== $('telNaam')) { $('telNaam').value = bezig.naam; $('telNaam').placeholder = ik || 'Naam'; }
-  $('volgendeWeek').querySelector('span').textContent = VOLGENDE_WEEK[volgendeWeekVanaf];
+  keuzeVeld({ id: 'volgendeWeek', titel: 'Volgende week vanaf', waarde: volgendeWeekVanaf, keuzes: VOLGENDE_WEEK.map((n, i) => i),
+    tekst: (i) => VOLGENDE_WEEK[i], kies: (i) => { KEUZES.volgendeWeek.lees(i); keuzeBewaren('volgendeWeek'); tekenInstellingen(); tekenDoen(); } });
   const ds = $('doenStandaard');
   ds.innerHTML = '';
   for (const k of DOEN_FILTERS) {
@@ -11579,59 +11593,20 @@ function tekenInstellingen() {
 function bewarenZetten(naam, oud, nieuw) {
   return handelen([{ actie: 'instelling', naam, veld: 'bewaren', oud, nieuw }]).then(() => { bouwModel(); tekenAlles(); tekenInstellingen(); });
 }
-/* Bewaren: een keuzeveld (zoals Aankopen) met de waarde; een tik opent het paneel van onderen met de vraag voluit.
+/* Bewaren (Niet op de lijst): een keuzeveld met de waarde; een tik opent het paneel van onderen met de vraag voluit.
    Korter dan nu: eerst vragen, met hoeveel er verdwijnen. */
 const BEWAAR_LANG = { '1w': '1 week', '1m': '1 maand', '3m': '3 maanden', '6m': '6 maanden', '1j': '1 jaar' };
-function tekenBewaarInstelling(naam, doelId, telWeg, een, meer, waaruit, vraag) {
-  const nu = instelling(model, naam, 'bewaren');
-  const knop = $(doelId);
-  knop.querySelector('span').textContent = BEWAAR_LANG[nu] || nu;
-  knop.disabled = !gekoppeld;
-  knop.onclick = () => keuzeLijst({
-    titel: vraag,
-    secties: [{ opties: Object.keys(BEWAAR_LANG).map((k) => ({ id: k, naam: BEWAAR_LANG[k], actief: nu === k })) }],
-    kies: (k) => {
-      if (nu === k) return;
-      const zet = () => bewarenZetten(naam, nu, k);
-      const weg = telWeg(k);
-      if (!weg) { zet(); return; }
-      bevestigPaneel({ titel: telTekst(weg, een, meer) + (waaruit ? ' uit ' + waaruit : '') + ' verwijderen?', opJa: zet });
-    }
-  });
-}
 /* Lijsten per (per telefoon): hoeveel regels een lange lijst per keer toont. */
 function tekenLijstenPer() {
-  const knop = $('lijstenPer');
-  knop.querySelector('span').textContent = String(perLijst);
-  knop.onclick = () => keuzeLijst({
-    titel: 'Lijsten per',
-    secties: [{ opties: PER_KEUZES.map((k) => ({ id: String(k), naam: String(k), actief: perLijst === k })) }],
-    kies: (id) => {
-      if (perLijst === +id) return;
-      perLijst = +id;
-      lijstenTerug();
-      keuzeBewaren('lijstenPer');
-      tekenInstellingen();
-    }
-  });
+  keuzeVeld({ id: 'lijstenPer', titel: 'Lijsten per', waarde: perLijst, keuzes: PER_KEUZES, tekst: String,
+    kies: (k) => { perLijst = k; lijstenTerug(); keuzeBewaren('lijstenPer'); tekenInstellingen(); } });
 }
 /* Donkere modus: de keuze, bij Tijdstip de twee tijden (per half uur), bij Zon de verschuiving. */
 const DONKER_NAAM = { uit: 'Uit', aan: 'Aan', systeem: 'Systeem', tijd: 'Tijdstip', zon: 'Zon' };
 const uurTekst = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const schuifTekst = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + ' min';
 function donkerKnop(id, titel, waarde, keuzes, tekst, zet) {
-  const knop = $(id);
-  knop.closest('.rij').hidden = keuzes === null;
-  if (keuzes === null) return;
-  knop.querySelector('span').textContent = tekst(waarde);
-  knop.onclick = () => keuzeLijst({
-    titel, secties: [{ opties: keuzes.map((k) => ({ id: String(k), naam: tekst(k), actief: k === waarde })) }],
-    kies: (id2) => {
-      const k = keuzes.find((x) => String(x) === id2);
-      if (k === undefined || k === waarde) return;
-      zet(k); keuzeBewaren('donker'); donkerBijwerken(); tekenInstellingen();
-    }
-  });
+  keuzeVeld({ id, titel, waarde, keuzes, tekst, kies: (k) => { zet(k); keuzeBewaren('donker'); donkerBijwerken(); tekenInstellingen(); } });
 }
 function tekenDonker() {
   const d = donkerInst, halfUur = Array.from({ length: 48 }, (_, i) => i * 30);
@@ -11657,14 +11632,8 @@ function donkerBijwerken() {
 }
 /* Logboek: aantal regels (per telefoon). Minder dan er nu zijn: eerst vragen, dan de oudste weg. */
 function tekenLogboekInstelling() {
-  const knop = $('logboekRegels');
-  knop.querySelector('span').textContent = logboekMax + ' regels';
-  knop.onclick = () => keuzeLijst({
-    titel: 'Logboek: aantal regels',
-    secties: [{ opties: LOGBOEK_KEUZES.map((k) => ({ id: String(k), naam: k + ' regels', actief: logboekMax === k })) }],
-    kies: async (id) => {
-      const k = +id;
-      if (logboekMax === k) return;
+  keuzeVeld({ id: 'logboekRegels', titel: 'Logboek: aantal regels', waarde: logboekMax, keuzes: LOGBOEK_KEUZES, tekst: (k) => k + ' regels',
+    kies: async (k) => {
       const regels = (await kvGet('logboek')) || [];
       const zet = async () => {
         logboekMax = k;
@@ -11675,15 +11644,18 @@ function tekenLogboekInstelling() {
       };
       if (regels.length <= k) { zet(); return; }
       bevestigPaneel({ titel: telTekst(regels.length - k, 'oudste regel', 'oudste regels') + ' uit het logboek verwijderen?', opJa: zet });
-    }
-  });
+    } });
 }
 function tekenNietOpLijstInstelling() {
-  tekenBewaarInstelling('nietOpLijst', 'nietOpLijstBewaren', (k) => {
-    const nuD = new Date();
-    const grens = datumTekst(new Date(nuD.getFullYear(), nuD.getMonth(), nuD.getDate() - BEWAREN[k]));
-    return nietOpLijstOpruimbaar(model, grens).length;
-  }, 'artikel', 'artikelen', 'Niet op de lijst', 'Niet op de lijst: verwijderen als niet gekocht in');
+  const nu = instelling(model, 'nietOpLijst', 'bewaren');
+  keuzeVeld({ id: 'nietOpLijstBewaren', titel: 'Niet op de lijst: verwijderen als niet gekocht in', waarde: nu, keuzes: Object.keys(BEWAAR_LANG),
+    tekst: (k) => BEWAAR_LANG[k] || k, uit: !gekoppeld, kies: (k) => {
+      const zet = () => bewarenZetten('nietOpLijst', nu, k);
+      const nuD = new Date();
+      const weg = nietOpLijstOpruimbaar(model, datumTekst(new Date(nuD.getFullYear(), nuD.getMonth(), nuD.getDate() - BEWAREN[k]))).length;
+      if (!weg) { zet(); return; }
+      bevestigPaneel({ titel: telTekst(weg, 'artikel', 'artikelen') + ' uit Niet op de lijst verwijderen?', opJa: zet });
+    } });
 }
 /* ---------- lokale backup ----------
    Een JSON (het hele bestand, zoals op deze telefoon, ook wat nog niet verstuurd is) en een CSV (leesbaar in Excel)
@@ -11704,17 +11676,13 @@ function tekenLokaal() {
   $('lokaalLaatst').textContent = lokaalGeleden(lokaal.laatst);
   $('lokaalMapRij').hidden = !kanMap();
   $('lokaalMap').querySelector('span').textContent = lokaal.mapNaam || 'Downloads';
-  $('lokaalHerinner').querySelector('span').textContent = LOKAAL_HER_NAAM[lokaal.herinner];
-  $('lokaalBewaarRij').hidden = !lokaal.mapNaam; // alleen in een eigen map ruimt de app op
-  $('lokaalBewaar').querySelector('span').textContent = lokaal.bewaar === 1 ? '1 maand' : lokaal.bewaar + ' maanden';
+  keuzeVeld({ id: 'lokaalHerinner', titel: 'Lokale backup: herinneren', waarde: lokaal.herinner, keuzes: Object.keys(LOKAAL_HER_NAAM),
+    tekst: (k) => LOKAAL_HER_NAAM[k], kies: (k) => { lokaal.herinner = k; keuzeBewaren('lokaal'); tekenLokaal(); } });
+  keuzeVeld({ id: 'lokaalBewaar', titel: 'Lokale backup: bewaren', waarde: lokaal.bewaar, keuzes: LOKAAL_BEWAAR,
+    tekst: (k) => (k === 1 ? '1 maand' : k + ' maanden'), kies: (k) => { lokaal.bewaar = k; keuzeBewaren('lokaal'); tekenLokaal(); } });
+  $('lokaalBewaarRij').hidden = !lokaal.mapNaam; // alleen in een eigen map ruimt de app op (na keuzeVeld: dat zet de rij)
 }
 $('swLokaal').addEventListener('click', () => { lokaal.aan = !lokaal.aan; if (!lokaal.aan) meldingWeg(M.lokaal); keuzeBewaren('lokaal'); tekenLokaal(); });
-$('lokaalHerinner').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: herinneren',
-  secties: [{ opties: Object.keys(LOKAAL_HER_NAAM).map((k) => ({ id: k, naam: LOKAAL_HER_NAAM[k], actief: lokaal.herinner === k })) }],
-  kies: (id) => { lokaal.herinner = id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
-$('lokaalBewaar').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: bewaren',
-  secties: [{ opties: LOKAAL_BEWAAR.map((k) => ({ id: String(k), naam: k === 1 ? '1 maand' : k + ' maanden', actief: lokaal.bewaar === k })) }],
-  kies: (id) => { lokaal.bewaar = +id; keuzeBewaren('lokaal'); tekenLokaal(); } }));
 $('lokaalMap').addEventListener('click', () => keuzeLijst({ titel: 'Lokale backup: map',
   secties: [{
     opties: [{
@@ -11932,10 +11900,10 @@ const LOGBEWAAR = {
 };
 function logBewarenKiezen(naam) {
   const L = LOGBEWAAR[naam], nu = L.nu();
-  const waarden = Array.from(new Set(AANKOPEN_KEUZES.concat(nu ? [nu] : []))).sort((x, y) => x - y);
+  const waarden = Array.from(new Set(LOG_BEWAREN_KEUZES.concat(nu ? [nu] : []))).sort((x, y) => x - y);
   keuzeLijst({
     titel: L.titel,
-    schakel: { aan: nu > 0, label: L.titel, klik: () => logBewarenZetten(naam, nu ? '0' : String(AANKOPEN_STANDAARD), true) },
+    schakel: { aan: nu > 0, label: L.titel, klik: () => logBewarenZetten(naam, nu ? '0' : String(LOG_BEWAREN_STANDAARD), true) },
     secties: [{ opties: waarden.map((v) => ({ id: String(v), naam: v + ' ' + L.meer, actief: v === nu, uit: !nu })) }],
     kies: (id) => logBewarenZetten(naam, id)
   });
@@ -11943,7 +11911,7 @@ function logBewarenKiezen(naam) {
 /* opnieuw: daarna het paneel weer tonen (de schakelaar: je ziet meteen de nieuwe stand). */
 function logBewarenZetten(naam, v, opnieuw) {
   const L = LOGBEWAAR[naam], nu = String(L.nu());
-  if (!AANKOPEN_BEWAREN.test(v) || v === nu) return;
+  if (!LOG_BEWAREN_BEWAREN.test(v) || v === nu) return;
   /* Het paneel opnieuw (keuzeLijst sluit het oude); de focus terug op de schakelaar. */
   const f = opnieuw && $('keuze') ? $('keuze').terugFocus : null;
   const weer = () => {
