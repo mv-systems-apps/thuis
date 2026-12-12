@@ -4816,7 +4816,7 @@ const BEGIN = [
     d.getElementById('tab-artikelen').click(); await slaap(20);
     const bewaar = async (tekst) => { rij('boter').querySelector('.tekst').click(); await slaap(20); const v = d.getElementById('artikelHoeveel'), was = v.value;
       v.value = tekst; v.dispatchEvent(new w.Event('input')); d.getElementById('artikelOpslaan').click(); await slaap(40); return was; };
-    const delen = await bewaar('250 gr');
+    const veldWas = await bewaar('250 gr');
     const naWeg = w.eval("model.artikelen.get('" + bid + "').hoeveel + '/' + (artikelOpId.get('" + bid + "')).eigen") + '/' + (rij('boter').querySelector('.hoeveel') || {}).textContent;
     await bewaar('250 g + 3 pakjes');
     const fout = (meldingTekst(d, 'm-hoeveel') || 'geen melding') + '/' + w.eval("const r = model.artikelen.get('" + bid + "'); [r.hoeveel, r.verp, (artikelOpId.get(r.id)).eigen].join()");
@@ -4832,9 +4832,14 @@ const BEGIN = [
     w.eval("logSluiten()"); await slaap(20);
     w.eval("terugOpLijst('" + bid + "')"); await slaap(40);
     const naTerug = w.eval("model.artikelen.get('" + bid + "').hoeveel || '-'");
-    controle('hoeveelheid: "boter 500g" en daarna "Boter 250gr" = 250 g (vervangen, niet opgeteld) op een eigen regel onder de naam, ook in Boodschappen; "koek 2x" en daarna "koek 3x" = 3; boter 1×, knoflook "2 teentjes" en daarna "3 teentjes" = 3 teentjes, 1×; deze keer wijzigen in Artikel bewerken (veld Hoeveelheid; "3 pakjes" erin = aantal deze keer 3 en verpakking pakje, geen melding) met het totaal op een eigen regel onder het label; afvinken = van de lijst, de aankoop houdt hem (ook in Aankopen te zien) en eenmalig houdt hem ook (zoals het aantal), terug uit de mand = terug',
-      lijstRegel === '250 g' && /^tekstknop>hoeveel/.test(volg) && bood === '250 g' && lees === 'boter, 250 g, afvinken' && koek === '3' && delen === '250 g' && boterN === '1' && kn === '3 teen/1' && naWeg === '250 g/1/250 g' && fout === 'geen melding/250 g,pakje,3' && naVink === '250 g' && ak === '250 g' && akTekst === '250 g' && naTerug === '250 g',
-      [lijstRegel, volg, bood, lees, koek, boterN, kn, delen, naWeg, fout, naVink, ak, akTekst, naTerug].join(' | '));
+    controle('typen vervangt: "boter 500g" en daarna "Boter 250gr" = 250 g op een eigen regel onder de naam; "koek 2x" en daarna "koek 3x" = 3; boter 1×; knoflook "2 teentjes" en daarna "3 teentjes" = 3 teentjes, 1×',
+      lijstRegel === '250 g' && /^tekstknop>hoeveel/.test(volg) && koek === '3' && boterN === '1' && kn === '3 teen/1', [lijstRegel, volg, koek, boterN, kn].join(' | '));
+    controle('hoeveelheid in Boodschappen: dezelfde regel onder de naam; de schermlezer hoort "boter, 250 g, afvinken"',
+      bood === '250 g' && lees === 'boter, 250 g, afvinken', [bood, lees].join(' | '));
+    controle('hoeveelheid in Artikel bewerken: het veld toont 250 g; wijzigen past de lijst aan; "3 pakjes" erin = aantal deze keer 3 en verpakking pakje, geen melding',
+      veldWas === '250 g' && naWeg === '250 g/1/250 g' && fout === 'geen melding/250 g,pakje,3', [veldWas, naWeg, fout].join(' | '));
+    controle('hoeveelheid na afvinken: van de lijst, de aankoop houdt hem (ook in Aankopen te zien), eenmalig houdt hem ook (zoals het aantal); terug uit de mand = terug',
+      naVink === '250 g' && ak === '250 g' && akTekst === '250 g' && naTerug === '250 g', [naVink, ak, akTekst, naTerug].join(' | '));
   }
   if (deel('5z66q artikelen: een bestaande naam met een hoeveelheid erin blijft heel')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
