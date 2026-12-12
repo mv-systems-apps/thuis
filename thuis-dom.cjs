@@ -4198,7 +4198,7 @@ const BEGIN = [
     }
     { /* Na een ronde op kenmerk weghalen, niet op aantal. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500);
-      const r = w.eval("(() => { const oud = [{ hid: 'a1' }, { hid: 'a2' }]; wachtrij = [{ hid: 'n1' }]; rondeKlaar({ alias: new Map(), opgelost: [], resultaten: [] }, oud, new Set(['a1', 'a2'])); return wachtrij.map((h) => h.hid).join(); })()");
+      const r = w.eval("(() => { const oud = [{ hid: 'a1' }, { hid: 'a2' }]; wachtrij = [{ hid: 'n1' }]; rondeKlaar({ alias: new Map(), opgelost: [], resultaten: [] }, new Set(['a1', 'a2'])); return wachtrij.map((h) => h.hid).join(); })()");
       controle('wachtrij veranderd tijdens de ronde: alleen het verstuurde weg', r === 'n1', r);
       w.eval('wachtrij = []'); w.close();
     }

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-NCrs4Oy1YlFjGgqQsjPc45bbQweSz4o3L83QUqmY0ac='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-tz/YsCS6Tg1bnBhmvvzLm5uuNw5dWJvDliaTel5Sum0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -999,7 +999,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-004</div>
   </section>
 </main>
 
@@ -5612,7 +5612,7 @@ function leegBeginnenVraag() {
 
 /* Na een geslaagde ronde: wat verstuurd is uit de wachtrij, vervangen id's
    doorvoeren, en wat stil is rechtgezet in het logboek. */
-function rondeKlaar(ronde, inBehandeling, verstuurd) {
+function rondeKlaar(ronde, verstuurd) {
   /* Op kenmerk (hid) weghalen, niet op aantal: tijdens de ronde kan de wachtrij veranderd zijn (bv. offline
      terugzetten maakte hem leeg en er kwam iets nieuws bij). */
   wachtrij = wachtrij.filter((h) => !verstuurd.has(h.hid));
@@ -5832,7 +5832,7 @@ async function rondeVerwerken(map, opgehaald, klaar, st) {
        op dit schrijven toont dat de klok meer dan een dag afwijkt. */
     if (!ronde.klokVerdacht && !scheefVerdacht(kopie.scheef)) backupNaSchrijven(map, remoteTekst);
   }
-  rondeKlaar(ronde, inBehandeling, st.verstuurd);
+  rondeKlaar(ronde, st.verstuurd);
   meldResultaten(ronde.resultaten);
   st.gelukt = true;
   return 'verder';
@@ -6255,7 +6255,7 @@ function tekenSoortknop() {
 }
 
 /* Hoort een artikel bij een filter? Bij zoeken telt Eenmalig ook Niet op de lijst mee. */
-function inFilter(a, k, vandaag, zoekend) {
+function inFilter(a, k, zoekend) {
   if (!k) return a.letter !== 'E' || zoekend || !!a.op;
   if (k === 'L') return !!a.op;
   if (k === 'K') return false;
@@ -6281,10 +6281,9 @@ function keuzeKnop({ pad, kleur, aan, label, tal, naam, klasse = '', maat = 22 }
 /* Zoeken: de knoppen blijven staan, geen is gekleurd (zoeken gaat in alles) en
    ze tellen de treffers. Een tik zoekt alleen in dat filter; nog een tik = weer alles. */
 function tekenFilters(zoekend, gevonden) {
-  const vandaag = datumTekst(new Date());
   const bron = zoekend ? gevonden : artikelen;
   const tel = {};
-  for (const k of ['L', 'E', 'W', 'R']) tel[k] = bron.filter((a) => inFilter(a, k, vandaag, zoekend)).length;
+  for (const k of ['L', 'E', 'W', 'R']) tel[k] = bron.filter((a) => inFilter(a, k, zoekend)).length;
   /* Recepten tellen recepten (bij zoeken: de recepten die passen). */
   tel.K = zoekend ? receptenGevonden(scherm.zoek).length : recepten.length;
   const namen = { L: 'Op de lijst', E: 'Eenmalig', W: 'Wekelijks', R: 'Regelmatig', K: 'Recepten' };
@@ -6317,18 +6316,18 @@ function sugVan(a, vandaag) {
   sugGeheugen.set(a.id, { sleutel, s });
   return s;
 }
-function lijstVoorScherm(zoekend, vandaag, gevonden) {
+function lijstVoorScherm(zoekend, gevonden) {
   let l, titel;
   if (zoekend) {
     l = gevonden;
-    if (scherm.zoekIn) l = l.filter((a) => inFilter(a, scherm.zoekIn, vandaag, true));
+    if (scherm.zoekIn) l = l.filter((a) => inFilter(a, scherm.zoekIn, true));
     titel = 'Gevonden';
   }
   else if (scherm.filter === 'L') { l = artikelen.filter((a) => a.op); titel = 'Op de lijst'; }
   /* Eenmalig: alleen wat op de lijst staat; de rest staat in Niet op de lijst. */
   else if (scherm.filter === 'E') { l = artikelen.filter((a) => a.letter === 'E' && a.op); titel = SOORTNAAM.E; }
   /* Geen vakje aan: alles, behalve gekochte eenmalige (die staan in Niet op de lijst eronder). */
-  else if (!scherm.filter) { l = artikelen.filter((a) => inFilter(a, '', vandaag, false)); titel = 'Alle artikelen'; }
+  else if (!scherm.filter) { l = artikelen.filter((a) => inFilter(a, '', false)); titel = 'Alle artikelen'; }
   else { l = artikelen.filter((a) => a.letter === scherm.filter); titel = SOORTNAAM[scherm.filter]; }
   /* Rechts alleen het aantal; of iets op de lijst staat, zie je aan het rondje. */
   const aantal = scherm.filter === 'L' && !zoekend ? artikelen.filter((a) => a.op).length : l.length;
@@ -7122,8 +7121,7 @@ function tekenArtikelen() {
     if (inRecept) tekenRecept(receptOpId.get(receptStand.open)); else tekenRecepten(zoekend);
     return;
   }
-  const vandaag = datumTekst(new Date());
-  const { lijst: lijstNu, titel, onder } = lijstVoorScherm(zoekend, vandaag, gevonden);
+  const { lijst: lijstNu, titel, onder } = lijstVoorScherm(zoekend, gevonden);
   const open = tekenLijstKop(zoekend, titel, onder);
   const l = $('lijst');
   l.hidden = !open;
@@ -7802,7 +7800,7 @@ function naToevoegen(id) {
   scherm.oplichten = id;
   /* Valt het buiten het filter, dan naar Op de lijst (daar staat het nu zeker). */
   const nu = artikelOpId.get(id);
-  if (nu && !inFilter(nu, scherm.filter, datumTekst(new Date()), false)) { scherm.filter = 'L'; weggehaaldLegen(); }
+  if (nu && !inFilter(nu, scherm.filter, false)) { scherm.filter = 'L'; weggehaaldLegen(); }
   vakLeeg($('invoerTekst'));
   lijstje.dicht(); // het regeltje "+ [icoon] naam" hoort bij de oude tekst
   scherm.zoek = '';
@@ -8548,7 +8546,7 @@ function winkelSectie(doel, grijs) {
 }
 
 /* "Elders": wat hier niet te koop is (met de winkels waar wel). */
-function eldersSectie(doel, w, elders, soortVan) {
+function eldersSectie(doel, elders, soortVan) {
   /* Een andere winkel kiezen: het winkelicoon bovenaan, naast de loep (niet nog eens hier). */
   const sec = winkelSectie(doel, true);
   const open = bzZoekt() || boodschappenStand.eldersOpen;
@@ -8775,7 +8773,7 @@ function tekenBoodschappen() {
        "Winkel?" of alleen het mandje heeft hij geen inhoud. */
     const hierOfElders = ind.onbekend.length + ind.groepen.reduce((n, g) => n + g.items.length, 0) + ind.elders.length;
     if (hierOfElders) tekenWinkelkaart(doel, w, ind, soortVan);
-    if (ind.elders.length) eldersSectie(doel, w, ind.elders, soortVan);
+    if (ind.elders.length) eldersSectie(doel, ind.elders, soortVan);
     if (inMandje.length) mandjeSectie(doel, inMandje);
   }
   if (!bzZoekt()) aankopenRij(doel);
