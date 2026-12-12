@@ -2181,7 +2181,7 @@ controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel v
 controle('code: hoeveelheid en invoer op één plek (scheidingsteken alleen in hoeveelDelen, uitlezen van getypte tekst via invoerUitlezen, de regel via hoeveelRegel)', () => {
   const js = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
   const tel = (re) => (js.match(re) || []).length;
-  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'/g)].join(), '1,2,1');
+  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'|class="hoeveel"/g)].join(), '1,2,1');
 });
 controle('eenheden: één tabel (EENHEDEN); herkennen en tonen zijn daaruit afgeleid, elk woord één keer', () => {
   const woorden = K.EENHEDEN.flatMap((e) => e.woorden);

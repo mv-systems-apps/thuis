@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-0dMllp5XpLIOGIYIf3f9pNi5HYlfgdvurSUJ13oz2WM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ZEHX/crpkkGtjJx9X2QvLA3ULg3Zl63uT0tAyJtiWwc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-013</div>
   </section>
 </main>
 
@@ -7562,7 +7562,8 @@ function artikelNotitie(a, opties, lijst) {
 function artikelRijVullen(rij, a, opties, { n, tal, normaal, hoeveel, notitieEl }) {
   rij.querySelector('.icoon').setAttribute('aria-label', SOORTNAAM[a.letter]);
   rij.querySelector('.naam > span').textContent = a.naam;
-  if (hoeveel) hoeveelVullen(rij.querySelector('.hoeveel .ht'), hoeveel);
+  /* De hoeveelheid van deze keer op een eigen regel (heel, ook als hij lang is), boven de notitie. */
+  if (hoeveel) rij.querySelector('.tekstknop').after(hoeveelRegel(hoeveel));
   /* Teken voor een link achter de naam (de link zelf staat in het artikel); overal, ook op Op de lijst en in Boodschappen. */
   if (a.link) rij.querySelector('.naam > span').after(heeftLink());
   if (normaal) normaalVullen(rij.querySelector('.normaal'), normaal, a.verp);
@@ -7604,8 +7605,6 @@ function artikelRij(a, opties) {
     (tal ? '<span class="aantal' + (tal.onbekend ? ' onbekend' : '') + '"></span>' : '') +
     (nieuw ? '<span class="nieuw">nieuw</span>' : '') + '</span>' +
     '</button>' +
-    /* De hoeveelheid van deze keer op een eigen regel (heel, ook als hij lang is), boven de notitie. */
-    (hoeveel ? '<span class="hoeveel">' + WEEGSCHAAL + '<span class="ht"></span></span>' : '') +
     /* Notitie (tags, link) buiten de knop: geen knop in knop. Een tik erop opent het artikel nog steeds. */
     (metNotitie ? '<span class="notitie"></span>' : '') +
     (opties.sug || opties.hint ? '<span class="hint"></span>' : '') + '</div>' +
@@ -7643,7 +7642,8 @@ function normaalVullen(el, n, verp) {
   el.textContent = '';
   el.append(v, document.createTextNode(aantalTekst(n, verp)));
 }
-/* De regel met de hoeveelheid (gewichtje, totaal, delen grijs) als element; voor Boodschappen en Aankopen. */
+/* De regel met de hoeveelheid (gewichtje, totaal, delen grijs) als element; overal (artikelen, ingrediënten,
+   Boodschappen, Aankopen). */
 function hoeveelRegel(h) {
   const e = document.createElement('span');
   e.className = 'hoeveel'; e.innerHTML = WEEGSCHAAL + '<span class="ht"></span>';
@@ -9108,14 +9108,14 @@ function wrijAantal(nm, a, tal, normaal) {
   return aw;
 }
 /* Onder de naam in Boodschappen: de winkels (Elders), de hoeveelheid van deze keer en de notitie met de receptregels. */
-function wrijOnder(nm, a, soort, gedaan) {
+function wrijOnder(nm, a, soort, gedaan, hv) {
   if (soort === 'elders' && a.plekken.length) {
     const s = document.createElement('span'); s.className = 'winkels';
     s.textContent = winkelsRegel(a);
     nm.appendChild(s);
   }
-  /* Je eigen hoeveelheid van deze keer: een eigen regel onder de naam (heel), boven de notitie; de recepten daaronder. */
-  const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen) : null;
+  /* Je eigen hoeveelheid van deze keer (hv, al uitgerekend in winkelRij): een eigen regel onder de naam (heel), boven
+     de notitie; de recepten daaronder. */
   if (hv) nm.appendChild(hoeveelRegel(hv));
   if (!gedaan && (a.notitie || a.link || (a.op && a.voor.length))) {
     /* Zonder tags en link (ruimte); per recept een regel; de hele notitie met naar links vegen. */
@@ -9139,11 +9139,11 @@ function winkelRij(a, soort) {
   const tal = a.op ? a.eigen : a.aantal;
   const normaal = a.op ? a.normaal : 0;
   const aw = wrijAantal(b.querySelector('.nm'), a, tal, normaal);
-  const hvLees = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen) : null; // voor de schermlezer: "Boter, 750 g, afvinken"
+  const hv = !gedaan && a.op ? hoeveelTonen(a.hoeveelEigen) : null; // ook voor de schermlezer: "Boter, 750 g, afvinken"
   b.querySelector('.vinkrond').setAttribute('aria-label',
     (aw && !aw.onbekend && (tal > 1 || a.verp) ? aw.tekst + ' ' : '') +
     (gedaan ? a.naam + ', in de winkelmand; terugzetten'
-      : [a.naam, aw && aw.onbekend ? KIJK_ZELF : '', hvLees ? hvLees.tekst : '', 'afvinken'].filter(Boolean).join(', ')));
+      : [a.naam, aw && aw.onbekend ? KIJK_ZELF : '', hv ? hv.tekst : '', 'afvinken'].filter(Boolean).join(', ')));
   if (!gedaan && isNieuw(a)) {
     const n = document.createElement('span'); n.className = 'nieuw'; n.textContent = 'nieuw';
     b.appendChild(n);
@@ -9153,7 +9153,7 @@ function winkelRij(a, soort) {
   b.addEventListener('click', () => { if (rij.veegTot && Date.now() < rij.veegTot) return; rij.vink(); });
   rij.appendChild(b);
   if (soort === 'onbekend' || soort === 'zonder') rij.appendChild(waarKnop(a, soort));
-  wrijOnder(b.querySelector('.nm'), a, soort, gedaan);
+  wrijOnder(b.querySelector('.nm'), a, soort, gedaan, hv);
   /* Naar links vegen: altijd het paneel van het artikel (notitie, link, recepten, soort en winkels); ook in de
      winkelmand, waar de notitie niet in beeld staat (rustig). Niet bij een mandregel zonder artikel. */
   const echt = artikelOpId.get(a.id);
