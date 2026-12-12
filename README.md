@@ -14,24 +14,17 @@ Artikelen (lijst, zoeken, filters, recepten), Boodschappen (afvinken per winkel 
 Doen (acties met periode en herhalen; filters Alles, Nu, Later, Ooit, Herhalend; Afgerond en Gedaan) en
 Instellingen (synchroniseren, weergave, Doen, Bewaren, backups, logboek).
 
-Tests (alle op dezelfde vaste testdatum, `TEST_DATUM`; `echt` of een andere dag kan ook):
-- `node thuis-tests.cjs` — kern (bestand, samenvoegen, bouwers) en bewakers van de opbouw; `APP=<pad>` voor een andere versie
-- `NODE_PATH=<map> node thuis-dom.cjs` — schermtests in jsdom met een gesimuleerde OneDrive (`npm i jsdom
-  fake-indexeddb` in die map), op een testklok (±55 s; `KLOK=echt` wacht echt). `DEEL=recepten` (of `DEEL=5z30,winkels`)
-  draait alleen die delen: een nummer (en `basis`) precies, een woord ergens in de titel. Elk deel heet `<nummer> <scherm>: …` (winkels,
-  artikelen, recepten, boodschappen, doen, instellingen, sync, app); een nummer is uniek, mutaties gebruiken het.
-- `test-hulp.cjs` — korte regelopmaak met namen voor de testgegevens, omgezet naar en van thuis.json (ook recepten)
-- `python3 mutaties.py` — sloopt de kern (en met `dom:<deel>` het scherm) op bekende plekken; elke mutatie moet een gerichte
-  controle rood maken (een vastgelopen test telt niet); `--controleer` draait niets maar kijkt of elke mutatie aangrijpt,
-  niet dubbel is, haar testdeel bestaat en geldige JavaScript oplevert
-- `python3 test-opmaak.py` — opmaak en gedrag in een echte browser (Playwright, `testklok.py`, `testdata.py`)
-- `python3 test-beeld.py [ref]` — bij een opknapbeurt: dezelfde schermen (licht en donker) van een vorige versie uit git en
-  van de werkmap pixel voor pixel vergeleken; bij een verschil de plaatjes in /tmp/thuis-beeld (geen vaste test)
-- `python3 test-prestaties.py` — 2000 artikelen op een 4x tragere processor
-- `python3 test-delen-los.py` — draait elk schermtestdeel los: een deel mag niet leunen op wat ervoor draait
-- `python3 test-sw-*.py` (zeven) — service worker in een echte browser, gelijk aan die van de andere apps (conventies.md §3)
-- `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie (stempel, cacheversie, hash, stoppen bij rood,
-  nagaan, de tag bij de zip)
+Tests (de regels: `ontwerp.md` §7a, onder Tests):
+
+- `node thuis-tests.cjs` — kern en bewakers van de opbouw
+- `NODE_PATH=<map> node thuis-dom.cjs` — schermtests in jsdom (`npm i jsdom fake-indexeddb` in die map); `DEEL=<nummer of woord>`
+- `python3 mutaties.py` — mutaties; `--controleer` draait niets
+- `python3 test-opmaak.py` — opmaak in een echte browser (Playwright); `DEEL=<naam of woord>`
+- `python3 test-beeld.py [ref]` — schermen pixel voor pixel tegen een vorige versie (bij een opknapbeurt)
+- `python3 test-delen-los.py` — elk schermtestdeel los
+- `python3 test-prestaties.py` — 2000 artikelen op een tragere processor
+- `python3 test-sw-*.py` — service worker (zeven)
+- `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie
 
 Een release: `python3 release.py klaarzetten --basis ../apps-basis` (scripthash, kerntests, stempel van vandaag met het
 volgende nummer, cacheversie, check_app; `--sw` ook de service worker-tests), dan `git add`, dan `python3 release.py

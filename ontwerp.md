@@ -1301,7 +1301,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   andere plek afgebroken); `--controleer` draait niets, maar kijkt of elke mutatie aangrijpt, niet dubbel is, haar testdeel
   bestaat en geldige JavaScript oplevert. `test-delen-los.py` draait elk deel van de
   schermtests los: een deel mag niet leunen op wat ervoor draait. Een deel is hooguit 250 regels (kerntest), behalve
-  `basis`: dat is één doorlopend scenario. Nieuwe en gewijzigde testregels breken af zoals in de app (±160 tekens);
+  `basis`: dat is één doorlopend scenario. De opmaaktest (`test-opmaak.py`) heeft ook benoemde delen (`DEEL=<naam>`; de lijst
+  staat bovenin), elk los te draaien; het deel staat in elke FOUT-regel. Nieuwe en gewijzigde testregels breken af zoals in de app (±160 tekens);
   oude lange regels blijven tot ze toch al veranderen.
 - Bewakers in de kerntests: het hele script is geldige JavaScript; geen ongebruikte of dubbele namen; meldingen
   alleen in `M`; kleuren alleen in `KL` (gelijk aan de CSS), en in de CSS alleen als rol (variabele), behalve wit; opzoeken op naam

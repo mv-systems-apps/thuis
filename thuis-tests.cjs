@@ -72,19 +72,6 @@ controle('duurTekst onder het uur', () => gelijk(laad('duurTekst').duurTekst(45 
 controle('duurTekst boven het uur', () => gelijk(laad('duurTekst').duurTekst(90 * 60000), '1 u 30 min'));
 controle('duurTekst nooit negatief', () => gelijk(laad('duurTekst').duurTekst(-5 * 60000), '0 min'));
 
-/* ---------- opbouw van de pagina ---------- */
-controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
-controle('aanmelding niet in localStorage: alleen de stand van de donkere modus (licht of donker) staat er', () => {
-  const alle = [...scripts.matchAll(/localStorage\.setItem\(([^,]*),/g)].map((m) => m[1]);
-  return gelijk(alle.join(), 'DONKER_ONTHOUDEN');
-});
-controle('versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
-controle('geen dubbele namen bovenin het script (een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
-  const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
-  const dubbel = namen.filter((n, i) => namen.indexOf(n) !== i);
-  return !dubbel.length || 'dubbel: ' + Array.from(new Set(dubbel)).join(', ');
-});
-
 /* ---------- service worker ---------- */
 const swPad = path.join(path.dirname(APP), 'sw-thuis.js');
 controle('service worker: eigen cachenaam en thuis.html in de verplichte lijst', () => {
@@ -406,12 +393,6 @@ controle('bouwLogZet: alleen wat veranderde; andere naam of dag bij een aankoop:
   if (uit(k, t).artikelen.kaa01.gekocht.join() !== '2026-11-21T17:30' || uit(k, t).aankopen.ak001.tijd !== '2026-11-21T17:30') return 'alleen een andere tijd: ' + JSON.stringify(uit(k, t));
   return gelijk([niets, hs.map((h) => h.actie).join('+'), (na.artikelen.kaa01.gekocht || []).length, (na.artikelen.mel01.gekocht || []).join(), na.aankopen.ak001.naam, hg.map((h) => h.actie + ':' + (h.naam || '')).join()].join('|'),
     '0|logZet+nietGekocht+gekocht|0|2026-11-20T09:00|Melk|logZet:Afval buiten');
-});
-controle('code: "zelfde dag + zelfde naam" alleen in aankopenOpDag (geen eigen filter op aankopen met dag en naam)', () => {
-  const k = scripts.indexOf('function aankopenOpDag('), e = scripts.indexOf('\n}\n', k);
-  const buiten = scripts.slice(0, k) + scripts.slice(e);
-  const los = [...buiten.matchAll(/aankopen\.values\(\)\)\.(?:some|filter|find)\([^\n]*slice\(0, 10\) === [^\n]*normNaam\(k\.naam\)/g)].map((m) => m[0].slice(0, 80));
-  return (k > 0 && !los.length) || los.join(' | ') || 'aankopenOpDag ontbreekt';
 });
 controle('gekocht met tijd: laatste dag (Niet op de lijst) is de dag, zonder tijd', () => gelijk(K.artikelLijst(lees({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-08T00:00', '2026-11-21T10:15'], weg: '2026-11-21' } } }))[0].laatst, '2026-11-21'));
 controle('bestand: aankoopdatum met ongeldige tijd: dat artikel wordt overgeslagen', () => {
@@ -2035,7 +2016,25 @@ controle('zoeken: deel van de naam, zonder hoofdletters en accenten', () => {
   const al = K.artikelLijst(lees({ artikelen: { a1111: { naam: 'Crème fraîche' }, a2222: { naam: 'Café-noir' }, a3333: { naam: 'Kaas' } } }));
   return gelijk(K.zoekArtikelen(al, 'creme FRAI').map((a) => a.naam).join() + '|' + K.zoekArtikelen(al, 'cafe').map((a) => a.naam).join(), 'Crème fraîche|Café-noir');
 });
+controle('overgang datumtijd: een aankoopdag zonder tijd wordt bij het lezen 00:00 en het bestand wordt geschreven', () => {
+  const r = K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-01', '2026-11-08T09:30'] } } }), [], NU);
+  return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).artikelen.kaa01.gekocht.join()].join('|'), 'true|true|2026-11-01T00:00,2026-11-08T09:30');
+});
+controle('een onbekende handeling (hoeveelWeg) en gekocht zonder tijd vervallen; de lijst blijft zoals hij was', () => {
+  const k = kern(); const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00', ophoeveel: '500 g' } } });
+  const st = [k.pasToe(m, H({ actie: 'hoeveelWeg', soort: 'artikel', id: 'bot01', deel: '500 g' })).status,
+    k.pasToe(m, H({ actie: 'gekocht', soort: 'artikel', id: 'bot01', datum: '2026-11-21' })).status];
+  return gelijk([st.join(), m.artikelen.get('bot01').ophoeveel].join('|'), 'vervallen,vervallen|500 g');
+});
 
+/* ================= bewakers (opbouw van de code) ================= */
+/* Geen gedrag maar vorm: wat nieuwe code makkelijk weer breekt (vuistregel in ontwerp.md §7a). */
+/* ---------- veiligheid ---------- */
+controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
+controle('aanmelding niet in localStorage: alleen de stand van de donkere modus (licht of donker) staat er', () => {
+  const alle = [...scripts.matchAll(/localStorage\.setItem\(([^,]*),/g)].map((m) => m[1]);
+  return gelijk(alle.join(), 'DONKER_ONTHOUDEN');
+});
 controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen de eigen scripts (hash), geen formulieren of base', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
   if (!m) return 'CSP ontbreekt';
@@ -2049,6 +2048,69 @@ controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen de eig
   const vreemd = (/connect-src([^;]*)/.exec(c)[1].match(/https:\/\/[^\s;]+/g) || []).filter((h) => !/(microsoftonline\.com|graph\.microsoft\.com|1drv\.com|microsoftpersonalcontent\.com|sharepoint\.com|livefilestore\.com)$/.test(h));
   return (!mist.length && !vreemd.length) || JSON.stringify({ mist, vreemd });
 });
+controle('veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
+controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {
+  const verdacht = (scripts.match(/innerHTML\s*[+]?=\s*[^;]+;/g) || []).filter((r) => /\.naam|\.tekst|\.notitie|\.link|titel\b|opt\.(titel|naam)|naam\s*\+|\+\s*naam/.test(r));
+  return !verdacht.length || verdacht.join(' | ');
+});
+
+
+/* ---------- opbouw en namen ---------- */
+controle('opbouw: het overzicht bovenin het script noemt precies de koppen, in dezelfde volgorde', () => {
+  const kort = (t) => t.replace(/^kern: /, '').split(/:| \(/)[0].trim();
+  const koppen = [...scripts.matchAll(/^\/\* -{10} (.+?) -{10}/gm)].map((m) => kort(m[1]));
+  const kop = (scripts.match(/\/\* thuis — [\s\S]*?\*\//) || [''])[0];
+  const lijst = (kop.split('): ')[1] || '').split('Veiligheid:')[0].replace('daarna:', '·').replace(/\.\s*$/, '').split('·').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return (lijst.length > 20 && lijst.join('|') === koppen.join('|')) || JSON.stringify({ alleenKop: koppen.filter((k) => !lijst.includes(k)), alleenLijst: lijst.filter((k) => !koppen.includes(k)), volgorde: lijst.join('|') !== koppen.join('|') });
+});
+controle('toestand: elke globale buiten de kern staat in het overzicht bovenin, en het overzicht noemt niets wat er niet is', () => {
+  const na = scripts.slice(scripts.indexOf('/* == einde kern == */'));
+  const decl = [];
+  for (const m of na.matchAll(/^let ([^;\n]+)|^const ([a-z][\w$]*) = (?:\{|new (?:Map|Set|WeakMap))([^;\n]*)/gm)) {
+    if (m[1]) decl.push(...m[1].replace(/\/\/.*$/, '').split(/,(?![^({[]*[)}\]])/).map((x) => x.split('=')[0].trim()));
+    else { decl.push(m[2]); for (const x of (m[3] || '').matchAll(/, ([a-z][\w$]*) = /g)) decl.push(x[1]); }
+  }
+  const blok = (scripts.match(/\/\* Toestand: [\s\S]*?\*\//) || [''])[0];
+  const lijst = blok.split(/\n/).slice(2).join(' ').replace(/\([^)]*\)/g, '').replace(/[A-Z][a-z ]+:/g, ' ').replace('*/', '').match(/[A-Za-z_$][\w$]*/g) || [];
+  const mist = decl.filter((n) => !lijst.includes(n)), teveel = lijst.filter((n) => !decl.includes(n));
+  return (decl.length > 50 && !mist.length && !teveel.length) || JSON.stringify({ mist, teveel });
+});
+controle('namen: elk scherm heet in de code zoals zijn tabblad (data-scherm, scherm-…, teken…)', () => {
+  const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
+  const mis = [...nav.matchAll(/data-scherm="([a-z]+)"[^>]*aria-label="([^"]+)"/g)].filter((m) => m[1] !== m[2].toLowerCase()
+    || !html.includes('id="scherm-' + m[1] + '"') || !new RegExp('function teken' + m[2] + '\\(').test(scripts)).map((m) => m[1] + '/' + m[2]);
+  return !mis.length || mis.join(', ');
+});
+controle('synchroniseren: toestand in drie delen naar levensduur (sync, syncSessie, syncKeuze), geen vlag dubbel', () => {
+  const veld = (naam) => { const m = new RegExp('^const ' + naam + ' = \\{([^}]*)\\};', 'm').exec(scripts); return m ? m[1].split(',').map((x) => x.split(':')[0].trim()).sort() : []; };
+  const s = veld('sync'), se = veld('syncSessie'), k = veld('syncKeuze');
+  const dubbel = s.concat(se, k).filter((x, i, a) => a.indexOf(x) !== i);
+  return gelijk([se.join(), k.join(), dubbel.length, s.includes('gepeild') || s.includes('opnieuwOk')].join('|'), 'gepeild,persistGevraagd,serverDag|leegGekozen,opnieuwOk,vanTelefoonBewaard|0|false');
+});
+controle('panelen: één opbouw (paneelBasis) voor leesvenster, keuze, bewerken en backup', () => {
+  const i = scripts.indexOf('function paneelBasis('), j = scripts.indexOf('\n}\n', i);
+  const alle = (scripts.match(/<div class="paneel">/g) || []).length, daar = i < 0 ? 0 : (scripts.slice(i, j).match(/<div class="paneel">/g) || []).length;
+  return gelijk(alle + ',' + daar, '1,1');
+});
+controle('opslag: alles via OPSLAG; ONEDRIVE alleen in zijn eigen object', () => {
+  const i = scripts.indexOf('const ONEDRIVE = {'), j = scripts.indexOf('\n};\n', i);
+  const buiten = scripts.slice(0, i) + scripts.slice(j);
+  const lek = (buiten.match(/ONEDRIVE\.\w+/g) || []);
+  return gelijk(lek.join() + '|' + /const OPSLAG = ONEDRIVE;/.test(buiten), '|true');
+});
+controle('levenscyclus: één luisteraar voor achtergrond/terug in beeld, en alle vaste timers in het blok levenscyclus', () => {
+  const blok = scripts.slice(scripts.indexOf('/* ---------- levenscyclus:'), scripts.indexOf('/* ---------- start ---------- */'));
+  const luister = (scripts.match(/addEventListener\('visibilitychange'/g) || []).length, inBlokL = (blok.match(/addEventListener\('visibilitychange'/g) || []).length;
+  const timers = (scripts.match(/\bsetInterval\(/g) || []).length, inBlokT = (blok.match(/\bsetInterval\(/g) || []).length;
+  return gelijk([luister, inBlokL, timers === inBlokT].join(), '1,1,true');
+});
+controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
+  const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenBoodschappen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels']
+    .every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
+  /* Of een tabblad in beeld is: alleen via inBeeld of tabNu (niet los $('scherm-…').hidden); alleen toonScherm zet het. */
+  const los = (scripts.match(/\$\('scherm-(?:\w+'|' \+ [^)]+)\)\.hidden(?! =)/g) || []).length;
+  return gelijk([/hidden/.test(tab), zelf, los].join(), 'false,true,1');
+});
 controle('meldingen: elke naam alleen in de tabel M, en geen twee soorten met dezelfde naam', () => {
   const tab = /const M = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(scripts);
   if (!tab) return 'tabel M ontbreekt';
@@ -2057,6 +2119,36 @@ controle('meldingen: elke naam alleen in de tabel M, en geen twee soorten met de
   const los = [...scripts.replace(tab[0], '').matchAll(/['"](m-[a-z0-9-]+)['"]/g)].map((m) => m[1]);
   return (!dubbel.length && !los.length) || ('dubbel: ' + dubbel.join() + ' los: ' + los.join());
 });
+controle('versiestempel aanwezig', () => /Versie [0-9A-F]{7}-[0-9A-F]{3}/.test(html));
+controle('geen dubbele namen bovenin het script (een tweede function met dezelfde naam vervangt stil de eerste, ook in de kern)', () => {
+  const namen = [...scripts.matchAll(/^(?:async )?function ([A-Za-z0-9_$]+)|^(?:const|let|var) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1] || m[2]);
+  const dubbel = namen.filter((n, i) => namen.indexOf(n) !== i);
+  return !dubbel.length || 'dubbel: ' + Array.from(new Set(dubbel)).join(', ');
+});
+controle('code: geen ongebruikte namen bovenin het script (functies, constanten, variabelen)', () => {
+  const zonderCommentaar = scripts.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+  const namen = [...zonderCommentaar.matchAll(/^(?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
+  const los = namen.filter((n) => (zonderCommentaar.match(new RegExp('(^|[^\\w$.]|\\.\\.\\.)' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g')) || []).length < 2);
+  return !los.length || los.join(', ');
+});
+controle('code: het hele script is geldige JavaScript (niet alleen de kern)', () => { try { new (require('vm').Script)(scripts); return true; } catch (e) { return e.message; } });
+controle('geen functie langer dan 50 regels (bovenin het script)', () => {
+  const lang = [];
+  const r = scripts.split('\n');
+  for (let i = 0; i < r.length; i++) {
+    const m = /^(?:async )?function ([\w$]+)\(.*\{\s*$/.exec(r[i]);
+    if (!m) continue;
+    let j = i + 1; while (j < r.length && r[j] !== '}') j++;
+    if (j - i > 50) lang.push(m[1] + ' ' + (j - i));
+  }
+  return gelijk(lang.join(', '), '');
+});
+controle('geen regel langer dan 160 tekens (behalve de CSP en een data-URI: gegenereerd of gecodeerd)', () => {
+  const lang = html.split('\n').map((r, i) => [i + 1, r]).filter(([, r]) => r.length > 160 && !/Content-Security-Policy|url\("data:/.test(r));
+  return gelijk(lang.map(([n, r]) => n + ':' + r.length).join(', '), '');
+});
+
+/* ---------- één plek ---------- */
 /* Alleen de tests gebruikten een omhulsel rond zoeker; nu hier. */
 function zoekPast(naam, notitie, term) { return K.zoeker(term)(naam, notitie); }
 controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, actieOpNaam, artikelOpId, actieOpId, receptOpId, winkelOpId), niet door een lijst te lopen', () => {
@@ -2064,40 +2156,11 @@ controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, act
     .map((m) => m[0].slice(0, 80)).filter((t) => !t.startsWith("acties.find((a) => a.id !== behalve && !a.van"));
   return !los.length || los.join(' | ');
 });
-controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de geschiedenis staat in wijzigingen.md)', () => {
-  const bij = path.join(path.dirname(APP), 'ontwerp.md');
-  const tekst = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
-  /* Afgekort en voluit ("10 dec" en "10 december"). */
-  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-  const zonder = tekst.replace(/"[^"]*"/g, '""');
-  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
-  return !los.length || los.join(' | ');
-});
-controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests en mutaties', () => {
-  const PUNT = new RegExp(['\\((?:[1-9][0-9]?(?:\\.[0-9]{1,2})?|[A-Z][0-9]{1,2}(?: ronde [0-9]+)?)(?:, ?[0-9]{1,2}(?:\\.[0-9]{1,2})?)*\\)',
-    '(?:^\\s*|\\/\\*\\s*|\\/\\/\\s*)[0-9]{1,2}(?:\\.[0-9]{1,2})?[a-z]?: ', '\\([0-9]{1,2}[:;] ', '^\\s*(?:\\/\\*\\s*)?[0-9]\\.[0-9]{1,2} ', '\\breview\\b'].join('|'), 'i');
-  const app = [...scripts.matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g)].map((m) => m[0]).filter((c) => !/^\/\/\s*\d/.test(c))
-    .flatMap((c) => c.split('\n')).filter((r) => PUNT.test(r)).map((r) => r.trim().slice(0, 60));
-  const namen = (soort) => ['thuis-tests.cjs', 'thuis-dom.cjs'].flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(new RegExp(soort + "\\('([^']*)'", 'g'))]).map((m) => m[1]);
-  const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]|^[a-z]?[0-9]\.[0-9]{1,2}[a-z]?:? /;
-  /* Deelnamen: ook geen losse codes (R7, 020) of data van reviews ("29 nov", "ronde 4"). */
-  /* Ook de namen van de mutaties (mutaties.py). */
-  const mutaties = [...fs.readFileSync(path.join(__dirname, 'mutaties.py'), 'utf8').matchAll(/^\s*\((["'])(.*?)\1,/gm)].map((m) => m[2]);
-  const testen = namen('controle').concat(mutaties).filter((t) => CODE.test(t)).concat(namen('deel').filter((t) => CODE.test(t) || /\b[A-Z][0-9]{1,2}\b|\b[0-9]{1,2} nov\b|\bronde [0-9]|\b0[0-9]{2}\b/.test(t)))
-    .map((t) => t.slice(0, 60));
-  return (!app.length && !testen.length) || JSON.stringify({ app, testen });
-});
-/* Een commentaarblok hoort direct boven de code die het uitlegt. Twee blokken op rij op het hoogste niveau (behalve de
-   sectiekoppen "---------- x ----------" en "== kern ==") zijn meestal een kop die bleef staan toen een functie verhuisde. */
-controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok direct boven zijn code)', () => {
-  const r = scripts.split('\n'), kop = (l) => /^\/\* (-{4}|==)/.test(l), fout = [];
-  for (let i = 0; i < r.length - 1; i++) {
-    if (!r[i].trimEnd().endsWith('*/') || !r[i + 1].startsWith('/*') || kop(r[i + 1])) continue;
-    let b = i;
-    while (b > 0 && !r[b].trimStart().startsWith('/*')) b--;
-    if (r[b].startsWith('/*') && !kop(r[b])) fout.push(r[i + 1].slice(0, 60));
-  }
-  return gelijk(fout.join(' | '), '');
+controle('code: "zelfde dag + zelfde naam" alleen in aankopenOpDag (geen eigen filter op aankopen met dag en naam)', () => {
+  const k = scripts.indexOf('function aankopenOpDag('), e = scripts.indexOf('\n}\n', k);
+  const buiten = scripts.slice(0, k) + scripts.slice(e);
+  const los = [...buiten.matchAll(/aankopen\.values\(\)\)\.(?:some|filter|find)\([^\n]*slice\(0, 10\) === [^\n]*normNaam\(k\.naam\)/g)].map((m) => m[0].slice(0, 80));
+  return (k > 0 && !los.length) || los.join(' | ') || 'aankopenOpDag ontbreekt';
 });
 /* Het lijstje boven de balk of een veld (tagLijst) gaat alleen via lijstje: daar worden de opties gebouwd (ook de focus
    vasthouden), en welk lijstje open is staat in lijstje.soort, niet in het label voor de schermlezer. */
@@ -2110,6 +2173,70 @@ controle('lijstje boven de balk: opties, sluiten, soort, tonen en plaatsen allee
 });
 controle('tekstvakken: meegroeien (vakGroei) en Enter (bijEnter) elk op één plek', () => gelijk([
   (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\);/g) || []).length].join(), '1,1'));
+controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
+  gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
+controle('code: hoeveelheid en invoer op één plek (scheidingsteken alleen in hoeveelDelen, uitlezen van getypte tekst via invoerUitlezen, de regel via hoeveelRegel)', () => {
+  const js = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
+  const tel = (re) => (js.match(re) || []).length;
+  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'/g)].join(), '1,2,1');
+});
+controle('eenheden: één tabel (EENHEDEN); herkennen en tonen zijn daaruit afgeleid, elk woord één keer', () => {
+  const woorden = K.EENHEDEN.flatMap((e) => e.woorden);
+  const uniek = new Set(woorden).size === woorden.length;
+  const afgeleid = Object.keys(K.EENHEID).length === woorden.length && K.EENHEDEN.every((e) => e.woorden.every((w) => K.EENHEID[w][0] === e.basis && K.EENHEID[w][1] === (e.keer || 1)));
+  const tonen = Object.keys(K.PRODUCTDEEL).join() === K.EENHEDEN.filter((e) => e.toon).map((e) => e.basis).join();
+  return gelijk([uniek, afgeleid, tonen].join(), 'true,true,true');
+});
+controle('keuzeknoppen: alleen keuzeKnop zet "gekozen = kleur, anders zonder achtergrond"', () => {
+  const k = scripts.indexOf('function keuzeKnop('), e = scripts.indexOf('\n}\n', k);
+  const buiten = scripts.slice(0, k) + scripts.slice(e);
+  const los = [...buiten.matchAll(/style\.background = [^;\n]*\? [^;\n]*: 'transparent'/g)].map((m) => m[0].slice(0, 70));
+  return (k > 0 && !los.length) || los.join(' | ') || 'keuzeKnop ontbreekt';
+});
+controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
+controle('opmaak: elk data-plaatje (pijltje enz.) staat één keer in de CSS (hergebruik via een variabele)', () => {
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  const dubbel = Object.entries((css.match(/url\("data:[^"]+"\)/g) || []).reduce((t, u) => ((t[u] = (t[u] || 0) + 1), t), {})).filter(([, n]) => n > 1);
+  return gelijk(dubbel.map(([u, n]) => n + '× ' + u.slice(0, 60)).join(', '), '');
+});
+controle('kleuren: het script heeft geen losse kleurcodes buiten KL en KL_DONKER; die en de CSS-variabelen met dezelfde naam zijn gelijk (licht en donker); dezelfde lichte kleur onder een andere naam is ook in donker gelijk', () => {
+  const kl = scripts.match(/const KL = Object\.freeze\(\{([\s\S]*?)\}\);/);
+  if (!kl) return 'geen KL';
+  const kd = scripts.match(/const KL_DONKER = Object\.freeze\(\{([\s\S]*?)\}\);/);
+  if (!kd) return 'geen KL_DONKER';
+  const zonder = scripts.replace(kl[0], '').replace(kd[0], '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+  const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b/g)].map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7));
+  const blok = (begin) => { const i = html.indexOf(begin); return html.slice(i, html.indexOf('}', i)); };
+  const vars = (t) => Object.fromEntries([...t.matchAll(/--([a-z]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toUpperCase()]));
+  const verschil = (k, css, pre) => [...k.matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].filter((m) => css[m[1]] && css[m[1]] !== m[2].toUpperCase()).map((m) => pre + m[1]);
+  const anders = verschil(kl[1], vars(blok(':root{--herhaal')), '').concat(verschil(kd[1], vars(blok('html.donker{color-scheme')), 'donker:'));
+  /* Dezelfde lichte kleur onder een andere naam (grijsIcoon en --zwak) krijgt in donker ook dezelfde kleur. Niet de
+     -v-kleuren (--paarsv …) en wit (KL.wit): vlakken met witte tekst en die tekst zelf, die bewust gelijk blijven. */
+  const licht = vars(blok(':root{--herhaal')), donker = vars(blok('html.donker{color-scheme')), naar = new Map();
+  const zet = (bron, h, d) => { const k = h.toUpperCase(); (naar.get(k) || naar.set(k, new Map()).get(k)).set(bron, (d || h).toUpperCase()); };
+  for (const [n, h] of Object.entries(licht)) if (!/v$/.test(n)) zet('--' + n, h, donker[n]);
+  const kdo = Object.fromEntries([...kd[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].map((m) => [m[1], m[2]]));
+  for (const m of kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)) if (m[1] !== 'wit') zet(m[1], m[2], kdo[m[1]]);
+  for (const [h, b] of naar) if (new Set(b.values()).size > 1) anders.push(h + ' → ' + [...b].map(([n, d]) => n + ':' + d).join(' '));
+  return !los.length && !anders.length || JSON.stringify({ los, anders });
+});
+controle('kleuren in de CSS: alleen als rol (variabele); buiten de rollen geen kleurcode, behalve wit', () => {
+  const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
+  const zonder = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[a-z][a-z-]*:#[0-9A-Fa-f]{6}/g, '');
+  const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g)].filter((m) => !/^#(?:FFFFFF|FFF)$/i.test(m[0]))
+    .map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7).replace(/\s+/g, ' '));
+  return !!css && (!los.length || los.join(' | '));
+});
+controle('rondjes: één definitie, gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
+  /* Een afgebroken string ('…' +\n '…') eerst weer aan elkaar. */
+  const r = ((scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0]).replace(/'\s*\+\s*\n\s*'/g, '').replace(/\s*\+\s*\n\s*/g, ' + ');
+  if (!r) return 'RONDJE ontbreekt';
+  const gevuld = [...r.matchAll(/r="([\d.]+)" fill="' \+ KL\./g)].map((m) => +m[1]);
+  const open = [...r.matchAll(/r="([\d.]+)" fill="none" stroke="' \+ KL\.\w+ \+ '" stroke-width="([\d.]+)"/g)].map((m) => +m[1] + m[2] / 2);
+  return (gevuld.length >= 2 && open.length >= 2 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
+});
+
+/* ---------- opmaak en toegankelijkheid ---------- */
 /* Elke id in de opmaak wordt ergens gebruikt (script, CSS, een verwijzing als for of aria-labelledby, of de tests); een
    id die nergens meer voorkomt, is een rest. */
 controle('geen ongebruikte id in de opmaak', () => {
@@ -2124,60 +2251,10 @@ controle('elke id die het script opvraagt (ook via querySelector(\'#…\')) staa
     .concat([...scripts.matchAll(/querySelector(?:All)?\(\s*["'](?:[^"']*\s)?#([A-Za-z][\w-]*)/g)].map((m) => m[1])));
   return gelijk([...gevraagd].filter((id) => !gezet.has(id)).sort().join(), '');
 });
-controle('DOM-tests: elk deel heet "<nummer> <scherm>: …" (scherm uit de vaste lijst), elk nummer één keer (DEEL= en de mutaties kiezen erop)', () => {
-  const titels = [...fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').matchAll(/^  if \(deel\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1]);
-  const nrs = titels.map((t) => t.split(' ')[0]);
-  const vreemd = titels.filter((t) => !/^(\d[0-9a-z]*|basis) (winkels|artikelen|recepten|boodschappen|doen|instellingen|sync|app): /.test(t));
-  return gelijk(nrs.filter((n, i) => nrs.indexOf(n) !== i).concat(vreemd.map((t) => t.slice(0, 30))).join(' | '), '');
-});
-controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorlopend scenario); los draaien blijft snel', () => {
-  const L = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').split('\n'), kop = [];
-  L.forEach((l, i) => { const m = l.match(/^  if \(deel\('([^ ']+)/); if (m) kop.push([m[1], i]); });
-  return gelijk(kop.map(([n, i], k) => [n, (k + 1 < kop.length ? kop[k + 1][1] : L.length) - i]).filter(([n, r]) => n !== 'basis' && r > 250).join(), '');
-});
-controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
-  gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
-controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
 controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listbox zonder pijltjesbediening', () =>
   gelijk([/role="radiogroup"|'radio'\)|'listbox'|'option'\)/.test(scripts + html.replace(scripts, ''))].join(), 'false'));
-controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
-  const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenBoodschappen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels']
-    .every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
-  /* Of een tabblad in beeld is: alleen via inBeeld of tabNu (niet los $('scherm-…').hidden); alleen toonScherm zet het. */
-  const los = (scripts.match(/\$\('scherm-(?:\w+'|' \+ [^)]+)\)\.hidden(?! =)/g) || []).length;
-  return gelijk([/hidden/.test(tab), zelf, los].join(), 'false,true,1');
-});
-controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
-  /* Afgekort en voluit ("10 dec" en "10 december"). */
-  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-  const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');
-  const los = [];
-  for (const c of html.match(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:'"\\])\/\/[^\n]*/g) || []) {
-    for (const m of c.replace(/"[^"]*"/g, '""').matchAll(dat)) los.push(c.slice(0, 60).replace(/\s+/g, ' '));
-  }
-  return !los.length || los.join(' | ');
-});
-/* Overgangscode: het kenmerk "overgang <naam>:" in het commentaar en de lijst in ontwerp.md gelijk; vanaf 15 januari
-   2027 (de echte datum) een waarschuwing zolang er nog overgangscode staat. */
-const overgangInCode = [...new Set([...html.matchAll(/overgang ([a-z]+):/g)].map((m) => m[1]))].sort();
-controle('overgang datumtijd: een aankoopdag zonder tijd wordt bij het lezen 00:00 en het bestand wordt geschreven', () => {
-  const r = K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-01', '2026-11-08T09:30'] } } }), [], NU);
-  return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).artikelen.kaa01.gekocht.join()].join('|'), 'true|true|2026-11-01T00:00,2026-11-08T09:30');
-});
-controle('een onbekende handeling (hoeveelWeg) en gekocht zonder tijd vervallen; de lijst blijft zoals hij was', () => {
-  const k = kern(); const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00', ophoeveel: '500 g' } } });
-  const st = [k.pasToe(m, H({ actie: 'hoeveelWeg', soort: 'artikel', id: 'bot01', deel: '500 g' })).status,
-    k.pasToe(m, H({ actie: 'gekocht', soort: 'artikel', id: 'bot01', datum: '2026-11-21' })).status];
-  return gelijk([st.join(), m.artikelen.get('bot01').ophoeveel].join('|'), 'vervallen,vervallen|500 g');
-});
-controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn gelijk', () => {
-  const bij = path.join(path.dirname(APP), 'ontwerp.md');
-  const ontwerp = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
-  const blok = (ontwerp.split('### Overgangscode')[1] || '').split('\n### ')[0];
-  const lijst = [...blok.matchAll(/^- \*\*([a-z]+)\*\*:/gm)].map((m) => m[1]).sort();
-  return (!!blok && lijst.join() === overgangInCode.join()) || JSON.stringify({ code: overgangInCode, ontwerp: lijst });
-});
-if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) console.log('LET OP  overgangscode nog aanwezig (' + overgangInCode.join(', ') + '): opruimen als beide telefoons zijn bijgewerkt (ontwerp.md)');
+
+/* ---------- gegevensformaat ---------- */
 /* Toegestane waarden: een oudere app maakt een waarde die hij niet kent leeg (geldig/rechtzet) en schrijft dat terug.
    Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
    Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. Verandert alleen een regel zonder dat er een
@@ -2216,6 +2293,77 @@ controle('soorten: een nieuwe soort is één regel in DEEL (lege model en verzam
   vm.runInContext(bron + '\n;this.__p = (() => { const x = leegModel(); return [x.proeven instanceof Map, verzameling(x, "proef") === x.proeven]; })();', ctx);
   return gelijk(ctx.__p.join(), 'true,true');
 });
+/* Overgangscode: het kenmerk "overgang <naam>:" in het commentaar en de lijst in ontwerp.md gelijk; vanaf 15 januari
+   2027 (de echte datum) een waarschuwing zolang er nog overgangscode staat. */
+const overgangInCode = [...new Set([...html.matchAll(/overgang ([a-z]+):/g)].map((m) => m[1]))].sort();
+controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn gelijk', () => {
+  const bij = path.join(path.dirname(APP), 'ontwerp.md');
+  const ontwerp = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
+  const blok = (ontwerp.split('### Overgangscode')[1] || '').split('\n### ')[0];
+  const lijst = [...blok.matchAll(/^- \*\*([a-z]+)\*\*:/gm)].map((m) => m[1]).sort();
+  return (!!blok && lijst.join() === overgangInCode.join()) || JSON.stringify({ code: overgangInCode, ontwerp: lijst });
+});
+if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) console.log('LET OP  overgangscode nog aanwezig (' + overgangInCode.join(', ') + '): opruimen als beide telefoons zijn bijgewerkt (ontwerp.md)');
+
+/* ---------- commentaar en documentatie ---------- */
+/* Een commentaarblok hoort direct boven de code die het uitlegt. Twee blokken op rij op het hoogste niveau (behalve de
+   sectiekoppen "---------- x ----------" en "== kern ==") zijn meestal een kop die bleef staan toen een functie verhuisde. */
+controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok direct boven zijn code)', () => {
+  const r = scripts.split('\n'), kop = (l) => /^\/\* (-{4}|==)/.test(l), fout = [];
+  for (let i = 0; i < r.length - 1; i++) {
+    if (!r[i].trimEnd().endsWith('*/') || !r[i + 1].startsWith('/*') || kop(r[i + 1])) continue;
+    let b = i;
+    while (b > 0 && !r[b].trimStart().startsWith('/*')) b--;
+    if (r[b].startsWith('/*') && !kop(r[b])) fout.push(r[i + 1].slice(0, 60));
+  }
+  return gelijk(fout.join(' | '), '');
+});
+controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
+  /* Afgekort en voluit ("10 dec" en "10 december"). */
+  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');
+  const los = [];
+  for (const c of html.match(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:'"\\])\/\/[^\n]*/g) || []) {
+    for (const m of c.replace(/"[^"]*"/g, '""').matchAll(dat)) los.push(c.slice(0, 60).replace(/\s+/g, ' '));
+  }
+  return !los.length || los.join(' | ');
+});
+controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de geschiedenis staat in wijzigingen.md)', () => {
+  const bij = path.join(path.dirname(APP), 'ontwerp.md');
+  const tekst = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
+  /* Afgekort en voluit ("10 dec" en "10 december"). */
+  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  const zonder = tekst.replace(/"[^"]*"/g, '""');
+  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
+  return !los.length || los.join(' | ');
+});
+controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests en mutaties', () => {
+  const PUNT = new RegExp(['\\((?:[1-9][0-9]?(?:\\.[0-9]{1,2})?|[A-Z][0-9]{1,2}(?: ronde [0-9]+)?)(?:, ?[0-9]{1,2}(?:\\.[0-9]{1,2})?)*\\)',
+    '(?:^\\s*|\\/\\*\\s*|\\/\\/\\s*)[0-9]{1,2}(?:\\.[0-9]{1,2})?[a-z]?: ', '\\([0-9]{1,2}[:;] ', '^\\s*(?:\\/\\*\\s*)?[0-9]\\.[0-9]{1,2} ', '\\breview\\b'].join('|'), 'i');
+  const app = [...scripts.matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g)].map((m) => m[0]).filter((c) => !/^\/\/\s*\d/.test(c))
+    .flatMap((c) => c.split('\n')).filter((r) => PUNT.test(r)).map((r) => r.trim().slice(0, 60));
+  const namen = (soort) => ['thuis-tests.cjs', 'thuis-dom.cjs'].flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(new RegExp(soort + "\\('([^']*)'", 'g'))]).map((m) => m[1]);
+  const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]|^[a-z]?[0-9]\.[0-9]{1,2}[a-z]?:? /;
+  /* Deelnamen: ook geen losse codes (R7, 020) of data van reviews ("29 nov", "ronde 4"). */
+  /* Ook de namen van de mutaties (mutaties.py). */
+  const mutaties = [...fs.readFileSync(path.join(__dirname, 'mutaties.py'), 'utf8').matchAll(/^\s*\((["'])(.*?)\1,/gm)].map((m) => m[2]);
+  const testen = namen('controle').concat(mutaties).filter((t) => CODE.test(t)).concat(namen('deel').filter((t) => CODE.test(t) || /\b[A-Z][0-9]{1,2}\b|\b[0-9]{1,2} nov\b|\bronde [0-9]|\b0[0-9]{2}\b/.test(t)))
+    .map((t) => t.slice(0, 60));
+  return (!app.length && !testen.length) || JSON.stringify({ app, testen });
+});
+
+/* ---------- tests ---------- */
+controle('DOM-tests: elk deel heet "<nummer> <scherm>: …" (scherm uit de vaste lijst), elk nummer één keer (DEEL= en de mutaties kiezen erop)', () => {
+  const titels = [...fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').matchAll(/^  if \(deel\('((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1]);
+  const nrs = titels.map((t) => t.split(' ')[0]);
+  const vreemd = titels.filter((t) => !/^(\d[0-9a-z]*|basis) (winkels|artikelen|recepten|boodschappen|doen|instellingen|sync|app): /.test(t));
+  return gelijk(nrs.filter((n, i) => nrs.indexOf(n) !== i).concat(vreemd.map((t) => t.slice(0, 30))).join(' | '), '');
+});
+controle('DOM-tests: geen deel langer dan 250 regels, behalve basis (één doorlopend scenario); los draaien blijft snel', () => {
+  const L = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8').split('\n'), kop = [];
+  L.forEach((l, i) => { const m = l.match(/^  if \(deel\('([^ ']+)/); if (m) kop.push([m[1], i]); });
+  return gelijk(kop.map(([n, i], k) => [n, (k + 1 < kop.length ? kop[k + 1][1] : L.length) - i]).filter(([n, r]) => n !== 'basis' && r > 250).join(), '');
+});
 controle('testhulp: een onbekend deel of een onbekende soort geeft een fout, niet stil weg', () => {
   const { regelsNaarJson, jsonNaarRegels } = require(path.join(__dirname, 'test-hulp.cjs'));
   const fout = (f) => { try { f(); return false; } catch (e) { return true; } };
@@ -2227,146 +2375,11 @@ controle('testhulp: recepten en velden met een object (voor, ingredienten) gaan 
   const terug = jsonNaarRegels(regelsNaarJson(regels));
   return terug === regels || terug;
 });
-controle('namen: elk scherm heet in de code zoals zijn tabblad (data-scherm, scherm-…, teken…)', () => {
-  const nav = (html.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
-  const mis = [...nav.matchAll(/data-scherm="([a-z]+)"[^>]*aria-label="([^"]+)"/g)].filter((m) => m[1] !== m[2].toLowerCase()
-    || !html.includes('id="scherm-' + m[1] + '"') || !new RegExp('function teken' + m[2] + '\\(').test(scripts)).map((m) => m[1] + '/' + m[2]);
-  return !mis.length || mis.join(', ');
-});
-controle('opbouw: het overzicht bovenin het script noemt precies de koppen, in dezelfde volgorde', () => {
-  const kort = (t) => t.replace(/^kern: /, '').split(/:| \(/)[0].trim();
-  const koppen = [...scripts.matchAll(/^\/\* -{10} (.+?) -{10}/gm)].map((m) => kort(m[1]));
-  const kop = (scripts.match(/\/\* thuis — [\s\S]*?\*\//) || [''])[0];
-  const lijst = (kop.split('): ')[1] || '').split('Veiligheid:')[0].replace('daarna:', '·').replace(/\.\s*$/, '').split('·').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  return (lijst.length > 20 && lijst.join('|') === koppen.join('|')) || JSON.stringify({ alleenKop: koppen.filter((k) => !lijst.includes(k)), alleenLijst: lijst.filter((k) => !koppen.includes(k)), volgorde: lijst.join('|') !== koppen.join('|') });
-});
-controle('synchroniseren: toestand in drie delen naar levensduur (sync, syncSessie, syncKeuze), geen vlag dubbel', () => {
-  const veld = (naam) => { const m = new RegExp('^const ' + naam + ' = \\{([^}]*)\\};', 'm').exec(scripts); return m ? m[1].split(',').map((x) => x.split(':')[0].trim()).sort() : []; };
-  const s = veld('sync'), se = veld('syncSessie'), k = veld('syncKeuze');
-  const dubbel = s.concat(se, k).filter((x, i, a) => a.indexOf(x) !== i);
-  return gelijk([se.join(), k.join(), dubbel.length, s.includes('gepeild') || s.includes('opnieuwOk')].join('|'), 'gepeild,persistGevraagd,serverDag|leegGekozen,opnieuwOk,vanTelefoonBewaard|0|false');
-});
-controle('panelen: één opbouw (paneelBasis) voor leesvenster, keuze, bewerken en backup', () => {
-  const i = scripts.indexOf('function paneelBasis('), j = scripts.indexOf('\n}\n', i);
-  const alle = (scripts.match(/<div class="paneel">/g) || []).length, daar = i < 0 ? 0 : (scripts.slice(i, j).match(/<div class="paneel">/g) || []).length;
-  return gelijk(alle + ',' + daar, '1,1');
-});
-controle('geen functie langer dan 50 regels (bovenin het script)', () => {
-  const lang = [];
-  const r = scripts.split('\n');
-  for (let i = 0; i < r.length; i++) {
-    const m = /^(?:async )?function ([\w$]+)\(.*\{\s*$/.exec(r[i]);
-    if (!m) continue;
-    let j = i + 1; while (j < r.length && r[j] !== '}') j++;
-    if (j - i > 50) lang.push(m[1] + ' ' + (j - i));
-  }
-  return gelijk(lang.join(', '), '');
-});
-controle('opslag: alles via OPSLAG; ONEDRIVE alleen in zijn eigen object', () => {
-  const i = scripts.indexOf('const ONEDRIVE = {'), j = scripts.indexOf('\n};\n', i);
-  const buiten = scripts.slice(0, i) + scripts.slice(j);
-  const lek = (buiten.match(/ONEDRIVE\.\w+/g) || []);
-  return gelijk(lek.join() + '|' + /const OPSLAG = ONEDRIVE;/.test(buiten), '|true');
-});
-controle('geen regel langer dan 160 tekens (behalve de CSP en een data-URI: gegenereerd of gecodeerd)', () => {
-  const lang = html.split('\n').map((r, i) => [i + 1, r]).filter(([, r]) => r.length > 160 && !/Content-Security-Policy|url\("data:/.test(r));
-  return gelijk(lang.map(([n, r]) => n + ':' + r.length).join(', '), '');
-});
-controle('opmaak: elk data-plaatje (pijltje enz.) staat één keer in de CSS (hergebruik via een variabele)', () => {
-  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
-  const dubbel = Object.entries((css.match(/url\("data:[^"]+"\)/g) || []).reduce((t, u) => ((t[u] = (t[u] || 0) + 1), t), {})).filter(([, n]) => n > 1);
-  return gelijk(dubbel.map(([u, n]) => n + '× ' + u.slice(0, 60)).join(', '), '');
-});
-controle('levenscyclus: één luisteraar voor achtergrond/terug in beeld, en alle vaste timers in het blok levenscyclus', () => {
-  const blok = scripts.slice(scripts.indexOf('/* ---------- levenscyclus:'), scripts.indexOf('/* ---------- start ---------- */'));
-  const luister = (scripts.match(/addEventListener\('visibilitychange'/g) || []).length, inBlokL = (blok.match(/addEventListener\('visibilitychange'/g) || []).length;
-  const timers = (scripts.match(/\bsetInterval\(/g) || []).length, inBlokT = (blok.match(/\bsetInterval\(/g) || []).length;
-  return gelijk([luister, inBlokL, timers === inBlokT].join(), '1,1,true');
-});
-controle('toestand: elke globale buiten de kern staat in het overzicht bovenin, en het overzicht noemt niets wat er niet is', () => {
-  const na = scripts.slice(scripts.indexOf('/* == einde kern == */'));
-  const decl = [];
-  for (const m of na.matchAll(/^let ([^;\n]+)|^const ([a-z][\w$]*) = (?:\{|new (?:Map|Set|WeakMap))([^;\n]*)/gm)) {
-    if (m[1]) decl.push(...m[1].replace(/\/\/.*$/, '').split(/,(?![^({[]*[)}\]])/).map((x) => x.split('=')[0].trim()));
-    else { decl.push(m[2]); for (const x of (m[3] || '').matchAll(/, ([a-z][\w$]*) = /g)) decl.push(x[1]); }
-  }
-  const blok = (scripts.match(/\/\* Toestand: [\s\S]*?\*\//) || [''])[0];
-  const lijst = blok.split(/\n/).slice(2).join(' ').replace(/\([^)]*\)/g, '').replace(/[A-Z][a-z ]+:/g, ' ').replace('*/', '').match(/[A-Za-z_$][\w$]*/g) || [];
-  const mist = decl.filter((n) => !lijst.includes(n)), teveel = lijst.filter((n) => !decl.includes(n));
-  return (decl.length > 50 && !mist.length && !teveel.length) || JSON.stringify({ mist, teveel });
-});
-controle('keuzeknoppen: alleen keuzeKnop zet "gekozen = kleur, anders zonder achtergrond"', () => {
-  const k = scripts.indexOf('function keuzeKnop('), e = scripts.indexOf('\n}\n', k);
-  const buiten = scripts.slice(0, k) + scripts.slice(e);
-  const los = [...buiten.matchAll(/style\.background = [^;\n]*\? [^;\n]*: 'transparent'/g)].map((m) => m[0].slice(0, 70));
-  return (k > 0 && !los.length) || los.join(' | ') || 'keuzeKnop ontbreekt';
-});
-controle('code: het hele script is geldige JavaScript (niet alleen de kern)', () => { try { new (require('vm').Script)(scripts); return true; } catch (e) { return e.message; } });
-controle('kleuren: het script heeft geen losse kleurcodes buiten KL en KL_DONKER; die en de CSS-variabelen met dezelfde naam zijn gelijk (licht en donker); dezelfde lichte kleur onder een andere naam is ook in donker gelijk', () => {
-  const kl = scripts.match(/const KL = Object\.freeze\(\{([\s\S]*?)\}\);/);
-  if (!kl) return 'geen KL';
-  const kd = scripts.match(/const KL_DONKER = Object\.freeze\(\{([\s\S]*?)\}\);/);
-  if (!kd) return 'geen KL_DONKER';
-  const zonder = scripts.replace(kl[0], '').replace(kd[0], '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
-  const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b/g)].map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7));
-  const blok = (begin) => { const i = html.indexOf(begin); return html.slice(i, html.indexOf('}', i)); };
-  const vars = (t) => Object.fromEntries([...t.matchAll(/--([a-z]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2].toUpperCase()]));
-  const verschil = (k, css, pre) => [...k.matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].filter((m) => css[m[1]] && css[m[1]] !== m[2].toUpperCase()).map((m) => pre + m[1]);
-  const anders = verschil(kl[1], vars(blok(':root{--herhaal')), '').concat(verschil(kd[1], vars(blok('html.donker{color-scheme')), 'donker:'));
-  /* Dezelfde lichte kleur onder een andere naam (grijsIcoon en --zwak) krijgt in donker ook dezelfde kleur. Niet de
-     -v-kleuren (--paarsv …) en wit (KL.wit): vlakken met witte tekst en die tekst zelf, die bewust gelijk blijven. */
-  const licht = vars(blok(':root{--herhaal')), donker = vars(blok('html.donker{color-scheme')), naar = new Map();
-  const zet = (bron, h, d) => { const k = h.toUpperCase(); (naar.get(k) || naar.set(k, new Map()).get(k)).set(bron, (d || h).toUpperCase()); };
-  for (const [n, h] of Object.entries(licht)) if (!/v$/.test(n)) zet('--' + n, h, donker[n]);
-  const kdo = Object.fromEntries([...kd[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)].map((m) => [m[1], m[2]]));
-  for (const m of kl[1].matchAll(/(\w+): '(#[0-9A-Fa-f]{6})'/g)) if (m[1] !== 'wit') zet(m[1], m[2], kdo[m[1]]);
-  for (const [h, b] of naar) if (new Set(b.values()).size > 1) anders.push(h + ' → ' + [...b].map(([n, d]) => n + ':' + d).join(' '));
-  return !los.length && !anders.length || JSON.stringify({ los, anders });
-});
-controle('kleuren in de CSS: alleen als rol (variabele); buiten de rollen geen kleurcode, behalve wit', () => {
-  const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1] || '';
-  const zonder = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[a-z][a-z-]*:#[0-9A-Fa-f]{6}/g, '');
-  const los = [...zonder.matchAll(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g)].filter((m) => !/^#(?:FFFFFF|FFF)$/i.test(m[0]))
-    .map((m) => zonder.slice(Math.max(0, m.index - 40), m.index + 7).replace(/\s+/g, ' '));
-  return !!css && (!los.length || los.join(' | '));
-});
 controle('tests: typen + Enter, meldingtekst en een testwinkel via de hulpjes in test-hulp.cjs (niet per testdeel opnieuw)', () => {
   const fs2 = require('fs'), path2 = require('path');
   const dom = fs2.readFileSync(path2.join(__dirname, 'thuis-dom.cjs'), 'utf8'), hulp = fs2.readFileSync(path2.join(__dirname, 'test-hulp.cjs'), 'utf8');
   const enter = (dom.match(/KeyboardEvent\('keydown', \{ key: 'Enter' \}\)/g) || []).length;
   return gelijk([/async function typEnter/.test(hulp), /function meldingTekst/.test(hulp), /function nieuweWinkel/.test(hulp), enter <= 7].join(), 'true,true,true,true');
-});
-controle('eenheden: één tabel (EENHEDEN); herkennen en tonen zijn daaruit afgeleid, elk woord één keer', () => {
-  const woorden = K.EENHEDEN.flatMap((e) => e.woorden);
-  const uniek = new Set(woorden).size === woorden.length;
-  const afgeleid = Object.keys(K.EENHEID).length === woorden.length && K.EENHEDEN.every((e) => e.woorden.every((w) => K.EENHEID[w][0] === e.basis && K.EENHEID[w][1] === (e.keer || 1)));
-  const tonen = Object.keys(K.PRODUCTDEEL).join() === K.EENHEDEN.filter((e) => e.toon).map((e) => e.basis).join();
-  return gelijk([uniek, afgeleid, tonen].join(), 'true,true,true');
-});
-controle('code: hoeveelheid en invoer op één plek (scheidingsteken alleen in hoeveelDelen, uitlezen van getypte tekst via invoerUitlezen, de regel via hoeveelRegel)', () => {
-  const js = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
-  const tel = (re) => (js.match(re) || []).length;
-  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'/g)].join(), '1,2,1');
-});
-controle('code: geen ongebruikte namen bovenin het script (functies, constanten, variabelen)', () => {
-  const zonderCommentaar = scripts.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
-  const namen = [...zonderCommentaar.matchAll(/^(?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
-  const los = namen.filter((n) => (zonderCommentaar.match(new RegExp('(^|[^\\w$.]|\\.\\.\\.)' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g')) || []).length < 2);
-  return !los.length || los.join(', ');
-});
-controle('veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
-controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {
-  const verdacht = (scripts.match(/innerHTML\s*[+]?=\s*[^;]+;/g) || []).filter((r) => /\.naam|\.tekst|\.notitie|\.link|titel\b|opt\.(titel|naam)|naam\s*\+|\+\s*naam/.test(r));
-  return !verdacht.length || verdacht.join(' | ');
-});
-
-controle('rondjes: één definitie, gevuld even groot als de buitenkant van open (13,5 = 12,4 + 2,2/2)', () => {
-  /* Een afgebroken string ('…' +\n '…') eerst weer aan elkaar. */
-  const r = ((scripts.match(/const RONDJE = \{[\s\S]*?\n\};/) || [''])[0]).replace(/'\s*\+\s*\n\s*'/g, '').replace(/\s*\+\s*\n\s*/g, ' + ');
-  if (!r) return 'RONDJE ontbreekt';
-  const gevuld = [...r.matchAll(/r="([\d.]+)" fill="' \+ KL\./g)].map((m) => +m[1]);
-  const open = [...r.matchAll(/r="([\d.]+)" fill="none" stroke="' \+ KL\.\w+ \+ '" stroke-width="([\d.]+)"/g)].map((m) => +m[1] + m[2] / 2);
-  return (gevuld.length >= 2 && open.length >= 2 && gevuld.concat(open).every((x) => Math.abs(x - 13.5) < 0.01)) || JSON.stringify({ gevuld, open });
 });
 console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ')');
 process.exit(fout ? 1 : 0);
