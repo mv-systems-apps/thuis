@@ -95,6 +95,8 @@ function kern() {
   return ctx.__k;
 }
 const K = kern();
+/* Zoeken zoals de app: de zoeker voor een term op naam en notitie. */
+function zoekPast(naam, notitie, term) { return K.zoeker(term)(naam, notitie); }
 const NU = new Date(2026, 10, 21, 10, 0); // za 21-11-2026 10:00 lokale tijd
 /* Een bestand opbouwen: B({ winkels, artikelen, ... }) → JSON-tekst met versie. */
 const B = (delen) => JSON.stringify(Object.assign({ versie: K.FORMAAT }, delen));
@@ -2152,8 +2154,6 @@ controle('geen regel langer dan 160 tekens (behalve de CSP en een data-URI: gege
 });
 
 /* ---------- één plek ---------- */
-/* Alleen de tests gebruikten een omhulsel rond zoeker; nu hier. */
-function zoekPast(naam, notitie, term) { return K.zoeker(term)(naam, notitie); }
 controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, actieOpNaam, artikelOpId, actieOpId, receptOpId, winkelOpId), niet door een lijst te lopen', () => {
   const los = [...scripts.matchAll(/\b(?:artikelen|acties|recepten|winkels)\.(?:find|some|filter)\(\((\w+)\) => \1\.(?:sleutel|id) ===[^\n]*|acties\.(?:find|some)\([^\n]*normNaam\([^\n]*/g)]
     .map((m) => m[0].slice(0, 80)).filter((t) => !t.startsWith("acties.find((a) => a.id !== behalve && !a.van"));
@@ -2309,6 +2309,8 @@ controle('overgangscode: de kenmerken in de code en de lijst in ontwerp.md zijn 
 if (new Date() >= new Date('2027-01-15T00:00:00') && overgangInCode.length) console.log('LET OP  overgangscode nog aanwezig (' + overgangInCode.join(', ') + '): opruimen als beide telefoons zijn bijgewerkt (ontwerp.md)');
 
 /* ---------- commentaar en documentatie ---------- */
+/* Maandnamen, afgekort en voluit ("10 dec", "10 december"): voor de tests op datummarkeringen. */
+const MAANDEN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 /* Een commentaarblok hoort direct boven de code die het uitlegt. Twee blokken op rij op het hoogste niveau (behalve de
    sectiekoppen "---------- x ----------" en "== kern ==") zijn meestal een kop die bleef staan toen een functie verhuisde. */
 controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok direct boven zijn code)', () => {
@@ -2323,8 +2325,7 @@ controle('geen twee commentaarblokken op rij op het hoogste niveau (één blok d
 });
 controle('commentaar zonder datummarkeringen: wanneer iets veranderde staat in git en ontwerp.md', () => {
   /* Afgekort en voluit ("10 dec" en "10 december"). */
-  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-  const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MN + '(?=[),;:])', 'g');
+  const dat = new RegExp('(?:\\(|[,;] )\\d{1,2} ' + MAANDEN + '(?=[),;:])', 'g');
   const los = [];
   for (const c of html.match(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:'"\\])\/\/[^\n]*/g) || []) {
     for (const m of c.replace(/"[^"]*"/g, '""').matchAll(dat)) los.push(c.slice(0, 60).replace(/\s+/g, ' '));
@@ -2335,9 +2336,8 @@ controle('ontwerp.md beschrijft de huidige stand: geen datummarkeringen (de gesc
   const bij = path.join(path.dirname(APP), 'ontwerp.md');
   const tekst = fs.readFileSync(fs.existsSync(bij) ? bij : path.join(__dirname, 'ontwerp.md'), 'utf8');
   /* Afgekort en voluit ("10 dec" en "10 december"). */
-  const MN = '(?:jan(?:uari)?|feb(?:ruari)?|mrt|maart|apr(?:il)?|mei|juni?|juli?|aug(?:ustus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   const zonder = tekst.replace(/"[^"]*"/g, '""');
-  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
+  const los = [...zonder.matchAll(new RegExp('(?:\\(|[,;] |\\b(?:sinds|vóór|op|vanaf|na) )\\d{1,2} ' + MAANDEN + '\\b|review \\d', 'g'))].map((m) => zonder.slice(Math.max(0, m.index - 30), m.index + 15).replace(/\s+/g, ' '));
   return !los.length || los.join(' | ');
 });
 controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in de namen van de tests en mutaties', () => {
@@ -2379,8 +2379,7 @@ controle('testhulp: recepten en velden met een object (voor, ingredienten) gaan 
   return terug === regels || terug;
 });
 controle('tests: typen + Enter, meldingtekst en een testwinkel via de hulpjes in test-hulp.cjs (niet per testdeel opnieuw)', () => {
-  const fs2 = require('fs'), path2 = require('path');
-  const dom = fs2.readFileSync(path2.join(__dirname, 'thuis-dom.cjs'), 'utf8'), hulp = fs2.readFileSync(path2.join(__dirname, 'test-hulp.cjs'), 'utf8');
+  const dom = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8'), hulp = fs.readFileSync(path.join(__dirname, 'test-hulp.cjs'), 'utf8');
   const enter = (dom.match(/KeyboardEvent\('keydown', \{ key: 'Enter' \}\)/g) || []).length;
   return gelijk([/async function typEnter/.test(hulp), /function meldingTekst/.test(hulp), /function nieuweWinkel/.test(hulp), enter <= 7].join(), 'true,true,true,true');
 });
