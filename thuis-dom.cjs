@@ -4794,18 +4794,18 @@ const BEGIN = [
     controle('wekelijks met 500 g deze keer (normaal 200 g): afgevinkt en terug uit de mand: weer 500 g deze keer', voor === 'true,200 g,500 g' && weg.startsWith('false') && st() === 'true,200 g,500 g', [voor, weg, st()].join(' | '));
     w.close();
   }
-  if (deel('5z66p artikelen: hoeveelheid en aantal optellen')) {
+  if (deel('5z66p artikelen: hoeveelheid en aantal vervangen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval("handelen([{ actie: 'nieuw', soort: 'winkel', id: 'ww002', velden: { naam: 'Testwinkel' } }, { actie: 'nieuw', soort: 'artikel', id: 'kk002', velden: { naam: 'Koek', soort: 'wekelijks' } }])");
     d.getElementById('tab-artikelen').click(); await slaap(20);
     const vak = d.getElementById('invoerTekst'), typ = (t) => typEnter(w, vak, t);
     await typ('boter 500g'); await typ('Boter 250gr'); await typ('koek 2x'); await typ('koek 3x');
     await typ('2 teentjes knoflook'); await typ('knoflook 3 teentjes');
-    const kn = w.eval("const k = artikelen.find((x) => x.sleutel === 'knoflook'); [k.rec.hoeveel, aantalDezeKeer(k)].join('/')");
+    const kn = w.eval("const k = artikelen.find((x) => x.sleutel === 'knoflook'); [k.rec.hoeveel, (k).eigen].join('/')");
     const rij = (n) => [...d.querySelectorAll('#lijst .item')].find((r) => r.querySelector('.naam > span').textContent === n);
     const lijstRegel = rij('boter') ? rij('boter').querySelector('.hoeveel').textContent : 'geen';
     const koek = w.eval("const k = model.artikelen.get('kk002'); k.opaantal");
-    const boterN = String(w.eval("aantalDezeKeer(artikelen.find((x) => x.sleutel === 'boter'))"));
+    const boterN = String(w.eval("(artikelen.find((x) => x.sleutel === 'boter')).eigen"));
     const volg = rij('boter') ? [...rij('boter').querySelector('.tekst').children].map((x) => x.className.split(' ')[0]).join('>') : '';
     d.getElementById('tab-boodschappen').click(); await slaap(30);
     const wr = [...d.querySelectorAll('#winkelLijst .wrij')].find((r) => r.querySelector('.nm').firstChild.textContent === 'boter');
@@ -4817,9 +4817,9 @@ const BEGIN = [
     const bewaar = async (tekst) => { rij('boter').querySelector('.tekst').click(); await slaap(20); const v = d.getElementById('artikelHoeveel'), was = v.value;
       v.value = tekst; v.dispatchEvent(new w.Event('input')); d.getElementById('artikelOpslaan').click(); await slaap(40); return was; };
     const delen = await bewaar('250 gr');
-    const naWeg = w.eval("model.artikelen.get('" + bid + "').hoeveel + '/' + aantalDezeKeer(artikelOpId.get('" + bid + "'))") + '/' + (rij('boter').querySelector('.hoeveel') || {}).textContent;
+    const naWeg = w.eval("model.artikelen.get('" + bid + "').hoeveel + '/' + (artikelOpId.get('" + bid + "')).eigen") + '/' + (rij('boter').querySelector('.hoeveel') || {}).textContent;
     await bewaar('250 g + 3 pakjes');
-    const fout = (meldingTekst(d, 'm-hoeveel') || 'geen melding') + '/' + w.eval("const r = model.artikelen.get('" + bid + "'); [r.hoeveel, r.verp, aantalDezeKeer(artikelOpId.get(r.id))].join()");
+    const fout = (meldingTekst(d, 'm-hoeveel') || 'geen melding') + '/' + w.eval("const r = model.artikelen.get('" + bid + "'); [r.hoeveel, r.verp, (artikelOpId.get(r.id)).eigen].join()");
     /* Afvinken: weg; terug uit de winkelmand: weer terug. */
     w.eval("boodschappenStand.id = 'ww002'"); d.getElementById('tab-boodschappen').click(); await slaap(30);
     const r2 = [...d.querySelectorAll('#winkelLijst .wrij')].find((r) => r.querySelector('.nm').firstChild.textContent === 'boter');
@@ -4832,8 +4832,8 @@ const BEGIN = [
     w.eval("logSluiten()"); await slaap(20);
     w.eval("terugOpLijst('" + bid + "')"); await slaap(40);
     const naTerug = w.eval("model.artikelen.get('" + bid + "').hoeveel || '-'");
-    controle('hoeveelheid: "boter 500g" + "Boter 250gr" = 750 g (500 + 250) op een eigen regel onder de naam, ook in Boodschappen; "koek 2x" + "koek 3x" = 5; boter 2× (een hoeveelheid is 1×), knoflook 2 + 3 teentjes blijft 1×; deze keer wijzigen in Artikel bewerken (veld Hoeveelheid; "3 pakjes" erin = aantal deze keer 3 en verpakking pakje, geen melding) met het totaal op een eigen regel onder het label; afvinken = van de lijst, de aankoop houdt hem (ook in Aankopen te zien) en eenmalig houdt hem ook (zoals het aantal), terug uit de mand = terug',
-      lijstRegel === '750 g (500 + 250)' && /^tekstknop>hoeveel/.test(volg) && bood === '750 g (500 + 250)' && lees === '2× boter, 750 g, afvinken' && koek === '5' && delen === '500 g + 250 g' && boterN === '2' && kn === '2 teen; 3 teen/1' && naWeg === '250 g/2/250 g' && fout === 'geen melding/250 g,pakje,3' && naVink === '250 g' && ak === '250 g' && akTekst === '250 g' && naTerug === '250 g',
+    controle('hoeveelheid: "boter 500g" en daarna "Boter 250gr" = 250 g (vervangen, niet opgeteld) op een eigen regel onder de naam, ook in Boodschappen; "koek 2x" en daarna "koek 3x" = 3; boter 1×, knoflook "2 teentjes" en daarna "3 teentjes" = 3 teentjes, 1×; deze keer wijzigen in Artikel bewerken (veld Hoeveelheid; "3 pakjes" erin = aantal deze keer 3 en verpakking pakje, geen melding) met het totaal op een eigen regel onder het label; afvinken = van de lijst, de aankoop houdt hem (ook in Aankopen te zien) en eenmalig houdt hem ook (zoals het aantal), terug uit de mand = terug',
+      lijstRegel === '250 g' && /^tekstknop>hoeveel/.test(volg) && bood === '250 g' && lees === 'boter, 250 g, afvinken' && koek === '3' && delen === '250 g' && boterN === '1' && kn === '3 teen/1' && naWeg === '250 g/1/250 g' && fout === 'geen melding/250 g,pakje,3' && naVink === '250 g' && ak === '250 g' && akTekst === '250 g' && naTerug === '250 g',
       [lijstRegel, volg, bood, lees, koek, boterN, kn, delen, naWeg, fout, naVink, ak, akTekst, naTerug].join(' | '));
   }
   if (deel('5z66q artikelen: een bestaande naam met een hoeveelheid erin blijft heel')) {
@@ -4857,11 +4857,11 @@ const BEGIN = [
     vak.focus(); vak.value = 'cola 1,5l 2x'; vak.dispatchEvent(new w.Event('input')); await slaap(30);
     const z1 = [...d.querySelectorAll('#lijst .item .naam > span')].map((x) => x.textContent).join('+');
     vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); await slaap(40);
-    const c2 = w.eval("[artikelen.filter((x) => /^cola/i.test(x.naam)).length, aantalDezeKeer(artikelOpId.get('co001'))].join()");
-    controle('bestaande naam "Cola 1,5l" typen = dat artikel (geen nieuw "Cola"); Artikel bewerken laat de naam heel ("Eieren 10 stuks", "Spa blauw 1,5l"); typen "cola 1,5l 2x" vindt Cola 1,5l en Enter telt 2 bij Cola 1,5l op',
-      c1 === 'Cola 1,5l,true,-' && e1 === 'Eieren 10 stuks,1,-,scharrel' && z1 === 'Cola 1,5l' && c2 === '1,3' && e2 === 'Spa blauw 1,5l,-', [c1, e1, z1, c2, e2].join(' | '));
+    const c2 = w.eval("[artikelen.filter((x) => /^cola/i.test(x.naam)).length, (artikelOpId.get('co001')).eigen].join()");
+    controle('bestaande naam "Cola 1,5l" typen = dat artikel (geen nieuw "Cola"); Artikel bewerken laat de naam heel ("Eieren 10 stuks", "Spa blauw 1,5l"); typen "cola 1,5l 2x" vindt Cola 1,5l en Enter zet Cola 1,5l op 2×',
+      c1 === 'Cola 1,5l,true,-' && e1 === 'Eieren 10 stuks,1,-,scharrel' && z1 === 'Cola 1,5l' && c2 === '1,2' && e2 === 'Spa blauw 1,5l,-', [c1, e1, z1, c2, e2].join(' | '));
   }
-  if (deel('5z66r winkels: hoeveelheid in een winkel (normaal), maximaal 20 delen')) {
+  if (deel('5z66r winkels: hoeveelheid in een winkel (normaal), typen vervangt ook 20 delen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
     w.eval("handelen([{ actie: 'nieuw', soort: 'winkel', id: 'ww003', velden: { naam: 'Testwinkel' } }, { actie: 'nieuw', soort: 'artikel', id: 'bt003', velden: { naam: 'Boter', soort: 'regelmatig', op: '2026-12-01T10:00', ophoeveel: Array(20).fill('250 g').join('; ') } }])");
     w.eval("toonScherm('winkels'); winkelOpenen('ww003')"); await slaap(20);
@@ -4871,10 +4871,10 @@ const BEGIN = [
     d.getElementById('tab-artikelen').click(); await slaap(20);
     const vak = d.getElementById('invoerTekst');
     await typEnter(w, vak, 'boter 250g');
-    const m2 = meldingTekst(d, 'm-hoeveel');
-    const n = w.eval("model.artikelen.get('bt003').ophoeveel.split('; ').length");
-    controle('in een winkel: "Kaas 250g" = normaal 250 g, stil (niet op de lijst), "Boter 500g" ook bij een bestaand artikel; bij 20 delen "Maximaal 20 delen." en geen 21e',
-      m1 === 'geen melding/250 g/false/500 g' && /Maximaal 20 delen\./.test(m2) && n === 20, [m1, m2, n].join(' | '));
+    const m2 = meldingTekst(d, 'm-hoeveel') || 'geen melding';
+    const n = w.eval("model.artikelen.get('bt003').ophoeveel");
+    controle('in een winkel: "Kaas 250g" = normaal 250 g, stil (niet op de lijst), "Boter 500g" ook bij een bestaand artikel; bij 20 delen vervangt "boter 250g" ze, zonder melding',
+      m1 === 'geen melding/250 g/false/500 g' && m2 === 'geen melding' && n === '250 g', [m1, m2, n].join(' | '));
   }
   if (deel('5z66s doen: Doen › Alles per 50 met Toon meer')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -5012,8 +5012,8 @@ const BEGIN = [
     /* Op de lijst: deze keer. */
     w.eval("scherm.filter = 'L'; tekenArtikelen()"); await typEnter(w, vak, 'eieren 1x');
     const e3 = w.eval("const r = model.artikelen.get('eie09'); [r.aantal || '1', r.opaantal || '-'].join()");
-    controle('typen in Wekelijks: "eieren 1x" = normaal 1 (op de lijst, geen deze keer), "poedersuiker 250g" = nieuw wekelijks met normaal 250 g; nog eens "eieren 2x" = normaal 2; op Op de lijst telt het voor deze keer erbij',
-      e1 === '1,-,true' && p1 === 'wekelijks,250 g,-,250 g,true' && e2 === '2,-' && e3 === '2,3', [e1, p1, e2, e3].join(' | '));
+    controle('typen in Wekelijks: "eieren 1x" = normaal 1 (op de lijst, geen deze keer), "poedersuiker 250g" = nieuw wekelijks met normaal 250 g; nog eens "eieren 2x" = normaal 2; op Op de lijst vervangt "eieren 1x" het aantal deze keer',
+      e1 === '1,-,true' && p1 === 'wekelijks,250 g,-,250 g,true' && e2 === '2,-' && e3 === '2,1', [e1, p1, e2, e3].join(' | '));
   }
   if (deel('5z66y artikelen: verpakking als eenheid van het aantal')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -6210,7 +6210,7 @@ const BEGIN = [
     const vak = d.getElementById('invoerTekst');
     w.eval("scherm.filter = ''; tekenArtikelen()");
     await typEnter(w, vak, 'zuivelmelk 1 l');
-    const zm = w.eval("(() => { const a = artikelOpId.get('zui91'); return aantalDezeKeer(a) + '/' + hoeveelAlsTekst(a.hoeveelEigen); })()");
+    const zm = w.eval("(() => { const a = artikelOpId.get('zui91'); return (a).eigen + '/' + hoeveelAlsTekst(a.hoeveelEigen); })()");
     controle('typen "zuivelmelk 1 l" (normaal 3× en 3 l, niet op de lijst) → 1× en 1 l', zm === '1/1 l', zm);
     await typEnter(w, vak, 'Cola 1,5 l');
     controle('"Cola 1,5 l" = het bestaande "Cola 1,5l" (geen nieuw artikel)', w.eval("artikelen.filter((a) => /^cola/i.test(a.naam)).length") === 1 && !!w.eval("artikelOpId.get('col91').op"));

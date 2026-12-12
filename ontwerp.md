@@ -542,9 +542,11 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   uit (Artikelen, Boodschappen, Winkels, ingrediënt toevoegen); een bewerkscherm (Artikel bewerken, paneel Ingrediënt)
   nooit: de naam is precies wat je typt ("Spa blauw 1,5l" kan dus), en daar helpt alleen het hoeveelheidsveld ("2 e"
   → el, "300g" → eenheidknop g). Midden in de naam of zonder x of
-  verpakking telt het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan telt het aantal erbij op
-  ("koek 2x" en daarna "koek 3x" = 5×); een maat (g, ml) zonder aantal telt als 1× ("2x boter 250g" en daarna "boter
-  250g" = boter 3×, 750 g (3× 250); gelijke delen samen getoond). Bestaat de hele getypte naam al ("Cola 1,5l"), dan
+  verpakking telt het niet ("Pampers 4", "7up", "6x1,5l"). Staat het al op de lijst, dan vervangt wat je typt het
+  aantal en de hoeveelheid van deze keer, net als Deze keer in Artikel bewerken ("koek 2x" en daarna "koek 3x" = 3×;
+  "2x boter 250g" en daarna "boter 250g" = 1×, 250 g); wat je niet typt, blijft. Bewuste keuze: optellen gaf
+  verwarring (typen jullie het allebei, dan staat het dubbel); de reden van een aanpassing zet je zelf in de notitie.
+  Tijdens het typen zie je de oude waarde nog in de gevonden regel. Bestaat de hele getypte naam al ("Cola 1,5l"), dan
   is dat het artikel en wordt er niets uitgelezen; is de naam zonder het aantal een artikel ("Cola 1,5l 2x"), dan is
   dat het artikel met dat aantal; tijdens het typen zoekt de lijst al op de naam zonder aantal en hoeveelheid. De spatie
   tussen getal en eenheid telt bij namen niet ("Cola 1,5 l" is "Cola 1,5l"). Snapt de app het maar half (een +, twee
@@ -557,9 +559,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   half, halve, een halve, anderhalf, anderhalve; dan de eenheid, eventueel met een punt erachter: g, gr, gram, kg,
   kilo, ons (100 g), pond (500 g), ml, cl, dl, l, lt, liter; en delen van het product in hun eigen eenheid:
   tl/theelepel, el/eetlepel, teentje, plak/plakje, snufje, scheutje, blaadje, takje, stengel, schijf/schijfje,
-  stuk/stuks/st, rol/rollen ("eieren 10 stuks" = één doos met de regel 10 stuks); die tellen alleen bij dezelfde
-  eenheid op ("2 teentjes" en "3 teentjes" = 5 teentjes) en verhogen het aantal niet, een maat (g, ml) zonder aantal
-  wel met 1); "boter 250g", "1,5 kg aardappels", "2 ons kaas") gaat erbij in de hoeveelheid van deze keer, in elke
+  stuk/stuks/st, rol/rollen ("eieren 10 stuks" = één doos met de regel 10 stuks); een
+  maat (g, ml) zonder aantal geldt als 1×); "boter 250g", "1,5 kg aardappels", "2 ons kaas") wordt de hoeveelheid van deze keer, in elke
   volgorde met een aantal ("2x boter 250g" = 2× 250 g). Getoond op een eigen regel onder de naam (heel, ook als hij
   lang is), boven de eerste regel van de notitie, in Artikelen en in Boodschappen: turquoise met een gewichtje,
   opgeteld per soort (gewicht bij gewicht, inhoud bij inhoud; vanaf 1000 in kg of l) en de delen grijs erachter ("750
@@ -648,7 +649,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Afvinken of van de lijst: weg van het artikel; de regel in Aankopen houdt de hoeveelheid van die keer (`hoeveel`,
   eigen regel onder de naam, ook in de CSV); terug uit de winkelmand of Van de lijst gehaald: terug. In een winkel of
   afdeling (het komt daar niet op de lijst) wordt een hoeveelheid stil de normale, net als het aantal. Hooguit 20
-  delen; een 21e geeft de melding "Maximaal 20 delen.".
+  delen (in een hoeveelheidsveld); meer geeft de melding "Maximaal 20 delen.".
 
 ### 5.4 Boodschappen (tabblad; in de code scherm-boodschappen)
 - Per artikel leg je vast in welke winkels het te koop is, en per winkel in
@@ -1356,6 +1357,8 @@ backup van vóór de huidige bestandsvorm is niet meer terug te zetten ("onbeken
 - **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van een oudere versie, worden bij het lezen die dag om 00:00 en het
   bestand wordt dan geschreven. Weg (samen met het lezen van een datum zonder tijd) zodra beide telefoons het bestand
   daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
+- **hoeveelerbij**: de handeling `hoeveelErbij` (een getypte hoeveelheid erbij) maakt de app niet meer (typen vervangt);
+  een oudere versie of een wachtrij kan hem nog sturen. Weg zodra beide telefoons bijgewerkt zijn en hun wachtrij leeg is.
 
 ### Eén bestand
 De app blijft één bestand `thuis.html`, ook de kern. Een aparte `thuis-kern.js` zou het knippen in de tests en een deel

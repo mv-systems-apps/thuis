@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-TFLTXchDciDW+2B9CgGXXgsy1FX+adsSZYbzsDxd0YM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-VIwkzkY0rPeh1dLeIJiMroO8C6HjFC271RXp1NoWYBs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-009</div>
   </section>
 </main>
 
@@ -1340,7 +1340,6 @@ const MAAT_MAX = 1000000;
 const HOEVEEL_MAX = 20;
 /* De delen van een hoeveelheid ("500 g; 250 g" → ["500 g", "250 g"]); leeg = geen. Eén plek voor het scheidingsteken. */
 function hoeveelDelen(v) { return v ? String(v).split('; ') : []; }
-function hoeveelVol(v) { return hoeveelDelen(v).length >= HOEVEEL_MAX; }
 /* Deze keer geen hoeveelheid, terwijl er normaal wel een is. */
 const HOEVEEL_GEEN = '-';
 /* De velden voor deze keer: alleen op de lijst, weg als het van de lijst gaat, bewaard voor terugzetten (Van de lijst
@@ -1451,8 +1450,7 @@ const SCHEMA = {
       rechtzet: (a) => (a.opaantal && !RECEPT_AANTAL.test(a.opaantal) ? ((a.opaantal = ''), 1) : 0) },
     /* Hoeveelheid deze keer: delen gescheiden door "; ", elk een maat ("250 g", "1500 ml", "2× 250 g", "2 teen")
        of tekst die geen maat is ("een beetje"); leeg = de hoeveelheid normaal (hoeveel), HOEVEEL_GEEN = deze keer geen. Alleen op de lijst; gaat weg als het
-          van de lijst gaat. Erbij met een eigen handeling (hoeveelErbij), zodat
-       twee telefoons tegelijk iets kunnen toevoegen. */
+       van de lijst gaat. Typen vervangt (zet), net als Deze keer in Artikel bewerken. */
     ophoeveel: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === HOEVEEL_GEEN || hoeveelGeldig(v)), samen: 'stil',
       voorwaarde: (r, h) => !(h.nieuw && (!r.op || (isTekst(h.keer) && h.keer !== r.op))), naZet: (r) => { eenmaligHoeveel(r); },
       rechtzet: (a) => leegAlsOngeldig('ophoeveel')(a) + eenmaligHoeveel(a) },
@@ -2363,8 +2361,9 @@ function vraagWordt(r) {
   if (!r.opvraag) r.opvraag = String(r.soort === 'eenmalig' ? (+r.aantal || 1) : (+r.opaantal || +r.aantal || 1));
   r.opaantal = '';
 }
-/* Een deel van de hoeveelheid erbij (alleen op de lijst, voor deze keer; vanaf de hoeveelheid normaal als er voor deze
-   keer nog niets is), achteraan. Zo tellen twee telefoons die tegelijk iets toevoegen allebei mee. */
+/* overgang hoeveelerbij: een deel van de hoeveelheid erbij (alleen op de lijst, voor deze keer; vanaf de hoeveelheid
+   normaal als er voor deze keer nog niets is), achteraan. Alleen nog uit een wachtrij of van een oudere versie: typen
+   vervangt nu. */
 function handelHoeveel(model, h, verz, r) {
   if (!isTekst(h.deel) || !DEEL_HOEVEEL.test(h.deel)) return { status: 'vervallen', reden: 'ongeldig' };
   if (!r.op || (isTekst(h.keer) && h.keer !== r.op)) return { status: 'al' };
@@ -3414,11 +3413,6 @@ function hoeveelTonen(ophoeveel) {
   /* De delen alleen als er echt iets opgeteld is (meer delen van dezelfde soort, of een aantal ×). */
   const opgeteld = delen.some((x) => x.n > 1) || Object.keys(som).some((b) => delen.filter((x) => x.b === b).length > 1);
   return { tekst: [tekst].concat(vrij).join(' + '), delen: opgeteld ? samen.map(kort).join(' + ') : '' };
-}
-/* Hoeveel er deze keer op de lijst staat (eigen deel): eenmalig het aantal, anders het lijstaantal of het vaste aantal. */
-function aantalDezeKeer(a) {
-  if (a.letter === 'E' || a.soort === 'eenmalig') return +a.aantal || 1;
-  return (a.rec && +a.rec.opaantal) || +a.aantal || 1;
 }
 /* Het aantal deze keer (op de lijst): eenmalig het aantal zelf; anders het lijstaantal van deze keer (keer = op). */
 function bouwAantalDezeKeer(a, n, op) {
@@ -8648,15 +8642,13 @@ function normaalErbij(bestaand, metAantal) {
   if (metAantal.deel && metAantal.deel !== bestaand.hoeveelNormaal) hs.push(zetA(id, 'hoeveel', bestaand.hoeveelNormaal, metAantal.deel));
   return hs;
 }
-/* Getypt elders, het artikel bestaat: het aantal en de hoeveelheid van deze keer. Stond het er al op: opgeteld; zo
-   niet: allebei wat je typt ("melk 1 l" bij normaal 3× en 3 l = 1× en 1 l), niet bovenop het normale. */
+/* Getypt elders, het artikel bestaat: wat je typt wordt het aantal en de hoeveelheid van deze keer, ook als het er al
+   op stond (vervangen, niet opgeteld: zelfde regel als Deze keer in Artikel bewerken; "melk 1 l" bij 3× en 3 l = 1× en
+   1 l). Wat je niet typt, blijft. */
 function dezeKeerErbij(bestaand, metAantal, erbij, t) {
   const id = bestaand.id, op = bestaand.op || t, hs = [];
-  if (erbij) hs.push(...bouwAantalDezeKeer(bestaand, Math.min(99, erbij + (bestaand.op ? aantalDezeKeer(bestaand) : 0)), op));
-  if (!metAantal.deel) return hs;
-  if (!bestaand.op) hs.push(zetA(id, 'ophoeveel', bestaand.rec.ophoeveel || '', opHoeveelWaarde(bestaand, metAantal.deel), { keer: op }));
-  else if (hoeveelVol(eigenHoeveel(bestaand.rec))) sluitMelding(M.hoeveel, 'Maximaal ' + HOEVEEL_MAX + ' delen.');
-  else hs.push({ actie: 'hoeveelErbij', soort: 'artikel', id, deel: metAantal.deel, keer: op });
+  if (erbij) hs.push(...bouwAantalDezeKeer(bestaand, Math.min(99, erbij), op));
+  if (metAantal.deel) hs.push(zetA(id, 'ophoeveel', bestaand.rec.ophoeveel || '', opHoeveelWaarde(bestaand, metAantal.deel), { keer: op }));
   return hs;
 }
 /* Een nieuw artikel, op de lijst: in Wekelijks en Regelmatig met het normale aantal en de normale hoeveelheid, elders
