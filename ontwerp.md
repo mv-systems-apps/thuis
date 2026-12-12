@@ -1356,14 +1356,7 @@ Een overgang voor een oudere versie (handelingen uit een wachtrij, een oude opsl
 kenmerk `overgang <naam>:` en staat hier met wanneer hij weg kan; de kerntest houdt deze lijst en de code gelijk. Een
 backup van vóór de huidige bestandsvorm is niet meer terug te zetten ("onbekend formaat").
 
-- **oudeVelden**: de oude instelling `wekelijks` en `opdoor` bij een artikel worden bij het lezen weggehaald en het
-  bestand wordt dan geschreven (anders blijven ze als onbekend veld staan). Weg zodra beide telefoons het bestand
-  daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
-- **datumtijd**: aankoopdagen (`gekocht`) zonder tijd, van een oudere versie, worden bij het lezen die dag om 00:00 en het
-  bestand wordt dan geschreven. Weg (samen met het lezen van een datum zonder tijd) zodra beide telefoons het bestand
-  daarna hebben gelezen en geschreven (een paar dagen na het bijwerken).
-- **hoeveelerbij**: de handeling `hoeveelErbij` (een getypte hoeveelheid erbij) maakt de app niet meer (typen vervangt);
-  een oudere versie of een wachtrij kan hem nog sturen. Weg zodra beide telefoons bijgewerkt zijn en hun wachtrij leeg is.
+Nu geen (datumtijd, oudeVelden en hoeveelerbij zijn weg sinds beide telefoons bijgewerkt zijn).
 
 ### Eén bestand
 De app blijft één bestand `thuis.html`, ook de kern. Een aparte `thuis-kern.js` zou het knippen in de tests en een deel

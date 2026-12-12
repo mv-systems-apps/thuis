@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-fvuz+III0h8GHSGGLtNjGUs6KkDNFNDyQogtFEHVR/Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-43njkGjzF6SAkkQHq6yjW5hP0xOBb6dZfUTy9HVBxaM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-016</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-017</div>
   </section>
 </main>
 
@@ -1665,10 +1665,9 @@ const VELDTYPEN = {
   },
   /* gekocht: de laatste datums. */
   datums: {
-    /* Met tijd (JJJJ-MM-DDTUU:MM). overgang datumtijd: een datum zonder tijd (van een oudere versie) wordt bij het lezen
-       die dag om 00:00 (rechtzetten), zodat het bestand het daarna met tijd bewaart. */
+    /* Met tijd (JJJJ-MM-DDTUU:MM). */
     lees: (v, k, fout) => {
-      if (v !== undefined && (!Array.isArray(v) || v.some((d) => !isTekst(d) || !(DATUM.test(d) || TIJDSTIP.test(d))))) fout('ongeldige aankoopdatums');
+      if (v !== undefined && (!Array.isArray(v) || v.some((d) => !isTekst(d) || !TIJDSTIP.test(d)))) fout('ongeldige aankoopdatums');
       return (v || []).slice();
     },
     schrijf: (v) => (v.length ? v.slice() : undefined),
@@ -1883,14 +1882,8 @@ function rechtzetten(model) {
       rec.ingredienten.delete(id); model.rechtgezet++;
     }
   }
-  /* overgang oudeVelden: velden die de app niet meer kent en die anders als onbekend veld bewaard blijven: de oude
-     instelling wekelijks (het automatische moment) en opdoor bij een artikel. Eén keer weg, het bestand wordt geschreven. */
-  if (model.instellingen.wekelijks) { delete model.instellingen.wekelijks; model.rechtgezet++; }
   /* "voor" zonder "op" (of "opvoor" zonder "voor") kan niet: rechtzetten. */
   for (const a of model.artikelen.values()) {
-    if (a.extra && 'opdoor' in a.extra) { delete a.extra.opdoor; model.rechtgezet++; }
-    /* overgang datumtijd: aankoopdagen zonder tijd krijgen 00:00. */
-    if (a.gekocht.some((d) => DATUM.test(d))) { a.gekocht = a.gekocht.map((d) => (DATUM.test(d) ? d + 'T00:00' : d)); model.rechtgezet++; }
     if (!a.op && heeftDezeKeer(a)) { leegDezeKeer(a); model.rechtgezet++; }
     /* De regels per veld uit SCHEMA (rechtzet), in deze volgorde (de ene combinatie hangt af van de andere). */
     for (const k of ARTIKEL_RECHTZET) model.rechtgezet += SCHEMA.artikel[k].rechtzet(a);
@@ -2012,9 +2005,7 @@ const HANDELINGEN = {
   /* Een regel in Aankopen of Afgerond wijzigen: naam, tijd; bij een aankoop ook winkel en onzeker. */
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id', 'winkel'] },
   ingredient: { soort: 'recept', bestaand: true, doe: handelIngredient, ids: ['id', 'ingredient'], nieuweId: (h) => h.ingredient },
-  voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing', 'bron'] },
-  /* overgang hoeveelerbij: alleen nog van een oudere versie of uit een wachtrij (handelHoeveel). */
-  hoeveelErbij: { soort: 'artikel', bestaand: true, doe: handelHoeveel, ids: ['id'] }
+  voor: { soort: 'artikel', bestaand: true, doe: handelVoor, ids: ['id', 'recept', 'ing', 'bron'] }
 };
 function pasToe(model, h) {
   const regel = eigen(HANDELINGEN, h.actie);
@@ -2381,19 +2372,6 @@ function wegTijd(r, h) {
 function vraagWordt(r) {
   if (!r.opvraag) r.opvraag = String(r.soort === 'eenmalig' ? (+r.aantal || 1) : (+r.opaantal || +r.aantal || 1));
   r.opaantal = '';
-}
-/* overgang hoeveelerbij: een deel van de hoeveelheid erbij (alleen op de lijst, voor deze keer; vanaf de hoeveelheid
-   normaal als er voor deze keer nog niets is), achteraan. Alleen nog uit een wachtrij of van een oudere versie: typen
-   vervangt nu. */
-function handelHoeveel(model, h, verz, r) {
-  if (!isTekst(h.deel) || !DEEL_HOEVEEL.test(h.deel)) return { status: 'vervallen', reden: 'ongeldig' };
-  if (!r.op || (isTekst(h.keer) && h.keer !== r.op)) return { status: 'al' };
-  const delen = hoeveelDelen(eigenHoeveel(r));
-  if (delen.length >= HOEVEEL_MAX) return { status: 'al' };
-  delen.push(h.deel);
-  r.ophoeveel = delen.join('; ');
-  eenmaligHoeveel(r);
-  return { status: 'ok' };
 }
 /* Een artikel voor een recept op de lijst (aantal "1"–"99"), het aantal wijzigen, of dat
    recept er weer af (''). Stond het er nog niet op, dan komt het erop, alleen voor

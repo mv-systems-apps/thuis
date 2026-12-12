@@ -5,6 +5,9 @@ in git.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
+- Overgangscode weg nu beide telefoons bijgewerkt zijn: datumtijd (aankoopdag zonder tijd), oudeVelden (instelling
+  wekelijks, opdoor) en hoeveelerbij (de oude erbij-handeling). Een backup van daarvoor met zulke data is niet meer
+  goed terug te zetten.
 - Notitieknoppen zoals Doen: Datum bovenaan en Tag (regel boven en regel onder weg); de regel met de cursor komt in beeld.
 - Afgerond zoals Doen: onder de naam de datum van de actie (met herhaling) en de eerste regel van de notitie; zoeken ook
   op de notitie; de notitie achteraf te wijzigen, met de notitieknoppen. Nieuwe optionele velden (notitie, datum,

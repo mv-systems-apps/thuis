@@ -1159,24 +1159,6 @@ controle('CSV: aantal en hoeveelheid normaal (met verpakking), deze keer apart; 
   const csv = k.backupCsv(m);
   return gelijk([/\nArtikel;Poedersuiker;;wekelijks;;2 zakken;250 g;3 zakken, 500 g;;;;op de lijst\r/.test(csv), /\nIngrediënt;Knoflook;Lasagne;;;1;2 teentjes;;;;;\r/.test(csv), /\nAankoop;Boter;;;;;500 g;;;;14-11-2026 10:05;\r/.test(csv)].join(), 'true,true,true');
 });
-/* De handeling hoeveelErbij maakt de app niet meer (typen vervangt); een oudere versie of een wachtrij kan hem nog sturen.
-   Alle gevallen hier bij elkaar, zodat de overgang in één keer weg kan (ontwerp.md, Overgangscode). */
-controle('overgang hoeveelerbij: erbij van twee telefoons tellen allebei, vanaf normaal; alleen op de lijst en voor deze keer; eenmalig wordt hoeveel; van de lijst = weg', () => {
-  const k = kern(), T = '2026-11-21T09:00';
-  const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: T }, kaa01: { naam: 'Kaas', soort: 'regelmatig' },
-    pds01: { naam: 'Poedersuiker', soort: 'wekelijks', hoeveel: '300 g', op: T }, mel01: { naam: 'Melk', soort: 'eenmalig', op: T, hoeveel: '1 l' } } });
-  k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'pds01', deel: '250 g', keer: T }));
-  k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'mel01', deel: '500 ml', keer: T }));
-  const normaal = m.artikelen.get('pds01').ophoeveel, eenmalig = m.artikelen.get('mel01').hoeveel + '/' + (m.artikelen.get('mel01').ophoeveel || '-');
-  const st = [k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '500 g', keer: T })).status,
-    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 g', keer: T })).status,
-    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '100 g', keer: '2026-11-20T09:00' })).status,
-    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'kaa01', deel: '100 g' })).status,
-    k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'bot01', deel: '250 kg' })).status];
-  const na = m.artikelen.get('bot01').ophoeveel;
-  k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'bot01', veld: 'op', oud: T, nieuw: '' }));
-  return gelijk([st.join(), na, m.artikelen.get('bot01').ophoeveel, normaal, eenmalig].join('|'), 'ok,ok,al,al,vervallen|500 g; 250 g||300 g; 250 g|1 l; 500 ml/-');
-});
 controle('recepten: voor onthoudt het ingrediënt (ing), ook na schrijven en lezen; zonder ing blijft het leeg', () => {
   const k = kern(); const m = lees(RB);
   k.pasToe(m, H({ actie: 'voor', soort: 'artikel', id: 'mel01', recept: 'las01', naam: 'Lasagne', aantal: '4', ing: 'mel01' }));
@@ -1844,14 +1826,6 @@ controle('ronde: wachtrij toepassen op de nieuwste versie, met resultaten', () =
   ], NU);
   return gelijk(r.resultaten.map((x) => x.status).join() + '|' + r.gewijzigd, 'ok,ok,vervallen|true');
 });
-controle('overgang oudeVelden: de oude instelling wekelijks en opdoor bij een artikel gaan bij het lezen weg (één keer schrijven); andere onbekende velden blijven', () => {
-  const oud = B({ instellingen: { wekelijks: { auto: 'ja', dag: 7, tijd: '06:00', teruggezet: '2026-11-14T06:00' }, gedaan: { bewaren: '1m' }, nieuwer: { x: '1' } },
-    artikelen: { mel01: { naam: 'Melk', soort: 'wekelijks', gekocht: ['2026-11-07T00:00'], opdoor: 'Bram', toekomst: 'y' } } });
-  const r0 = K.synchroniseer(oud, [], NU), d = JSON.parse(r0.tekst), r1 = K.synchroniseer(r0.tekst, [], NU);
-  return gelijk([r0.ok, r0.gewijzigd, 'wekelijks' in d.instellingen, d.instellingen.nieuwer.x, d.instellingen.gedaan.bewaren, 'opdoor' in d.artikelen.mel01,
-    d.artikelen.mel01.toekomst, r1.gewijzigd, K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', opdoor: 'Bram' } } }), [], NU).gewijzigd].join(),
-    'true,true,false,1,1m,false,y,false,true');
-});
 controle('ronde: zonder eigen wachtrij geen schrijven, ook als de opmaak anders is (geen heen-en-weer tussen twee telefoons); met wachtrij wel', () => gelijk([K.synchroniseer(B(VB), [], NU).gewijzigd, K.synchroniseer(B(VB), [H({ actie: 'zet', soort: 'artikel', id: 'mel01', veld: 'aantal', oud: '', nieuw: '2' })], NU).gewijzigd].join(), 'false,true'));
 controle('ronde: meerDanWachtrij alleen als er iets anders veranderde dan de eigen wachtrij (opruimen)', () => {
   const t1 = K.schrijfBestand(lees({ artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01T00:00'] }, mel01: { naam: 'Melk', gekocht: ['2026-11-20T00:00'] } } }));
@@ -2030,10 +2004,6 @@ controle('gekocht: één regel; "meestal" pas vanaf drie aankopen', () => gelijk
 controle('zoeken: deel van de naam, zonder hoofdletters en accenten', () => {
   const al = K.artikelLijst(lees({ artikelen: { a1111: { naam: 'Crème fraîche' }, a2222: { naam: 'Café-noir' }, a3333: { naam: 'Kaas' } } }));
   return gelijk(K.zoekArtikelen(al, 'creme FRAI').map((a) => a.naam).join() + '|' + K.zoekArtikelen(al, 'cafe').map((a) => a.naam).join(), 'Crème fraîche|Café-noir');
-});
-controle('overgang datumtijd: een aankoopdag zonder tijd wordt bij het lezen 00:00 en het bestand wordt geschreven', () => {
-  const r = K.synchroniseer(B({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-01', '2026-11-08T09:30'] } } }), [], NU);
-  return gelijk([r.ok, r.gewijzigd, JSON.parse(r.tekst).artikelen.kaa01.gekocht.join()].join('|'), 'true|true|2026-11-01T00:00,2026-11-08T09:30');
 });
 controle('een onbekende handeling (hoeveelWeg) en gekocht zonder tijd vervallen; de lijst blijft zoals hij was', () => {
   const k = kern(); const m = lees({ artikelen: { bot01: { naam: 'Boter', soort: 'regelmatig', op: '2026-11-21T09:00', ophoeveel: '500 g' } } });

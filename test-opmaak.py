@@ -202,8 +202,8 @@ async def main():
             try:
                 # 5. Tikvlakken in Boodschappen minstens 44 px (winkelicoon, leegknop)
                 await pg.evaluate("""() => { const d = datumTekst(new Date());
-                  boodschappenStand.mandje.set('a00', { id: 'a00', naam: 'Artikel 00', winkel: 'pls', op: '', opdoor: '', datum: d });
-                  boodschappenStand.mandje.set('a02', { id: 'a02', naam: 'Artikel 02', winkel: 'ahh', op: '', opdoor: '', datum: d });
+                  boodschappenStand.mandje.set('a00', { id: 'a00', naam: 'Artikel 00', winkel: 'pls', op: '', datum: d });
+                  boodschappenStand.mandje.set('a02', { id: 'a02', naam: 'Artikel 02', winkel: 'ahh', op: '', datum: d });
                   handelen([{ actie: 'nieuw', soort: 'winkel', id: 'ahh', velden: { naam: 'AH' } }, { actie: 'nieuw', soort: 'artikel', id: 'nb1', velden: { naam: 'Elders', ligt: { ahh: '' } } }]);
                   handelen([{ actie: 'zet', soort: 'artikel', id: 'nb1', veld: 'op', oud: '', nieuw: tijdstipTekst(new Date()) }]);
                   boodschappenStand.id = 'pls'; boodschappenStand.mandjeOpen = true; toonScherm('boodschappen'); }""")

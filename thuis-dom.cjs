@@ -3612,7 +3612,7 @@ const BEGIN = [
   if (deel('5z54 artikelen: vegen Op de lijst, per 50')) {
     const v = datumTekstT(0);
     let tekst = 'winkel;Plus;route=Zuivel\nartikel;Melk;ligt=Plus:Zuivel;notitie=halfvol;op=' + v + 'T08:00\nartikel;Brood;op=' + v + 'T08:00\n';
-    for (let i = 0; i < 120; i++) tekst += 'artikel;Oud ' + String(i).padStart(3, '0') + ';gekocht=2026-0' + (1 + i % 9) + '-1' + (i % 9) + '\n';
+    for (let i = 0; i < 120; i++) tekst += 'artikel;Oud ' + String(i).padStart(3, '0') + ';gekocht=2026-0' + (1 + i % 9) + '-1' + (i % 9) + 'T09:00\n';
     const odD = onedrive(tekst);
     const wD = await start(odD); await rust(1500); const dD = wD.document;
     dD.getElementById('tab-artikelen').click(); await slaap(30);
