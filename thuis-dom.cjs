@@ -29,9 +29,11 @@ function deel(naam) {
   const nummer = naam.split(' ')[0].toLowerCase(), titel = naam.toLowerCase();
   /* "basis" is ook een nummer (geen woord): anders draait het receptendeel "… basis en receptscherm" mee. */
   const ja = !DELEN.length || DELEN.some((x) => (/^\d[0-9a-z]*$/.test(x) || x === 'basis' ? x === nummer : titel.includes(x)));
-  if (ja) vensters.length = 0;
+  if (ja) { vensters.length = 0; deelNu = nummer; }
   return ja;
 }
+/* Het deel dat nu draait: achter elke FOUT-regel, zodat je het meteen los kunt draaien (DEEL=<nummer>). */
+let deelNu = '';
 async function rust(max) {
   const eind = Date.now() + max;
   await slaap(20);
@@ -45,7 +47,7 @@ async function rust(max) {
 let goed = 0, fout = 0;
 function controle(naam, ok, extra) {
   if (ok) { goed++; return; }
-  fout++; console.log('FOUT  ' + naam + (extra ? ' — ' + extra : ''));
+  fout++; console.log('FOUT  ' + naam + (extra ? ' — ' + extra : '') + '  (deel ' + deelNu + ')');
 }
 
 /* ---------- gesimuleerde OneDrive ---------- */
@@ -6908,4 +6910,8 @@ const BEGIN = [
   if (DELEN.length && goed + fout === 0) { console.log('FOUT: geen enkel deel gevonden voor DEEL=' + DELEN.join(',')); process.exit(1); }
   console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ')');
   process.exit(fout ? 1 : 0);
-})().catch((e) => { console.log('FOUT  test kon niet draaien — ' + e.message + (process.env.STACK ? e.stack : '')); process.exit(1); });
+})().catch((e) => {
+  /* Begint met "test kon niet draaien" (mutaties.py herkent er een vastgelopen test aan). */
+  console.log('FOUT  test kon niet draaien (deel ' + deelNu + '; de delen daarna zijn niet gedraaid) — ' + e.message + (process.env.STACK ? e.stack : ''));
+  process.exit(1);
+});
