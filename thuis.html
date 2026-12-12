@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-rAA2mYOJ7DI1En/2xULqDnJIBtDjX8OpWhk9vxUs7EE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-uz7XTnosVcgclhu/JljB0SqDK7uhHE18gyqXxTD6OPM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1000,7 +1000,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295C-011</div>
   </section>
 </main>
 
@@ -2718,8 +2718,8 @@ function artikelLijst(model) {
   return opNaam(model.artikelen).map((r) => ({
     id: r.id, naam: r.naam, sleutel: naamVorm(r.naam).sleutel, zoek: naamVorm(r.naam).zoek, soort: r.soort, letter: SOORT_LETTER[r.soort],
       aantal: +r.aantal || 1, notitie: r.notitie, link: veiligeLink(r.link) || '',
-    /* hoeveelNormaal: wat je normaal koopt (record: hoeveel); hoeveelEigen: je eigen deel deze keer; hoeveelTotaal: wat er
-       deze keer op de lijst staat (eigen plus recepten). Bij een ingrediënt (voor[].hoeveel) is het per stuk. */
+    /* hoeveelNormaal: wat je normaal koopt (record: hoeveel); hoeveelEigen: je eigen deel deze keer (op de rij; de
+       recepten staan eronder). Bij een ingrediënt (voor[].hoeveel) is het per stuk. */
     hoeveelNormaal: r.hoeveel || '', verp: r.verp || '',
     plekken: Array.from(r.ligt, ([winkel, afd]) => ({ winkel, afd })),
     op: r.op, weg: r.weg, gekocht: r.gekocht.slice(), laatst: laatsteDag(r), wegtijd: r.wegtijd || '',
@@ -2762,12 +2762,11 @@ function voorVan(r, model) {
      mee. 0 = geen afwijking. */
   /* "?" na een recept erbij of eraf: wat het was, doorgestreept ("~~2×~~ ?×"), ook bij eenmalig. */
   const normaal = r.op && r.opvraag ? +r.opvraag : r.op && r.soort !== 'eenmalig' && eigen > 0 && eigen !== vast ? vast : 0;
-  /* Hoeveelheid: eigen deel deze keer plus per recept de hoeveelheid van het ingrediënt maal het aantal voor dat recept.
-     Staat het alleen voor recepten op de lijst, dan telt de hoeveelheid normaal niet (wel wat je er deze keer bij typte).
-     Alleen op de lijst. Volgt het recept (niet bij het artikel bewaard). */
+  /* Hoeveelheid: je eigen deel deze keer (de recepten staan eronder; de aankoop telt ze mee, aankoopHoeveel). Staat het
+     alleen voor recepten op de lijst, dan telt de hoeveelheid normaal niet (wel wat je er deze keer bij typte). Alleen op
+     de lijst. */
   const hoeveelEigen = r.op ? eigenHoeveel(r) : '';
-  const hoeveelTotaal = r.op ? [hoeveelEigen].concat(voor.map((x) => hoeveelMaal(x.hoeveel, x.aantal))).filter(Boolean).join('; ') : '';
-  return { voor, opvoor: !!r.opvoor, opAantal, eigen, normaal, hoeveelEigen, hoeveelTotaal };
+  return { voor, opvoor: !!r.opvoor, opAantal, eigen, normaal, hoeveelEigen };
 }
 /* Recepten op naam, met hun ingrediënten (naam, aantal, notitie, hoeveel) en een zoekvorm. */
 function receptLijst(model) {
@@ -3512,9 +3511,15 @@ function bouwAantalHoeveel(a, w, t) {
   if (ophoeveel !== ophoeveelOud) hs.push(zetA(a.id, 'ophoeveel', ophoeveelOud, ophoeveel, { keer: op }));
   return hs;
 }
+/* Wat de aankoop vastlegt: wat je echt kocht, je eigen deel plus per recept de hoeveelheid van het ingrediënt maal het
+   aantal voor dat recept; de eigen delen eerst. Alleen bij afvinken uitgerekend, niet voor elk artikel bij elke wijziging. */
+function aankoopHoeveel(a) {
+  return a.op ? [a.hoeveelEigen].concat(a.voor.map((x) => hoeveelMaal(x.hoeveel, x.aantal))).filter(Boolean).join('; ') : '';
+}
 /* Afvinken in de winkel. o: { nu (tijdstip), aankoop (id of '' als Aankopen uit staat), winkel (id of ''), nietBij }.
    Vandaag al gekocht: geen tweede aankoopdag. */
 function bouwAfvinken(a, o) {
+  const hv = aankoopHoeveel(a);
   /* artikel en keer: welke keer op de lijst dit afvinken was (zie handelAankoop: tegelijk afgevinkt = één aankoop). */
   const hs = (o.aankoop ? [Object.assign({
     actie: 'aankoop', soort: 'aankoop', id: o.aankoop, naam: a.naam, tijd: o.nu
@@ -3522,7 +3527,7 @@ function bouwAfvinken(a, o) {
     artikel: a.id, keer: a.op
   } : {}, o.winkel ? {
     winkel: o.winkel
-  } : {}, a.hoeveelTotaal ? { hoeveel: hoeveelDelen(a.hoeveelTotaal).slice(0, HOEVEEL_MAX).join('; ') } : {}, o.nietBij ? { onzeker: '1' } : {})] : [])
+  } : {}, hv ? { hoeveel: hoeveelDelen(hv).slice(0, HOEVEEL_MAX).join('; ') } : {}, o.nietBij ? { onzeker: '1' } : {})] : [])
     .concat([zetA(a.id, 'op', a.op, '')]);
   if (!a.gekocht.some((d) => d.slice(0, 10) === o.nu.slice(0, 10))) hs.push({ actie: 'gekocht', soort: 'artikel', id: a.id, datum: o.nu });
   return hs;

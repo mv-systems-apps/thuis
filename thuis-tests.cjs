@@ -1015,19 +1015,19 @@ controle('hoeveelheid normaal: komt mee op de lijst en volgt een wijziging; erbi
   const k = kern();
   const m = lees({ artikelen: { pds01: { naam: 'Poedersuiker', soort: 'wekelijks', hoeveel: '250 g', op: '2026-11-21T09:00' } } });
   const a = () => k.artikelLijst(m)[0];
-  const begin = a().hoeveelTotaal;
+  const begin = K.aankoopHoeveel(a());
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'hoeveel', oud: '250 g', nieuw: '300 g' }));
-  const volgt = a().hoeveelTotaal;
+  const volgt = K.aankoopHoeveel(a());
   k.pasToe(m, H({ actie: 'hoeveelErbij', soort: 'artikel', id: 'pds01', deel: '250 g', keer: '2026-11-21T09:00' }));
   const erbij = m.artikelen.get('pds01').ophoeveel;
   const dk = (delen) => k.bouwAantalHoeveel(a(), { soort: 'W', verp: '', aantal: 1, hoeveel: null, dkAantal: 1, dkNieuw: false, dkHoeveel: delen }, NU);
   const gelijkNormaal = dk('300 g').map((h) => h.nieuw).join();
   const geen = dk('').map((h) => h.nieuw).join();
   for (const h of dk('')) k.pasToe(m, H(h));
-  const naGeen = a().hoeveelTotaal + '/' + a().hoeveelEigen;
+  const naGeen = K.aankoopHoeveel(a()) + '/' + a().hoeveelEigen;
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '2026-11-21T09:00', nieuw: '' }));
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'pds01', veld: 'op', oud: '', nieuw: '2026-11-28T09:00' }));
-  return gelijk([begin, volgt, erbij, gelijkNormaal, geen, naGeen, a().hoeveelTotaal].join('|'), '250 g|300 g|300 g; 250 g||-|/|300 g');
+  return gelijk([begin, volgt, erbij, gelijkNormaal, geen, naGeen, K.aankoopHoeveel(a())].join('|'), '250 g|300 g|300 g; 250 g||-|/|300 g');
 });
 /* Typen bij een artikel dat niet op de lijst staat (opHoeveelWaarde): gelijk aan normaal = leeg, leeg = geen ("-")
    als er een normaal is; alleen voor recepten telt normaal niet. */
@@ -1042,12 +1042,12 @@ controle('hoeveelheid uit een recept: het ingrediënt maal het aantal voor dat r
   const m = lees({ recepten: { las01: { naam: 'Lasagne', ingredienten: { bot01: { naam: 'Boter', aantal: '2', hoeveel: '250 g' } } } },
     artikelen: { bot99: { naam: 'Boter', soort: 'wekelijks', hoeveel: '500 g', op: '2026-11-21T09:00', opvoor: '1', voor: { las01: { naam: 'Lasagne', aantal: '2', ing: 'bot01' } } } } });
   const a = () => k.artikelLijst(m)[0];
-  const alleenRecept = a().hoeveelTotaal + '/' + a().voor[0].hoeveel;
+  const alleenRecept = K.aankoopHoeveel(a()) + '/' + a().voor[0].hoeveel;
   k.pasToe(m, H({ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'bot01', hoeveel: '300 g' }));
-  const volgt = a().hoeveelTotaal;
+  const volgt = K.aankoopHoeveel(a());
   k.pasToe(m, H({ actie: 'zet', soort: 'artikel', id: 'bot99', veld: 'op', oud: '2026-11-21T09:00', nieuw: '2026-11-21T09:00' }));
   m.artikelen.get('bot99').opvoor = '';
-  const zelf = a().hoeveelTotaal;
+  const zelf = K.aankoopHoeveel(a());
   const fout = k.pasToe(m, H({ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'bot01', hoeveel: 'x'.repeat(61) })).status;
   return gelijk([alleenRecept, volgt, zelf, fout].join('|'), '2× 250 g/250 g|2× 300 g|500 g; 2× 300 g|vervallen');
 });
@@ -1513,7 +1513,7 @@ controle('bewerken: soort wekelijks → eenmalig: deze keer gaat mee (het aantal
 controle('recept verwijderen laat de lijst ongemoeid: hoeveelheid, verpakking en notitie van het ingrediënt blijven (ook na schrijven en lezen)', () => bouwTest(
   { recepten: { tar01: { naam: 'Lasagne', ingredienten: { ing01: { naam: 'Boter', aantal: '1', hoeveel: '250 g', verp: 'pak', notitie: 'roomboter' } } } },
     artikelen: { bot01: { naam: 'Boter', soort: 'wekelijks', hoeveel: '500 g', op: '2026-11-20T10:00', voor: { tar01: { naam: 'Lasagne', aantal: '1', ing: 'ing01' } } } } }, (k, m, A) => {
-    const toon = (a) => [a.hoeveelTotaal, a.voor.map((v) => [v.naam, v.aantal, v.hoeveel, v.verp, v.notitie].join(' ')).join()].join('|');
+    const toon = (a) => [K.aankoopHoeveel(a), a.voor.map((v) => [v.naam, v.aantal, v.hoeveel, v.verp, v.notitie].join(' ')).join()].join('|');
     const voor = toon(A('Boter'));
     const st = pas(k, m, [{ actie: 'weg', soort: 'recept', id: 'tar01' }]);
     const na = toon(A('Boter'));
@@ -1580,7 +1580,7 @@ controle('wekelijks: al op de lijst → ook de hoeveelheid van deze keer terug n
     const na = A('Melk'), naRec = uit(k, m).artikelen.mel01;
     pas(k, m, w.terug);
     const terug = uit(k, m).artikelen.mel01;
-    return gelijk([na.hoeveelTotaal, naRec.opaantal || '', naRec.ophoeveel || '', terug.opaantal, terug.ophoeveel].join('|'), '3 l|||5|-');
+    return gelijk([K.aankoopHoeveel(na), naRec.opaantal || '', naRec.ophoeveel || '', terug.opaantal, terug.ophoeveel].join('|'), '3 l|||5|-');
   }));
 controle('eenmalig: de hoeveelheid hoort bij het artikel (zoals het aantal) en blijft na het kopen; erbij telt daar ook; oud ophoeveel wordt hoeveel', () => {
   const T = '2026-11-21T10:00';

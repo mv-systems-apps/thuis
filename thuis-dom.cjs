@@ -4914,7 +4914,7 @@ const BEGIN = [
     const rij = (n) => [...d.querySelectorAll('#ingredienten .item')].find((r) => r.querySelector('.naam > span').textContent === n);
     const regel = rij('Boter').querySelector('.hoeveel') ? rij('Boter').querySelector('.hoeveel').textContent : 'geen';
     rij('Boter').querySelector('.rondje').click(); await slaap(30);
-    const lijst = () => w.eval("(() => { const a = artikelOpId.get('bot09'); return a.hoeveelTotaal + '/' + receptAantal(a.voor[0]).replace(/\\u00A0/g, ' '); })()");
+    const lijst = () => w.eval("(() => { const a = artikelOpId.get('bot09'); return aankoopHoeveel(a) + '/' + receptAantal(a.voor[0]).replace(/\\u00A0/g, ' '); })()");
     const op = lijst();
     /* Het paneel: hoeveelheid wijzigen; de lijst volgt. Onleesbaar: een fout, niets gewijzigd. */
     rij('Boter').querySelector('.icoon').click(); await slaap(20);
@@ -4923,8 +4923,8 @@ const BEGIN = [
     const fout = !d.getElementById('keuze') && w.eval("const x = receptOpId.get('las09').ingredienten.find((y) => y.naam === 'Boter'); [x.aantal, x.verp, x.hoeveel].join()") === '2,pakje,300 g';
     const volgt = lijst();
     rij('Boter').querySelector('.rondje').click(); await slaap(30);
-    const eraf = w.eval("artikelOpId.get('bot09').hoeveelTotaal || '-'");
-    controle('recept: "boter 2x 250g" = 2× met 250 g, "2 teentjes knoflook"; "eieren 3x" en "2 uien" = stuks (turquoise "3 stuks", geen 3×); turquoise regel; op de lijst 2× 250 g en "Lasagne 2× 250 g"; in het paneel "300 gr + 2 pakjes" = 2 pakjes van 300 g, de lijst volgt; rondje uit = weg',
+    const eraf = w.eval("aankoopHoeveel(artikelOpId.get('bot09')) || '-'");
+    controle('recept: "boter 2x 250g" = 2× met 250 g, "2 teentjes knoflook"; "eieren 3x" en "2 uien" = stuks (turquoise "3 stuks", geen 3×); turquoise regel; op de lijst "Lasagne 2× 250 g" (de aankoop telt 2× 250 g); in het paneel "300 gr + 2 pakjes" = 2 pakjes van 300 g, de lijst volgt; rondje uit = weg',
       ing === 'Boter:2:250 g,eieren:1:3 stuk,knoflook:1:2 teen,uien:1:2 stuk' && rij('eieren').querySelector('.hoeveel').textContent === '3 stuks' && !rij('eieren').querySelector('.aantal') && regel === '250 g' && op === '2× 250 g/Lasagne 2× 250 g' && begin === '250 g' && fout && volgt === '2× 300 g/Lasagne 2 pakjes van 300 g' && eraf === '-',
       [ing, regel, op, begin, fout, volgt, eraf].join(' | '));
   }
@@ -5006,7 +5006,7 @@ const BEGIN = [
     const vak = d.getElementById('invoerTekst');
     await typEnter(w, vak, 'eieren 1x'); w.eval("scherm.filter = 'W'; tekenArtikelen()"); await typEnter(w, vak, 'poedersuiker 250g');
     const e1 = w.eval("const r = model.artikelen.get('eie09'); [r.aantal || '1', r.opaantal || '-', !!r.op].join()");
-    const p1 = w.eval("const a = artikelen.find((x) => x.sleutel === 'poedersuiker'); [a.soort, a.rec.hoeveel, a.rec.ophoeveel || '-', a.hoeveelTotaal, !!a.op].join()");
+    const p1 = w.eval("const a = artikelen.find((x) => x.sleutel === 'poedersuiker'); [a.soort, a.rec.hoeveel, a.rec.ophoeveel || '-', a.hoeveelEigen, !!a.op].join()");
     w.eval("scherm.filter = 'W'; tekenArtikelen()"); await typEnter(w, vak, 'eieren 2x');
     const e2 = w.eval("const r = model.artikelen.get('eie09'); [r.aantal || '1', r.opaantal || '-'].join()");
     /* Op de lijst: deze keer. */
@@ -5264,7 +5264,7 @@ const BEGIN = [
     await typEnter(w, vak, 'half brood'); await typEnter(w, vak, 'een half pond kaas'); vak.blur(); await slaap(20);
     const rij = (n) => [...d.querySelectorAll('#lijst .item')].find((r) => r.querySelector('.naam > span').textContent === n);
     const b1 = w.eval("const r = model.artikelen.get('brd09'); [r.verp, !!r.op, artikelen.filter((x) => /brood/i.test(x.naam)).length].join()") + '/' + rij('Brood').querySelector('.aantal').textContent;
-    const k1 = w.eval("const a = artikelen.find((x) => x.sleutel === 'kaas'); a.naam + ':' + (a.verp || '-') + ':' + a.hoeveelTotaal");
+    const k1 = w.eval("const a = artikelen.find((x) => x.sleutel === 'kaas'); a.naam + ':' + (a.verp || '-') + ':' + a.hoeveelEigen");
     w.eval("artikelOpenen('brd09')"); await slaap(20);
     const r = d.getElementById('artikelAantal'), knoppen = r.classList.contains('zondergetal') ? 'none' : 'flex';
     kiesVerp(d, '#artikelAantal .keuzeknop', 'pak');
