@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-ZqsH9j1HvzbYzMJ8AOJVt7HAgrBVzsD6DRuocZ43an0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-UXVb93Z7L+1DlMJ+JHjqZuTchjy+4k8M8LKQazOJb7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-003</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-004</div>
   </section>
 </main>
 
@@ -1817,11 +1817,18 @@ function leesBestand(invoer) {
   let data;
   try { data = JSON.parse(tekst); } catch (e) { return { ok: false, reden: 'geen-json' }; }
   if (!isObject(data)) return { ok: false, reden: 'geen-json' };
-  const v = formaatGetal(data.versie);
+  let v = formaatGetal(data.versie);
   if (v === null) return { ok: false, reden: 'onbekend-formaat' };
   if (v > formaatGetal(FORMAAT)) return { ok: false, reden: 'nieuwer-formaat' };
-  /* Een ouder formaat wordt niet omgezet (er is geen oudere vorm meer in gebruik). */
-  if (v < formaatGetal(FORMAAT)) return { ok: false, reden: 'onbekend-formaat' };
+  /* Een ouder formaat: stap voor stap omzetten (OMZETTINGEN); zonder omzetting niet te lezen (ouder formaat). */
+  while (v < formaatGetal(FORMAAT)) {
+    const om = eigen(OMZETTINGEN, data.versie);
+    if (!om) return { ok: false, reden: 'ouder-formaat' };
+    try { data = om(data); } catch (e) { return { ok: false, reden: 'onjuiste-opbouw', detail: 'omzetten: ' + e.message }; }
+    const nv = formaatGetal(data && data.versie);
+    if (nv === null || nv <= v) return { ok: false, reden: 'onjuiste-opbouw', detail: 'omzetten gaf geen nieuwer formaat' };
+    v = nv;
+  }
   try { leesDelen(data, model); } catch (e) { return { ok: false, reden: 'onjuiste-opbouw', detail: e.message }; }
   rechtzetten(model);
   return { ok: true, model };
@@ -1937,6 +1944,10 @@ function besluitNaRonde(ronde, gepeild) {
   return ronde.gewijzigd ? 'schrijven' : 'gelijk';
 }
 
+/* Omzettingen van een ouder formaat: formaat → functie die het gelezen bestand (JSON-object) omzet naar het volgende
+   formaat (met de nieuwe versie). Een omzetting blijft minstens 12 maanden staan, zodat oude backups terug te zetten
+   zijn (checklist in ontwerp.md). Nu leeg: er is geen ouder formaat meer in gebruik. */
+const OMZETTINGEN = {};
 function formaatGetal(v) {
   const m = /^([0-9A-F]{1,8})-([0-9A-F]{1,4})$/i.exec(String(v || ''));
   return m ? parseInt(m[1], 16) * 100000 + parseInt(m[2], 16) : null;
@@ -4027,7 +4038,7 @@ async function wachtrijUitOpslag() {
     wachtrij = wachtrijSamenvoegen(opgeslagen, wachtrij, wachtrijGezien);
     wachtrijGezien = new Set(opgeslagen.map((h) => h.hid).filter(Boolean));
     const k = await kvLees('kopie');
-    if (k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok)) kopie = k;
+    if (bruikbaar(k)) kopie = k;
   } catch (e) { /* dan de eigen wachtrij, zoals voorheen */ }
 }
 /* Leest de wachtrij en wat gezien is pas in de transactie (niet bij de aanroep): twee tikken vlak na elkaar zouden
@@ -5343,7 +5354,7 @@ async function bewaar(sleutelKv, waarde, vervangen) {
         wachtrij = opTik(uit.concat(extra));
         /* Het andere venster kan intussen ook verstuurd hebben: dan is ook de kopie nieuwer. */
         const k = await kvLees('kopie').catch(() => null);
-        if (k && (k.formaat === FORMAAT || leesBestand(k.tekst).ok)) kopie = k;
+        if (bruikbaar(k)) kopie = k;
         bouwModel(); tekenAlles();
       }
     } else {
@@ -5710,7 +5721,8 @@ const LEESREDEN = {
   'geen-json': 'is beschadigd.',
   'onjuiste-opbouw': 'heeft een opbouw die de app niet kent.',
   'nieuwer-formaat': 'is gemaakt door een nieuwere versie van de app. Werk de app bij.',
-  'onbekend-formaat': 'heeft een onbekend formaat.'
+  'onbekend-formaat': 'heeft een onbekend formaat.',
+  'ouder-formaat': 'is van een oudere versie van de app (ouder formaat) en niet meer te lezen.'
 };
 
 /* Nog geen bestand: een leeg aanmaken. Een bestand dat er was en nu weg is,
@@ -9050,9 +9062,8 @@ async function standNagaan() {
     const k = await kvLees('kopie');
     /* Zoals bij het starten (gegevensLaden): een ouder formaat zet leesBestand om. Schreef een al bijgewerkt venster
        een nieuwer formaat: de eigen lijst houden (niet stil leeg) en herladen naar de nieuwe versie. */
-    const g = k && k.formaat !== FORMAAT ? leesBestand(k.tekst) : null;
-    if (g && !g.ok && g.reden === 'nieuwer-formaat') { herlaadVoorUpdate({ anderVenster: true }); return false; }
-    kopie = k && (!g || g.ok) ? k : null;
+    if (kopieReden(k) === 'nieuwer-formaat') { herlaadVoorUpdate({ anderVenster: true }); return false; }
+    kopie = bruikbaar(k) ? k : null;
     wachtrij = (await kvLees('wachtrij')) || []; wachtrijGezienZetten();
     const tw = (await kvLees('terugWacht')) || null;
     if (!tw) { meldingWeg(M.terugwacht); meldingWeg(M.terugklaar); }
@@ -9063,22 +9074,29 @@ async function standNagaan() {
     return true;
   } catch (e) { return false; }
 }
+/* Is een opgeslagen kopie te gebruiken? '' = ja (dit formaat, of leesBestand zet hem om), anders de reden. */
+function kopieReden(k) {
+  if (!k) return 'geen';
+  if (k.formaat === FORMAAT) return '';
+  const g = leesBestand(k.tekst);
+  return g.ok ? '' : g.reden;
+}
+function bruikbaar(k) { return !!k && !kopieReden(k); }
 async function gegevensLaden() {
   mijnStand = (await kvLees('stand')) || '';
   kopie = await kvGet('kopie');
   wachtrij = (await kvGet('wachtrij')) || []; wachtrijGezienZetten();
-  /* Een kopie van een ouder bestandsformaat blijft: leesBestand zet hem om, en de id's zijn vast, dus het
-     mandje en de keuzes blijven geldig (ook offline staat de lijst er meteen). Alleen een kopie die deze
-     versie niet kan lezen (onleesbaar of nieuwer) telt niet, en dan ook het mandje en de keuzes niet.
-     De wachtrij blijft altijd: wat nog niet verstuurd is, gaat niet stil verloren. Bij de sync wordt elke
-     handeling gecontroleerd; wat niet meer past, vervalt met de gewone melding. */
+  /* Een kopie van een ouder bestandsformaat blijft: leesBestand zet hem om (OMZETTINGEN), en de id's zijn vast,
+     dus het mandje en de keuzes blijven geldig (ook offline staat de lijst er meteen). Een kopie die deze versie niet
+     kan lezen, telt niet. Is hij beschadigd, dan ook het mandje en de keuzes niet; is het alleen een ander formaat
+     (nieuwer: tweede venster dat al bijwerkte; ouder zonder omzetting), dan blijven kopie en keuzes (mandje,
+     favorieten, winkel) staan: ze horen bij dezelfde lijst. De wachtrij blijft altijd: wat nog niet verstuurd is, gaat
+     niet stil verloren. Bij de sync wordt elke handeling gecontroleerd; wat niet meer past, vervalt met een melding. */
   if (kopie && kopie.formaat !== FORMAAT) {
-    const g = leesBestand(kopie.tekst);
-    if (!g.ok) {
+    const reden = kopieReden(kopie);
+    if (reden) {
       kopie = null;
-      /* Door een nieuwere versie geschreven (tweede venster, al bijgewerkte app): alleen niet gebruiken; de kopie en
-         de keuzes per telefoon (mandje, favorieten, winkel) blijven. */
-      if (g.reden !== 'nieuwer-formaat') { await kvDel('kopie'); await keuzesWissen(true); }
+      if (!/-formaat$/.test(reden)) { await kvDel('kopie'); await keuzesWissen(true); }
     }
     if (wachtrij.length) logboek(['Nieuwe app-versie: ' + telTekst(wachtrij.length, 'wijziging', 'wijzigingen') +
       ' van vóór de update worden alsnog verstuurd.']);
@@ -12429,7 +12447,8 @@ async function backupBekijken(b) {
     gelezen = leesBestand(bytes);
   } catch (e) { inhoudEl.innerHTML = ''; inhoudEl.appendChild(regel('Niet gelukt', e.message)); return; }
   inhoudEl.innerHTML = '';
-  if (!gelezen.ok) { inhoudEl.appendChild(regel('Niet terug te zetten', gelezen.reden === 'nieuwer-formaat' ? 'nieuwer formaat' : 'niet te lezen')); return; }
+  if (!gelezen.ok) { inhoudEl.appendChild(regel('Niet terug te zetten', gelezen.reden === 'nieuwer-formaat' ? 'nieuwer formaat'
+    : gelezen.reden === 'ouder-formaat' ? 'ouder formaat' : 'niet te lezen')); return; }
   const m = gelezen.model;
   inhoudEl.appendChild(regel('Winkels', m.winkels.size));
   inhoudEl.appendChild(regel('Artikelen', m.artikelen.size));

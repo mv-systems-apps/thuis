@@ -110,11 +110,28 @@ om met de hand te bewerken.
   bij de volgende wijziging, net als in de andere apps.
 - `versie`: datum en tijd van de laatste formaatwijziging in hex, zoals het
   versiestempel (`1352955-003`: een verpakking bij artikel en ingrediënt, en tekst als deel van een hoeveelheid).
-  Alleen het huidige formaat wordt gelezen. Nieuwer dan de app kent: niets schrijven, melding om bij te werken.
-  Ouder of ontbrekend: niet lezen ("onbekend formaat"); er is geen omzetting van oudere vormen. Regel: een
+  Nieuwer dan de app kent: niets schrijven, melding om bij te werken. Ouder: stap voor stap omzetten met
+  `OMZETTINGEN` (formaat → functie naar het volgende formaat, in leesBestand vóór het lezen); zonder omzetting niet te
+  lezen ("ouder formaat", ook bij Backups). Ontbrekend: "onbekend formaat". Nu is `OMZETTINGEN` leeg. Regel: een
   optioneel veld erbij is géén nieuw formaat (onbekende velden blijven bewaard, ook bij een ingrediënt en een
-  receptregel `voor`). `FORMAAT` gaat alleen omhoog bij een andere opbouw, of bij een nieuw veld dat samenhangt
-  met andere velden; dan komt er een omzetting bij voor het vorige formaat (als overgangscode, §Overgangscode).
+  receptregel `voor`). `FORMAAT` gaat alleen omhoog bij een andere opbouw, bij een nieuw veld dat samenhangt met
+  andere velden of bij andere toegestane waarden; zie de checklist hieronder.
+- **Checklist bij een nieuw FORMAAT:**
+  1. Beslis per wijziging: is het een optioneel veld (geen nieuw formaat; alleen zijn regel in `TOEGESTAAN.velden`)
+     of verandert er iets wat een oudere app leeg maakt, anders leest of niet kent (wel een nieuw formaat)?
+  2. `FORMAAT` ophogen (het stempel van vandaag) en `TOEGESTAAN` in de kerntest bijwerken (de test geeft de tabel).
+  3. Een omzetting in `OMZETTINGEN` van het vorige formaat naar het nieuwe; minstens 12 maanden laten staan, zodat
+     backups en de kopie op een telefoon die lang niet open was, te lezen blijven.
+  4. Een kerntest met een voorbeeldbestand in het vorige formaat: gelezen, omgezet en in het nieuwe geschreven.
+  5. Een schermtest met een kopie in het vorige formaat op de telefoon: de lijst en de keuzes (mandje, winkel) blijven.
+  6. De wachtrij: handelingen dragen hun formaat (`f`); een nieuwe of veranderde handeling wacht in een oud venster,
+     een verdwenen handeling van een oudere versie vervalt met een melding. Nagaan of dat voor deze wijziging klopt.
+  7. Plekken die van het formaat afhangen nalopen: CSV-export, logboeken, bouwDezeKeerTerug, terugzetten.
+  8. `node test-kruis.cjs` tegen de vorige versie: de vorige weigert het nieuwe bestand; deze leest het oude.
+  9. Release met tag (release.py), zodat de kruistest en een terugweg de vorige versie kunnen vinden.
+  10. Uitrol: eerst één telefoon; de andere schrijft niets in het nieuwe bestand tot hij bijwerkt (melding).
+  11. Opruimen: na 12 maanden de omzetting weg; overgangscode voor de wachtrij mag eerder, als beide telefoons over
+      zijn.
 - **Velden: één tabel.** `SCHEMA` in de kern zegt per soort welke velden er zijn,
   hun type (`VELDTYPEN`: lezen, schrijven, vergelijken), of ze met `zet` mogen
   veranderen (met controle) en wat er gebeurt als jullie ze allebei veranderden
@@ -127,9 +144,10 @@ om met de hand te bewerken.
   bewerken (de editor). Velden voor deze keer ook in `DEZE_KEER` (leegmaken,
   bewaren, terugzetten via `bouwDezeKeerTerug`). Herstelrecords altijd via
   `recordNaarJson`/`recordMetWijzigingen`. Alle records zijn plat (ook acties).
-  Een kopie op de telefoon die de app niet kan lezen gaat weg, en dan ook het mandje en de keuzes. De wachtrij blijft
-  altijd: die wordt alsnog verstuurd en elke handeling gecontroleerd; wat niet meer past, vervalt
-  met de gewone melding.
+  Een beschadigde kopie op de telefoon gaat weg, en dan ook het mandje en de keuzes; een kopie in een ander formaat
+  (nieuwer, of ouder zonder omzetting) wordt alleen niet gebruikt: kopie en keuzes blijven (`kopieReden`,
+  `bruikbaar`). De wachtrij blijft altijd: die wordt alsnog verstuurd en elke handeling gecontroleerd; wat niet meer
+  past, vervalt met een melding.
 - **Vaste id's.** Winkels, afdelingen, artikelen en acties hebben een id van
   vijf willekeurige tekens (kleine letters en cijfers zonder 0 o 1 l i; via
   `crypto.getRandomValues`, uniek binnen het bestand). De naam is een gewoon
@@ -140,7 +158,8 @@ om met de hand te bewerken.
   Onbekende delen en velden blijven bewaard (een oudere app op de andere
   telefoon gooit niets weg). Een onbekende *waarde* in een bekend veld maakt een oudere app wel
   leeg; daarom vraagt elke verandering van wat toegestaan is (soorten, eenheden, verpakkingen, grenzen) een nieuw
-  `FORMAAT`. Een kerntest bewaakt dat (vingerafdruk van de toegestane waarden). Namen mogen elk teken bevatten.
+  `FORMAAT`. Een kerntest bewaakt dat: per veld een vingerafdruk van het gedrag (wat lezen en `geldig` van een vaste
+  reeks proefwaarden maken). Namen mogen elk teken bevatten.
 - Onschuldige afwijkingen zet de app stil recht en logt ze (Instellingen →
   Logboek): een plek in een verwijderde winkel valt weg, een verwijderde
   afdeling wordt "onbekend".

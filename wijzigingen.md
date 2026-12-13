@@ -26,6 +26,11 @@ in git.
     andere telefoon hem vandaag al maakte.
   - Gedaan per "Lijsten per" met Toon meer; één luisteraar voor een ander formaat; test-prestaties meet van tik tot
     scherm.
+- Formaat en update: een ouder formaat wordt omgezet (OMZETTINGEN, nu leeg; omzettingen blijven minstens 12 maanden),
+  zonder omzetting "ouder formaat" (ook bij Backups); na een update blijven kopie en keuzes staan als alleen het
+  formaat anders is. De vingerafdruk van de toegestane waarden is nu per veld en op gedrag. Nieuw: test-kruis.cjs
+  (vorige en deze versie lezen elkaars bestand) en een checklist voor een nieuw formaat; de tags van de releases sinds
+  1352959-001 staan er weer (lokaal).
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

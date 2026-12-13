@@ -1974,6 +1974,16 @@ const BEGIN = [
   }
 
   /* 5z15e. Backups: ook de stand van vóór het terugzetten en de lijst van bij opnieuw aanmaken, in een eigen groep. */
+  if (deel('5z15h instellingen: Backups: een backup in een ouder formaat zonder omzetting')) {
+    const od = onedrive('artikel;Melk\n');
+    od.zet('backups/thuis_backup_20261129.json', JSON.stringify({ versie: '1352900-001', artikelen: { mel01: { naam: 'Melk' } } }));
+    const w = await start(od); await rust(1500); const d = w.document;
+    await w.eval('backupsOpenen()'); await rust(1500);
+    d.querySelector('#backupScherm .backuprij').click(); await rust(1500);
+    const k = d.getElementById('keuze');
+    controle('backup in een ouder formaat: "ouder formaat", niet terug te zetten', !!k && /Niet terug te zetten\s*ouder formaat/.test(k.textContent), k && k.textContent);
+    w.close();
+  }
   if (deel('5z15e instellingen: Backups: groep Overig')) {
     const od = onedrive('artikel;Melk\n');
     od.zet('backups/thuis_backup_20261129.json', J('artikel;Melk\n'));
@@ -5495,6 +5505,14 @@ const BEGIN = [
     for (let i = 0; i < 3; i++) w.dispatchEvent(new w.Event('resize'));
     await slaap(50);
     controle('drie keer resize kort na elkaar: het lijstje één keer herplaatst', w.eval('window.__h') === 1, String(w.eval('window.__h')));
+    w.close();
+  }
+  if (deel('5z66t2 sync: kopie in een ouder formaat zonder omzetting: keuzes (winkel) blijven')) {
+    const od = onedrive('winkel;Plus\nartikel;Melk;ligt=Plus;op=2026-11-20T10:00\n');
+    const id = JSON.parse(od.bestanden['thuis.json'].tekst).winkels ? Object.keys(JSON.parse(od.bestanden['thuis.json'].tekst).winkels)[0] : '';
+    const oud = { formaat: '1352900-001', tekst: JSON.stringify({ versie: '1352900-001', winkels: {} }), eTag: 'x' };
+    const w = await start(od, { kopie: oud, winkel: id }); await rust(1500);
+    controle('ouder formaat (na een update): de gekozen winkel blijft staan', w.eval('boodschappenStand.id') === id && !!id, w.eval('boodschappenStand.id') + ' / ' + id);
     w.close();
   }
   if (deel('5z66u doen: Gedaan per "Lijsten per" met Toon meer')) {

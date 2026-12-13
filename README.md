@@ -24,6 +24,8 @@ Tests (de regels: `ontwerp.md` §7a, onder Tests):
 - `python3 test-delen-los.py` — elk schermtestdeel los
 - `python3 test-prestaties.py` — 2000 artikelen op een tragere processor
 - `python3 test-sw-*.py` — service worker (acht)
+- `node test-kruis.cjs` — vóór een push: de vorige versie (laatste tag, of `VORIGE=<pad>`) en deze lezen en schrijven
+  elkaars bestand
 - `APPS_BASIS=<pad> python3 test-release.py` — release.py op een kopie
 
 Een release: `python3 release.py klaarzetten --basis ../apps-basis` (scripthash, kerntests, stempel van vandaag met het

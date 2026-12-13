@@ -167,9 +167,9 @@ controle('bestand: schrijven is stabiel', () => { const een = K.schrijfBestand(l
 controle('bestand: BOM genegeerd bij lezen, nooit geschreven', () => { const r = K.leesBestand('﻿' + B({})); return gelijk(r.ok + '|' + (K.schrijfBestand(r.model).charCodeAt(0) === 0xFEFF), 'true|false'); });
 controle('bestand: geen geldige UTF-8 wordt niet gelezen', () => gelijk(K.leesBestand(new Uint8Array([0x7B, 0x7D, 0xFF])).reden, 'geen-utf8'));
 controle('bestand: kapotte JSON wordt niet gelezen', () => gelijk([K.leesBestand('{"versie": "' + K.FORMAAT + '", "artikelen": {').reden, K.leesBestand('[1]').reden].join(), 'geen-json,geen-json'));
-controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder of ontbrekend ook; leeg is niet geldig', () => gelijk(
+controle('bestand: versie — nieuwer weigert (melding bijwerken), ouder zonder omzetting ook, ontbrekend ook; leeg is niet geldig', () => gelijk(
   [K.leesBestand('{"versie": "FFFFFFFF-FFFF"}').reden, K.leesBestand('{"versie": "1352902-3FF"}').reden, K.leesBestand('{}').reden, K.leesBestand('').reden, K.leesBestand(' \n').reden].join(),
-  'nieuwer-formaat,onbekend-formaat,onbekend-formaat,leeg,leeg'));
+  'nieuwer-formaat,ouder-formaat,onbekend-formaat,leeg,leeg'));
 controle('ronde: een leeg bestand op OneDrive wordt niet overschreven', () => {
   const r = K.synchroniseer('', [{ actie: 'nieuw', soort: 'artikel', id: 'mel01', velden: { naam: 'Melk' } }], NU);
   return gelijk(r.ok + '|' + r.reden + '|' + (r.tekst === undefined), 'false|leeg|true');
@@ -1353,9 +1353,23 @@ controle('inlezen: een ongeldige hoeveelheid of verpakking bij een artikel wordt
   return gelijk([JSON.stringify(j.mel01), JSON.stringify(j.kaa01.ophoeveel || ''), j.bro01.verp + '/' + j.bro01.hoeveel, r.model.rechtgezet >= 3].join('|'),
     '{"naam":"Melk","soort":"eenmalig"}|""|zak/500 g|true');
 });
-controle('formaat: alleen het huidige wordt gelezen; een ouder of onleesbaar nummer = onbekend, een nieuwer = nieuwer', () => {
+controle('formaat: het huidige wordt gelezen; een ouder zonder omzetting = ouder, onleesbaar = onbekend, een nieuwer = nieuwer', () => {
   const lees1 = (v) => { const r = K.leesBestand(JSON.stringify({ versie: v, artikelen: { mel01: { naam: 'Melk' } } })); return r.ok ? 'ok' : r.reden; };
-  return gelijk(['1352955-002', '1352902-459', K.FORMAAT, '1352999-001', 'x'].map(lees1).join(), 'onbekend-formaat,onbekend-formaat,ok,nieuwer-formaat,onbekend-formaat');
+  return gelijk(['1352955-002', '1352902-459', K.FORMAAT, '1352999-001', 'x'].map(lees1).join(), 'ouder-formaat,ouder-formaat,ok,nieuwer-formaat,onbekend-formaat');
+});
+controle('formaat: een ouder formaat met omzettingen wordt stap voor stap omgezet en gelezen (ook schrijven geeft het huidige)', () => {
+  /* Twee omzettingen (A → B → het huidige), zoals bij een echte formaatwijziging; een omzetting die geen nieuwer
+     formaat geeft, maakt het bestand niet leesbaar (geen eindeloze lus). */
+  const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
+  const bron = m[1].replace('const OMZETTINGEN = {};', "const OMZETTINGEN = { '1352950-001': (d) => Object.assign({}, d, { versie: '1352951-001', " +
+    "artikelen: Object.fromEntries(Object.entries(d.dingen || {}).map(([id, r]) => [id, { naam: r.titel }])) }), " +
+    "'1352951-001': (d) => { const n = Object.assign({}, d, { versie: FORMAAT }); delete n.dingen; return n; }, '1352940-001': (d) => d };");
+  if (bron === m[1]) return 'OMZETTINGEN niet gevonden';
+  const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date, JSON, URL });
+  vm.runInContext(bron + '\n;this.__p = (() => { const r = leesBestand(JSON.stringify({ versie: "1352950-001", dingen: { mel01: { titel: "Melk" } } }));' +
+    ' const s = r.ok ? JSON.parse(schrijfBestand(r.model)) : null; return [r.ok, r.ok && r.model.artikelen.get("mel01").naam, s && s.versie === FORMAAT, s && s.dingen === undefined,' +
+    ' leesBestand(JSON.stringify({ versie: "1352940-001" })).reden].join(); })();', ctx);
+  return gelijk(ctx.__p, 'true,Melk,true,true,onjuiste-opbouw');
 });
 controle('herhalen: te laat afgeronde dag komt niet op vandaag, een lopende maand wel', () => gelijk([K.volgendeKeer('2026-11-16', 'week', '2026-11-23'), K.volgendeKeer('2026-11-23', 'week', '2026-11-23'), K.volgendeKeer('2026-10', 'maand', '2026-11-23'), K.volgendeKeer('2026-11-20', 'week', '2026-11-23')].join(),
   '2026-11-30,2026-11-30,2026-11,2026-11-27'));
@@ -2326,29 +2340,75 @@ controle('geen rollen die meer beloven dan de app doet: geen radiogroep of listb
 /* ---------- gegevensformaat ---------- */
 /* Toegestane waarden: een oudere app maakt een waarde die hij niet kent leeg (geldig/rechtzet) en schrijft dat terug.
    Daarom vraagt elke verandering van wat toegestaan is een nieuw FORMAAT (dan schrijft een oudere app niet meer).
-   Bij zo'n verandering: FORMAAT ophogen en hier beide waarden bijwerken. Verandert alleen een regel zonder dat er een
-   waarde bij komt die een oudere app niet kent (zoals eenmaligHoeveel: ophoeveel wordt hoeveel, of een andere naam
-   voor dezelfde constante: LOG_BEWAREN_), of komen er alleen nieuwe optionele velden bij (een oudere app bewaart die als
-   onbekend veld, zoals notitie, datum en herhaal in Afgerond), dan alleen de vingerafdruk. */
-const TOEGESTAAN = { formaat: '1352955-003', vingerafdruk: '39f0b8ba6b557b15' };
-function toegestaanVingerafdruk() {
-  const regels = [];
-  for (const [soort, velden] of Object.entries(K.SCHEMA)) {
-    for (const [veld, spec] of Object.entries(velden)) {
-      for (const k of ['type', 'geldig', 'rechtzet']) if (spec[k] !== undefined) regels.push(soort + '.' + veld + '.' + k + '=' + String(spec[k]));
+   De vingerafdruk is per veld en op gedrag: elk veld krijgt een vaste reeks proefwaarden in een klein bestand, en wat
+   de kern ervan maakt (bewaard, rechtgezet, overgeslagen als kapot) en wat een wijziging mag (geldig) telt; zo telt ook
+   een hulpconstante of een rechtzetregel mee. Verandert er iets bij een bestaand veld (of verdwijnt er een), dan een nieuw FORMAAT en hier de
+   hele tabel bijwerken (de test geeft hem). Een nieuw optioneel veld (een oudere app bewaart het als onbekend veld):
+   alleen zijn regel erbij. Gedrag dat een oudere app niet anders maakt (een andere naam voor dezelfde constante)
+   verandert de vingerafdruk niet. */
+const PROEF = ['', '0', '1', '2', '5', '9', '10', '20', '99', '100', '999', '1000', '1001', '-1', '01', '1,5', 'x', 'ja', 'aan',
+  'eenmalig', 'wekelijks', 'regelmatig', 'week', 'maand', 'kwartaal', 'jaar', '1w', '1m', '3m', '6m', '1j', '2026-11-20', '2026-11-20T10:00',
+  '2026-11-20T25:00', '2026-11', '2026-W47', '2026-Q4', '2026', 'ooit', 'https://a.nl/x', 'http://a.nl', 'javascript:x', 'mailto:a@b.nl',
+  '500 g', '1 l', '2× 500 g', '1 kg; 250 g', '1 pak', '2 pakken', '1 stuk', 'p1111', 'p11112222333', 'w1111', 'a1111', 'r1111', 'i1111', 'Plus', '#tag',
+  'a\nb', 'x'.repeat(300), [], ['2026-11-20T10:00'], ['2026-11-20'], {}, { w1111: '' }, { w1111: 'a1111' }, [{ id: 'a1111', naam: 'Z' }],
+  { i1111: { naam: 'Melk', aantal: '2' } }, 3, true, null];
+function vingerafdrukken() {
+  const hash = (x) => require('crypto').createHash('sha256').update(x).digest('hex').slice(0, 8);
+  const basis = { winkels: { w1111: { naam: 'Plus', afdelingen: [{ id: 'a1111', naam: 'Z' }] } }, artikelen: { p1111: { naam: 'Melk' } },
+    recepten: { r1111: { naam: 'Soep' } } };
+  const uit = {};
+  for (const [deel, soort] of Object.entries(K.DEEL)) {
+    for (const veld of Object.keys(K.SCHEMA[soort]).concat(['naam', 'tijd']).filter((v, i, a) => a.indexOf(v) === i)) {
+      if (veld === 'tijd' && !K.SCHEMA[soort].tijd && soort !== 'aankoop' && soort !== 'afgerond') continue;
+      const rij = PROEF.map((p) => {
+        const rec = Object.assign({ naam: 'Ding' }, soort === 'aankoop' || soort === 'afgerond' ? { tijd: '2026-11-20T10:00' } : {}, { [veld]: p });
+        const r = K.leesBestand(B(Object.assign({}, basis, { [deel]: Object.assign({}, basis[deel] || {}, { x1111: rec }) })));
+        if (!r.ok) return 'R' + r.reden;
+        if (r.model.kapot.some((x) => x.id === 'x1111')) return 'K';
+        const terug = JSON.parse(K.schrijfBestand(r.model))[deel].x1111;
+        return JSON.stringify(terug[veld]) || '-';
+      });
+      /* En wat een wijziging (zet) mag: een oudere app laat een onbekende waarde daar vervallen. */
+      const spec = K.SCHEMA[soort][veld];
+      if (spec && typeof spec.geldig === 'function') for (const p of PROEF) rij.push(typeof p === 'string' ? (spec.geldig(p) ? 'G' : 'g') : '');
+      uit[soort + '.' + veld] = hash(rij.join('\u0001'));
     }
   }
-  const tekst = (x) => JSON.stringify(x, (k, v) => (typeof v === 'function' || v instanceof RegExp ? String(v) : v));
-  for (const n of ['SOORTEN', 'EENHEDEN', 'VERPAKKINGEN', 'AANTAL', 'RECEPT_AANTAL', 'HOEVEEL_MAX', 'DEEL_HOEVEEL', 'HOEVEEL_GEEN',
-    'HERHAAL_BIJ', 'BEWAREN', 'INSTELLINGEN', 'DATUM', 'TIJDSTIP']) regels.push(n + '=' + tekst(K[n]));
-  for (const n of ['vrijDeel', 'hoeveelGeldig', 'periodeSoort', 'veiligeLink']) regels.push(n + '=' + String(K[n]));
-  return require('crypto').createHash('sha256').update(regels.join('\n')).digest('hex').slice(0, 16);
+  for (const [naam, inst] of Object.entries(K.INSTELLINGEN)) {
+    for (const veld of Object.keys(inst.velden)) {
+      const rij = PROEF.map((p) => {
+        const r = K.leesBestand(B({ instellingen: { [naam]: { [veld]: p } } }));
+        return r.ok ? (r.model.kapot.length ? 'K' : '') + K.instelling(r.model, naam, veld) : 'R' + r.reden;
+      });
+      uit['instelling.' + naam + '.' + veld] = hash(rij.join('\u0001'));
+    }
+  }
+  return uit;
 }
-controle('toegestane waarden veranderd: dan ook een nieuw FORMAAT (een oudere app maakt onbekende waarden anders leeg)', () => {
-  const v = toegestaanVingerafdruk();
-  if (v === TOEGESTAAN.vingerafdruk) return gelijk(K.FORMAAT, TOEGESTAAN.formaat);
-  return K.FORMAAT === TOEGESTAAN.formaat ? 'toegestane waarden veranderd zonder nieuw FORMAAT (vingerafdruk nu ' + v + ')'
-    : 'nieuw FORMAAT ' + K.FORMAAT + ': werk TOEGESTAAN bij met vingerafdruk ' + v;
+const TOEGESTAAN = { formaat: '1352955-003', velden: {
+  'winkel.afdelingen': '37e728ae', 'winkel.notitie': 'c605951a', 'winkel.link': '0f1795e0', 'winkel.naam': '7564c355', 'artikel.soort': 'cc38a075',
+  'artikel.aantal': '4aacd93d', 'artikel.notitie': 'c605951a', 'artikel.link': '0f1795e0', 'artikel.ligt': '846abbfd', 'artikel.op': 'c605951a',
+  'artikel.opu': '737c8b60', 'artikel.afu': 'd1ca9262', 'artikel.weg': '3340872f', 'artikel.wegtijd': '15f70c1b', 'artikel.gekocht': 'd7f6ce67',
+  'artikel.voor': '1cd0dbe4', 'artikel.opvoor': '0835589d', 'artikel.opvraag': 'b83ea2a2', 'artikel.opaantal': 'b83ea2a2',
+  'artikel.ophoeveel': '57b6947f', 'artikel.hoeveel': '9b1d119a', 'artikel.verp': '3695c58d', 'artikel.naam': '7564c355',
+  'recept.notitie': 'c605951a', 'recept.link': '0f1795e0', 'recept.ingredienten': '51e8beb0', 'recept.naam': '7564c355', 'actie.datum': 'f1b02b2a',
+  'actie.maanddag': 'd1846966', 'actie.herhaal': '52afcd45', 'actie.notitie': 'c605951a', 'actie.link': '0f1795e0', 'actie.klaar': 'c605951a',
+  'actie.vast': 'fc7e1b68', 'actie.ster': 'fc7e1b68', 'actie.van': 'c605951a', 'actie.afgerond': 'c605951a', 'actie.voorklaar': 'c605951a',
+  'actie.naam': '7564c355', 'aankoop.tijd': '2f8bf002', 'aankoop.winkel': 'c605951a', 'aankoop.hoeveel': 'b69686ab', 'aankoop.onzeker': 'fc7e1b68',
+  'aankoop.gewijzigd': 'd1ca9262', 'aankoop.artikel': 'ca822a7d', 'aankoop.keer': 'd1ca9262', 'aankoop.naam': '7564c355',
+  'afgerond.tijd': '2f8bf002', 'afgerond.gewijzigd': 'd1ca9262', 'afgerond.notitie': 'c605951a', 'afgerond.datum': 'f1b02b2a',
+  'afgerond.herhaal': '52afcd45', 'afgerond.naam': '7564c355', 'instelling.aankopen.bewaren': '3523f2d0', 'instelling.afgerond.bewaren': '3523f2d0',
+  'instelling.nietOpLijst.bewaren': 'cf58696f', 'instelling.opruimen.tot': 'cd639a71'
+} };
+controle('toegestane waarden per veld: een veranderd of verdwenen veld vraagt een nieuw FORMAAT; een nieuw optioneel veld alleen zijn regel', () => {
+  const nu = vingerafdrukken(), oud = TOEGESTAAN.velden, tabel = () => JSON.stringify(nu).replace(/","/g, '", "');
+  if (K.FORMAAT !== TOEGESTAAN.formaat) return 'nieuw FORMAAT ' + K.FORMAAT + ': werk TOEGESTAAN bij, velden: ' + tabel();
+  const anders = Object.keys(oud).filter((k) => nu[k] !== oud[k]);
+  if (anders.length) return 'toegestane waarden veranderd zonder nieuw FORMAAT: ' + anders.join(', ') + ' (of verdwenen)';
+  const nieuw = Object.keys(nu).filter((k) => !(k in oud));
+  if (nieuw.length) return 'nieuw veld ' + nieuw.join(', ') + ': optioneel (een oudere app bewaart het)? Dan in TOEGESTAAN.velden: ' +
+    nieuw.map((k) => "'" + k + "': '" + nu[k] + "'").join(', ') + '; anders een nieuw FORMAAT';
+  return true;
 });
 controle('soorten: elke soort uit DEEL heeft een verzameling in het lege model en velden in SCHEMA; onbekend = null', () => {
   const m = K.leegModel();
