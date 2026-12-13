@@ -61,6 +61,8 @@ scripts; de app gebruikt het systeemlettertype.
   Verlopen is nooit een blokkade: er verschijnt een rustige balk "Opnieuw
   aanmelden" en de wachtrij wacht. Weigert Microsoft de vernieuwing (`invalid_grant`), dan onthoudt de app dat
   (`auth.verlopen`) en vraagt tot opnieuw aanmelden geen toegang meer aan; de melding één keer per keer openen.
+  Vernieuwen gebeurt met een slot tussen vensters (navigator.locks): Microsoft geeft elke keer een nieuwe
+  vernieuwingscode, dus een tweede venster leest eerst wat het eerste net kreeg.
 - **De gedeelde map:** één van beiden maakt de map `thuis` en in de app een deellink.
   De ander opent die link één keer; haar app zet hem om via
   `GET /shares/u!{base64url}/driveItem` naar driveId en itemId en bewaart die
@@ -284,6 +286,8 @@ paars), met een onzichtbaar tikvlak van 44 px. Alles in- en uitklappen (zoals Do
 minstens twee koppen (Artikelen, Recepten, Winkels, Boodschappen, Doen, Aankopen en Afgerond, keuzes zoals Verpakking,
 Eenheid en Welke winkel?), na het aantal: staat alles zoals standaard (zoals het scherm opent), dan klapt een tik alles
 dicht (pijlen naar elkaar toe, "Alles dichtklappen"); anders zet hij de standaard terug ("Standaard openklappen").
+Een kop openklappen schuift zijn blok in beeld (zoals Doen): past het, dan tot het hele blok te zien is, anders de kop
+bovenaan; dichtklappen schuift niet.
 Niet tijdens zoeken (dan staat alles open). Het winkelicoon in een rij onder "Winkel?" en het afdelingsicoon onder "Afdeling?" ook zonder
 achtergrond. Een lange naam loopt door naar een volgende regel.
 
@@ -945,7 +949,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 
 ### 5.11 Tags
 - Een tag is `#woord` in een notitie (artikel, winkel, recept, actie), zoals in events
-  maar zonder subtags; `_` wordt getoond als spatie. Niet vet; alleen de link is onderstreept.
+  maar zonder subtags; `_` blijft een `_` (zoals Doen), zoeken ziet hem als spatie. Niet vet; alleen de link is onderstreept.
   Namen van winkels en recepten in de lijsten ook niet vet: zwart tegen paars onderscheidt genoeg.
 - Een tag is alleen tikbaar in de band onder de titel van een recept of winkel (net als daar de link,
   die in de lijsten alleen een icoontje is): zoeken op die tag in Recepten of Winkels. In lijsten zijn tags gewone tekst, zodat je je
@@ -954,8 +958,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   kijkt: iets openen, de zoektekst wissen of iets anders typen laat dat vervallen.
 - Het pijltje in de zoekbalk werkt verder als het kruisje: koos je tijdens het zoeken een filter
   (bijvoorbeeld Recepten), dan blijf je daarop.
-- In elk zoekvak: `#` toont de tags met aantal boven de balk; verder typen
-  filtert, tikken kiest. Het lijstje sluit als je zelf scrolt (vinger, muiswiel), niet als het scherm vanzelf
+- In elk zoekvak (ook Boodschappen): `#` toont de tags met aantal boven de balk; verder typen
+  filtert, ook midden in de tag (wat ermee begint bovenaan, zoals Doen), tikken kiest. Het lijstje sluit als je zelf scrolt (vinger, muiswiel), niet als het scherm vanzelf
   verschuift (de lijst eronder wordt korter door wat je typt). Met `#` zoekt het vak alleen op tags in de notitie
   (begint met); zonder `#` op de naam. Een `#` in een naam mag, maar telt niet als tag.
 - Met `#` vooraan doet + niets (een tag is geen naam).
@@ -1061,8 +1065,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Botsingen: een eigen melding per botsing (record en veld), die blijft tot je hem sluit, ook als een volgende ronde
   weer een botsing geeft; dezelfde botsing vervangt zijn eigen melding. Ook in het logboek.
 - Graph 401: één keer een nieuw toegangstoken en opnieuw proberen. Foutcodes in gewone woorden met het nummer
-  erachter (507 vol, 429 even wachten, 423 in gebruik, 5xx niet bereikbaar); bij 429/503 met Retry-After niet
-  eerder opnieuw (hooguit 10 minuten).
+  erachter (507 vol, 429 even wachten, 423 in gebruik, 5xx niet bereikbaar); bij 429/503 met Retry-After (seconden of
+  een datum) niet eerder opnieuw (hooguit 10 minuten; de langste wachttijd telt).
 - Na een mislukte ronde steeds langer wachten (10 s, 30 s, 1 min, hooguit 5 min; `wachtNaFout`); een eigen
   wijziging, Nu synchroniseren, weer online, terug in de app en naar de achtergrond met een wachtrij: meteen.
   Was het schrijven 507 (OneDrive vol): helemaal niet vanzelf opnieuw, alleen bij die directe aanleidingen en bij
@@ -1183,8 +1187,11 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 ### Bewerken, terugknop en meldingen
 - Eén stapel lagen (paneel, subscherm, ander tabblad dan Artikelen), elk een stap in de geschiedenis.
   Terug sluit altijd de bovenste; op Artikelen zonder lagen vraagt terug eerst "**Thuis** afsluiten?"
-  (Nee | Ja, zoals Doen); Ja sluit de app, Nee, het kruisje of nog eens terug blijft. Escape (laptop) doet
-  hetzelfde bij een paneel of een deelscherm (editor, Aankopen, Afgerond, Backups, Logboek).
+  (zoals Doen): de vraag zonder eigen stap, zodat nog eens terug (de terugknop van Android) de app sluit; een
+  geïnstalleerde app sluit alleen op die echte terugknop. Nee en het kruisje: blijven. Ja alleen met een muis
+  (laptop); op de telefoon alleen Nee. Escape (laptop) doet
+  hetzelfde bij een paneel of een deelscherm (editor, Aankopen, Afgerond, Backups, Logboek). Ctrl+Enter (Cmd+Enter)
+  is Opslaan in een bewerkscherm of paneel (niet in een vraag); Alt+1 t/m 5 gaat naar dat tabblad (zoals Doen).
 - Invoervelden: lichte rand #CFCBE6, met focus fel paars. Bewust: mooier dan een donkerder rand, ook al haalt
   hij de 3:1 voor contrast niet (getest met #8A83BE, 27-11-2026).
 - Met wijzigingen: terug, kruisje of tik ernaast vraagt "Wijzigingen opslaan?"; terug of het kruisje van

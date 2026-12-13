@@ -37,6 +37,10 @@ in git.
   aantal; ingrediënt, recept of afdeling intussen verwijderd terwijl het paneel open stond: een melding met
   Terugzetten; zoeken in Boodschappen ook op tags (met het taglijstje); Opnieuw in Afgerond haalt een voorbije datum
   weg en springt naar de actie in Doen.
+- Afsluiten op Android zoals Doen (de vraag zonder eigen stap: nog eens terug sluit de app); donkere modus wisselt
+  ook in de nacht van de zomertijd op tijd; Retry-After ook als datum (de langste wachttijd telt); de aanmelding
+  vernieuwen met een slot tussen vensters; het taglijstje zoekt ook midden in een tag en een _ blijft een _;
+  openklappen schuift het blok in beeld; een volle map in pagina's; Ctrl+Enter en Alt+cijfer op de laptop.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

@@ -146,6 +146,14 @@ function onedrive(begintekst) {
       }
     }
     if (/^\/drives\/D\/items\/MAP(\?|$)/.test(g)) return antwoord(200, { id: 'MAP', name: 'thuis', folder: {} });
+    /* od.perPagina: de maplijst in pagina's van zoveel, met @odata.nextLink (zoals Graph bij een volle map). */
+    if (od.perPagina && /^\/drives\/D\/items\/MAP\/children/.test(g) && methode === 'GET') {
+      const n = od.perPagina; od.perPagina = 0;
+      const r = await od.fetch(url.replace(/&\$skiptoken=\d+/, ''), init); od.perPagina = n;
+      const alles = (await r.json()).value, k = +((/\$skiptoken=(\d+)/.exec(g) || [])[1] || 0);
+      return antwoord(200, Object.assign({ value: alles.slice(k, k + n) },
+        k + n < alles.length ? { '@odata.nextLink': 'https://graph.microsoft.com/v1.0/drives/D/items/MAP/children?$select=id,name&$skiptoken=' + (k + n) } : {}));
+    }
     if (/^\/drives\/D\/items\/MAP\/children/.test(g)) return antwoord(200, { value: [...od.mappen].map((n) => ({ id: 'map-' + n, name: n, size: 0 })).concat(Object.keys(od.bestanden).filter((n) => !n.includes('/')).map((n) => metSelectie({ id: od.bestanden[n].id, name: n, eTag: od.lijstZonderETag ? undefined : od.bestanden[n].eTag, size: String(od.bestanden[n].tekst || '').length, lastModifiedDateTime: od.bestanden[n].gewijzigd }, g))) });
     m = /^\/drives\/D\/items\/([^/?]+)(\/content)?/.exec(g);
     if (m) {
@@ -1182,6 +1190,10 @@ const BEGIN = [
     controle('tags: # toont de tags uit de notities (niet uit namen), met aantal', !dD.getElementById('tagLijst').hidden && opties() === '#buiten1,#kerst1', opties());
     vak.value = '#k'; vak.dispatchEvent(new wD.Event('input')); await slaap(20);
     controle('tags: verder typen filtert', opties() === '#kerst1', opties());
+    vak.value = '#ers'; vak.dispatchEvent(new wD.Event('input')); await slaap(20);
+    controle('tags: ook midden in de tag ("#ers" vindt #kerst)', !dD.getElementById('tagLijst').hidden && opties() === '#kerst1', opties());
+    vak.value = '#t'; vak.dispatchEvent(new wD.Event('input')); await slaap(20);
+    controle('tags: "#t": midden in #buiten en #kerst, op naam', !dD.getElementById('tagLijst').hidden && opties() === '#buiten1,#kerst1', opties());
     vak.value = ' # k'; vak.dispatchEvent(new wD.Event('input')); await slaap(20);
     controle('tags: ook met een spatie ervoor en na de # (" # k")', !dD.getElementById('tagLijst').hidden && opties() === '#kerst1', opties());
     vak.value = '#k'; vak.dispatchEvent(new wD.Event('input')); await slaap(20);
@@ -1951,10 +1963,67 @@ const BEGIN = [
     controle('429: binnen de wachttijd geen nieuw verzoek', odC.verzoeken.length === n, odC.verzoeken.slice(n).join());
     wC.eval('sync.wachtTot = Date.now()'); wC.eval('planSync(0, true)'); await rust(1500);
     controle('na de wachttijd weer gewoon', odC.verzoeken.length > n && !wC.eval('sync.fout'), wC.eval('sync.fout'));
+    /* Retry-After als datum (HTTP-datum), en de langste wachttijd telt. */
+    odC.foutStatus = 503; odC.retryAfter = new Date(Date.now() + 300000).toUTCString(); odC.foutKeer = 1;
+    wC.eval('planSync(0, true)'); await rust(1500);
+    const over2 = wC.eval('sync.wachtTot - Date.now()');
+    controle('503 met Retry-After als datum (over 5 minuten): zo lang wachten', over2 > 280000 && over2 <= 300000, over2);
+    const r = wC.eval("[wachtVanServer('30', 0), wachtVanServer('', 0), wachtVanServer('onzin', 0), wachtVanServer('9999', 0)].join()");
+    controle('Retry-After: seconden, leeg, onzin, hooguit 10 minuten', r === '30000,0,0,600000', r);
+    wC.eval('sync.wachtTot = Date.now() + 400000'); odC.foutStatus = 429; odC.retryAfter = 60; odC.foutKeer = 1;
+    wC.eval('graph("/drives/D/items/MAP").catch(() => {})'); await slaap(50);
+    const over3 = wC.eval('sync.wachtTot - Date.now()');
+    controle('een kortere Retry-After maakt de wachttijd niet korter', over3 > 390000, over3);
     wC.close();
   }
 
   /* 5z15d. Ongedaan maken van terugzetten tijdens een lopende ronde: wachten, niet weigeren; mislukt het, dan komt de knop terug. */
+  if (deel('5z15c3 sync: een volle map in pagina\'s (@odata.nextLink)')) {
+    const od = onedrive('artikel;Melk\n');
+    for (let i = 0; i < 7; i++) od.zet('los' + i + '.txt', 'x');
+    od.zet('thuis_bezig_abcd1234_Anna.json', '{}');
+    const w = await start(od); await rust(300);
+    od.perPagina = 3;
+    const namen = await w.eval("kvGet('map').then((m) => OPSLAG.lijst(m)).then((l) => l.map((i) => i.naam).sort().join())");
+    od.perPagina = 0;
+    controle('maplijst over meer pagina\'s: alles (ook wat op de laatste pagina staat)', /thuis_bezig_abcd1234_Anna\.json/.test(namen) && namen.split(',').length === 9, namen);
+    w.close();
+  }
+  if (deel('5z15c4 app: sneltoetsen op de laptop (Ctrl+Enter, Alt+cijfer)')) {
+    const w = await start(onedrive('artikel;Melk\nwinkel;Plus\n')); await rust(300); const d = w.document;
+    const toets = (el, o) => el.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, o)));
+    toets(d.body, { key: '4', code: 'Digit4', altKey: true }); await slaap(30);
+    controle('Alt+4: naar Doen', !d.getElementById('scherm-doen').hidden);
+    w.eval("toonScherm('artikelen'); artikelOpenen(artikelen[0].id)"); await slaap(30);
+    const nv = d.getElementById('artikelNaam'); nv.value = 'Volle melk'; nv.dispatchEvent(new w.Event('input'));
+    toets(nv, { key: 'Enter', ctrlKey: true }); await slaap(40);
+    controle('Ctrl+Enter in Artikel bewerken: opgeslagen', w.eval("artikelen.some((a) => a.naam === 'Volle melk')") && !w.eval('artikelBewerk.id'));
+    w.eval("bevestigPaneel({ titel: 'Zeker?', opJa: () => { window.__ja = 1; } })"); await slaap(20);
+    toets(d.body, { key: 'Enter', ctrlKey: true }); await slaap(20);
+    controle('Ctrl+Enter in een vraag: niets (geen per ongeluk bevestigen)', !w.eval('window.__ja') && !!d.getElementById('keuze'));
+    w.close();
+  }
+  if (deel('5z15c2 sync: twee vensters vernieuwen de aanmelding één keer (slot)')) {
+    const od = onedrive('artikel;Melk\n'); const g = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, undefined, g), B = await start(od, undefined, g);
+    /* Een gedeeld slot zoals navigator.locks (jsdom heeft het niet). */
+    const sloten = new Map();
+    const locks = { request: (naam, o, f) => {
+      if (typeof o === 'function') { f = o; o = {}; }
+      if (o.ifAvailable && sloten.get(naam + '#bezig')) return Promise.resolve(f(null));
+      const vorige = sloten.get(naam) || Promise.resolve();
+      const nu = vorige.then(() => { sloten.set(naam + '#bezig', true); return f({ name: naam }); }).finally(() => sloten.set(naam + '#bezig', false));
+      sloten.set(naam, nu.catch(() => {})); return nu;
+    } };
+    for (const w of [A, B]) Object.defineProperty(w.navigator, 'locks', { value: locks, configurable: true });
+    await A.eval("kvSet('auth', Object.assign({}, KV_GEHEUGEN.get('auth') || {}, { access: 'oud', accessTot: 0, refresh: 'r' }))");
+    A.eval('KV_GEHEUGEN.clear()'); B.eval('KV_GEHEUGEN.clear()');
+    const n = od.verzoeken.filter((v) => v.includes('/oauth2/')).length;
+    await Promise.all([A.eval('toegang()'), B.eval('toegang()')]);
+    const m = od.verzoeken.filter((v) => v.includes('/oauth2/')).length - n;
+    controle('twee vensters tegelijk een verlopen code: één vernieuwing bij Microsoft', m === 1, String(m));
+    A.close(); B.close();
+  }
   if (deel('5z15d sync: Ongedaan maken van terugzetten tijdens een ronde')) {
     const BACKUP = J('artikel;Thee;soort=wekelijks\n');
     const od = onedrive('artikel;Melk;soort=wekelijks\n');
@@ -5606,6 +5675,23 @@ const BEGIN = [
     controle('ouder formaat (na een update): de gekozen winkel blijft staan', w.eval('boodschappenStand.id') === id && !!id, w.eval('boodschappenStand.id') + ' / ' + id);
     w.close();
   }
+  if (deel('5z66a2 doen: openklappen schuift het blok in beeld')) {
+    let regels = '';
+    for (let i = 0; i < 3; i++) regels += 'actie;Klus ' + i + ';klaar=2026-11-0' + (i + 1) + 'T10:00\n';
+    const w = await start(onedrive(regels + 'actie;Open\n')), d = w.document; await rust(300);
+    w.eval("toonScherm('doen'); doen.filter = 'alles'; doen.gedaanOpen = false; tekenDoen()"); await slaap(20);
+    /* jsdom heeft geen opmaak: het midden 500 hoog, het blok Gedaan van 400 tot 700 (deels onder de rand). */
+    w.eval("{ const m = $('midden'); m.getBoundingClientRect = () => ({ top: 0, bottom: 500, height: 500 });" +
+      " Object.defineProperty(m, 'scrollTop', { get() { return this.__st || 0; }, set(v) { this.__st = Math.max(0, v); }, configurable: true }); }" +
+      "Element.prototype.getBoundingClientRect = function () { return this.id === 'gedaan' ? { top: 400 - $('midden').scrollTop, bottom: 700 - $('midden').scrollTop, height: 300 } : { top: 0, bottom: 0, height: 0 }; }");
+    d.getElementById('midden').scrollTop = 0;
+    d.querySelector('#gedaan .kopbalk').click(); await slaap(100);
+    controle('Gedaan openklappen: het blok schuift in beeld (onderkant boven de rand)', d.getElementById('midden').scrollTop === 214, String(d.getElementById('midden').scrollTop));
+    const voor = d.getElementById('midden').scrollTop;
+    d.querySelector('#gedaan .kopbalk').click(); await slaap(100);
+    controle('dichtklappen schuift niet', d.getElementById('midden').scrollTop === voor);
+    w.close();
+  }
   if (deel('5z66u doen: Gedaan per "Lijsten per" met Toon meer')) {
     let regels = '';
     for (let i = 0; i < 60; i++) regels += 'actie;Klus ' + String(i).padStart(2, '0') + ';klaar=2026-11-' + String(1 + (i % 28)).padStart(2, '0') + 'T10:00\n';
@@ -5648,11 +5734,24 @@ const BEGIN = [
     await terug(); const s2 = vraag();
     [...d.querySelectorAll('#keuze .knop')].find((x) => x.textContent === 'Nee').click(); await slaap(30);
     const s3 = [tab(), vraag()].join();
-    await terug(); const s4 = vraag(); await terug(); const s5 = [tab(), vraag()].join();
+    let s3x = '';
+    const laag = () => String(w.eval('basisLaag !== null'));
+    s3x = laag();
+    controle('Nee: de onderste laag weer terug (blijven)', s3x === 'true');
+    await terug(); const s4 = [vraag(), laag()].join(); // de vraag zonder eigen stap: nog eens terug sluit de app
+    await terug();
+    controle('de vraag heeft geen eigen stap: nog eens terug sluit hem niet zelf (de app gaat dicht)', vraag() === 'Thuis afsluiten?,Thuis,Nee|Ja' && laag() === 'false', vraag() + ' ' + laag());
+    d.querySelector('#keuze .kruis').click(); await slaap(30);
+    const s5 = [tab(), vraag(), laag()].join();
     await terug(); [...d.querySelectorAll('#keuze .knop')].find((x) => x.textContent === 'Ja').click(); await slaap(80);
-    const s6 = String(w.eval('basisLaag === null'));
-    controle('terug: van een ander tabblad naar Artikelen (geen vraag); op Artikelen "Thuis afsluiten?" (Thuis vet) met Nee | Ja; Nee en nog eens terug blijven; Ja: verder terug',
-      s1 === 'artikelen,' && s2 === 'Thuis afsluiten?,Thuis,Nee|Ja' && s3 === 'artikelen,' && s4 === 'Thuis afsluiten?,Thuis,Nee|Ja' && s5 === 'artikelen,' && s6 === 'true', [s1, s2, s3, s4, s5, s6].join(' | '));
+    const s6 = laag();
+    controle('terug: van een ander tabblad naar Artikelen (geen vraag); op Artikelen "Thuis afsluiten?" (Thuis vet) met Nee | Ja, zonder eigen stap; Nee en het kruisje: blijven (onderste laag terug); Ja: verder terug',
+      s1 === 'artikelen,' && s2 === 'Thuis afsluiten?,Thuis,Nee|Ja' && s3 === 'artikelen,' && s3x === 'true' && s4 === 'Thuis afsluiten?,Thuis,Nee|Ja,false' &&
+      s5 === 'artikelen,,true' && s6 === 'false', [s1, s2, s3, s3x, s4, s5, s6].join(' | '));
+    /* Op de telefoon (geen muis): alleen Nee; afsluiten is nog eens terug. */
+    w.eval("matchMedia = () => ({ matches: false, addEventListener() {} }); basisLaagOpen()");
+    await terug(); controle('telefoon: alleen Nee (afsluiten = nog eens terug)', vraag() === 'Thuis afsluiten?,Thuis,Nee', vraag());
+    w.close();
   }
   if (deel('5z66l app: naar links vegen: het oog van Doen')) {
     const w = await start(onedrive(BEGIN));

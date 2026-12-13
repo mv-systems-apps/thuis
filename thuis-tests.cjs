@@ -562,6 +562,17 @@ controle('donkere modus: geen lichte flits (een klein script in de kop zet de st
   return gelijk([kopScript.length > 0 && kopScript.length < 1200, kopScript.includes("localStorage.getItem('" + (/const DONKER_ONTHOUDEN = '([^']+)'/.exec(html) || [])[1] + "')"), /classList\.add\('donker'\)/.test(kopScript),
     /prefers-color-scheme: dark/.test(kopScript), /classList\.add\('klaar'\)/.test(begin), html.includes('html:not(.klaar) body{visibility:hidden}')].join(), 'true,true,true,true,true,true');
 });
+controle('donkere modus: de wachttijd tot het wisselmoment in echte tijd, ook in de nacht van de zomertijd', () => {
+  const tz = process.env.TZ; process.env.TZ = 'Europe/Amsterdam';
+  try {
+    /* Zondag 29 maart 2026, 01:00: om 02:00 gaat de klok naar 03:00. Tot 07:00 op de klok is dan 5 uur, niet 6. */
+    const zomer = K.msTot(new Date(2026, 2, 29, 1, 0), 7 * 60) / 3600e3;
+    /* Zondag 25 oktober 2026, 01:00: om 03:00 gaat de klok terug naar 02:00. Tot 07:00 is dan 7 uur. */
+    const winter = K.msTot(new Date(2026, 9, 25, 1, 0), 7 * 60) / 3600e3;
+    const gewoon = K.msTot(new Date(2026, 10, 26, 22, 30), 25 * 60) / 3600e3; // over middernacht: 01:00
+    return gelijk([zomer, winter, gewoon].join(), '5,7,2.5');
+  } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
 controle('donkere modus bij de start: het kopscript geeft dezelfde stand als donkerNu (alle modi, elke 10 minuten, systeem aan en uit); kapot of leeg = licht', () => {
   const vm = require('vm'), zon = { op: 500, onder: 1000 };
   const kop = (opslag, minuut, systeem) => {
@@ -1279,11 +1290,11 @@ controle('recepten: rechtzetten — voor zonder op weg', () => {
 });
 
 /* ---------- tags ---------- */
-controle('tags: # met een letter, aan het begin of na spatie/haakje; _ is spatie; geen subtags; dubbel telt één keer', () => gelijk(
-  K.tagsVan('voor #kerst en (#Groot_Feest) #kerst a#nee #1nee #ok-2').map((g) => g.naam + '/' + g.sleutel).join(), 'kerst/kerst,Groot Feest/groot feest,ok-2/ok-2'));
+controle('tags: # met een letter, aan het begin of na spatie/haakje; _ blijft _ in de naam, zoeken ziet hem als spatie; geen subtags; dubbel telt één keer', () => gelijk(
+  K.tagsVan('voor #kerst en (#Groot_Feest) #kerst a#nee #1nee #ok-2').map((g) => g.naam + '/' + g.sleutel).join(), 'kerst/kerst,Groot_Feest/groot feest,ok-2/ok-2'));
 controle('tags: hoofdletters en accenten tellen niet; zoeken met of zonder accent', () => gelijk(
   JSON.stringify([K.tagTelling(['#café', '#Cafe', '#crème_brûlée']).map((g) => g.naam + '/' + g.aantal), zoekPast('x', '#café', '#CAFE'), zoekPast('x', '#Cafe', '#café'), zoekPast('x', '#crème_brûlée', '#creme b')]),
-  JSON.stringify([['café/2', 'crème brûlée/1'], true, true, true])));
+  JSON.stringify([['café/2', 'crème_brûlée/1'], true, true, true])));
 controle('zoeken: met # alleen op tags in de notitie (begint met), zonder # op de naam; # in een naam telt niet als tag', () => gelijk([
   zoekPast('Kaarsen', 'voor #kerst', '#ker'), zoekPast('Kaarsen', 'voor #kerst', '#erst'), zoekPast('Lampjes #kerst', '', '#kerst'), zoekPast('Kaarsen', '#kerst', 'kaars'),
   zoekPast('Crème', '', 'creme'), zoekPast('X', '#Groot_Feest', '#groot_f')].join(), 'true,false,false,true,true,true'));

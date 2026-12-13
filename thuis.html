@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-H5g/ZNvV+SlwPlYjAgRqVf7J5hBgUzUh3Q+PIvHWZmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-JZR1XSbd89ZqDVUrJg4Q2Q59/tFfHrjy4T0+pd3/R7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-005</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-006</div>
   </section>
 </main>
 
@@ -2970,7 +2970,8 @@ function tagsVan(notitie) {
   let m;
   while ((m = TAG.exec(notitie || ''))) {
     const sleutel = zoekVorm(m[2].replace(/_/g, ' '));
-    if (!gezien.has(sleutel)) { gezien.add(sleutel); uit.push({ tekst: m[2], naam: m[2].replace(/_/g, ' '), sleutel }); }
+    /* De naam zoals getypt (een _ blijft een _, zoals Doen); zoeken ziet _ en spatie als gelijk (sleutel). */
+    if (!gezien.has(sleutel)) { gezien.add(sleutel); uit.push({ tekst: m[2], naam: m[2], sleutel }); }
   }
   return uit;
 }
@@ -3870,6 +3871,9 @@ function donkerNu(inst, minuut, systeem, zon) {
   if (!g || g.donker === g.licht) return false;
   return g.licht < g.donker ? minuut >= g.donker || minuut < g.licht : minuut >= g.donker && minuut < g.licht;
 }
+/* Hoeveel ms van nu tot een minuut van vandaag op de klok (ook voorbij middernacht: minuut > 1440). Via de datum zelf,
+   niet minuten maal 60 000: in de nacht van de zomer- of wintertijd is een klokuur geen echt uur. */
+function msTot(nu, minuut) { return new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), 0, minuut, 0) - nu; }
 /* Over hoeveel minuten het volgende wisselmoment is (minstens 1), of null als er geen is. */
 function volgendeWissel(inst, minuut, zon) {
   const g = donkerGrenzen(inst, zon);
@@ -4156,6 +4160,23 @@ function meldingWeg(id) {
 
 /* Knijpzoom op het touchpad komt binnen als wiel + Ctrl (Chromium) of als gesture (Safari): tegenhouden. */
 window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+/* Op de laptop (zoals Doen): Ctrl+Enter (Cmd+Enter op een Mac) is Opslaan in het bewerkscherm of paneel dat open is,
+   ook vanuit een notitieveld; niet in een vraag (geen per ongeluk bevestigen). Alt+1 t/m 5: naar dat tabblad. */
+document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.shiftKey) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+    const k = $('keuze');
+    const knop = k ? k.querySelector('#lzOpslaan') || (k.querySelector('#bewerkNaam') ? k.querySelector('.bewerkknoppen .knop:last-child') : null)
+      : actieBewerk.id ? $('actieOpslaan') : artikelBewerk.id ? $('artikelOpslaan') : null;
+    if (!knop || knop.disabled) return;
+    e.preventDefault(); e.stopPropagation();
+    knop.click();
+    return;
+  }
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  const m = /^Digit([1-5])$/.exec(e.code || '');
+  if (m && !$('keuze') && !deelscherm.el) { e.preventDefault(); toonScherm(TABS[+m[1] - 1]); }
+}, true);
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault());
 
 /* ---------- ongedaan maken ---------- */
@@ -4209,14 +4230,21 @@ function laagPush(l) {
 function naarBoven() { const m = $('midden'); if (m.scrollTop !== 0) m.scrollTop = 0; }
 function laagOpen(sluit) { const l = { nr: 0, sluit }; laagPush(l); return l; }
 function laagDicht(l) { if (l) lagen.delete(l.nr); }
-/* De onderste laag (zoals Doen): terug op Artikelen, met niets erboven, vraagt eerst "Thuis afsluiten?". Ja: deze laag
-   weg en verder terug (de app uit; in een browsertabblad de vorige pagina). Nee, het kruisje of nog eens terug: blijven. */
+/* De onderste laag (zoals Doen): terug op Artikelen, met niets erboven, vraagt eerst "Thuis afsluiten?". De vraag
+   staat zonder eigen stap op de eerste stap van de geschiedenis: nog eens terug (de terugknop van Android) sluit de
+   app; een geïnstalleerde app sluit alleen op die echte terugknop, niet op een history.back() van de app zelf. Nee
+   en het kruisje zetten de onderste laag terug (blijven). Ja alleen met een muis (op de telefoon: nog eens terug). */
 let basisLaag = null;
 function afsluitenVraag() {
-  bevestigPaneel({ titel: [{ vet: 'Thuis' }, ' afsluiten?'], ja: 'Ja', nee: 'Nee', rood: false,
-    opJa: () => { laagDicht(basisLaag); basisLaag = null; history.back(); } });
+  let weg = false;
+  const blijven = () => { if (!weg && !basisLaag) basisLaagOpen(); };
+  const k = bevestigPaneel({ titel: [{ vet: 'Thuis' }, ' afsluiten?'], ja: 'Ja', nee: 'Nee', rood: false, toon: false,
+    opJa: () => { weg = true; history.back(); } });
+  k.naSluiten = blijven;
+  if (!metMuis()) { const ja = k.querySelector('.bewerkknoppen .knop:last-child'); if (ja && ja.textContent === 'Ja') ja.remove(); }
+  keuzeTonen(k, true);
 }
-function basisLaagOpen() { basisLaag = laagOpen(() => () => afsluitenVraag()); }
+function basisLaagOpen() { basisLaag = laagOpen(() => { basisLaag = null; afsluitenVraag(); return true; }); }
 
 /* ---------- deelschermen ---------- */
 /* Editors (artikel, actie), Aankopen, Afgerond, Backups en Logboek openen in één laag
@@ -4645,8 +4673,9 @@ async function toegang() {
   /* Verlopen (invalid_grant): tot opnieuw aanmelden geen aanvragen meer; een nieuwe aanmelding schrijft auth zonder
      deze vlag. De melding één keer per keer openen, niet bij elke ronde terug. */
   if (auth.verlopen) { verlopenMelden(); throw Object.assign(new Error('invalid_grant'), { opnieuwAanmelden: true }); }
-  /* Eén vernieuwing tegelijk: gelijktijdige verzoeken wachten op dezelfde. */
-  if (!toegang.bezig) toegang.bezig = tokenAanvraag({ grant_type: 'refresh_token', refresh_token: auth.refresh }).finally(() => { toegang.bezig = null; });
+  /* Eén vernieuwing tegelijk: gelijktijdige verzoeken wachten op dezelfde, ook tussen vensters (een slot): Microsoft
+     geeft bij elke vernieuwing een nieuwe vernieuwingscode, en een tweede venster met de oude zou dan verlopen. */
+  if (!toegang.bezig) toegang.bezig = tokenVernieuwen().finally(() => { toegang.bezig = null; });
   try {
     return (await toegang.bezig).access;
   } catch (e) {
@@ -4656,6 +4685,16 @@ async function toegang() {
     }
     throw e;
   }
+}
+/* Binnen het slot opnieuw lezen: vernieuwde een ander venster net, dan die code gebruiken. */
+function tokenVernieuwen() {
+  const doe = async () => {
+    const a = (await kvLees('auth')) || {};
+    KV_GEHEUGEN.set('auth', a);
+    if (a.access && a.accessTot - Date.now() > 60000) return { access: a.access };
+    return tokenAanvraag({ grant_type: 'refresh_token', refresh_token: a.refresh });
+  };
+  return navigator.locks && navigator.locks.request ? navigator.locks.request('thuis-token', doe) : doe();
 }
 function verlopenMelden() {
   if (toegang.gemeld) return;
@@ -4669,6 +4708,12 @@ const FOUTCODE = { 507: 'OneDrive is vol', 403: 'alleen leesrecht op de map', 42
     504: 'OneDrive is even niet bereikbaar' };
 function codeTekst(code) { return eigen(FOUTCODE, code) ? FOUTCODE[code] + ' (' + code + ')' : 'code ' + code; }
 function foutUitleg(code) { return ' (' + codeTekst(code) + ').'; }
+/* Retry-After: seconden ("120") of een datum (HTTP-datum); hooguit 10 minuten. Geeft ms, of 0. */
+function wachtVanServer(waarde, nu) {
+  const s = String(waarde || '').trim();
+  const ms = /^\d+$/.test(s) ? +s * 1000 : s ? Date.parse(s) - nu : NaN;
+  return ms > 0 ? Math.min(ms, 600000) : 0;
+}
 async function graph(pad, init, tweede) {
   const opt = Object.assign({}, init || {});
   opt.headers = Object.assign({ Authorization: 'Bearer ' + await toegang() }, opt.headers || {});
@@ -4681,8 +4726,9 @@ async function graph(pad, init, tweede) {
   }
   /* 429/503 met Retry-After: zolang wachten voor de volgende poging (planSync), niet eerder opnieuw. */
   if ((res.status === 429 || res.status === 503) && res.headers && res.headers.get) {
-    const ra = parseInt(res.headers.get('Retry-After'), 10);
-    if (ra > 0) sync.wachtTot = Date.now() + Math.min(ra, 600) * 1000; // hooguit 10 minuten
+    const ms = wachtVanServer(res.headers.get('Retry-After'), Date.now());
+    /* De langste wachttijd telt (twee verzoeken tegelijk: het tweede maakt hem niet korter). */
+    if (ms > 0) sync.wachtTot = Math.max(sync.wachtTot || 0, Date.now() + ms);
   }
   return res;
 }
@@ -5607,15 +5653,22 @@ const ONEDRIVE = {
   },
   /* De bestanden in de map, of in een submap ervan (sub; bestaat die nog niet: geen): [{ id, naam, grootte, gewijzigd, eTag }]. */
   async lijst(map, sub) {
-    const res = await graph((sub ? this.pad.opNaam(map, sub) + ':' : this.pad.map(map)) + '/children?$select=id,name,size,lastModifiedDateTime,eTag&$top=999');
-    if (sub && res.status === 404) return [];
-    if (!res.ok) throw new Error(codeTekst(res.status));
-    return ((await res.json()).value || []).map((i) => ({
-      id: i.id, naam: i.name, grootte: i.size || 0, gewijzigd: i.lastModifiedDateTime || '', eTag: i.eTag || ''
-    }));
+    let pad = (sub ? this.pad.opNaam(map, sub) + ':' : this.pad.map(map)) + '/children?$select=id,name,size,lastModifiedDateTime,eTag&$top=999';
+    const uit = [];
+    /* Meer dan één pagina (een volle map): de volgende via @odata.nextLink (alleen een adres van Graph zelf). */
+    for (let n = 0; pad && n < 20; n++) {
+      const res = await graph(pad);
+      if (sub && res.status === 404) return [];
+      if (!res.ok) throw new Error(codeTekst(res.status));
+      const j = await res.json();
+      for (const i of j.value || []) uit.push({ id: i.id, naam: i.name, grootte: i.size || 0, gewijzigd: i.lastModifiedDateTime || '', eTag: i.eTag || '' });
+      const volgende = j['@odata.nextLink'];
+      pad = typeof volgende === 'string' && volgende.startsWith(GRAPH + '/') ? volgende : '';
+    }
+    return uit;
   },
   async inhoud(map, id) {
-    const res = await graph(this.pad.item(map, id));
+    const res = await graph(this.pad.item(map, id) + '?$select=id,@microsoft.graph.downloadUrl');
     if (!res.ok) throw new Error(codeTekst(res.status));
     const inhoud = await metGrens((await res.json())['@microsoft.graph.downloadUrl'], { cache: 'no-store' });
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
@@ -6502,12 +6555,44 @@ function klapbareKop(o) {
   kop.append(naam, tal);
   if (o.knop) kop.append(o.knop);
   kop.append(klapPijl(o.titel, o.open));
-  klapKlik(kop, o.klik);
+  klapKlik(kop, o.open, o.klik);
   return kop;
 }
-/* Een tik op de kop klapt in of uit, ook op het pijltje; niet op een andere knop erin (die doet zijn eigen ding). */
-function klapKlik(kop, klik) {
-  kop.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.classList.contains('klappijl')) klik(e); });
+/* Een tik op de kop klapt in of uit, ook op het pijltje; niet op een andere knop erin (die doet zijn eigen ding).
+   Openklappen schuift het blok in beeld (zoals Doen): past het, dan tot het hele blok te zien is; is het hoger dan
+   het scherm, dan de kop bovenaan. Dichtklappen schuift niet. De kop wordt na de tik opnieuw getekend: de nieuwe is de
+   zoveelste klapkop op het scherm, net als de oude. */
+function klapKlik(kop, open, klik) {
+  kop.dataset.klapkop = '';
+  kop.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b && !b.classList.contains('klappijl')) return;
+    const i = open ? -1 : [...document.querySelectorAll('[data-klapkop]')].indexOf(kop);
+    klik(e);
+    const nu = i < 0 ? null : document.querySelectorAll('[data-klapkop]')[i];
+    if (nu) blokInBeeld((nu.closest('h2, h3') || nu).parentElement);
+  });
+}
+/* Een blok in beeld schuiven binnen het midden (onder een vaste kop van een deelscherm), een paar beeldjes lang zolang
+   het nog verschuift (de inhoud kan nog groeien). */
+function blokInBeeldStap(el) {
+  const m = $('midden'), mr = m.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const kop = Array.from(m.querySelectorAll('.wdkop')).find((k) => k.offsetHeight > 0 && !k.contains(el));
+  const boven = (kop ? Math.max(mr.top, kop.getBoundingClientRect().bottom) : mr.top) + 8, onder = mr.bottom - 14;
+  const d = r.height > onder - boven || r.top < boven ? r.top - boven : r.bottom > onder ? r.bottom - onder : 0;
+  const voor = m.scrollTop;
+  if (Math.abs(d) >= 1) m.scrollTop = voor + d;
+  return m.scrollTop !== voor;
+}
+function blokInBeeld(el) {
+  if (!el) return;
+  let n = 8, stil = 0;
+  const stap = () => {
+    if (!el.isConnected) return;
+    stil = blokInBeeldStap(el) ? 0 : stil + 1;
+    if (--n > 0 && stil < 2) requestAnimationFrame(stap);
+  };
+  stap();
 }
 /* Alles in- en uitklappen (zoals Doen): een knop in de bovenste kop van een scherm met minstens twee koppen, niet
    tijdens zoeken. Het icoon toont wat een tik doet: staat alles zoals standaard (zoals het scherm opent), dan alles
@@ -6843,7 +6928,7 @@ function keuzeUitklapper(titel, open, wissel, tal) {
     const pijl = klapPijl(titel, open, PIJL_RECHTS);
     pijl.querySelector('svg').style.transform = 'rotate(' + (open ? 90 : 0) + 'deg)';
     kb.appendChild(pijl);
-    klapKlik(kb, wissel);
+    klapKlik(kb, true, wissel); // in een paneel: niets te schuiven
   }
   return kb;
 }
@@ -7000,8 +7085,9 @@ function focusTerug(k) {
   if (f && f.isConnected && f !== document.body && typeof f.focus === 'function' && !f.matches('input,textarea,select,[contenteditable]')) f.focus({
     preventScroll: true });
 }
-/* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). */
-function keuzeTonen(k) {
+/* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). zonderLaag: geen eigen stap (de vraag
+   "Thuis afsluiten?": nog eens terug sluit dan de app). */
+function keuzeTonen(k, zonderLaag) {
   document.body.appendChild(k);
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
      toetsenbord niet achter het paneel belandt. */
@@ -7014,6 +7100,7 @@ function keuzeTonen(k) {
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   });
+  if (zonderLaag) { paneelVegen(k); return; }
   k.laag = laagOpen(() => {
     if (k.vraag) { const v = k.vraag(); if (v) return v; }
     k.remove();
@@ -7541,7 +7628,9 @@ function tagKeuze(vakOfId, bron, inTekst, eigen) {
     const d = document.activeElement === vak ? deel() : null;
     if (!d) { lijstje.dicht(); return; }
     const k = zoekVorm(d.w.replace(/_/g, ' '));
-    const tags = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) === 0 && !(inTekst && t.tekst === d.w));
+    /* Ook midden in de tag (zoals Doen); wat ermee begint staat bovenaan, verder op naam. */
+    const past = tagTelling(bron()).filter((t) => t.sleutel.indexOf(k) !== -1 && !(inTekst && t.tekst === d.w));
+    const tags = k ? past.filter((t) => t.sleutel.indexOf(k) === 0).concat(past.filter((t) => t.sleutel.indexOf(k) > 0)) : past;
     if (!tags.length) { lijstje.dicht(); return; }
     lijstje.open('tags');
     /* Kiezen: in een notitie het woord afmaken (met een spatie, je typt door); in een zoekvak "#tag" en het toetsenbord dicht. */
@@ -8413,7 +8502,7 @@ function opDeLijst(a, t) { return bouwOpDeLijst(a, model.artikelen.get(a.id), t)
 $('lijst').addEventListener('click', lijstKlik);
 /* Het rondje laat het vak niet los, zodat het toetsenbord open blijft. */
 houdFocus($('lijst'), (e) => document.activeElement === $('invoerTekst') && !!e.target.closest('.rondje'));
-klapKlik($('lijstKop'), () => { if (normNaam(scherm.zoek)) return; scherm.dicht.lijst = !scherm.dicht.lijst; tekenArtikelen(); });
+klapKlik($('lijstKop'), true, () => { if (normNaam(scherm.zoek)) return; scherm.dicht.lijst = !scherm.dicht.lijst; tekenArtikelen(); });
 /* + is grijs en uit met # vooraan (dat is zoeken op een tag). */
 function plusUit(knopId, vak) {
   const uit = schoonTekst(vak.value)[0] === '#';
@@ -12049,7 +12138,7 @@ function donkerBijwerken() {
   try { localStorage.setItem(DONKER_ONTHOUDEN, JSON.stringify({ i: donkerInst, z: zon })); } catch (e) { /* geen localStorage: bij de start licht */ }
   clearTimeout(donkerTimer);
   const over = volgendeWissel(donkerInst, minuut, zon);
-  donkerTimer = over === null ? 0 : setTimeout(donkerBijwerken, (over * 60 - nu.getSeconds()) * 1000 + 500);
+  donkerTimer = over === null ? 0 : setTimeout(donkerBijwerken, Math.max(1000, msTot(nu, minuut + over) + 500));
 }
 /* Logboek: aantal regels (per telefoon). Minder dan er nu zijn: eerst vragen, dan de oudste weg. */
 function tekenLogboekInstelling() {
