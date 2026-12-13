@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-K9MjETEDqIEchiAth9KI9sac2bl8F9m73SCMHghRNQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-KClpqYOxm+NDvDckxcwxBSzzsc+5ag26WXl6CEj1TOo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1020,7 +1020,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01C</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01D</div>
   </section>
 </main>
 
@@ -6416,10 +6416,13 @@ function tekenWolk() {
     else if (sync.fout) tekst = 'niet gelukt';
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     else tekst = 'gekoppeld';
+    const tijd = /^\d/.test(tekst);
     $('wolkTekst').textContent = tekst;
     /* In het wolkje (zoals Doen): offline een streep erdoor, even wachten een klokje, anders het vinkje. */
     $('wolkTeken').setAttribute('d', tekst.startsWith('offline') ? WOLK_STREEP : tekst === 'even wachten' ? WOLK_KLOK : WOLK_VINK);
-    $('wolk').setAttribute('aria-label', 'Synchroniseren: ' + tekst + (sync.fout ? ' (' + sync.fout + ')' : ''));
+    /* De naam zegt de stand en wat een tik doet (naar Instellingen). */
+    const stand = tijd ? 'Bijgewerkt ' + tekst : tekst[0].toUpperCase() + tekst.slice(1);
+    $('wolk').setAttribute('aria-label', stand + (sync.fout ? ' (' + sync.fout + ')' : '') + ', naar Instellingen');
   }));
 }
 

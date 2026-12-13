@@ -85,6 +85,7 @@ in git.
 - Schermlezer: het rondje en "Alle wekelijkse" hebben een vaste naam (de stand alleen als "ingedrukt"); het icoon van
   een ingrediënt is geen aparte stop meer.
 - Knijpzoomen mag weer (telefoon en touchpad), voor wie slecht ziet.
+- Schermlezer: het wolkje zegt de stand en waar een tik heen gaat ("Bijgewerkt 10:42, naar Instellingen").
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

@@ -2007,7 +2007,12 @@ const BEGIN = [
     controle('wolkje: OneDrive vraagt te wachten → "even wachten" met een klokje (niet "niet gelukt")', wolk() === 'even wachten|M12 11v2.5l1.5 1', wolk());
     wC.eval("sync.offline = true; tekenWolk()"); await slaap(50);
     controle('wolkje: offline → een streep erdoor', /^offline/.test(wolk()) && wolk().endsWith('|M4 4l16 16'), wolk());
-    wC.eval("sync.offline = false; tekenWolk()"); await slaap(50);
+    const naam = () => wC.document.getElementById('wolk').getAttribute('aria-label');
+    controle('wolkje: de naam zegt de stand (met de fout) en waar een tik heen gaat', /^Offline \(.*429.*\), naar Instellingen$/.test(naam()), naam());
+    wC.eval("window.__w = [sync.fout, sync.drukTot, sync.laatst]; sync.offline = false; sync.fout = ''; sync.drukTot = 0; sync.laatst = new Date(2026, 10, 30, 10, 42).getTime(); tekenWolk()");
+    await slaap(50);
+    controle('… bijgewerkt: "Bijgewerkt 10:42, naar Instellingen"', naam() === 'Bijgewerkt 10:42, naar Instellingen', naam());
+    wC.eval("[sync.fout, sync.drukTot, sync.laatst] = window.__w; tekenWolk()"); await slaap(50);
     const n = odC.verzoeken.length;
     wC.eval('planSync(0, true)'); await slaap(800);
     controle('429: binnen de wachttijd geen nieuw verzoek', odC.verzoeken.length === n, odC.verzoeken.slice(n).join());

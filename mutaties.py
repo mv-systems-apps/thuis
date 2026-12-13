@@ -665,6 +665,8 @@ MUTATIES = [
   ('voorlezen: wekelijks label wisselt weer', '@tekenLijstKop', "$('wekAlles').innerHTML = WEK_IC[wekAan];\n", "$('wekAlles').innerHTML = WEK_IC[wekAan];\n    $('wekAlles').setAttribute('aria-label', wekAan ? 'Alle wekelijkse van de lijst' : 'Alle wekelijkse op de lijst');\n", 'dom:5z43'),
   ('voorlezen: rondje met de stand in de naam', '@artikelRijVullen', "setAttribute('aria-label', a.naam + ' op de lijst');", "setAttribute('aria-label', a.naam + (a.op ? ' staat op de lijst; van de lijst halen' : ' op de lijst zetten'));", 'dom:5z43'),
   ('voorlezen: ingrediënticoon een eigen stop', '@ingredientRij', '<button class="icoon" type="button" tabindex="-1" aria-hidden="true">', '<button class="icoon" type="button">', 'dom:5z44e'),
+  ('wolkje: naam zonder Instellingen', '@tekenWolk', " + ', naar Instellingen');", ");", 'dom:5z15c '),
+  ('wolkje: tijd zonder Bijgewerkt', '@tekenWolk', "tijd ? 'Bijgewerkt ' + tekst :", "false ? 'Bijgewerkt ' + tekst :", 'dom:5z15c '),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()
