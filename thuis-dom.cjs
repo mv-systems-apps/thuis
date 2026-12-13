@@ -154,6 +154,8 @@ function onedrive(begintekst) {
 }
 
 /* ---------- app starten ---------- */
+/* De lijst die deze telefoon apart bewaarde toen thuis.json opnieuw was aangemaakt (één bestand per telefoon). */
+function vanTelefoon(od) { const n = Object.keys(od.bestanden).find((x) => /^thuis_vantelefoon_[a-z0-9]+_[A-Za-z0-9]*\.json$/.test(x)); return n ? od.bestanden[n] : null; }
 async function start(od, vooraf, gedeeld, adres) {
   const fakeIdb = require('fake-indexeddb');
   const idb = gedeeld || new fakeIdb.IDBFactory();
@@ -1447,7 +1449,41 @@ const BEGIN = [
     w.close();
   }
 
+  if (deel('5z4e3 sync: alleen leesrecht op de map (403) → melding, niet vanzelf of bij elke tik opnieuw, wel met Nu synchroniseren')) {
+    const od = onedrive('artikel;Melk\n');
+    const w = await start(od); await rust(800); const d = w.document;
+    const echt = od.fetch, id = od.bestanden['thuis.json'].id; let puts = 0;
+    od.fetch = async (u, i) => ((i && i.method === 'PUT' && u.includes('/items/' + id + '/content')) ? (puts++, { ok: false, status: 403, headers: { get: () => null }, json: async () => ({}) }) : echt(u, i));
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa06', velden: { naam: 'Kaas', soort: 'eenmalig' } }])"); await rust(3000);
+    const melding = meldingTekst(d, 'm-leesrecht'), na1 = puts;
+    w.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kaa07', velden: { naam: 'Ham', soort: 'eenmalig' } }])"); await rust(3000);
+    w.eval('sync.mislukOp = 0; vasteRonde()'); await rust(2000);
+    const na2 = puts;
+    d.getElementById('btnSyncNu').click(); await rust(2000);
+    controle('alleen leesrecht: melding met uitleg; een eigen wijziging en de vaste ronde uploaden niet opnieuw, Nu synchroniseren wel; de wijzigingen wachten',
+      /alleen leesrecht/.test(melding) && na1 === 1 && na2 === 1 && puts === 2 && w.eval('wachtrij.length') === 2, [melding, na1, na2, puts].join(' | '));
+    w.close();
+  }
+
   /* 5z4e2. OneDrive vol: een eigen keuze (terugzetten vanaf deze telefoon, leeg beginnen, map koppelen) plant meteen een ronde. */
+  if (deel('5z4e4 sync: afmelden in een ander venster')) {
+    /* Afmelden in het ene venster: het andere synct niet door met de oude aanmelding en zet de lijst niet terug op dit toestel. */
+    const od = onedrive('artikel;Melk;soort=wekelijks\n'); const g = new (require('fake-indexeddb').IDBFactory)();
+    const A = await start(od, undefined, g); const B = await start(od, undefined, g);
+    let bericht = ''; A.eval('vensterBericht = (t) => { window.__bericht = t; }');
+    await A.eval('afmelden()'); await rust(); bericht = A.eval('window.__bericht');
+    const n = od.verzoeken.length;
+    await typ(B, 'Koffie'); B.document.getElementById('invoerPlus').click(); await slaap(3000); await rust();
+    const kopie = await B.eval("kvLees('kopie')");
+    controle('afmelden meldt dat aan de andere vensters', bericht === 'afgemeld', bericht);
+    controle('ander venster na afmelden: geen OneDrive meer en geen lijst terug op het toestel', od.verzoeken.length === n && !kopie, od.verzoeken.slice(n).join(' / ') + ' ' + !!kopie);
+    /* Een ronde die al liep toen het andere venster afmeldde: aan het eind niets terugzetten. */
+    await B.eval("kvNaRonde({ tekst: 'artikel;Thee;soort=wekelijks', eTag: 'x' }, new Set())");
+    controle('ronde die al liep: na afmelden elders geen lijst terug op het toestel', !(await B.eval("kvLees('kopie')")));
+    B.eval('herlaadNu = () => { window.__h = 1; }'); B.eval("opVensterBericht({ data: { type: 'map' } })");
+    controle('bericht andere map: geheugen leeg en herladen', B.eval('KV_GEHEUGEN.size') === 0 && B.eval('window.__h') === 1);
+    A.close(); B.close();
+  }
   if (deel('5z4e2 sync: OneDrive vol: terugzetten, leeg beginnen en map koppelen plannen meteen een ronde')) {
     const od = onedrive('artikel;Melk\n'), echt = od.fetch;
     od.fetch = async (u, i) => u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP2', name: 'thuis2', folder: {}, parentReference: { driveId: 'D2' } }) } : echt(u, i);
@@ -1838,7 +1874,7 @@ const BEGIN = [
     wI.eval('planSync(0)'); await slaap(1000);
     const mO = wI.document.getElementById('m-bestandnieuw');
     controle('nieuwe id: geen melding "weg", wel de vraag met twee keuzes', !wI.document.getElementById('m-weg') && !!mO && /opnieuw aangemaakt/.test(mO.textContent) && /Mijn lijst terugzetten/.test(mO.textContent) && /Nieuwe lijst gebruiken/.test(mO.textContent), mO && mO.textContent);
-    controle('nieuwe id: tot de keuze niets overgenomen, eigen lijst apart bewaard', !wI.eval("artikelen.some((a) => a.naam === 'Brood')") && !!odI.bestanden['thuis_van_deze_telefoon.json'] && /Melk/.test(R(odI.bestanden['thuis_van_deze_telefoon.json'].tekst)) && !/Brood/.test(R(odI.bestanden['thuis_van_deze_telefoon.json'].tekst)));
+    controle('nieuwe id: tot de keuze niets overgenomen, eigen lijst apart bewaard', !wI.eval("artikelen.some((a) => a.naam === 'Brood')") && !!vanTelefoon(odI) && !!odI.bestanden['thuis_vantelefoon_' + wI.eval('bezig.id + "_" + bezigNaamNu()') + '.json'] && /Melk/.test(R(vanTelefoon(odI).tekst)) && !/Brood/.test(R(vanTelefoon(odI).tekst)));
     wI.eval('planSync(0)'); await slaap(800);
     controle('nieuwe id: nog een ronde, nog steeds niets overgenomen of geschreven', !wI.eval("artikelen.some((a) => a.naam === 'Brood')") && /Brood/.test(R(odI.bestanden['thuis.json'].tekst)));
     [...mO.querySelectorAll('button')].find((b) => b.textContent === 'Nieuwe lijst gebruiken').click(); await rust(1500);
@@ -1926,17 +1962,19 @@ const BEGIN = [
     const od = onedrive('artikel;Melk\n');
     od.zet('backups/thuis_backup_20261129.json', J('artikel;Melk\n'));
     od.zet('thuis_voor_terugzetten.json', J('artikel;Melk\nartikel;Peper\n'));
-    od.zet('thuis_van_deze_telefoon.json', J('artikel;Zout\n'));
+    /* Per telefoon een eigen bestand (twee telefoons overschrijven elkaars lijst niet); een oud los bestand telt niet mee. */
+    od.zet('thuis_vantelefoon_abcd1234_Anna.json', J('artikel;Zout\n')); od.zet('thuis_vantelefoon_efgh5678_Bob.json', J('artikel;Peper\n'));
+    od.zet('thuis_van_deze_telefoon.json', J('artikel;Suiker\n'));
     const w = await start(od); await rust(1500); const d = w.document;
     await w.eval('backupsOpenen()'); await rust(1500);
     const groepen = [...d.querySelectorAll('#backupScherm .backupgroep')];
     const ov = groepen.find((g) => g.querySelector('h3').textContent === 'Overig');
     const rijen = ov ? [...ov.querySelectorAll('.backuprij .nm')].map((x) => x.firstChild.textContent) : [];
-    controle('backups: groep Overig met Vóór het terugzetten en Bij opnieuw aanmaken', rijen.join('|') === 'Vóór het terugzetten|Bij opnieuw aanmaken' && ov.querySelector('.tal').textContent === '2', rijen.join('|'));
+    controle('backups: groep Overig met Vóór het terugzetten en Bij opnieuw aanmaken per telefoon', rijen.join('|') === 'Vóór het terugzetten|Bij opnieuw aanmaken · Anna|Bij opnieuw aanmaken · Bob' && ov.querySelector('.tal').textContent === '3', rijen.join('|'));
     controle('backups: het aantal telt alleen de dagbackups', d.getElementById('backupAantal').textContent === '1', d.getElementById('backupAantal').textContent);
     ov.querySelectorAll('.backuprij')[1].click(); await rust(1500);
     const k = d.getElementById('keuze');
-    controle('backups: Bij opnieuw aanmaken openen toont de inhoud en kan terug', !!k && k.querySelector('h3').textContent === 'Bij opnieuw aanmaken' && !k.querySelector('.knop').disabled && /Artikelen1/.test(k.querySelector('#backupInhoud').textContent.replace(/\s/g, '')), k && k.textContent);
+    controle('backups: Bij opnieuw aanmaken openen toont de inhoud en kan terug', !!k && k.querySelector('h3').textContent === 'Bij opnieuw aanmaken · Anna' && !k.querySelector('.knop').disabled && /Artikelen1/.test(k.querySelector('#backupInhoud').textContent.replace(/\s/g, '')), k && k.textContent);
     k.querySelector('.knop').click(); await rust(2500);
     controle('backups: teruggezet, Zout in thuis.json, melding met de naam', /^artikel;Zout/m.test(R(od.bestanden['thuis.json'].tekst)) && /bij opnieuw aanmaken/.test((d.querySelector('[id^="m-teruggezet-"]') || {}).textContent || ''), R(od.bestanden['thuis.json'].tekst));
     w.close();
@@ -2454,7 +2492,7 @@ const BEGIN = [
     od.nieuweIds = true; od.zet('thuis.json', J('artikel;Kaas\n'));
     [...m.querySelectorAll('button')].find((b) => /Terugzetten/.test(b.textContent)).click();
     await rust(2500);
-    const mO = d.getElementById('m-bestandnieuw'), apart = od.bestanden['thuis_van_deze_telefoon.json'];
+    const mO = d.getElementById('m-bestandnieuw'), apart = vanTelefoon(od);
     controle('terugzetten, intussen een nieuw bestand: de vraag, niets overgenomen, eigen lijst apart bewaard',
       !!mO && /Mijn lijst terugzetten/.test(mO.textContent) && !w.eval("artikelen.some((a) => a.naam === 'Kaas')") && !!apart && /Brood/.test(R(apart.tekst)),
       [mO && mO.textContent, w.eval("artikelen.map((a) => a.naam).join()"), Object.keys(od.bestanden).join()].join(' | '));
@@ -4031,7 +4069,7 @@ const BEGIN = [
   if (deel('5z76 sync: vragen: nieuwere handelingen, herladen, terugzetten uit bestand, wachten, bezig, Nee')) {
     const odV = onedrive('artikel;Melk;soort=wekelijks\n');
     const wV = await start(odV); await rust(1500); const dV = wV.document;
-    wV.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]); wachtrij.push({ actie: 'toekomst', soort: 'artikel', id: artikelen[0].id, t: tijdstipTekst(new Date()), hid: 'nieuwer' })");
+    wV.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'notitie', oud: '', nieuw: 'vol' }]); wachtrij.push({ actie: 'toekomst', soort: 'artikel', id: artikelen[0].id, t: tijdstipTekst(new Date()), hid: 'nieuwer', f: 'fffffff-999' })");
     await rust(3000);
     controle('onbekende handeling (nieuwere versie): blijft in de wachtrij; wat ervoor stond is verstuurd', /notitie=vol/.test(R(odV.bestanden['thuis.json'].tekst)) && wV.eval('wachtrij.length') === 1 && wV.eval('wachtrij[0].actie') === 'toekomst', wV.eval('JSON.stringify(wachtrij)'));
     const mn = dV.getElementById('m-nieuwer');
@@ -4041,6 +4079,30 @@ const BEGIN = [
     await wV.eval('afmelden()'); await slaap(30);
     controle('afmelden met een wachtende nieuwere wijziging: eerst de app bijwerken (eigen tekst)', /wacht een wijziging op de nieuwste versie; werk eerst de app bij\. Anders gaat 1 wijziging verloren bij afmelden\./.test((dV.getElementById('m-afmelden') || {}).textContent || ''), (dV.getElementById('m-afmelden') || {}).textContent);
     wV.eval('wachtrij = []'); wV.close();
+
+    { /* De versie van een handeling (f): een bekende wijziging van een nieuwere versie wacht ook (een veld dat deze versie
+         niet kent); een onbekende van een oudere versie vervalt met een melding in plaats van de wachtrij op te houden. */
+      const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
+      w.eval("wachtrij.push({ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'kleur', oud: '', nieuw: 'rood', t: tijdstipTekst(new Date()), hid: 'nw2', f: 'fffffff-999' })");
+      w.eval('planSync(0)'); await rust(3000);
+      controle('bekende wijziging van een nieuwere versie: wacht (vervalt niet)', w.eval('wachtrij.length') === 1 && !d.getElementById('m-vervallen') && !!d.getElementById('m-nieuwer'),
+        w.eval('JSON.stringify(wachtrij)'));
+      w.eval("wachtrij = [{ actie: 'hoeveelOud', soort: 'artikel', id: artikelen[0].id, t: tijdstipTekst(new Date()), hid: 'od1', wat: 'Melk' }]");
+      w.eval('planSync(0)'); await rust(3000);
+      controle('onbekende wijziging van een oudere versie: vervalt met een melding, de wachtrij is weer leeg', w.eval('wachtrij.length') === 0 &&
+        /oudere versie van de app: Melk/.test((d.getElementById('m-ouder') || {}).textContent || '') && !d.getElementById('m-nieuwer'), w.eval('JSON.stringify(wachtrij)'));
+      controle('een nieuwe wijziging draagt de versie (f)', w.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen[0].id, veld: 'notitie', oud: '', nieuw: 'x' }]); wachtrij[wachtrij.length - 1].f") === w.eval('FORMAAT'));
+      w.close();
+    }
+    { /* Een al bijgewerkt venster schreef een nieuwer formaat in de opslag: dit venster houdt zijn lijst en herlaadt. */
+      const od = onedrive('artikel;Melk;soort=wekelijks;op=2026-11-14T06:00\n'); const w = await start(od); await rust(1500);
+      w.eval('herlaadMetWachtendeWorker = () => { window.__h = (window.__h || 0) + 1; }');
+      await w.eval("kvSet('kopie', { tekst: JSON.stringify({ versie: 'fffffff-999', artikelen: {} }), formaat: 'fffffff-999', eTag: 'n' }).then(() => kvSet('stand', 'ander'))");
+      await w.eval('standNagaan()'); await slaap(30);
+      controle('nieuwer formaat van een ander venster: de lijst blijft staan en het venster herlaadt', namenInLijst(w).join() === 'Melk' && w.eval('window.__h') === 1,
+        namenInLijst(w).join() + ' ' + w.eval('window.__h'));
+      w.close();
+    }
 
     const odH = onedrive('actie;Bellen\n');
     const wH = await start(odH); await rust(1500); const dH = wH.document;
@@ -4282,7 +4344,7 @@ const BEGIN = [
     { /* A7 + A13: wachtende nieuwere wijziging: eerst bijwerken; niet gekoppeld: eigen tekst. */
       const od = onedrive('artikel;Melk;soort=wekelijks\n'); const w = await start(od); await rust(1500); const d = w.document;
       Object.defineProperty(w.navigator, 'onLine', { get: () => false, configurable: true });
-      w.eval("wachtrij.push({ actie: 'toekomst', soort: 'artikel', id: 'x', hid: 'nw1' })");
+      w.eval("wachtrij.push({ actie: 'toekomst', soort: 'artikel', id: 'x', hid: 'nw1', f: 'fffffff-999' })");
       w.eval('window.__b = ' + JSON.stringify(BACKUP)); w.eval("lokaalTerugVragen('x.json', 0, window.__b)"); await slaap(30);
       controle('offline met een wachtende nieuwere wijziging: eerst de app bijwerken, geen bevestiging', !d.getElementById('keuze') && /werk eerst de app bij/.test(d.getElementById('m-terug').textContent));
       w.eval('wachtrij = []'); w.close();

@@ -201,6 +201,12 @@ for (const [naam, delen] of OPBOUW) {
     return gelijk(kapotOf(r) + '|' + (r.ok && !K.verzameling(r.model, K.DEEL[k]).has(id)) + '|' + (r.ok && r.model.winkels.has('goed1')) + '|' + (terug && JSON.stringify(terug[k][id]) === JSON.stringify(delen[k][id])), 'kapot1|true|true|true');
   });
 }
+controle('bestand: een instelling met een waarde die niet klopt: standaard gebruikt, waarde ongewijzigd teruggeschreven', () => {
+  const r = K.leesBestand(B({ instellingen: { aankopen: { bewaren: 'veel' }, nietOpLijst: { bewaren: '1m' } } }));
+  const terug = r.ok && JSON.parse(K.schrijfBestand(r.model));
+  return gelijk([kapotOf(r), r.ok && K.instelling(r.model, 'aankopen', 'bewaren'), r.ok && K.instelling(r.model, 'nietOpLijst', 'bewaren'),
+    terug && terug.instellingen.aankopen.bewaren].join('|'), 'kapot1|500|1m|veel');
+});
 controle('bestand: een id "__proto__" (ook als sleutel in JSON) wordt geweigerd, niets vervuild', () => {
   const r = K.leesBestand('{"versie": "' + K.FORMAAT + '", "winkels": {"__proto__": {"naam": "X"}}}');
   return gelijk(r.reden + '|' + ({}).naam, 'onjuiste-opbouw|undefined');
@@ -1432,12 +1438,12 @@ controle('opruimen: een eenmalig artikel wordt opgeruimd; het recept houdt zijn 
   const n = k.opruimen(m, NU);
   return gelijk(n + '|' + m.artikelen.size + '|' + m.recepten.get('las01').ingredienten.get('bla01').naam, '1|0|Lasagnebladen');
 });
-controle('opruimen: instelling Niet op de lijst bewaren (1 jaar) telt; ongeldige waarde wordt niet gelezen', () => {
+controle('opruimen: instelling Niet op de lijst bewaren (1 jaar) telt; een ongeldige waarde geeft de standaard', () => {
   const k = kern();
   const m = lees({ instellingen: { nietOpLijst: { bewaren: '1j' } }, artikelen: { bat01: { naam: 'Batterij', soort: 'eenmalig', gekocht: ['2026-01-01T00:00'] }, lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2025-10-01T00:00'] } } });
   k.opruimen(m, NU);
   const fout = k.leesBestand(JSON.stringify({ versie: k.FORMAAT, instellingen: { nietOpLijst: { bewaren: 'toString' } } }));
-  return gelijk(Object.keys(uit(k, m).artikelen).join() + '|' + fout.ok, 'bat01|false');
+  return gelijk(Object.keys(uit(k, m).artikelen).join() + '|' + kapotOf(fout) + '|' + k.instelling(fout.model, 'nietOpLijst', 'bewaren'), 'bat01|kapot1|1j');
 });
 
 controle('opruimen: Niet op de lijst 6 maanden (28): 4 maanden blijft, 7 maanden gaat weg', () => {
@@ -1482,13 +1488,13 @@ controle('aankopen: toevoegen (dubbel = één), weghalen, nieuwste eerst in het 
   const r2 = K.synchroniseer(B({}), veel, NU);
   return gelijk(Object.keys(JSON.parse(r.tekst).aankopen).join() + '|' + Object.keys(JSON.parse(r2.tekst).aankopen).length, 'k2222,k1111|500');
 });
-controle('aankopen: bewaren instelbaar 0 t/m 1000; ongeldig vervalt of maakt het bestand ongeldig', () => {
+controle('aankopen: bewaren instelbaar 0 t/m 1000; ongeldig vervalt of geeft bij lezen de standaard', () => {
   const k = kern();
   const m = lees({});
   const st = ['0', '1000', '250', '1001', '-1', '05', 'toString'].map((v) => k.pasToe(m, H({ actie: 'instelling', naam: 'aankopen', veld: 'bewaren', nieuw: v })).status).join();
   const nul = K.synchroniseer(B({ instellingen: { aankopen: { bewaren: '0' } } }), [H({ actie: 'aankoop', soort: 'aankoop', id: 'k1111', naam: 'Melk', tijd: '2026-11-20T10:00' })], NU);
-  return gelijk(st + '|' + (JSON.parse(nul.tekst).aankopen === undefined) + '|' + K.leesBestand(B({ instellingen: { aankopen: { bewaren: '2000' } } })).ok
-    + '|' + kapotOf(K.leesBestand(B({ aankopen: { k1111: { naam: 'Melk', tijd: 'gisteren' } } }))), 'ok,ok,ok,vervallen,vervallen,vervallen,vervallen|true|false|kapot1');
+  return gelijk(st + '|' + (JSON.parse(nul.tekst).aankopen === undefined) + '|' + kapotOf(K.leesBestand(B({ instellingen: { aankopen: { bewaren: '2000' } } })))
+    + '|' + kapotOf(K.leesBestand(B({ aankopen: { k1111: { naam: 'Melk', tijd: 'gisteren' } } }))), 'ok,ok,ok,vervallen,vervallen,vervallen,vervallen|true|kapot1|kapot1');
 });
 
 controle('Afgerond bijhouden (instelling gedaan, zoals Aankopen): standaard 500, 2 = de nieuwste 2, 0 = leeg; ongeldig vervalt', () => {

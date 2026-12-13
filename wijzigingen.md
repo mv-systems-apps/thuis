@@ -3,6 +3,19 @@
 Wat wanneer veranderde en waarom, kort per dag. Hoe de app nu werkt staat in `ontwerp.md`; de details per wijziging
 in git.
 
+## 13 december 2026
+- Review app-breed (werking, sync, schuld, formaat, veiligheid, stress, toegankelijkheid, snelheid). Eerst sync en data:
+  - Aankopen per artikel en keer: eraf en weer op, of afvinken-terug-afvinken op twee telefoons, geeft één aankoop.
+  - Weer op de lijst zetten wint niet van later kopen of eraf halen door de ander (melding "staat niet weer op de
+    lijst"); een tik die al verwerkt was volgt een samengevoegd artikel of afdeling; deze keer volgt bij samenvoegen.
+  - Alleen leesrecht op de map (403): één melding, niet steeds opnieuw proberen; Nu synchroniseren probeert wel.
+  - Afmelden of een andere map in één venster: de andere vensters stoppen en herladen; aanmelding en map vers gelezen.
+  - De lijst die een telefoon apart bewaart als thuis.json opnieuw is aangemaakt: per telefoon een eigen bestand.
+  - Elke wijziging draagt de versie: van een nieuwere versie wacht hij, een onbekende van een oudere vervalt met een
+    melding (hield anders de wachtrij op).
+  - Een instelling die niet klopt maakt het bestand niet meer onleesbaar (standaard gebruikt, waarde bewaard); een
+    oud venster houdt zijn lijst en herlaadt als een ander venster een nieuwer formaat schreef.
+
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
 - Overgangscode weg nu beide telefoons bijgewerkt zijn: datumtijd (aankoopdag zonder tijd), oudeVelden (instelling

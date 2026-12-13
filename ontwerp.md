@@ -97,7 +97,7 @@ daarvoor niet te veranderen.
 ## 3. Bestand
 
 Eén bestand `thuis.json` in de gedeelde map, plus dagbackups in de submap `backups`
-(`backups/thuis_backup_JJJJMMDD.json`), `thuis_voor_terugzetten.json` en `thuis_van_deze_telefoon.json` (de lijst van
+(`backups/thuis_backup_JJJJMMDD.json`), `thuis_voor_terugzetten.json` en `thuis_vantelefoon_<telefoon>_<naam>.json` (per telefoon de lijst van
 een telefoon toen `thuis.json` opnieuw was aangemaakt; beide staan in Backups onder Overig). Niet bedoeld
 om met de hand te bewerken.
 
@@ -1017,7 +1017,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   nieuw, dan dezelfde vraag als bij opnieuw aangemaakt) of "Leeg beginnen"
   na bevestiging (wist ook de wachtrij; daarna niet nog eens vragen). Niet gevonden op id: eerst op naam zoeken.
   Opnieuw aangemaakt (andere id) terwijl de telefoon een eigen lijst heeft: die eerst bewaren als
-  `thuis_van_deze_telefoon.json`, dan vragen "Mijn lijst terugzetten" of "Nieuwe lijst gebruiken"; tot de keuze
+  `thuis_vantelefoon_<telefoon>_<naam>.json` (per telefoon), dan vragen "Mijn lijst terugzetten" of "Nieuwe lijst gebruiken"; tot de keuze
   schrijft en neemt de app niets over. Verplaatst naar een andere map (op id nog te vinden): niet meer schrijven,
   melding "Zet het terug in de gedeelde map".
 - Een wijziging die vervalt, wordt altijd gemeld. Een handeling met een onverwachte vorm vervalt.
@@ -1045,10 +1045,15 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   wijziging, Nu synchroniseren, weer online, terug in de app en naar de achtergrond met een wachtrij: meteen.
   Was het schrijven 507 (OneDrive vol): helemaal niet vanzelf opnieuw, alleen bij die directe aanleidingen en bij
   openen (`sync.vol`).
-- Een handeling die deze versie niet kent (van een nieuwere versie in een ander venster) blijft in de wachtrij, met
-  wat erna komt; melding "n wijzigingen wachten op de nieuwste versie" met Werk de app bij. Zolang zeggen
-  terugzetten, afmelden en koppelen "werk eerst de app bij". Herladen voor een update laat de andere vensters
-  meeherladen (BroadcastChannel, met het stempel; een venster met een nieuwere versie negeert het).
+- Elke handeling draagt het formaat van de versie die hem maakte (`f`). Een handeling van een nieuwere versie (een
+  ander venster dat al bijwerkte; ook een bekende actie, bijvoorbeeld een veld dat deze versie niet kent) blijft in de
+  wachtrij, met wat erna komt; een onbekende actie van een oudere versie (zonder `f` of ouder) vervalt met de melding
+  "hoorde bij een oudere versie van de app". Bij wachten: melding "n wijzigingen wachten op de nieuwste versie" met
+  Werk de app bij. Zolang zeggen terugzetten, afmelden en koppelen "werk eerst de app bij". Herladen voor een update
+  laat de andere vensters meeherladen (BroadcastChannel, met het stempel; een venster met een nieuwere versie negeert
+  het). Afmelden of een andere map koppelen meldt dat ook aan de andere vensters (die vergeten aanmelding en map en
+  herladen); elke ronde en elk verzoek lezen aanmelding en map vers uit de opslag, en een ronde die al liep zet na
+  afmelden niets terug op de telefoon.
 - Aankoop of Afgerond tegelijk gewijzigd: de wijziging die echt het laatst is gedaan wint (veld `gewijzigd`, tegen
   het tijdstip van de handeling); de andere vervalt met een melding, de bijbehorende aankoopdag ook.
 - Wereldtijd voor "wie was het laatst": elke handeling krijgt `tu` (UTC); `gewijzigd` en het artikelveld `opu`
