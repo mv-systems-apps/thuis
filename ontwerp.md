@@ -1407,7 +1407,8 @@ koppen in volgorde (kerntest), en elk scherm heet in de code zoals zijn tabblad 
   `textContent` in de pagina, nooit als HTML.
 - Content-Security-Policy in de pagina: alleen eigen bestanden; verbindingen
   alleen met Microsoft (aanmelden, Graph, OneDrive-downloads). Geen verwijzer.
-- Script-hash: `script-src 'self' 'sha256-…'` in plaats van `'unsafe-inline'`: alleen het eigen
+- Script-hash: `script-src 'sha256-…'` (alleen de hashes, geen `'self'`: er zijn geen losse scriptbestanden; de service
+  worker valt onder `worker-src`) in plaats van `'unsafe-inline'`: alleen het eigen
   script draait; ingesmokkelde code (een `<script>` of `onerror="…"` die door een fout als HTML in de pagina komt) niet.
   Tweede slot achter textContent, omdat het token toegang geeft tot heel OneDrive. `update_cache_version.py` rekent
   de hash bij elke versie uit (los: `--alleen-hash`); `check_app.py` weigert een verkeerde (anders doet de app niets).
@@ -1423,6 +1424,16 @@ koppen in volgorde (kerntest), en elk scherm heet in de code zoals zijn tabblad 
 - Telefoon kwijt: in het Microsoft-account "Overal afmelden" (account.microsoft.com › Beveiliging). Dat maakt het
   vernieuwtoken op de telefoon ongeldig; de app kan daarna niet meer bij OneDrive. Afmelden in de app wist alleen de
   aanmelding op de telefoon, niet die bij Microsoft (bewust: geen extra omleiding).
+- Niet in een frame van een andere site: het eerste script verbergt dan de pagina (frame-ancestors werkt niet in een
+  meta-CSP). `index.html` stuurt alleen door en mag verder niets (`default-src 'none'`).
+- Koppelen: de app noemt van wie de map is (als dat niet jij bent) en waarschuwt bij een koppeling waarmee iedereen de
+  map kan wijzigen.
+- Wat uit thuis.json komt: onzichtbare tekens en richtingstekens gaan uit namen (rechtzetten, wordt teruggeschreven);
+  een bestand groter dan 5 MB wordt niet gedownload; een kapotte naam in het logboek hooguit 80 tekens. Onbekende
+  velden, ook `__proto__`, blijven als eigen veld bewaard (`metExtra`).
+- CSV: een cel die met = + - @ of een tab begint, krijgt een ' ervoor (een spreadsheet rekent hem anders uit).
+- connect-src noemt ook de downloadhosts van OneDrive (1drv.com, sharepoint.com, livefilestore.com,
+  microsoftpersonalcontent.com); die kunnen pas weg als vaststaat welke host de downloadlink echt gebruikt.
 
 ## 8. Bewuste afwijkingen van conventies.md
 

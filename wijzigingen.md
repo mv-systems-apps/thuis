@@ -41,6 +41,9 @@ in git.
   ook in de nacht van de zomertijd op tijd; Retry-After ook als datum (de langste wachttijd telt); de aanmelding
   vernieuwen met een slot tussen vensters; het taglijstje zoekt ook midden in een tag en een _ blijft een _;
   openklappen schuift het blok in beeld; een volle map in pagina's; Ctrl+Enter en Alt+cijfer op de laptop.
+- Veiligheid: bij koppelen van wie de map is en een waarschuwing bij een openbare bewerkkoppeling; niet in een frame
+  van een andere site; CSP zonder 'self' bij scripts en index.html mag niets; onzichtbare tekens uit namen, geen
+  download boven 5 MB; __proto__ als onbekend veld blijft; CSV beschermt elke cel die met - begint.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

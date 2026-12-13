@@ -142,7 +142,7 @@ controle('CSV: namen in plaats van id\'s (winkel › afdeling, recept bij ingred
 });
 controle('CSV: notitie met ; " en een regeleinde in één cel; formules onschadelijk (=, -5)', () => {
   const t = K.backupCsv(VB_CSV());
-  return gelijk([/;"na 17 uur; ""dringend""\nanders morgen";/.test(t), /\nActie;'=SOM\(A1\);/.test(t), /;'-5 graden;/.test(t), K.csvCel('- lijstje'), K.csvCel('a;b')].join('|'), 'true|true|true|- lijstje|"a;b"');
+  return gelijk([/;"na 17 uur; ""dringend""\nanders morgen";/.test(t), /\nActie;'=SOM\(A1\);/.test(t), /;'-5 graden;/.test(t), K.csvCel('- lijstje'), K.csvCel('- 1+1'), K.csvCel('a;b')].join('|'), "true|true|true|'- lijstje|'- 1+1|\"a;b\"");
 });
 controle('lokale backup: naam met datum en tijd', () => gelijk(K.lokaalStam(new Date(2026, 10, 28, 9, 5)), 'thuis_lokaal_20261128_0905'));
 controle('lokale backup opruimen: deze maand 2 per week, daarvoor 2 per maand, ouder dan de termijn weg, json en csv samen, andere bestanden nooit', () => {
@@ -206,6 +206,19 @@ controle('bestand: een instelling met een waarde die niet klopt: standaard gebru
   const terug = r.ok && JSON.parse(K.schrijfBestand(r.model));
   return gelijk([kapotOf(r), r.ok && K.instelling(r.model, 'aankopen', 'bewaren'), r.ok && K.instelling(r.model, 'nietOpLijst', 'bewaren'),
     terug && terug.instellingen.aankopen.bewaren].join('|'), 'kapot1|500|1m|veel');
+});
+controle('bestand: onzichtbare tekens en richtingstekens in een naam: weggehaald (en dus teruggeschreven); een kapotte naam ingekort in het logboek', () => {
+  const r = K.leesBestand(B({ artikelen: { p1111: { naam: 'Mel\u202Ek\u200B' } }, acties: { a1111: { naam: 'x'.repeat(200) + '\u202E', datum: 'gisteren' } } }));
+  const s = K.synchroniseer(B({ artikelen: { p1111: { naam: 'Mel\u202Ek' } } }), [], NU);
+  return gelijk([r.model.artikelen.get('p1111').naam, r.model.rechtgezet > 0, s.gewijzigd, /"naam":"Melk"/.test(s.tekst),
+    r.model.opgelost.filter((x) => /klopt niet/.test(x)).every((x) => x.length < 200)].join(), 'Melk,true,true,true,true');
+});
+controle('bestand: een onbekend veld "__proto__" in een afdeling, ingrediënt of recept bij een artikel blijft bewaard', () => {
+  const tekst = '{"versie": "' + K.FORMAAT + '", "winkels": {"w1111": {"naam": "AH", "afdelingen": [{"id": "a1111", "naam": "Z", "__proto__": {"x": 1}}]}},' +
+    ' "recepten": {"r1111": {"naam": "Soep", "ingredienten": {"i1111": {"naam": "Ui", "aantal": "1", "__proto__": {"y": 2}}}}},' +
+    ' "artikelen": {"p1111": {"naam": "Ui", "op": "2026-11-20T10:00", "voor": {"r1111": {"naam": "Soep", "aantal": "1", "ing": "i1111", "__proto__": {"z": 3}}}}}}';
+  const uitTekst = K.schrijfBestand(K.leesBestand(tekst).model);
+  return gelijk([/"__proto__":\{"x":1\}/.test(uitTekst), /"__proto__":\{"y":2\}/.test(uitTekst), /"__proto__":\{"z":3\}/.test(uitTekst), ({}).x].join(), 'true,true,true,');
 });
 controle('bestand: een id "__proto__" (ook als sleutel in JSON) wordt geweigerd, niets vervuild', () => {
   const r = K.leesBestand('{"versie": "' + K.FORMAAT + '", "winkels": {"__proto__": {"naam": "X"}}}');
@@ -572,6 +585,12 @@ controle('donkere modus: de wachttijd tot het wisselmoment in echte tijd, ook in
     const gewoon = K.msTot(new Date(2026, 10, 26, 22, 30), 25 * 60) / 3600e3; // over middernacht: 01:00
     return gelijk([zomer, winter, gewoon].join(), '5,7,2.5');
   } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
+controle('niet in een frame van een andere site: het kopscript verbergt de pagina (wel gewoon als hij bovenaan staat)', () => {
+  const html1 = (venster) => { const de = { classList: { add() {} } }; vm.runInNewContext(kopScript, { window: venster, localStorage: { getItem: () => null },
+    matchMedia: () => ({ matches: false }), Date, JSON, document: { documentElement: de } }); return !!de.hidden; };
+  const zelf = {}; zelf.top = zelf; zelf.self = zelf;
+  return gelijk([html1({ top: {}, self: {} }), html1(zelf)].join(), 'true,false');
 });
 controle('donkere modus bij de start: het kopscript geeft dezelfde stand als donkerNu (alle modi, elke 10 minuten, systeem aan en uit); kapot of leeg = licht', () => {
   const vm = require('vm'), zon = { op: 500, onder: 1000 };
@@ -2138,11 +2157,16 @@ controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen de eig
   /* 6.1: geen 'unsafe-inline' voor scripts, maar de hash van het eigen script, en die klopt. */
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => "'sha256-" + require('crypto').createHash('sha256').update(x[1], 'utf8').digest('base64') + "'");
   /* In de mutatieloop (APP gezet) verandert het script en dus de hash: dan alleen nagaan dat er een hash staat. */
-  const scriptRegel = process.env.APP ? (/script-src 'self'(?: 'sha256-[A-Za-z0-9+/]{43}=')+;/.exec(c) || ['ontbreekt'])[0] : "script-src 'self' " + scripts.join(' ') + ';';
+  /* Alleen de hashes (geen 'self': er zijn geen losse scriptbestanden; de service worker valt onder worker-src). */
+  const scriptRegel = process.env.APP ? (/script-src(?: 'sha256-[A-Za-z0-9+/]{43}=')+;/.exec(c) || ['ontbreekt'])[0] : 'script-src ' + scripts.join(' ') + ';';
   const regels = ["default-src 'none'", scriptRegel, "base-uri 'none'", "form-action 'none'", 'connect-src \'self\' https://login.microsoftonline.com https://graph.microsoft.com'];
   const mist = regels.filter((r) => c.indexOf(r) === -1);
   const vreemd = (/connect-src([^;]*)/.exec(c)[1].match(/https:\/\/[^\s;]+/g) || []).filter((h) => !/(microsoftonline\.com|graph\.microsoft\.com|1drv\.com|microsoftpersonalcontent\.com|sharepoint\.com|livefilestore\.com)$/.test(h));
   return (!mist.length && !vreemd.length) || JSON.stringify({ mist, vreemd });
+});
+controle('veiligheid: index.html (alleen doorsturen) mag niets: geen scripts, geen verbindingen', () => {
+  const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(fs.readFileSync(path.join(path.dirname(APP), 'index.html'), 'utf8'));
+  return gelijk(m && m[1], "default-src 'none'; base-uri 'none'; form-action 'none'");
 });
 controle('veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
 controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {

@@ -26,7 +26,7 @@ VERSION_RE = re.compile(r"const CACHE_VERSION = (\d+);")
 
 
 HTML_PATH = Path(__file__).parent / "thuis.html"
-CSP_HASH_RE = re.compile(r"(script-src 'self')((?: 'sha256-[A-Za-z0-9+/]{43}=')+|( 'unsafe-inline'))")
+CSP_HASH_RE = re.compile(r"(script-src(?: 'self')?)((?: 'sha256-[A-Za-z0-9+/]{43}=')+|( 'unsafe-inline'))")
 
 
 def script_hash():

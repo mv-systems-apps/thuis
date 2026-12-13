@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-JZR1XSbd89ZqDVUrJg4Q2Q59/tFfHrjy4T0+pd3/R7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-qgLlZam/eLKs6350hm93XOXHyhGkefxgydbt/YpMeIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -10,6 +10,10 @@
 <title>thuis</title>
 <link rel="manifest" href="manifest.json">
 <script>
+/* Niet in een frame van een andere site (iemand legt de app onzichtbaar over zijn eigen pagina en laat je tikken):
+   dan niets tonen. frame-ancestors werkt niet in een meta-CSP. */
+try { if (typeof window !== 'undefined' && window.top !== window.self) document.documentElement.hidden = true; }
+catch (e) { document.documentElement.hidden = true; }
 /* Donkere modus vóór de eerste tekening (geen lichte flits terwijl het grote script nog laadt): uit de onthouden instelling
    en zonstijden (donkerBijwerken), met dezelfde uitkomst als donkerNu in de kern (kerntest). Het grote script rekent hem
    daarna opnieuw uit. */
@@ -1007,7 +1011,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-006</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-007</div>
   </section>
 </main>
 
@@ -1199,6 +1203,7 @@ const M = Object.freeze({
   versie: 'm-versie',
   vervallen: 'm-vervallen',
   ouder: 'm-ouder',
+  mapOpenbaar: 'm-mapopenbaar',
   weerop: 'm-weerop',
   weeraf: 'm-weeraf',
   weg: 'm-weg',
@@ -1215,6 +1220,8 @@ const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SCOPE = 'Files.ReadWrite.All offline_access User.Read';
 const REDIRECT = new URL(APP_FILE, location.href).href.split('?')[0].split('#')[0];
 const GRENS = 10000;
+/* De grootste thuis.json die de app downloadt (5 MB; 2000 artikelen is ±600 kB). */
+const MAX_BESTAND = 5e6;
 /* Microsoft laat een webapp een aanmelding hooguit 24 uur vernieuwen. */
 const AANMELD_GRENS = 24 * 3600 * 1000;
 
@@ -1554,13 +1561,15 @@ const HTML_TAG = new RegExp('<\\/?(?:' + [
   'template', 'noscript', 'canvas', 'picture', 'section', 'article', 'header', 'footer', 'nav', 'main', 'aside',
   'figure', 'small', 'sub', 'sup', 'code', 'q', 's', 'mark', 'time'
 ].join('|') + ')\\b[^<>]*>', 'gi');
+/* Onzichtbare tekens en richtingstekens (die tekst achterstevoren of verstopt kunnen tonen). */
+const ONZICHTBAAR = /[\u00AD\u034F\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB]|\uDB40[\uDC00-\uDC7F]/g;
 /* Invoer van de gebruiker: één regel, platte tekst: geen stuurtekens, geen onzichtbare of richting-tekens, geen
    HTML-tags (<b>, </div>, <!-- -->). Een losse < of > blijft staan ("< 500 g",
    "<3"): alles wordt als platte tekst getoond, dus dat is veilig. Lineair, ook
    bij een lange plak. */
 function schoonTekst(s) {
   return String(s).normalize('NFC').replace(/[\u0000-\u001F\u007F]/g, ' ')
-    .replace(/[\u00AD\u034F\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB]|\uDB40[\uDC00-\uDC7F]/g, '')
+    .replace(ONZICHTBAAR, '')
     .replace(/<!--(?:[^-]|-(?!->))*-->/g, ' ')
     .replace(HTML_TAG, ' ')
     .replace(/\s+/g, ' ').trim();
@@ -1623,6 +1632,14 @@ function extraVan(obj, bekend) {
   const e = Object.create(null);
   for (const k of Object.keys(obj)) if (bekend.indexOf(k) === -1) e[k] = kloon(obj[k]);
   return e;
+}
+/* De onbekende velden (extra) bij een object dat geschreven wordt: als eigen velden (defineProperty),
+   zodat ook een veld "__proto__" blijft (Object.assign zou het prototype zetten en het veld kwijtraken). */
+function metExtra(o, extra) {
+  for (const k of Object.keys(extra || {})) if (!Object.prototype.hasOwnProperty.call(o, k)) Object.defineProperty(o, k, {
+    value: extra[k], enumerable: true, writable: true, configurable: true
+  });
+  return o;
 }
 
 /* ---------- kern: lezen en schrijven ---------- */
@@ -1706,7 +1723,7 @@ const VELDTYPEN = {
       if (!m.size) return undefined;
       const o = {};
       for (const [id, x] of m) {
-        o[id] = Object.assign({}, x.extra, { naam: x.naam, aantal: x.aantal });
+        o[id] = Object.assign(metExtra({}, x.extra), { naam: x.naam, aantal: x.aantal });
         for (const k of ['ing', ...VOOR_BEWAARD]) if (x[k]) o[id][k] = x[k];
       }
       return o;
@@ -1732,9 +1749,8 @@ const VELDTYPEN = {
     schrijf: (m) => {
       if (!m.size) return undefined;
       const o = {};
-      for (const [id, x] of m) o[id] = Object.assign({}, x.extra, {
-        naam: x.naam, aantal: x.aantal
-      }, x.notitie ? { notitie: x.notitie } : {}, x.hoeveel ? { hoeveel: x.hoeveel } : {}, x.verp ? { verp: x.verp } : {});
+      for (const [id, x] of m) o[id] = Object.assign(metExtra({}, x.extra), { naam: x.naam, aantal: x.aantal }, x.notitie ? { notitie: x.notitie } : {},
+        x.hoeveel ? { hoeveel: x.hoeveel } : {}, x.verp ? { verp: x.verp } : {});
       return o;
     },
     sleutel: (m) => Array.from(m,
@@ -1751,7 +1767,7 @@ const VELDTYPEN = {
         return { id: a.id, naam: a.naam, extra: extraVan(a, ['id', 'naam']) };
       });
     },
-    schrijf: (v) => (v.length ? v.map((a) => Object.assign({ id: a.id, naam: a.naam }, a.extra)) : undefined),
+    schrijf: (v) => (v.length ? v.map((a) => metExtra({ id: a.id, naam: a.naam }, a.extra)) : undefined),
     sleutel: (v) => v.map((a) => a.id + ':' + a.naam).join(',')
   }
 };
@@ -1786,10 +1802,7 @@ function recordNaarJson(soort, r) {
     if (v !== undefined) o[k] = v;
   }
   /* Onbekende velden blijven bewaard, ook met een naam als "constructor"; __proto__ als eigen veld. */
-  for (const k of Object.keys(r.extra)) if (!Object.prototype.hasOwnProperty.call(o, k)) Object.defineProperty(o, k, {
-    value: r.extra[k], enumerable: true, writable: true, configurable: true
-  });
-  return o;
+  return metExtra(o, r.extra);
 }
 
 /* Alle velden van een record als één tekst: verandert er iets (ook een veld dat
@@ -1859,7 +1872,7 @@ function leesDelen(data, model) {
       catch (e) {
         if (id === '__proto__') throw e; // nooit als losse sleutel bewaren
         model.kapot.push({ deel: k, id, raw: kloon(deel[id]), fout: String(e && e.message || e) });
-        const naam = isObject(deel[id]) && isTekst(deel[id].naam) ? deel[id].naam : id;
+        const naam = (isObject(deel[id]) && isTekst(deel[id].naam) ? deel[id].naam : id).replace(ONZICHTBAAR, '').slice(0, 80);
         model.opgelost.push('thuis.json: ' + soort + ' "' + naam + '" klopt niet (' + String(e && e.message || e) + '); overgeslagen en ongewijzigd bewaard');
       }
     }
@@ -1882,6 +1895,14 @@ function leesDelen(data, model) {
 const ARTIKEL_RECHTZET = ['opvraag', 'wegtijd', 'opaantal', 'opvoor', 'ophoeveel', 'hoeveel', 'verp'];
 function rechtzetten(model) {
   model.rechtgezet = 0;
+  /* Een naam met onzichtbare tekens of richtingstekens (niet door deze app gemaakt: die schoont namen op): die tekens weg,
+     zodat een naam er niet anders uitziet dan hij is. */
+  for (const deel of Object.keys(DEEL)) for (const r of model[deel].values()) {
+    if (typeof r.naam !== 'string' || r.naam.replace(ONZICHTBAAR, '') === r.naam) continue;
+    r.naam = r.naam.replace(ONZICHTBAAR, '').trim() || r.naam;
+    model.rechtgezet++;
+    model.opgelost.push(r.naam.slice(0, 80) + ': onzichtbare tekens uit de naam gehaald');
+  }
   for (const r of model.acties.values()) {
     if (r.datum && !periodeSoort(r.datum)) model.opgelost.push(r.naam + ': onbekende datum "' + r.datum + '", getoond zonder periode');
   }
@@ -3744,7 +3765,7 @@ function bouwTerugGedaan(a, record, herhalend, afgerond) {
 const CSV_KOP = ['soort', 'naam', 'bij', 'type', 'winkel', 'aantal', 'hoeveel', 'deze keer', 'notitie', 'link', 'datum', 'status'];
 function csvCel(v) {
   let t = v == null ? '' : String(v);
-  if (/^[=+@\t\r]/.test(t) || /^-[^ ]/.test(t)) t = "'" + t;
+  if (/^[=+@\t\r-]/.test(t)) t = "'" + t; // ook "- 1+1": een spreadsheet rekent dat uit
   return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
 }
 function csvDatum(t) {
@@ -4952,6 +4973,7 @@ async function mapKoppelen(toch) {
     if (!zelfde) { await vorigeMapWissen(vorigeMap); vensterBericht('map'); }
     $('deellink').value = '';
     meldingWeg(M.map);
+    mapRechtenMelden(nieuw);
   } catch (e) {
     sluitMelding(M.map, 'Map koppelen is niet gelukt: ' + e.message + '.');
   } finally {
@@ -4962,6 +4984,20 @@ async function mapKoppelen(toch) {
     klaarMap();
     await toonStatus();
   }
+}
+/* Na het koppelen: van wie de map is (als dat niet jij bent), en een waarschuwing als iedereen met de link hem kan
+   wijzigen (een openbare bewerkkoppeling): dan kan een onbekende je lijst lezen en veranderen. */
+async function mapRechtenMelden(map) {
+  const tekst = [];
+  if (map.eigenaar && normNaam(map.eigenaar.split(' ')[0]) !== normNaam(ik)) {
+    tekst.push('Gekoppeld: map ', { vet: map.naam }, ' van ', { vet: map.eigenaar }, '.');
+  }
+  let openbaar = false;
+  try { openbaar = await OPSLAG.openbaarBewerkbaar(map); } catch (e) { /* niet erg: dan alleen de eigenaar */ }
+  if (openbaar) {
+    melding(M.mapOpenbaar, tekst.concat(tekst.length ? ' ' : '', 'Let op: deze map heeft een koppeling waarmee iedereen hem kan wijzigen. ' +
+      'Deel hem in OneDrive liever met "Specifieke personen".'), [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(M.mapOpenbaar) }], 'fout');
+  } else if (tekst.length) sluitMelding(M.mapOpenbaar, tekst);
 }
 /* Alles van de vorige map weg: kopie, wachtrij, mandje en keuzes. Was er nog geen
    map, dan blijft wat je al deed (de wachtrij gaat naar de nieuwe map). */
@@ -5578,7 +5614,17 @@ const ONEDRIVE = {
     if (!res.ok) throw new Error(res.status === 404 || res.status === 403 ? 'deze link geeft geen toegang' : codeTekst(res.status));
     const item = await res.json();
     if (!item.folder) throw new Error('"' + item.name + '" is geen map');
-    return { driveId: item.parentReference.driveId, itemId: item.id, naam: item.name };
+    /* Van wie de map is (om te zeggen bij het koppelen: een onbekende kan je zijn map laten plakken). */
+    const wie = (x) => (x && x.user && typeof x.user.displayName === 'string' ? x.user.displayName : '');
+    const eigenaar = wie(item.shared && item.shared.owner) || wie(item.createdBy);
+    return { driveId: item.parentReference.driveId, itemId: item.id, naam: item.name, eigenaar: eigenaar.slice(0, 80) };
+  },
+  /* Heeft de map een koppeling waarmee iedereen (zonder aanmelden) hem kan wijzigen? Lukt het opvragen niet: false. */
+  async openbaarBewerkbaar(map) {
+    const res = await graph(this.pad.map(map) + '/permissions');
+    if (!res.ok) return false;
+    const j = await res.json().catch(() => ({}));
+    return (j.value || []).some((p) => p && p.link && p.link.scope === 'anonymous' && Array.isArray(p.roles) && p.roles.includes('write'));
   },
   /* Het gedeelde bestand: { item, tekst | bytes, opnieuw } of { weg } of { geenToegang }.
      Eerst alleen de kenmerken; de inhoud pas als de eTag anders is dan die van de kopie. */
@@ -5617,6 +5663,8 @@ const ONEDRIVE = {
     if (onleesbaar.eTag === item.eTag && onleesbaar.inhoud) return typeof onleesbaar.inhoud === 'string' ? {
       item, tekst: onleesbaar.inhoud, bytes: null
     } : { item, bytes: onleesbaar.inhoud, opnieuw };
+    /* Een lijst is hooguit enkele honderden kB; veel groter is geen lijst van deze app (niet downloaden). */
+    if (+j.size > MAX_BESTAND) throw new Error(BESTAND + ' is te groot (' + Math.round(+j.size / 1e6) + ' MB)');
     const inhoud = await metGrens(j['@microsoft.graph.downloadUrl'], { cache: 'no-store' }, +j.size || 0);
     if (!inhoud.ok) throw new Error('downloaden: ' + codeTekst(inhoud.status));
     const bytes = new Uint8Array(await inhoud.arrayBuffer());

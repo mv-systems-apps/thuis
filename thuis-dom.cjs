@@ -1436,6 +1436,24 @@ const BEGIN = [
       [!!d.getElementById('m-toegang'), w.eval('sync.fout')].join(' | '));
     w.close();
   }
+  if (deel('5z4c2 sync: koppelen: van wie de map is, en een waarschuwing bij een openbare bewerkkoppeling')) {
+    const od = onedrive('artikel;Melk\n');
+    const echt = od.fetch;
+    let openbaar = true;
+    od.fetch = async (u, i) => (u.includes('/shares/') ? { ok: true, status: 200, json: async () => ({ id: 'MAP', name: 'thuis', folder: {}, parentReference: { driveId: 'D' },
+      shared: { owner: { user: { displayName: 'Onbekende Iemand' } } } }) }
+      : /\/permissions$/.test(u) ? { ok: true, status: 200, json: async () => ({ value: openbaar ? [{ roles: ['write'], link: { scope: 'anonymous', type: 'edit' } }] : [] }) } : echt(u, i));
+    const w = await start(od), d = w.document; await rust(800);
+    d.getElementById('deellink').value = 'https://1drv.ms/f/s!iemand';
+    await w.eval('mapKoppelen(false)'); await rust(1500);
+    const m = () => (d.getElementById('m-mapopenbaar') || {}).textContent || '';
+    controle('koppelen: de eigenaar genoemd, en een waarschuwing bij een openbare bewerkkoppeling', /van Onbekende Iemand/.test(m()) && /iedereen hem kan wijzigen/.test(m()), m());
+    d.getElementById('m-mapopenbaar').remove(); openbaar = false;
+    d.getElementById('deellink').value = 'https://1drv.ms/f/s!iemand';
+    await w.eval('mapKoppelen(false)'); await rust(1500);
+    controle('… zonder openbare koppeling: alleen de eigenaar', /van Onbekende Iemand/.test(m()) && !/iedereen/.test(m()), m());
+    w.close();
+  }
   /* 5z4c. Dezelfde map opnieuw koppelen (na "Geen toegang"): geen vraag, niets gewist, de wachtrij gaat gewoon mee. */
   if (deel('5z4c sync: dezelfde map opnieuw koppelen wist niets')) {
     const od = onedrive('artikel;Melk\n');
@@ -2001,6 +2019,15 @@ const BEGIN = [
     w.eval("bevestigPaneel({ titel: 'Zeker?', opJa: () => { window.__ja = 1; } })"); await slaap(20);
     toets(d.body, { key: 'Enter', ctrlKey: true }); await slaap(20);
     controle('Ctrl+Enter in een vraag: niets (geen per ongeluk bevestigen)', !w.eval('window.__ja') && !!d.getElementById('keuze'));
+    w.close();
+  }
+  if (deel('5z15c5 sync: een veel te groot bestand wordt niet gedownload')) {
+    const od = onedrive('artikel;Melk\n'); const w = await start(od); await rust(300);
+    od.zet('thuis.json', J('artikel;Kaas\n') + ' '.repeat(5000100));
+    const n = od.verzoeken.length;
+    w.eval('planSync(0, true)'); await rust(1500);
+    controle('thuis.json groter dan 5 MB: fout "te groot", geen download', /te groot/.test(w.eval('sync.fout')) && !od.verzoeken.slice(n).some((v) => v.includes('download.test')),
+      w.eval('sync.fout'));
     w.close();
   }
   if (deel('5z15c2 sync: twee vensters vernieuwen de aanmelding één keer (slot)')) {
