@@ -775,7 +775,11 @@ try {
   .weggehaald .item{opacity:.7}
   .rondsvg{flex-shrink:0}
   button:focus-visible{outline:none}
-  html.toets button:focus-visible,html.toets .greep:focus-visible{outline:3px solid var(--cyaan);outline-offset:2px}
+  /* De focusrand: paars in licht (cyaan is daar nauwelijks te zien), cyaan in donker en op paarse vlakken. */
+  :root{--focus:var(--paars);--focusschijn:rgba(75,60,192,.45)}
+  html.donker{--focus:var(--cyaan);--focusschijn:rgba(94,224,232,.55)}
+  header,.melding.info,.plusknop,.winkelkaart > .winkelkop,#winkelLijst .afd.grijs > .afdkop.klapbaar{--focus:var(--cyaan)}
+  html.toets button:focus-visible,html.toets .greep:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .greep:focus:not(:focus-visible){outline:none}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een paarse rand. */
@@ -788,7 +792,7 @@ try {
   input[type=search]{-webkit-appearance:none;appearance:none;box-sizing:border-box}
   input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
   .invoerbalk input,#keuze .zoekbalk input{background-color:transparent}
-  .invoerbalk:focus-within,#keuze .zoekbalk:focus-within{box-shadow:0 0 0 3px rgba(94,224,232,.55)}
+  .invoerbalk:focus-within,#keuze .zoekbalk:focus-within{box-shadow:0 0 0 3px var(--focusschijn)}
   /* Afgeronde hoeken, op één plek: knoppen en velden --r (6px), kaarten en lijsten --rk (10px). Containers
      knippen hun inhoud af (overflow:hidden; clip kent een oudere iPhone niet), zodat koppen, rijen en veeglagen de ronde hoek volgen; de focusrand van een
      knop daarin ligt daarom binnen de knop (anders valt hij aan de zijkant weg). */
@@ -1014,7 +1018,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-018</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-019</div>
   </section>
 </main>
 

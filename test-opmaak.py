@@ -974,6 +974,18 @@ async def main():
                 na_tab = await q3.evaluate(rand)
                 await q3.evaluate("() => sluitKeuze()")
                 check('paneel: focusrand op het kruisje alleen bij het toetsenbord (na een tik niet)', [na_tik, na_toets, na_tab] == [False, True, 'solid'], [na_tik, na_toets, na_tab])
+                # De kleur van de focusrand: paars in licht, cyaan in donker en op paarse vlakken (kop, plusknop); ook op een greep.
+                fr = await q3.evaluate("""() => { document.documentElement.classList.add('toets');
+                  const kl = (el) => { el.focus(); return el.matches(':focus-visible') ? getComputedStyle(el).outlineColor + ' ' + getComputedStyle(el).outlineStyle : 'geen'; };
+                  const uit = [];
+                  for (const d of [false, true]) { document.documentElement.classList.toggle('donker', d); toonScherm('artikelen');
+                    uit.push(kl(document.querySelector('#filters button:nth-child(2)')), kl(document.getElementById('wolk')), kl(document.getElementById('invoerPlus'))); }
+                  document.documentElement.classList.remove('donker'); toonScherm('winkels');
+                  winkelOpenen(winkels.find((w) => w.afdelingen.length >= 2).id); winkelsStand.volgorde = true; tekenWinkels();
+                  uit.push(kl(document.querySelector('.sleeprij .greep'))); winkelsStand.volgorde = false; winkelSluiten(); return uit; }""")
+                await q3.keyboard.press('Shift')
+                P, C = 'rgb(75, 60, 192) solid', 'rgb(94, 224, 232) solid'
+                check('focusrand: paars in licht, cyaan in donker en in de kop en op de plusknop; ook op een greep (volgorde)', fr == [P, C, C, C, C, C, P], fr)
                 # De kop van een scherm blijft heel in beeld bij scrollen (Artikel bewerken, Winkel, Recept).
                 sk = await q3.evaluate("""() => { const uit = []; const m = document.getElementById('midden');
                   const meet = (sel) => { m.scrollTop = 0; const k = document.querySelector(sel); m.scrollTop = 10000; const a = m.getBoundingClientRect(), b = k.getBoundingClientRect();
