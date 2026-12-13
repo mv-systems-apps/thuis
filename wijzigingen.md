@@ -80,6 +80,8 @@ in git.
   klokje in plaats van "niet gelukt".
 - Volgorde (afdelingen in de route, favoriete winkels) ook met het toetsenbord: Tab naar de greep, pijl omhoog of omlaag.
 - De focusrand (werken met Tab) is in de lichte stand paars; in donker en op paarse vlakken blijft hij cyaan.
+- Meer contrast: de schakelaar in de stand uit, de grijze tekst in een leeg veld (donker), "(gram)" bij een eenheid, en
+  "gekocht vandaag" bij een artikel dat niet op de lijst staat (niet meer extra vager).
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

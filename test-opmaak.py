@@ -986,6 +986,32 @@ async def main():
                 await q3.keyboard.press('Shift')
                 P, C = 'rgb(75, 60, 192) solid', 'rgb(94, 224, 232) solid'
                 check('focusrand: paars in licht, cyaan in donker en in de kop en op de plusknop; ook op een greep (volgorde)', fr == [P, C, C, C, C, C, P], fr)
+                # Contrast: schakelaar uit 3:1 tegen het vlak, "(gram)" en de tekst in een leeg veld 4,5:1 (licht en donker),
+                # en de grijze hint bij een artikel dat niet op de lijst staat niet nog eens vager.
+                ct = await q3.evaluate("""() => {
+                  const rgb = (s) => (s.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+                  const L = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+                  const cr = (a, b) => { const x = L(rgb(a)), y = L(rgb(b)); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 10) / 10; };
+                  const vlak = () => getComputedStyle(document.documentElement).getPropertyValue('--vlak').trim();
+                  const hex = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ')';
+                  const uit = [];
+                  for (const d of [false, true]) {
+                    document.documentElement.classList.toggle('donker', d); toonScherm('instellingen');
+                    const s = [...document.querySelectorAll('.schakel')].find((x) => x.getAttribute('aria-checked') !== 'true') || document.querySelector('.schakel');
+                    const was = s.getAttribute('aria-checked'); s.setAttribute('aria-checked', 'false');
+                    uit.push(cr(getComputedStyle(s).backgroundColor, hex(vlak())) >= 3); s.setAttribute('aria-checked', was);
+                    const inp = document.getElementById('doenTekst');
+                    uit.push(cr(getComputedStyle(inp, '::placeholder').color, hex(vlak())) >= 4.5);
+                    const o = document.createElement('button'); o.className = 'optie'; o.dataset.uitleg = '(gram)';
+                    const k = document.createElement('div'); k.id = 'keuze'; k.appendChild(o); document.body.appendChild(k);
+                    uit.push(cr(getComputedStyle(o, '::after').color, hex(vlak())) >= 4.5); k.remove();
+                  }
+                  document.documentElement.classList.remove('donker'); toonScherm('artikelen');
+                  const rij = document.createElement('div'); rij.className = 'item nietoplijst'; rij.innerHTML = '<div class="tekst"><span class="hint">gekocht vandaag</span></div>';
+                  document.getElementById('lijst').appendChild(rij);
+                  uit.push(getComputedStyle(rij.querySelector('.tekst')).opacity === '1'); rij.remove();
+                  return uit; }""")
+                check('contrast: schakelaar uit, lege invoer en "(gram)" genoeg (licht en donker); hint "gekocht vandaag" niet vager', ct == [True] * 7, ct)
                 # De kop van een scherm blijft heel in beeld bij scrollen (Artikel bewerken, Winkel, Recept).
                 sk = await q3.evaluate("""() => { const uit = []; const m = document.getElementById('midden');
                   const meet = (sel) => { m.scrollTop = 0; const k = document.querySelector(sel); m.scrollTop = 10000; const a = m.getBoundingClientRect(), b = k.getBoundingClientRect();

@@ -27,7 +27,7 @@ try {
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{--herhaal:#2F7D32;
---veldrand:#CFCBE6; --kobalt:#1D3FAF; --paars:#4B3CC0; --violet:#7A3FC8; --turkoois:#0A7581; --eenmalig:#8E33A6;
+--veldrand:#CFCBE6; --schakeluit:#8B86B0; --kobalt:#1D3FAF; --paars:#4B3CC0; --violet:#7A3FC8; --turkoois:#0A7581; --eenmalig:#8E33A6;
     --tekst:#18202B; --zacht:#3A4250; --grijs:#5A6472; --lijn:#DEDCEE; --rij:#EFEEF7; --achter:#F4F3FB;
     --oranje-bg:#FFF5E6; --oranje:#6B3D02; --rood:#B42318;
     /* Vlakken en tekst per rol (donker: html.donker). De -v-kleuren zijn vlakken met witte tekst erop: die blijven gelijk. */
@@ -44,7 +44,7 @@ try {
   }
   /* Donkere modus (instelling Donkere modus, per telefoon): dezelfde rollen, donkere waarden. */
   html.donker{color-scheme:dark;--herhaal:#7BCB7F;
-    --veldrand:#46435F; --kobalt:#8FA8FF; --paars:#A99CFF; --violet:#C49BFF; --turkoois:#5CC9D4; --eenmalig:#E08AF5;
+    --veldrand:#46435F; --schakeluit:#6E6A8F; --kobalt:#8FA8FF; --paars:#A99CFF; --violet:#C49BFF; --turkoois:#5CC9D4; --eenmalig:#E08AF5;
     --tekst:#ECEBF5; --zacht:#C9C7DA; --grijs:#A3A1B5; --lijn:#34324A; --rij:#2A2840; --achter:#14131C;
     --oranje-bg:#3A2A12; --oranje:#FFC27A; --rood:#FF6B6B; /* helder rood: leest ook in donker als rood */
     --kader-e:#2C2537; --kader-w:#262738; --kader-r:#222935;
@@ -94,7 +94,8 @@ try {
   .rij .waarde{font-size:17px;color:var(--grijs);text-align:right}
   /* Schakelaar aan/uit, met rechte hoeken zoals de rest van de app. */
   .rij.tikbaar{cursor:pointer}
-  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:var(--veldrand)}
+  /* Uit: een track met genoeg contrast (3:1) tegen het vlak, in licht en donker. */
+  .schakel{position:relative;width:52px;height:32px;flex-shrink:0;border:0;padding:0;background:var(--schakeluit)}
   .schakel::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);
     transition:left .15s}
   .schakel[aria-checked="true"]{background:var(--paarsv)}
@@ -412,7 +413,8 @@ try {
   .kopbalk .tal + [hidden] + .klappijl,.kopbalk .tal + [hidden] + [hidden] + .klappijl{margin-left:-4px}
   .klapkop{cursor:pointer}
   .blok{display:flex;flex-direction:column}
-  .item.nietoplijst .tekst,.item.nietoplijst .icoon{opacity:.7}
+  /* Niet op de lijst: vager, maar niet de grijze hint ("gekocht vandaag"): die is al grijs (anders te weinig contrast). */
+  .item.nietoplijst .tekstknop,.item.nietoplijst .notitie,.item.nietoplijst .icoon{opacity:.7}
   .kopregel h2{margin:0;font-size:18px}
   .kopregel span{font-size:17px;color:var(--grijs)}
   .lijst{background:var(--vlak);border:1px solid var(--lijn)}
@@ -742,7 +744,7 @@ try {
   /* Lang indrukken: geen tekstselectie of menu op de regel; na ½ s kleurt de regel licht. */
   @media (pointer:coarse){.item,.actierij{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   #keuze .optie.nieuw{color:var(--paars);font-weight:700}
-  #keuze .optie[data-uitleg]::after{content:attr(data-uitleg);margin-left:6px;color:var(--dof);font-weight:400}
+  #keuze .optie[data-uitleg]::after{content:attr(data-uitleg);margin-left:6px;color:var(--zwak);font-weight:400}
   #keuze .groeprij{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rij)}
   #keuze .groeprij .optie{border-top:0}
   #keuze .groeprij .optie + .optie{border-left:1px solid var(--rij)}
@@ -784,6 +786,8 @@ try {
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een paarse rand. */
   input:focus,input:focus-visible{outline:none}
+  /* De grijze tekst in een leeg veld: zelf gekleurd (de standaard is in donker te zwak). */
+  input::placeholder,textarea::placeholder{color:var(--zwak);opacity:1}
   /* Invoervelden met de vlakkleur van de app (in donker anders de grijze standaard van de browser). */
   input,textarea{background-color:var(--vlak);color:var(--tekst)}
   /* De zoekvelden (Artikelen, Boodschappen, Doen, Winkels, Logboek, keuzelijsten) zijn type=search: Chrome op Android
@@ -1018,7 +1022,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-019</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01A</div>
   </section>
 </main>
 
