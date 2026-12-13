@@ -625,6 +625,8 @@ MUTATIES = [
   ('veld: naam in het paneel groeit niet', '<textarea id="bewerkNaam" class="groei"', '<textarea id="bewerkNaam" class="eenregel"', 'dom:5z9l'),
   ('veld: Enter in de naam bewaart niet', ".naamveld input, .naamveld textarea.eenregel, .naamveld textarea.groei')", ".naamveld input, .naamveld textarea.eenregel')", 'dom:5z9l'),
   ("dubbele functienaam", "@handelingTijd", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
+  ('melding: staat al op de lijst als waarschuwing', '@logOpnieuw', "' staat al op de lijst.'], 'info');", "' staat al op de lijst.']);", 'dom:5z1c'),
+  ('melding: staat al open als waarschuwing', '@logOpnieuw', "' staat al open.'], 'info');", "' staat al open.']);", 'dom:5z11'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

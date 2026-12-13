@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-jcD4ji72Iki4l9wXF8YHFJJ6uC2Qvng2DXS7sJDgJ4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-it3a29br/2SsctY4uVMnFdFuGYGiDZTKUMUwRP/U2tI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00E</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00F</div>
   </section>
 </main>
 
@@ -10198,7 +10198,7 @@ function logOpnieuw(soort, id) {
   const nn = normNaam(x.naam), t = tijdstipTekst(new Date());
   if (soort === 'aankoop') {
     const a = artikelOpNaam.get(nn);
-    if (a && a.op) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al op de lijst.']); return; }
+    if (a && a.op) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al op de lijst.'], 'info'); return; }
     if (a) {
       handelen(opDeLijst(a, t));
       ongedaanMelding([{ vet: a.naam }, ' staat weer op de lijst.'], [{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'op', oud: t, nieuw: '' }]);
@@ -10210,7 +10210,7 @@ function logOpnieuw(soort, id) {
     return;
   }
   const a = actieOpNaam(nn);
-  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.']); naarDoenActie(a.id); return; }
+  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.'], 'info'); naarDoenActie(a.id); return; }
   if (a) {
     const r = model.acties.get(a.id), oud = r.klaar || '';
     const hs = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud, nieuw: '' }];

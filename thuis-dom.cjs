@@ -1277,7 +1277,9 @@ const BEGIN = [
     const id = (n) => wA.eval("Array.from(model.aankopen.values()).find((x) => x.naam === '" + n + "').id");
     const art = (n) => wA.eval("artikelen.find((x) => x.naam === '" + n + "') || null");
     wA.eval("logOpnieuw('aankoop', '" + id('Melk') + "')"); await slaap(20);
-    controle('aankopen: Opnieuw bij iets dat al op de lijst staat: alleen zeggen', /Melk staat al op de lijst/.test((dA.getElementById('m-opnieuw') || {}).textContent || ''));
+    { const m = dA.getElementById('m-opnieuw') || { classList: { contains: () => false } };
+      controle('aankopen: Opnieuw bij iets dat al op de lijst staat: alleen zeggen, als info (paars, geen waarschuwing)',
+        /Melk staat al op de lijst/.test(m.textContent || '') && m.classList.contains('info'), m.className); }
     wA.eval("logOpnieuw('aankoop', '" + id('Brood') + "')"); await slaap(20);
     controle('aankopen: Opnieuw zet het bestaande artikel weer op de lijst; de aankoop blijft', !!art('Brood').op && wA.eval('model.aankopen.size') === 3);
     [...dA.querySelectorAll('.melding button')].reverse().find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(20);
@@ -1828,7 +1830,8 @@ const BEGIN = [
     [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
     controle('afgerond: Ongedaan maken: weer afgerond', !bellen().open);
     wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
-    controle('afgerond: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || ''), JSON.stringify([[...dH2.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent), wH2.eval("JSON.stringify(acties.find((a) => a.naam === 'Afval'))")]));
+    controle('afgerond: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen, als info', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || '') &&
+      (dH2.getElementById('m-opnieuw') || { className: '' }).className.includes('info'), JSON.stringify([[...dH2.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent), wH2.eval("JSON.stringify(acties.find((a) => a.naam === 'Afval'))")]));
     wH2.eval("handelen([{ actie: 'weg', soort: 'actie', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
     wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
     controle('afgerond: Opnieuw bij een verdwenen actie: een nieuwe, zonder datum', !!bellen() && bellen().open && bellen().datum === '');

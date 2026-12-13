@@ -63,6 +63,7 @@ in git.
   daar, niet meer met één veeg.
 - Panelen vegen zoals Doen: omlaag sluit voorbij een derde van de hoogte of na een snelle veeg (de waas wordt lichter);
   omhoog groeit een vol paneel mee tot het hele scherm onder de kop.
+- "… staat al op de lijst" en "… staat al open" bij Opnieuw zijn een gewone melding (paars), geen waarschuwing meer.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
