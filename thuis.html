@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-UXVb93Z7L+1DlMJ+JHjqZuTchjy+4k8M8LKQazOJb7I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-H5g/ZNvV+SlwPlYjAgRqVf7J5hBgUzUh3Q+PIvHWZmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-004</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-005</div>
   </section>
 </main>
 
@@ -1147,7 +1147,7 @@ document.documentElement.classList.add('klaar');
    Instellingen: perLijst, logboekMax, backupTal (aantallen) · lokaal (lokale backup) ·
    lokaalMapH (gekozen map) · donkerInst, donkerTimer (donkere modus) · laatsteTab (tabblad bij weggaan) · schermAan (scherm aan in de
    winkel).
-   Artikelen: scherm (filter, zoeken) · receptStand (recepten) · tagTerug (terug na een tag) · sugGeheugen,
+   Artikelen: scherm (filter, zoeken) · rondjeSlot (dubbel getikt) · receptStand (recepten) · tagTerug (terug na een tag) · sugGeheugen,
      rijGeheugen · artikelBewerk (artikel bewerken).
    Boodschappen: boodschappenStand (gekozen winkel, mandje, inklappen) · boodschappenZoek (zoeken) · wrijGeheugen ·
      gezien (wat nieuw is) · logStand (Aankopen en Afgerond) · logZoekGeheugen.
@@ -6867,10 +6867,10 @@ function paneelBasis({ label, kop, binnen, klasse, sluit, vertraging }) {
   k.addEventListener('click', (e) => { if (e.target === k && Date.now() - geopend >= (vertraging || 0)) dicht(); });
   return k;
 }
-function keuzePaneel(titel, metZoek) {
-  /* titel: tekst, of stukken waarin { vet: '…' } vet wordt (zoals bij meldingen). */
+function keuzePaneel(titel, metZoek, sluit) {
+  /* titel: tekst, of stukken waarin { vet: '…' } vet wordt (zoals bij meldingen). sluit: zie paneelBasis. */
   const delen = Array.isArray(titel) ? titel : [titel];
-  const k = paneelBasis({ label: delen.map((s) => (s && typeof s === 'object' ? s.vet : s)).join(''), binnen:
+  const k = paneelBasis({ label: delen.map((s) => (s && typeof s === 'object' ? s.vet : s)).join(''), sluit, binnen:
     '<div class="opties"></div>' +
     /* Geen kopje boven het zoekvak, net als bij de invoer onderaan de tabbladen. */
     (metZoek ? '<div class="zoek">' +
@@ -6954,6 +6954,8 @@ function keuzeLijst(opt) {
     if (!v) { inp.focus(); return; }
     const nn = normNaam(v); // één keer, niet per element
     const bestaand = alle.find((o) => normNaam(o.naam) === nn);
+    /* Met # vooraan is het een tag, geen naam: Enter maakt dan niets (zoals de knop "+ Winkel" er dan ook niet staat). */
+    if (!bestaand && v[0] === '#') { inp.focus(); return; }
     sluitKeuze();
     if (bestaand) opt.kies(bestaand.id); else opt.zoek.nieuw(v);
   };
@@ -8361,6 +8363,7 @@ function naamVanKlik(e) {
   return e.target.closest('.tekst') || (ic && ic.parentElement.querySelector('.tekst'));
 }
 /* Eén luisteraar voor de hele lijst: de naam of het icoon (bewerken) en de rondjes. */
+const rondjeSlot = { t: 0, id: '', plek: -1 };
 function lijstKlik(e) {
   if (e.target.closest('.meerb')) return; // heeft een eigen luisteraar
   const naam = naamVanKlik(e);
@@ -8370,7 +8373,9 @@ function lijstKlik(e) {
     const a = artikelOpId.get(naam.closest('.item').dataset.id);
     /* In de winkelmand (deze telefoon): daarheen, mand open, de regel licht op. */
     if (a && !a.op && boodschappenStand.mandje.has(a.id)) { naarMand(a.id); return; }
-    if (a) { $('invoerTekst').value = a.naam; toevoegen(); }
+    /* Getypt met een aantal of hoeveelheid ("melk 2x") en dit is dat artikel: dan wat je typte (met het aantal). */
+    const getypt = $('invoerTekst').value;
+    if (a) { $('invoerTekst').value = normNaam(invoerUitlezen(getypt).naam) === normNaam(a.naam) ? getypt : a.naam; toevoegen(); }
     return;
   }
   if (naam) { artikelOpenen(naam.closest('.item').dataset.id); return; }
@@ -8378,6 +8383,11 @@ function lijstKlik(e) {
   if (!knop) return;
   const a = artikelOpId.get(knop.closest('.item').dataset.id);
   if (!a) return;
+  /* Dubbel getikt: na de eerste tik schuift de volgende regel onder de vinger; die tweede tik (binnen 400 ms, op een
+     andere regel op dezelfde plek in de lijst) telt niet. Een andere regel elders aantikken mag wel meteen. */
+  const plek = [...$('lijst').querySelectorAll('.item')].indexOf(knop.closest('.item'));
+  if (Date.now() - rondjeSlot.t < 400 && rondjeSlot.id !== a.id && rondjeSlot.plek === plek) return;
+  rondjeSlot.t = Date.now(); rondjeSlot.id = a.id; rondjeSlot.plek = plek;
   opWisselen(a, true);
   /* Tijdens zoeken: toetsenbord open, zoektekst geselecteerd; verder typen vervangt hem. */
   if (document.activeElement === $('invoerTekst') && normNaam(scherm.zoek)) $('invoerTekst').select();
@@ -8764,11 +8774,24 @@ function ingredientUit(r, x) {
    wordt niet uitgelezen (er raakt niets kwijt). Stond het voor dit recept op de lijst, dan telt een nieuw aantal daar
    mee, en verhuist het bij een nieuwe naam naar het artikel met die naam; de hoeveelheid volgt de lijst vanzelf. */
 function ingredientBewerken(r, x) {
+  const rec0 = model.recepten.get(r.id); // het laatst bekende recept, voor Terugzetten als het intussen weg is
   bewerkPaneel({
     titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie,
     aantal: x.aantal, hoeveel: x.hoeveel, verp: x.verp,
     /* Een bewerkscherm: de naam zoals getypt (alleen de invoervelden lezen een hoeveelheid uit). */
-    opslaan: (getypt, extra) => ingredientWijzigen(r, x, getypt, extra),
+    opslaan: (getypt, extra) => {
+      /* Recept of ingrediënt intussen verwijderd (de ander): niet stil laten vervallen, maar zeggen, met Terugzetten. */
+      const rNu = model.recepten.get(r.id);
+      if (!rNu) { sluitKeuze(); receptDicht(true); if (rec0) weerTerugMelding(r.id, 'recept', recordMetWijzigingen('recept', rec0, {})); return; }
+      if (!rNu.ingredienten.has(x.id)) {
+        sluitKeuze();
+        weerTerugMelding(x.id, 'recept', null, { naam: getypt, h: Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id,
+          naam: getypt, aantal: String(extra.aantal || 1) }, extra.notitie ? { notitie: extra.notitie } : {}, extra.hoeveel ? { hoeveel: extra.hoeveel } : {},
+          extra.verp ? { verp: extra.verp } : {}) });
+        return;
+      }
+      return ingredientWijzigen(r, x, getypt, extra);
+    },
     verwijder: () => { sluitKeuze(); ingredientUit(r, x); }
   });
 }
@@ -8815,6 +8838,7 @@ $('receptBlok').addEventListener('click', (e) => {
 houdFocus($('receptBlok'), (e) => document.activeElement === $('invoerTekst') && !!e.target.closest('.rondje'));
 
 function receptBewerken(r) {
+  const rec0 = model.recepten.get(r.id); // het laatst bekende recept, voor Terugzetten als het intussen weg is
   bewerkPaneel({
     titel: 'Recept bewerken', naam: r.naam, wegLabel: 'Recept verwijderen',
     metNotitie: true, notitie: r.notitie, link: r.link,
@@ -8822,7 +8846,12 @@ function receptBewerken(r) {
       const nn = normNaam(nieuw); // één keer, niet per element
       const nf = naamFout(nieuw, r.naam, recepten.some((x) => x.id !== r.id && normNaam(x.naam) === nn), 'een recept');
       if (nf) return nf;
-      if (!model.recepten.get(r.id)) { sluitKeuze(); receptDicht(true); return; } // intussen verwijderd
+      /* Intussen verwijderd (de ander): niet stil sluiten, maar zeggen, met Terugzetten (met jouw wijzigingen). */
+      if (!model.recepten.get(r.id)) {
+        sluitKeuze(); receptDicht(true);
+        if (rec0) weerTerugMelding(r.id, 'recept', recordMetWijzigingen('recept', rec0, { naam: nieuw, notitie: extra.notitie, link: extra.link }));
+        return;
+      }
       const h = [];
       if (nieuw !== r.naam) h.push({ actie: 'zet', soort: 'recept', id: r.id, veld: 'naam', oud: r.naam, nieuw });
       for (const veld of ['notitie', 'link']) if (extra[veld] !== (r[veld] || '')) h.push({
@@ -9551,10 +9580,12 @@ function boodschappenIndeling(w) {
   const inMandje0 = Array.from(boodschappenStand.mandje.values()).filter((m) => !boodschappenStand.vertraagd.has(m.id));
   /* Zoeken ("heb ik dit al?"): alleen wat past, in winkel, Elders en de mand; de tellingen (voortgang) blijven
      over alles. De zoekvorm één keer per tekening. */
-  const pastBz = bzZoekt() ? ((p) => (naam) => p(naam))(zoeker(boodschappenZoek.term)) : () => true;
-  const ind = bzZoekt() ? { zonder: ind0.zonder.filter((a) => pastBz(a.naam)), onbekend: ind0.onbekend.filter((a) => pastBz(a.naam)),
-    groepen: ind0.groepen.map((g) => Object.assign({}, g, { items: g.items.filter((a) => pastBz(a.naam)) })).filter((g) => g.items.length),
-    elders: ind0.elders.filter((a) => pastBz(a.naam)) } : ind0;
+  /* Op naam en notitie (zoals overal), zodat ook "#tag" vindt; een regel in de mand: de notitie van zijn artikel. */
+  const pastBz = bzZoekt() ? ((p) => (x) => p(x.naam, x.notitie !== undefined ? x.notitie : (artikelOpId.get(x.id) || {}).notitie || ''))(
+    zoeker(boodschappenZoek.term)) : () => true;
+  const ind = bzZoekt() ? { zonder: ind0.zonder.filter(pastBz), onbekend: ind0.onbekend.filter(pastBz),
+    groepen: ind0.groepen.map((g) => Object.assign({}, g, { items: g.items.filter(pastBz) })).filter((g) => g.items.length),
+    elders: ind0.elders.filter(pastBz) } : ind0;
   return { ind0, ind, inMandje0, pastBz };
 }
 /* Wat dicht staat maar er niet (meer) is vergeten. */
@@ -9648,7 +9679,7 @@ function tekenBoodschappen() {
   }
   if (ind.zonder.length) zonderKaart(doel, ind.zonder, soortVan);
   const open = ind0.zonder.length + ind0.onbekend.length + ind0.groepen.reduce((n, g) => n + g.items.length, 0) + ind0.elders.length;
-  const inMandje = inMandje0.filter((m) => pastBz(m.naam));
+  const inMandje = inMandje0.filter(pastBz);
   const zichtbaar = ind.zonder.length + ind.onbekend.length + ind.groepen.reduce((n, g) => n + g.items.length, 0) + ind.elders.length;
   /* Niets op de lijst: geen winkel tonen (de keuze blijft bewaard voor straks). Zoeken zonder treffer: zeggen. */
   if (!zichtbaar && !inMandje.length) {
@@ -9839,8 +9870,9 @@ function logRegelWeg(soort, id, st) {
   const aankoop = soort === 'aankoop';
   st = st || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '',
     onzeker: x.onzeker || '' };
-  const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false);
-  k.querySelector('.opties').outerHTML = '<div class="logvelden">' +
+  let dicht = sluitKeuze;
+  const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false, () => dicht());
+  k.querySelector('.opties').outerHTML = '<div class="paneelmeldingen"></div><div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">' + (aankoop ? 'Artikel' : 'Actie') +
       '</label><textarea id="lzNaam" class="groei" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     /* Afgerond: de notitie achteraf aanvullen, met Datum en Tag erboven (zoals Actie bewerken). */
@@ -9865,11 +9897,28 @@ function logRegelWeg(soort, id, st) {
     k.querySelector('#lzWinkel span').textContent = st.winkel ? (w ? w.naam : 'Verwijderde winkel') + (st.onzeker ? '?' : '') : 'Onbekend';
     k.querySelector('#lzWinkel').addEventListener('click', () => { lees(); logWinkelKiezen(soort, id, st); });
   }
+  /* Sluiten met wijzigingen vraagt eerst, zoals bij een artikel. */
+  const veranderd = () => { lees(); return logVeranderd(x, st, !!notEl); };
+  const opslaan = () => { lees(); if (logOpslaan(soort, id, st, k)) sluitKeuze(); };
+  k.vraag = () => (veranderd() ? () => paneelVraag(k, opslaan) : null);
+  dicht = () => { if (veranderd()) paneelVraag(k, opslaan); else sluitKeuze(); };
   k.querySelector('.prul').addEventListener('click', () => { sluitKeuze(); logRegelWegMetOngedaan(soort, id); });
-  k.querySelector('.opnknop').addEventListener('click', () => { sluitKeuze(); logOpnieuw(soort, id); });
-  k.querySelector('#lzOpslaan').addEventListener('click', () => { lees(); if (logOpslaan(soort, id, st)) sluitKeuze(); });
+  /* Opnieuw met wijzigingen: eerst opslaan (klopt er iets niet, dan de fout en het paneel blijft open). */
+  k.querySelector('.opnknop').addEventListener('click', () => {
+    if (veranderd() && !logOpslaan(soort, id, st, k)) return;
+    sluitKeuze(); logOpnieuw(soort, id);
+  });
+  k.querySelector('#lzOpslaan').addEventListener('click', opslaan);
   enterSluit(naamEl);
   keuzeTonen(k);
+}
+/* Is er in het paneel iets veranderd ten opzichte van de regel zelf (niet st van de vorige keer: die kan al een
+   gekozen winkel hebben)? Opgeschoond: spaties of een lege notitieregel zijn geen wijziging. */
+function logVeranderd(x, st, metNotitie) {
+  const vorm = (naam, notitie, datum, tijd, winkel, onzeker) =>
+    [schoonTekst(naam), metNotitie ? schoonNotitie(notitie || '') : '', datum, tijd, winkel || '', onzeker || ''].join('\u0001');
+  return vorm(st.naam, st.notitie, st.datum, st.tijd, st.winkel, st.onzeker) !==
+    vorm(x.naam, x.notitie, x.tijd.slice(0, 10), x.tijd.slice(11, 16), x.winkel, x.onzeker);
 }
 /* De winkel van een aankoop: Huidig (met vraagteken als onzeker; daaronder dezelfde winkel "zeker" en Onbekend),
    dan Favorieten en Overige winkels, zoals bij "Welke winkel?". Kiezen of het kruisje: terug naar de aankoop. */
@@ -9900,14 +9949,19 @@ function logWinkelKiezen(soort, id, st) {
 /* Opslaan: alleen wat veranderde (logZet). Een andere naam of dag bij een aankoop: ook de aankoopdag bij het artikel
    mee (oude dag eraf, tenzij die dag nog een aankoop heeft; nieuwe erbij), zodat "laatst gekocht" en de suggesties
    blijven kloppen. Geeft false als er iets niet klopt (dan blijft het paneel open). */
-function logOpslaan(soort, id, st) {
+function logOpslaan(soort, id, st, paneel) {
+  /* Fouten in het paneel (niet achter de waas); "intussen verwijderd" bovenaan, want het paneel gaat dicht. */
+  const fout = (tekst) => { foutMelding(tekst, paneel); return false; };
   const x = verzameling(model, soort).get(id);
-  if (!x) { sluitMelding(M.fout, 'Deze regel is intussen verwijderd.', 'fout'); return true; }
+  if (!x) { foutMelding('Deze regel is intussen verwijderd.'); return true; }
   const naam = schoonTekst(st.naam || ''), tijd = (st.datum || '') + 'T' + (st.tijd || '');
-  if (!naam) { sluitMelding(M.fout, 'Geef een naam.', 'fout'); return false; }
-  if (!TIJDSTIP.test(tijd)) { sluitMelding(M.fout, 'Geef een datum en een tijd.', 'fout'); return false; }
+  if (!naam) return fout('Geef een naam.');
+  /* Met # vooraan is het een tag, geen naam (zoals overal). */
+  const nf = naamFout(naam, x.naam, false);
+  if (nf) return fout(nf);
+  if (!TIJDSTIP.test(tijd)) return fout('Geef een datum en een tijd.');
   /* Niet in de toekomst: dat zou bij het artikel als "laatst gekocht" blijven staan. */
-  if (tijd > tijdstipTekst(new Date())) { sluitMelding(M.fout, 'Een datum en tijd in de toekomst kan niet.', 'fout'); return false; }
+  if (tijd > tijdstipTekst(new Date())) return fout('Een datum en tijd in de toekomst kan niet.');
   const hs = bouwLogZet(model, soort, id, { naam, tijd, winkel: st.winkel, onzeker: st.onzeker, notitie: st.notitie });
   if (!hs.length) return true;
   /* Naar een andere dag verzet: die dag open, zodat de regel in beeld blijft. */
@@ -9936,18 +9990,29 @@ function logOpnieuw(soort, id) {
     return;
   }
   const a = actieOpNaam(nn);
-  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.']); return; }
+  if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.']); naarDoenActie(a.id); return; }
   if (a) {
-    const oud = model.acties.get(a.id).klaar || '';
-    handelen([{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud, nieuw: '' }]);
-    ongedaanMelding([{ vet: a.naam }, ' staat weer open.'], [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud: '', nieuw: oud }]);
+    const r = model.acties.get(a.id), oud = r.klaar || '';
+    const hs = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud, nieuw: '' }];
+    const terug = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud: '', nieuw: oud }];
+    /* Een voorbije datum hoort bij de vorige keer, niet meteen Te laat (zoals opnieuw intypen in Doen). */
+    if (r.datum && periodeGrenzen(r.datum).eind < datumTekst(new Date())) {
+      hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'datum', oud: r.datum, nieuw: '' });
+      terug.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'datum', oud: '', nieuw: r.datum });
+    }
+    handelen(hs);
+    ongedaanMelding([{ vet: a.naam }, ' staat weer open.'], terug);
+    naarDoenActie(a.id);
     return;
   }
   const nid = nieuweId();
   /* Met de notitie van toen (zoals Doen); zonder datum: die is voorbij. */
   handelen([{ actie: 'nieuw', soort: 'actie', id: nid, velden: Object.assign({ naam: x.naam }, x.notitie ? { notitie: x.notitie } : {}) }]);
   ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], [{ actie: 'weg', soort: 'actie', id: nid }]);
+  naarDoenActie(nid);
 }
+/* Vanuit Afgerond naar de actie in Doen (Afgerond dicht), zodat je hem meteen ziet. */
+function naarDoenActie(id) { logSluiten(); toonScherm('doen'); naarActie(id); }
 /* Weg (bij allebei), met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd, winkel) terug.
    Ook naar links vegen in Afgerond en Aankopen. */
 function logRegelWegMetOngedaan(soort, id) {
@@ -10635,8 +10700,17 @@ function afdelingBewerken(w, afd) {
   bewerkPaneel({
     titel: 'Afdeling bewerken', naam: afd.naam, wegLabel: 'Afdeling verwijderen',
     opslaan: (nieuw) => {
+      /* De winkel zoals hij nu is (niet die van het openen: de ander kan intussen iets veranderd hebben). */
+      const wNu = winkelOpId.get(w.id);
+      if (!wNu) { sluitKeuze(); sluitMelding(M.fout, [{ vet: w.naam }, ' is intussen verwijderd.'], 'fout'); return; }
+      if (!wNu.afdelingen.some((x) => x.id === afd.id)) {
+        sluitKeuze();
+        weerTerugMelding(afd.id, 'afdeling', null, { naam: nieuw, h: { actie: 'terug', soort: 'afdeling', winkel: w.id, afd: { id: afd.id, naam: nieuw },
+          plaats: w.afdelingen.findIndex((x) => x.id === afd.id), artikelen: [] } });
+        return;
+      }
       const nn = normNaam(nieuw); // één keer, niet per element
-      if (w.afdelingen.some((x) => x.id !== afd.id && normNaam(x.naam) === nn)) {
+      if (wNu.afdelingen.some((x) => x.id !== afd.id && normNaam(x.naam) === nn)) {
         return [{ vet: w.naam }, ' heeft al een afdeling ', { vet: nieuw }, '.'];
       }
       handelen([{ actie: 'afdHernoem', soort: 'winkel', id: w.id, afd: afd.id, naam: nieuw }]);
@@ -11540,8 +11614,11 @@ function actieToevoegen() {
     }]);
   }
   else if (!bestaand) handelen([{ actie: 'nieuw', soort: 'actie', id, velden: { naam } }]);
-  /* Altijd zichtbaar maken: valt de actie buiten het filter, dan naar het filter waar hij staat (een nieuwe zonder
-     periode: Ooit); daarna licht hij op. */
+  naarActie(id);
+}
+/* Een actie altijd zichtbaar maken: valt hij buiten het filter, dan naar het filter waar hij staat (een nieuwe zonder
+   periode: Ooit); daarna licht hij op. */
+function naarActie(id) {
   const a = actieOpId.get(id);
   /* Vastgezet staat hij in elk filter (bovenaan): filter laten staan, wel het blok openklappen. */
   if (a && a.vast) doen.dicht.delete('Vastgezet');
@@ -11613,6 +11690,8 @@ const winkelArtNotities = () => {
 tagKeuze('winkelsTekst', () => (winkelsStand.open ? winkelArtNotities() : winkels.map((w) => w.notitie)), false,
   () => !!winkelsStand.open && schoonTekst($('winkelsTekst').value)[0] !== '#');
 tagKeuze('doenTekst', () => acties.map((a) => a.notitie));
+/* Zoeken in Boodschappen: de tags van wat op de lijst staat en in de mand. */
+tagKeuze('bzTekst', () => artikelen.filter((a) => a.op || boodschappenStand.mandje.has(a.id)).map((a) => a.notitie));
 /* Zoeken in Afgerond: de tags uit Afgerond (zoals Doen in Gedaan); in Aankopen geen notities, dus geen lijstje. */
 tagKeuze('logZoek', () => (logStand.open === 'afgerond' ? [...model.afgerond.values()].map((x) => x.notitie || '') : []));
 /* Na de tagkeuzes (die het lijstje verbergen als er geen # staat). Het icoon volgt de soort die + maakt. */
@@ -11828,11 +11907,12 @@ function actieBijwerken() {
   actieDicht();
   weerTerugMelding(o.id, 'actie', record);
 }
-/* "… is intussen verwijderd" met Terugzetten (met wat je had ingevuld). */
+/* "… is intussen verwijderd" met Terugzetten (met wat je had ingevuld). record: het hele record (terug); of geen
+   record en in meer de naam en de handeling (h) die het terugzet (een ingrediënt, een afdeling). */
 function weerTerugMelding(id, soort, record, meer) {
-  const mid = M.wegVoor + id;
-  melding(mid, [{ vet: record.naam }, ' is intussen verwijderd.'], [
-    { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen([Object.assign({ actie: 'terug', soort, id, record }, meer || {})]); } },
+  const mid = M.wegVoor + id, h = record ? Object.assign({ actie: 'terug', soort, id, record }, meer || {}) : meer.h;
+  melding(mid, [{ vet: record ? record.naam : meer.naam }, ' is intussen verwijderd.'], [
+    { tekst: 'Terugzetten', actie: () => { meldingWeg(mid); handelen([h]); } },
     { tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(mid) }]);
 }
 function actieOpslaan() {
@@ -12631,12 +12711,19 @@ async function schermAanBijwerken() {
    zodat je een tik tijdens het scrollen voelt. */
 function trilAfvinken() { if (weergave.trillen && navigator.vibrate) try { navigator.vibrate(10); } catch (e) { /* niet nodig */ } }
 const veeg = { x: 0, y: 0, actief: false };
+/* In een tekstveld (of met de cursor erin) of in een open deelscherm (bewerken, Aankopen) is vegen geen ander tabblad:
+   dan selecteer of scrol je, en zou je je invoer kwijtraken. */
+function veegInTekst(doel) {
+  const a = document.activeElement, tekst = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  /* Het invoervak onderin telt alleen met het toetsenbord open (body.typen): na terug blijft de focus er vaak staan. */
+  return tekst(doel) || (tekst(a) && !a.closest('.onderbalk'));
+}
 /* In Boodschappen is vegen voor de rijen (afvinken, notitie): daar wissel je via de tabbalk (tikken of vegen).
    In de andere lijsten is vegen op een rij voor die rij; vegen ernaast of op de tabbalk wisselt van tabblad. */
 function veegStart(e, opBalk) {
   const t = e.touches[0];
   veeg.actief = e.touches.length === 1 && !(e.target.closest && e.target.closest('.greep')) && t.clientX > 24 && t.clientX < window.innerWidth - 24 &&
-    !$('keuze') && !document.body.classList.contains('typen') &&
+    !$('keuze') && !document.body.classList.contains('typen') && !veegInTekst(e.target) && (opBalk || !deelscherm.el) &&
       (opBalk || (!inBeeld('boodschappen') && !(e.target.closest && e.target.closest('.item, .actierij, .aankooprij'))));
   veeg.x = t.clientX; veeg.y = t.clientY;
 }

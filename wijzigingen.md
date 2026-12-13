@@ -31,6 +31,12 @@ in git.
   formaat anders is. De vingerafdruk van de toegestane waarden is nu per veld en op gedrag. Nieuw: test-kruis.cjs
   (vorige en deze versie lezen elkaars bestand) en een checklist voor een nieuw formaat; de tags van de releases sinds
   1352959-001 staan er weer (lokaal).
+- Werking: niet van tabblad wisselen door te vegen in een bewerkscherm of tekstveld; dubbel getikt op het rondje haalt
+  er één af; in het paneel Aankoop/Afgerond de fouten in het paneel, "Wijzigingen opslaan?" bij sluiten, Opnieuw slaat
+  eerst op, en geen naam met # (ook niet via + in een keuzelijst); een gevonden artikel aantikken houdt het getypte
+  aantal; ingrediënt, recept of afdeling intussen verwijderd terwijl het paneel open stond: een melding met
+  Terugzetten; zoeken in Boodschappen ook op tags (met het taglijstje); Opnieuw in Afgerond haalt een voorbije datum
+  weg en springt naar de actie in Doen.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
