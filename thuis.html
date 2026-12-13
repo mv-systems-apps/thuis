@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-LmgJU+em59Fdhy6ph5W7lGhR4ai8nDKa3YWFJox0MLg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-eiGnlTQkAVjqcRTL4vyWJngA9aZUTw3PZujle5xG2vY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-014</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-015</div>
   </section>
 </main>
 
@@ -1499,7 +1499,8 @@ const SCHEMA = {
     ster: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => v === '1') },
     /* van: bij de afgeronde kopie van een herhalende actie de id van die herhalende (zoals Doen). */
     van: { type: 'tekst', zet: true, samen: 'stil' },
-    /* afgerond: bij die kopie de id van zijn regel in het logboek Afgerond, zodat terugtikken precies die weghaalt. */
+    /* afgerond: bij die kopie (en bij een gewone afgeronde actie) de id van zijn regel in het logboek Afgerond, zodat
+       terugtikken precies die weghaalt. */
     afgerond: { type: 'tekst', zet: true, samen: 'stil' },
     /* voorklaar: bij die kopie wanneer de herhalende daarvoor gedaan was; terugtikken zet dat terug. */
     voorklaar: { type: 'tekst', zet: true, samen: 'stil' }
@@ -3738,13 +3739,16 @@ function bouwAfronden(a, record, t, vandaag, afgerondId, kopieId) {
   } else {
       /* Klaar (niet herhalend): niet meer vastgezet en niet belangrijk; heropenen zet ze niet terug. */
     for (const veld of ['vast', 'ster']) if (record[veld]) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld, oud: record[veld], nieuw: '' });
+    /* Zijn regel in Afgerond onthouden: terugtikken (nog niet klaar) haalt die weg. */
+    if (afgerondId) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'afgerond', oud: record.afgerond || '', nieuw: afgerondId });
   }
   return hs;
 }
 /* Een afgeronde actie terugtikken (in Gedaan). De kopie van een herhalende (zoals Doen): is de herhalende
    sindsdien niet opnieuw afgerond (zijn klaar is nog die van de kopie), dan gaat hij terug naar die keer, verdwijnt
    de kopie en ook de regel in Afgerond van dat afronden (het was dus niet gedaan). Anders (of is de herhalende weg)
-   wordt de kopie een gewone open actie. Een gewone: weer open, Afgerond blijft. */
+   wordt de kopie een gewone open actie. Een gewone (of zo'n kopie): weer open, en zijn regel uit Afgerond (nog niet
+   klaar); zonder afgerond-id (ouder) blijft de regel. */
 function bouwTerugGedaan(a, record, herhalend, afgerond) {
   if (a.van && herhalend && herhalend.klaar && herhalend.klaar === record.klaar) {
     const hs = [];
@@ -3763,6 +3767,8 @@ function bouwTerugGedaan(a, record, herhalend, afgerond) {
   }
   const hs = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud: record.klaar || '', nieuw: '' }];
   if (record.van) hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'van', oud: record.van, nieuw: '' });
+  /* Ook een gewone actie: terugtikken = nog niet klaar, dus zijn regel uit Afgerond (zoals bij een herhalende). */
+  if (record.afgerond && afgerond && afgerond.has(record.afgerond)) hs.push({ actie: 'weg', soort: 'afgerond', id: record.afgerond });
   return hs;
 }
 /* ---- lokale backup: CSV en opruimen ---- */
@@ -10244,24 +10250,22 @@ function logOpnieuw(soort, id) {
   }
   const a = actieOpNaam(nn);
   if (a && a.open) { sluitMelding(M.opnieuw, [{ vet: a.naam }, ' staat al open.'], 'info'); naarDoenActie(a.id); return; }
+  /* Opnieuw = "oeps, nog niet klaar": weer open met zijn datum (voorbij: Te laat), en de regel uit Afgerond. Ongedaan
+     maken zet beide terug. */
+  const regel = bouwLogWeg(model, soort, id); // kern
   if (a) {
-    const r = model.acties.get(a.id), oud = r.klaar || '';
-    const hs = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud, nieuw: '' }];
-    const terug = [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud: '', nieuw: oud }];
-    /* Een voorbije datum hoort bij de vorige keer, niet meteen Te laat (zoals opnieuw intypen in Doen). */
-    if (r.datum && periodeGrenzen(r.datum).eind < datumTekst(new Date())) {
-      hs.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'datum', oud: r.datum, nieuw: '' });
-      terug.push({ actie: 'zet', soort: 'actie', id: a.id, veld: 'datum', oud: '', nieuw: r.datum });
-    }
-    handelen(hs);
-    ongedaanMelding([{ vet: a.naam }, ' staat weer open.'], terug);
+    const oud = model.acties.get(a.id).klaar || '';
+    handelen([{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud, nieuw: '' }].concat(regel.hs));
+    ongedaanMelding([{ vet: a.naam }, ' staat weer open.'],
+      [{ actie: 'zet', soort: 'actie', id: a.id, veld: 'klaar', oud: '', nieuw: oud }].concat(regel.terug));
     naarDoenActie(a.id);
     return;
   }
   const nid = nieuweId();
-  /* Met de notitie van toen (zoals Doen); zonder datum: die is voorbij. */
-  handelen([{ actie: 'nieuw', soort: 'actie', id: nid, velden: Object.assign({ naam: x.naam }, x.notitie ? { notitie: x.notitie } : {}) }]);
-  ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], [{ actie: 'weg', soort: 'actie', id: nid }]);
+  /* Intussen verwijderd: opnieuw, met de notitie en datum van toen (zoals Doen). */
+  handelen([{ actie: 'nieuw', soort: 'actie', id: nid, velden: Object.assign({ naam: x.naam }, x.notitie ? { notitie: x.notitie } : {},
+    x.datum ? { datum: x.datum } : {}) }].concat(regel.hs));
+  ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], [{ actie: 'weg', soort: 'actie', id: nid }].concat(regel.terug));
   naarDoenActie(nid);
 }
 /* Vanuit Afgerond naar de actie in Doen (Afgerond dicht), zodat je hem meteen ziet. */
@@ -11831,7 +11835,7 @@ function actieAfronden(a) {
   tekenDoen();
   zeg(a.naam + ' afgerond');
 }
-/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Gedaan) heropenen: weer open, Afgerond blijft. */
+/* Terugtikken binnen 1,5 s: niets versturen. Later (onder Gedaan) heropenen: weer open, en de regel uit Afgerond. */
 function actieHeropenen(a) {
   const v = doen.vertrekt.get(a.id);
   if (v) { clearTimeout(v.timer); doen.vertrekt.delete(a.id); tekenDoen(); return; }

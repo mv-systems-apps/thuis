@@ -73,6 +73,8 @@ in git.
 - Onderhoud (niets anders te zien): melding, Aankopen/Afgerond tekenen, het paneel van een regel en terugzetten in kleinere
   delen; aanmelding en map vers lezen op één manier; het kruisje van de wis-knoppen op één plek; de beeldtest zonder
   overgangen (gaf soms een verschil bij een schakelaar).
+- Een afgeronde actie weer open (Opnieuw in Afgerond, of terugtikken onder Gedaan) = nog niet klaar: de regel gaat uit
+  Afgerond en de datum blijft (voorbij: Te laat). Ongedaan maken zet beide terug.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

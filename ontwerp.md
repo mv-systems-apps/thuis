@@ -257,8 +257,9 @@ van artikelen: opruimen raakt hun ingrediënten niet.
   (dezelfde kleuren als de winkelkop).
 - **Volgorde van afdelingen:** wat de ander intussen toevoegde, komt achteraan;
   wat hij weghaalde, blijft weg.
-- Acties (Doen): een afgeronde actie opnieuw intypen heropent hem (zonder een datum die al voorbij is);
-  ook "Opnieuw" in Afgerond.
+- Acties (Doen): een afgeronde actie opnieuw intypen heropent hem (zonder een datum die al voorbij is: "nog een
+  keer"). "Opnieuw" in Afgerond en terugtikken onder Gedaan betekenen "nog niet klaar": weer open met zijn datum, en
+  zijn regel uit Afgerond.
 
 ## 5. Schermen
 
@@ -532,7 +533,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   actie wanneer of "geen datum" en herhalen; bij een ingrediënt de notitie, het recept met aantal of hoeveelheid en,
   als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig).
   In Afgerond en Aankopen naar links = het venster van de regel (zoals Doen; verwijderen met de prullenbak daar, met
-  Ongedaan maken); naar rechts = Opnieuw (de regel blijft). Lang indrukken (34, ½ s) opent overal waar naar links de notitie
+  Ongedaan maken); naar rechts = Opnieuw (in Aankopen blijft de regel; in Afgerond gaat hij eruit). Lang indrukken (34, ½ s) opent overal waar naar links de notitie
   is hetzelfde paneel, meteen (vinger nog op het scherm); bewegen of scrollen breekt af; het loslaten daarna
   doet niets en selecteert geen woord in het paneel (niet in Afgerond en Aankopen). Op de
   laptop (niet vegen) doet de rechtermuisknop wat naar links vegen doet. Vegen telt pas bij een duidelijk horizontale beweging en na een derde van de
@@ -1152,10 +1153,11 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   (handeling logZet; de nieuwste wint). Een andere naam of dag bij een aankoop neemt de aankoopdag van het artikel
   mee (oude dag eraf, tenzij die dag nog een aankoop van dat artikel heeft; bij het artikel met de nieuwe naam erbij,
   als dat bestaat). Verwijderen (ook naar links vegen) geeft Ongedaan maken.
-  Opnieuw (ook naar rechts vegen, paars met hetzelfde icoon) = "nog een keer"; de regel blijft staan: een
-  aankoop zet het artikel met die naam weer op de lijst (het vaste aantal), een afgeronde actie gaat weer
-  open; bestaat het niet meer, dan een nieuw eenmalig artikel of een nieuwe actie zonder datum (met de notitie van toen); staat het al
-  op de lijst of open, dan alleen een melding. Met Ongedaan maken.
+  Opnieuw (ook naar rechts vegen, paars met hetzelfde icoon). Bij een aankoop = "nog een keer": de regel blijft en
+  het artikel met die naam gaat weer op de lijst (het vaste aantal); bestaat het niet meer, dan een nieuw eenmalig
+  artikel. Bij een afgeronde actie = "nog niet klaar": de actie weer open met zijn datum (voorbij: Te laat) en de regel
+  uit Afgerond; bestaat hij niet meer, dan een nieuwe actie met de notitie en datum van toen. Staat het al op de lijst
+  of open, dan alleen een melding. Met Ongedaan maken (zet ook de regel terug).
   Zonder tijdstip (de dag zegt genoeg). Bij een aankoop grijs de winkel eronder (een
   aankoop onthoudt de winkel, optioneel veld `winkel`; oudere aankopen hebben hem niet),
   uit te zetten bij Instellingen → Weergave.

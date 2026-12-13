@@ -1795,14 +1795,15 @@ const BEGIN = [
   }
 
   /* 5z11. Afgerond: afronden komt in de gedeelde afgerond; een regel weggooien vraagt eerst. */
-  if (deel('5z11y doen: Opnieuw in Afgerond: een voorbije datum hoort bij de vorige keer')) {
+  if (deel('5z11y doen: Opnieuw in Afgerond: nog niet klaar, dus de datum blijft en de regel gaat eruit')) {
     const voorbij = datumTekstT(-10);
     const w = await start(onedrive('actie;Lamp;datum=' + voorbij + ';klaar=' + voorbij + 'T10:00\nafgerond;Lamp;tijd=' + voorbij + 'T10:00\n')); await rust(300); const d = w.document;
     w.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values())[0].id)"); await slaap(30);
     const lamp = () => w.eval("JSON.stringify(acties.find((a) => a.naam === 'Lamp').datum + '|' + acties.find((a) => a.naam === 'Lamp').open)");
-    controle('Opnieuw: weer open, zonder de voorbije datum (niet meteen Te laat)', lamp() === '"|true"', lamp());
+    controle('Opnieuw = nog niet klaar: weer open met zijn voorbije datum (Te laat), de regel uit Afgerond', lamp() === JSON.stringify(voorbij + '|true') &&
+      w.eval('model.afgerond.size') === 0, lamp() + ' ' + w.eval('model.afgerond.size'));
     [...d.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
-    controle('… Ongedaan maken: weer afgerond, met de datum', lamp() === JSON.stringify(voorbij + '|false'), lamp());
+    controle('… Ongedaan maken: weer afgerond, met de datum, en de regel terug', lamp() === JSON.stringify(voorbij + '|false') && w.eval('model.afgerond.size') === 1, lamp());
     w.close();
   }
   if (deel('5z11 doen: Afgerond: afronden komt in de gedeelde afgerond; een regel weggooien vraagt eers')) {
@@ -1830,15 +1831,19 @@ const BEGIN = [
     controle('afgerond: Opnieuw zet de afgeronde actie weer open en springt naar Doen (Afgerond dicht)', hs.hidden && !dH2.getElementById('scherm-doen').hidden &&
       !!dH2.querySelector('#doenLijst .actierij[data-id="' + bellen().id + '"]'));
     wH2.eval("logOpenen('afgerond')"); await slaap(30);
-    controle('afgerond: Opnieuw zet de afgeronde actie weer open; de regel blijft; melding met Ongedaan maken', bellen().open && hs.querySelectorAll('.aankooprij').length === 2 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
+    controle('afgerond: Opnieuw zet de afgeronde actie weer open; de regel gaat eruit; melding met Ongedaan maken', bellen().open && hs.querySelectorAll('.aankooprij').length === 1 && [...dH2.querySelectorAll('.melding')].some((m) => /Bellen staat weer open/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)));
     [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
-    controle('afgerond: Ongedaan maken: weer afgerond', !bellen().open);
+    await slaap(30);
+    controle('afgerond: Ongedaan maken: weer afgerond, de regel terug', !bellen().open && hs.querySelectorAll('.aankooprij').length === 2, hs.querySelectorAll('.aankooprij').length);
     wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
     controle('afgerond: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen, als info', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || '') &&
       (dH2.getElementById('m-opnieuw') || { className: '' }).className.includes('info'), JSON.stringify([[...dH2.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent), wH2.eval("JSON.stringify(acties.find((a) => a.naam === 'Afval'))")]));
     wH2.eval("handelen([{ actie: 'weg', soort: 'actie', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
     wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
-    controle('afgerond: Opnieuw bij een verdwenen actie: een nieuwe, zonder datum', !!bellen() && bellen().open && bellen().datum === '');
+    controle('afgerond: Opnieuw bij een verdwenen actie: een nieuwe (zonder datum: had er geen), de regel eruit', !!bellen() && bellen().open && bellen().datum === '' &&
+      !wH2.eval("[...model.afgerond.values()].some((x) => x.naam === 'Bellen')"));
+    [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
+    controle('… Ongedaan maken: de nieuwe weg, de regel terug', !bellen() && wH2.eval("[...model.afgerond.values()].some((x) => x.naam === 'Bellen')"));
     wH2.eval("logOpenen('afgerond')"); await slaap(30);
     [...hs.querySelectorAll('.aankooprij')].find((r) => /Bellen/.test(r.textContent)).click(); await slaap(20);
     dH2.querySelector('#keuze .bewerkknoppen .prul').click(); await rust(2600);
@@ -1886,7 +1891,7 @@ const BEGIN = [
     w.eval("handelen([...model.acties.values()].filter((a) => a.naam === 'Bellen').map((a) => ({ actie: 'weg', soort: 'actie', id: a.id })))"); await slaap(30);
     w.eval("logOpnieuw('afgerond', [...model.afgerond.values()].find((x) => x.naam === 'Bellen').id)"); await slaap(30);
     const nieuw = w.eval("JSON.stringify([...model.acties.values()].filter((a) => a.naam === 'Bellen').map((a) => [a.notitie || '', a.datum || '']))");
-    controle('afgerond: Opnieuw (actie bestaat niet meer) maakt een actie met de notitie van toen, zonder datum (zoals Doen)', nieuw === JSON.stringify([['aanvulling', '']]), nieuw);
+    controle('afgerond: Opnieuw (actie bestaat niet meer) maakt een actie met de notitie en datum van toen (nog niet klaar)', nieuw === JSON.stringify([['aanvulling', '2026-11-28']]), nieuw);
     w.close();
   }
   /* 5z12. Afmelden wist alles van deze telefoon. */

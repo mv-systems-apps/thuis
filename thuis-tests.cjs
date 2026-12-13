@@ -1749,9 +1749,9 @@ controle('kopie: herhalend afronden → Afgerond en kopie met bij/voor, vóór h
   return gelijk([hs.map((h) => h.actie + (h.veld ? ':' + h.veld : '')).join(), JSON.stringify(kop.velden), hs[0].bij + '/' + hs[0].voorKlaar, kop.bij + '/' + kop.voorKlaar].join('|'),
     'afgerond,nieuw,zet:klaar,zet:datum,zet:maanddag|{"naam":"Huur","datum":"2026-01-31","klaar":"2026-02-01T10:00","van":"a1111","notitie":"via bank","link":"https://bank.example","afgerond":"h1111"}|a1111/|a1111/');
 }));
-controle('kopie: een gewone actie krijgt geen kopie en geen bij/voor', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
+controle('kopie: een gewone actie krijgt geen kopie en geen bij/voor (wel klaar en zijn regel in Afgerond)', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
   const hs = k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', 'h2222', 'k2222');
-  return gelijk(hs.map((h) => h.actie + (h.bij ? '+bij' : '')).join(), 'afgerond,zet');
+  return gelijk(hs.map((h) => h.actie + (h.bij ? '+bij' : '')).join(), 'afgerond,zet,zet');
 }));
 controle('kopie: in het model een afgeronde actie met datum en van, de herhalende geschoven', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
@@ -1815,18 +1815,21 @@ controle('terugtikken op een kopie zonder afgerond-id: de regel in Afgerond blij
   pas(k, m, k.bouwTerugGedaan(k.actieLijst(m).find((a) => a.id === 'k1111'), m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
   return gelijk(String(m.afgerond.size), '1');
 }));
-controle('terugtikken op een oudere kopie (sindsdien opnieuw afgerond): de kopie wordt een gewone open actie', () => bouwTest(STAP_B, (k, m) => {
+controle('terugtikken op een oudere kopie (sindsdien opnieuw afgerond): de kopie wordt een gewone open actie, zijn regel uit Afgerond', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
   pas(k, m, k.bouwAfronden(k.actieLijst(m).find((a) => a.id === 'a1111'), m.acties.get('a1111'), '2026-03-01T10:00', '2026-03-01', 'h3333', 'k3333'));
   const kop = k.actieLijst(m).find((a) => a.id === 'k1111');
   pas(k, m, k.bouwTerugGedaan(kop, m.acties.get('k1111'), m.acties.get('a1111'), m.afgerond));
   const nu = k.actieLijst(m).find((a) => a.id === 'k1111');
-  return gelijk([nu.open, nu.van, m.acties.get('a1111').datum, m.afgerond.size].join('|'), 'true||2026-03-31|2');
+  return gelijk([nu.open, nu.van, m.acties.get('a1111').datum, [...m.afgerond.keys()].join()].join('|'), 'true||2026-03-31|h3333');
 }));
-controle('terugtikken op een gewone afgeronde actie: weer open, Afgerond blijft', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
-  pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', 'h2222', ''));
+controle('terugtikken op een gewone afgeronde actie: weer open, en zijn regel uit Afgerond (nog niet klaar)', () => bouwTest({ acties: { a2222: { naam: 'Bellen' } } }, (k, m) => {
+  pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-01-01T10:00', '2026-01-01', 'h1111', ''));
   pas(k, m, k.bouwTerugGedaan(k.actieLijst(m)[0], m.acties.get('a2222'), null, m.afgerond));
-  return gelijk([k.actieLijst(m)[0].open, m.afgerond.size].join('|'), 'true|1');
+  pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a2222'), '2026-02-01T10:00', '2026-02-01', 'h2222', ''));
+  const na1 = [m.acties.get('a2222').afgerond, m.afgerond.size].join('/');
+  pas(k, m, k.bouwTerugGedaan(k.actieLijst(m)[0], m.acties.get('a2222'), null, m.afgerond));
+  return gelijk([na1, k.actieLijst(m)[0].open, m.afgerond.size].join('|'), 'h2222/1|true|0');
 }));
 controle('kopie telt niet bij de naam: een nieuwe actie met de naam van een kopie wordt niet samengevoegd', () => bouwTest(STAP_B, (k, m) => {
   pas(k, m, k.bouwAfronden(k.actieLijst(m)[0], m.acties.get('a1111'), '2026-02-01T10:00', '2026-02-01', 'h1111', 'k1111'));
