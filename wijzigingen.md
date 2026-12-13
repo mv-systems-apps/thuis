@@ -56,6 +56,9 @@ in git.
 - Toegankelijkheid: na een tik in een lijst blijft de focus op die regel (of de volgende) en hoort een schermlezer wat
   er gebeurde ("Melk in de winkelmand"); de focus gaat mee naar Aankopen, Afgerond, Backups en Logboek en terug naar de
   knop; Escape sluit ook een open winkel of recept; afdelingen en Op de lijst zijn koppen.
+- De pijl van een inklapkop heeft een vaste naam (open of dicht zegt de schermlezer zelf). Schuld: namen gelijk aan Doen
+  (inBeeld, tabInBeeld, drukTot); volledige namen van de schermtestdelen; test-opmaak zonder dubbele lijst; ontwerp.md
+  rechtgezet (vegen in Afgerond en Aankopen, meldingen die vanzelf weggaan).
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

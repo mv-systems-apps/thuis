@@ -1,26 +1,6 @@
 """Opmaak in een echte browser: wat de schermtests (jsdom, zonder opmaak) niet kunnen zien.
 
-Delen (DEEL=<naam> draait er één; een woord kiest elk deel met dat woord in de titel):
-  melding      melding blijft bovenaan in beeld, ook ver naar beneden gescrold
-  tagkeuze     tagkeuze boven het notitieveld en het zoekvak; gevonden bovenaan tijdens typen
-  scrollen     scrollpositie terug na sluiten; keuzelijstje blijft staan bij typen, sluit bij scrollen
-  slepen       afdeling verslepen met aanraken
-  tikvlakken   tikvlakken minstens 44 px; tik op de tekst zet een schakelaar om
-  tekst        lange winkelnaam op twee regels, niets vet, Standaard tonen kort
-  laptop       geen knijpzoom, tabknoppen, echte scrollbalk
-  notitie      notitie met meer regels: in een lijst één regel, in de band alles
-  notitieknoppen Datum en Tag bij een lange notitie: de cursorregel in beeld; vensters scrollen, Opslaan in beeld
-  scrollbalk   scrollbalk verspringt niet; Wanneer: knop terug naar nu
-  vegen        vegen in Boodschappen en de andere lijsten, lang indrukken, tabwissel
-  kleur        kleur van notities (paars, uit een recept bruinrood) en regelafstand in detailschermen
-  vormen       focus, randen, ronde hoeken, notitieknoppen, Herhalen, Winkel?, kop met icoon, 17 px
-  smal         smal of grote systeemletter: Mijn naam, Actie alleen als het past
-  gedrag       tabbalk, meldingen, rondjes; alleen licht bij automatisch donker
-  koppen       inklapkoppen, leesvenster, knoppen rechtsboven, aantal en eenheid
-  filters      filters met 999 passen op 320 px
-  kortlang     kort of lang: alleen wisselen als het moet, lange tekst uit data-lang
-  actie        knoppen in Actie, Herhalen op een laag scherm, Winkel? en Volgorde, schuiven
-  panelen      koppen zonder :has, contrast, panelen, focusrand, zoekbalk, tekstvakken, Deze keer en Normaal
+Delen: zie DELEN hieronder (DEEL=<naam> draait er één; een woord kiest elk deel met dat woord in de titel).
 
   python3 test-opmaak.py                  (vanuit de map van de app)
   DEEL=vegen python3 test-opmaak.py       (alleen dat deel)
@@ -869,10 +849,10 @@ async def main():
                 check('Opnieuw: het icoon van Doen (lijstje met plus), ook bij vegen', pr[3] is True and pr[5] is True, pr)
                 sk = await q.evaluate("""() => { toonScherm('artikelen'); artikelOpenen('zou01'); const k = [...document.querySelectorAll('#artikelScherm .soorten button')];
                   return k.map((b) => b.getAttribute('aria-pressed') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
-                nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.inBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
+                nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.tabInBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
                   const n = document.querySelector('#scherm-' + sch + ' .nieuw'); uit.push(n ? getComputedStyle(n).backgroundColor : 'geen'); } return uit; }""")
                 check('label nieuw: lichte teal achtergrond, ook in de winkel (rijen .wrij)', nw == ['rgb(221, 241, 242)', 'rgb(221, 241, 242)'], nw)
-                mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.inBeeld.clear(); tekenArtikelen();
+                mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.tabInBeeld.clear(); tekenArtikelen();
                   const n = document.querySelector('#scherm-artikelen .item .naam .nieuw'); if (!n) return 'geen';
                   const tekst = n.parentNode.firstChild, st = getComputedStyle(n.parentNode), r = document.createRange(); r.selectNodeContents(tekst);
                   const c = document.createElement('canvas').getContext('2d'); c.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
@@ -1119,7 +1099,6 @@ async def main():
                 check('een kop zonder kaart eronder helemaal rond (:has)', any('10px' in x for x in met), met)
             except Exception as e: kon_niet('panelen', e)
 
-        await b.close()
         await b.close()
 
 asyncio.run(main())

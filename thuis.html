@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-pgAiFF/p+nK5sT8aj27rHdTJwpJ7HpQARX06eW/Sxlw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-1llfVTZdChBNEd56n/xrkEDscsZdUd859l1PDD5P+xA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -867,7 +867,7 @@ try {
         <span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal" id="lijstAantal"></span>
         <button class="alleskl" type="button" id="lijstKlap" hidden></button><button class="kopknop wekalles" type="button" id="wekAlles" hidden
         aria-label="Alle wekelijkse op de lijst" aria-pressed="false"></button><button class="klappijl" type="button" id="lijstPijl"
-        aria-expanded="true" aria-label="Op de lijst dichtklappen"></button></div>
+        aria-expanded="true" aria-label="Op de lijst"></button></div>
       <div class="lijst" id="lijst"></div>
     </div>
     <div id="receptBlok" hidden></div>
@@ -1014,7 +1014,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00B</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00C</div>
   </section>
 </main>
 
@@ -4324,7 +4324,7 @@ function deelDicht() {
   if (deelscherm.wissel) return;
   const b = $('balk-' + deelscherm.tab);
   /* De zoekbalk van Boodschappen alleen terug als er gezocht werd. */
-  if (b) b.hidden = !inBeeld(deelscherm.tab) || (deelscherm.tab === 'boodschappen' && !boodschappenZoek.open);
+  if (b) b.hidden = !tabInBeeld(deelscherm.tab) || (deelscherm.tab === 'boodschappen' && !boodschappenZoek.open);
   tekenTab();
   $('midden').scrollTop = deelscherm.scroll;
   metenLater(); // wat getekend werd terwijl het deelscherm erover lag
@@ -4549,7 +4549,7 @@ const KEUZES = {
       gezien.klaar = new Set(v && Array.isArray(v.k) ? v.k : []);
     }, waarde: () => ({ k: Array.from(gezien.klaar) }), leeg: () => {
       gezien.klaar.clear();
-      gezien.inBeeld.clear();
+      gezien.tabInBeeld.clear();
     }, perMap: true, hulp: true
   },
   mandje: {
@@ -4797,7 +4797,7 @@ async function graph(pad, init, tweede) {
   if ((res.status === 429 || res.status === 503) && res.headers && res.headers.get) {
     const ms = wachtVanServer(res.headers.get('Retry-After'), Date.now());
     /* De langste wachttijd telt (twee verzoeken tegelijk: het tweede maakt hem niet korter). */
-    if (ms > 0) sync.wachtTot = Math.max(sync.wachtTot || 0, Date.now() + ms);
+    if (ms > 0) sync.drukTot = Math.max(sync.drukTot || 0, Date.now() + ms);
   }
   return res;
 }
@@ -4989,8 +4989,8 @@ enterSluit($('telNaam'));
 /* Wie er ook bezig is, nu kijken: in de winkel de boodschappen, in Doen de acties (terug in de app, en in de winkel
    telkens bij het verversen). */
 function bezigHierKijken(periodiek) {
-  if (inBeeld('boodschappen')) bezigKijken('b');
-  else if (inBeeld('doen') && !(periodiek && Date.now() - bezig.gekeken.a < BEZIG_KIJK_DOEN)) bezigKijken('a');
+  if (tabInBeeld('boodschappen')) bezigKijken('b');
+  else if (tabInBeeld('doen') && !(periodiek && Date.now() - bezig.gekeken.a < BEZIG_KIJK_DOEN)) bezigKijken('a');
 }
 
 /* ---------- gedeelde map koppelen ---------- */
@@ -5336,7 +5336,7 @@ function winkelBundel() {
   return bezig.ander.b ? { ms: SYNC_WINKEL.ms, max: SYNC_WINKEL.max } : { ms: SYNC_WINKEL.alleenMs, max: SYNC_WINKEL.alleenMax };
 }
 function syncPauze() {
-  if (!inBeeld('boodschappen')) return SYNC_PAUZE;
+  if (!tabInBeeld('boodschappen')) return SYNC_PAUZE;
   const b = winkelBundel();
   return Math.max(0, Math.min(b.ms, eersteWacht + b.max - Date.now()));
 }
@@ -5364,14 +5364,14 @@ let artikelVoorIng = new Map(); // sleutel (genormaliseerde naam) → artikel, v
 let ik = '';
 let gekoppeld = false;
 /* De toestand van het synchroniseren, in drie delen naar hoe lang iets geldt.
-   sync: de rondes. Planning (klok, klokTot, klokDirect: de geplande ronde; wachtTot: wachten op verzoek van OneDrive),
+   sync: de rondes. Planning (klok, klokTot, klokDirect: de geplande ronde; drukTot: wachten op verzoek van OneDrive),
    de lopende ronde (bezig; opnieuw: er kwam tijdens de ronde een verzoek bij) en de uitkomst van de laatste ronde, die
    elke ronde opnieuw zet: laatst (wanneer gelukt), fout, offline, aanmelden, geenToegang, leesFout (al gelogd),
    mislukt en mislukOp (op elkaar volgende mislukte rondes, voor de wachttijd), overslaan (niets veranderd sinds),
    weg (thuis.json verdwenen: niet steeds zoeken), nieuwer (wachtende wijzigingen voor een nieuwere versie, al gemeld),
    vol (OneDrive vol bij het schrijven: alleen nog directe rondes). */
 const sync = {
-  wachtTot: 0, overslaan: '', weg: false, bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false,
+  drukTot: 0, overslaan: '', weg: false, bezig: false, opnieuw: false, klok: null, laatst: 0, fout: '', offline: false, aanmelden: false,
     geenToegang: false, leesFout: '', nieuwer: 0, mislukt: 0, mislukOp: 0, klokTot: 0, klokDirect: false, vol: false, leesrecht: false,
     traag: false
 };
@@ -5595,7 +5595,7 @@ function planSync(ms, direct, handmatig) {
   /* Alleen leesrecht op de map (403 bij schrijven): dat gaat niet vanzelf over, dus niet bij elke tik of ronde een volle
      upload die mislukt; alleen met Nu synchroniseren (of na opnieuw openen: dan is dit weer vergeten). */
   if (sync.leesrecht && !handmatig) return;
-  const wacht = Math.max(direct ? ms : Math.max(ms, wachtNaFout()), (sync.wachtTot || 0) - Date.now());
+  const wacht = Math.max(direct ? ms : Math.max(ms, wachtNaFout()), (sync.drukTot || 0) - Date.now());
   /* Een geplande directe ronde (eigen wijziging) niet laten verschuiven naar het eind van de wachttijd door een gewone
      planning (tabblad wisselen, de vaste ronde). Een directe planning mag wel later (bundelen in de winkel). */
   if (!direct && sync.klok && sync.klokDirect && sync.klokTot <= Date.now() + wacht) return;
@@ -6672,12 +6672,12 @@ function klapKlik(kop, open, klik) {
     const i = open ? -1 : [...document.querySelectorAll('[data-klapkop]')].indexOf(kop);
     klik(e);
     const nu = i < 0 ? null : document.querySelectorAll('[data-klapkop]')[i];
-    if (nu) blokInBeeld((nu.closest('h2, h3') || nu).parentElement);
+    if (nu) inBeeld((nu.closest('h2, h3') || nu).parentElement);
   });
 }
 /* Een blok in beeld schuiven binnen het midden (onder een vaste kop van een deelscherm), een paar beeldjes lang zolang
    het nog verschuift (de inhoud kan nog groeien). */
-function blokInBeeldStap(el) {
+function inBeeldStap(el) {
   const m = $('midden'), mr = m.getBoundingClientRect(), r = el.getBoundingClientRect();
   const kop = Array.from(m.querySelectorAll('.wdkop')).find((k) => k.offsetHeight > 0 && !k.contains(el));
   const boven = (kop ? Math.max(mr.top, kop.getBoundingClientRect().bottom) : mr.top) + 8, onder = mr.bottom - 14;
@@ -6686,12 +6686,12 @@ function blokInBeeldStap(el) {
   if (Math.abs(d) >= 1) m.scrollTop = voor + d;
   return m.scrollTop !== voor;
 }
-function blokInBeeld(el) {
+function inBeeld(el) {
   if (!el) return;
   let n = 8, stil = 0;
   const stap = () => {
     if (!el.isConnected) return;
-    stil = blokInBeeldStap(el) ? 0 : stil + 1;
+    stil = inBeeldStap(el) ? 0 : stil + 1;
     if (--n > 0 && stil < 2) requestAnimationFrame(stap);
   };
   stap();
@@ -6720,7 +6720,8 @@ function klapPijl(wat, open, icoon) {
   const pijl = document.createElement('button');
   pijl.type = 'button'; pijl.className = 'klappijl';
   pijl.setAttribute('aria-expanded', String(open));
-  pijl.setAttribute('aria-label', wat + ' ' + (open ? 'dichtklappen' : 'openklappen'));
+  /* Een vaste naam; open of dicht zegt aria-expanded (anders hoort een schermlezer het twee keer, en tegenstrijdig). */
+  pijl.setAttribute('aria-label', wat);
   pijl.innerHTML = icoon || KLAPPIJL(open);
   return pijl;
 }
@@ -8417,7 +8418,7 @@ function tekenNietOpLijst(zoekend) {
 function tekenArtikelen() {
   /* Alleen als Artikelen in beeld is: tekenen telt een nieuw artikel als gezien,
      en scheelt werk. Bij het openen van het tabblad wordt er toch getekend. */
-  if (!model || !inBeeld('artikelen')) return;
+  if (!model || !tabInBeeld('artikelen')) return;
   if (!gekoppeld) {
     $('filters').hidden = true;
     $('lijstTitel').textContent = 'Op de lijst';
@@ -8521,7 +8522,7 @@ function tekenLijstKop(zoekend, titel, onder) {
   const open = zoekend || !scherm.dicht.lijst;
   const pijl = $('lijstPijl');
   pijl.hidden = zoekend; pijl.setAttribute('aria-expanded', String(open)); pijl.innerHTML = KLAPPIJL(open);
-  pijl.setAttribute('aria-label', $('lijstTitel').textContent + ' ' + (open ? 'dichtklappen' : 'openklappen'));
+  pijl.setAttribute('aria-label', $('lijstTitel').textContent);
   $('lijstKop').style.borderBottom = open ? '' : '1px solid var(--lijn)';
   /* In de kop van Wekelijks de toggle: alle wekelijkse op de lijst (met het vaste aantal), of (staan ze er
      allemaal op) alle eraf. Er gebeurt niets meer automatisch. */
@@ -9175,7 +9176,7 @@ function toonMeerKnop(rest, klik, lijst) {
 function naarMand(id) {
   $('invoerTekst').blur();
   toonScherm('boodschappen');
-  if (!inBeeld('boodschappen')) return; // wisselen tegengehouden (vraag bij een open artikel): niets wissen
+  if (!tabInBeeld('boodschappen')) return; // wisselen tegengehouden (vraag bij een open artikel): niets wissen
   /* Artikelen wordt bij terugkomen opnieuw getekend (tabWisselen); hier alleen de stand. */
   vakLeeg($('invoerTekst'));
   lijstje.dicht();
@@ -9380,8 +9381,8 @@ function isWinkelStandaard() {
 winkelStandaard();
 
 /* Of een tabblad in beeld is (boodschappen, artikelen, winkels, doen, instellingen), en welk tabblad nu in beeld is. */
-function inBeeld(tab) { return !$('scherm-' + tab).hidden; }
-function tabNu() { return TABS.find(inBeeld); }
+function tabInBeeld(tab) { return !$('scherm-' + tab).hidden; }
+function tabNu() { return TABS.find(tabInBeeld); }
 
 function huidigeWinkel() { return winkelOpId.get(boodschappenStand.id) || null; }
 
@@ -9392,16 +9393,16 @@ async function winkelLaden() {
    Boodschappen en dat scherm weer verlaten (ander tabblad, app naar de achtergrond), of hier zelf op de lijst gezet
    (handelen). Per telefoon, niet in het bestand: het bestand houdt niet bij wie wat deed. De sleutel bevat
    het moment van op de lijst zetten, dus opnieuw = weer nieuw. */
-const gezien = { klaar: new Set(), inBeeld: new Set() };
+const gezien = { klaar: new Set(), tabInBeeld: new Set() };
 function isNieuw(a) {
   if (!a.op || gezien.klaar.has(a.id + '|' + a.op)) return false;
-  gezien.inBeeld.add(a.id + '|' + a.op);
+  gezien.tabInBeeld.add(a.id + '|' + a.op);
   return true;
 }
 function nieuwGezien() {
-  if (!gezien.inBeeld.size) return;
-  for (const k of gezien.inBeeld) gezien.klaar.add(k);
-  gezien.inBeeld.clear();
+  if (!gezien.tabInBeeld.size) return;
+  for (const k of gezien.tabInBeeld) gezien.klaar.add(k);
+  gezien.tabInBeeld.clear();
   gezienBijwerken();
 }
 /* Alleen bewaren wat nog op de lijst staat (anders groeit het met alles wat je ooit zelf erop zette), dan opslaan. */
@@ -9535,7 +9536,7 @@ function afvinken(a) {
   mandjeBewaren();
   const hs = bouwAfvinken(a, { nu, aankoop, winkel: winkelOpId.has(boodschappenStand.id) ? boodschappenStand.id : '', nietBij }); // kern
   boodschappenStand.vertraagd.set(a.id, setTimeout(() => {
-    boodschappenStand.vertraagd.delete(a.id); if (inBeeld('boodschappen')) tekenBoodschappen();
+    boodschappenStand.vertraagd.delete(a.id); if (tabInBeeld('boodschappen')) tekenBoodschappen();
   }, VERTRAGING));
   handelen(hs);
   trilAfvinken();
@@ -9858,14 +9859,14 @@ function klapAllesKnop() {
   k.setAttribute('aria-label', st ? 'Alles dichtklappen' : 'Standaard openklappen');
 }
 function tekenBoodschappen() {
-  if (!model || !inBeeld('boodschappen')) return;
+  if (!model || !tabInBeeld('boodschappen')) return;
   const w = huidigeWinkel();
   WINKELKOP.querySelector('#winkelNaam').textContent = w ? w.naam : 'Winkel kiezen';
   const kaartOpen = bzZoekt() || boodschappenStand.kaartOpen;
   const pijl = WINKELKOP.querySelector('#winkelPijl');
   pijl.innerHTML = KLAPPIJL(kaartOpen);
   pijl.setAttribute('aria-expanded', String(kaartOpen));
-  pijl.setAttribute('aria-label', (w ? w.naam : 'Winkel') + ' ' + (kaartOpen ? 'dichtklappen' : 'openklappen'));
+  pijl.setAttribute('aria-label', w ? w.naam : 'Winkel');
   const { ind0, ind, inMandje0, pastBz } = boodschappenIndeling(w);
   dichtVergeten(ind0, w);
   klapAllesKnop();
@@ -10308,7 +10309,7 @@ function winkelsRegel(a) { return winkels.filter((w) => a.plekken.some((p) => p.
 
 function tekenWinkels() {
   /* Tijdens het verslepen van een afdeling niet opnieuw tekenen; na loslaten wel. */
-  if (!model || !inBeeld('winkels') || winkelsStand.sleept) return;
+  if (!model || !tabInBeeld('winkels') || winkelsStand.sleept) return;
   const w = winkelOpId.get(winkelsStand.open) || null;
   /* Winkel intussen weg (ook door de ander): alles opruimen zoals bij terug naar het overzicht
      (afdeling, lagen voor de terugknop, keuzelijstje), anders doet de terugknop eerst niets. */
@@ -11636,7 +11637,7 @@ function doenGroep(doel, titel, lijst, vandaag, groep) {
 }
 function tekenDoen() {
   /* Met een deelscherm open (editor, Afgerond) niet: dat tekent bij sluiten. */
-  if (!model || !inBeeld('doen') || deelscherm.el) return;
+  if (!model || !tabInBeeld('doen') || deelscherm.el) return;
   const doel = $('doenLijst');
   doel.innerHTML = '';
   if (!gekoppeld) {
@@ -12192,7 +12193,7 @@ function keuzeVeld({ id, titel, waarde, keuzes, tekst, kies, uit }) {
   });
 }
 function tekenInstellingen() {
-  if (!model || !inBeeld('instellingen')) return;
+  if (!model || !tabInBeeld('instellingen')) return;
   for (const k of Object.keys(LOGBEWAAR)) { const n = LOGBEWAAR[k].nu(); $(LOGBEWAAR[k].knop).querySelector('span').textContent = n ? String(n) : 'Uit'; }
   /* Doen: standaard filter, per telefoon; Alles vooraan, zoals in de filterbalk. */
   for (const [id, k] of SCHAKELAARS) $(id).setAttribute('aria-checked', String(weergave[k]));
@@ -12904,7 +12905,8 @@ const schermAan = { slot: null, vraagt: false, aangeraakt: Date.now() };
 document.addEventListener('pointerdown', () => { schermAan.aangeraakt = Date.now(); }, true);
 document.addEventListener('keydown', () => { schermAan.aangeraakt = Date.now(); }, true);
 async function schermAanBijwerken() {
-  const wil = weergave.schermAan && !document.hidden && inBeeld('boodschappen') && !!boodschappenStand.id && Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX;
+  const wil = weergave.schermAan && !document.hidden && tabInBeeld('boodschappen') && !!boodschappenStand.id &&
+    Date.now() - schermAan.aangeraakt < SCHERM_AAN_MAX;
   if (wil && !schermAan.slot && !schermAan.vraagt && navigator.wakeLock) {
     schermAan.vraagt = true;
     try {
@@ -12932,7 +12934,7 @@ function veegStart(e, opBalk) {
   const t = e.touches[0];
   veeg.actief = e.touches.length === 1 && !(e.target.closest && e.target.closest('.greep')) && t.clientX > 24 && t.clientX < window.innerWidth - 24 &&
     !$('keuze') && !document.body.classList.contains('typen') && !veegInTekst(e.target) && (opBalk || !deelscherm.el) &&
-      (opBalk || (!inBeeld('boodschappen') && !(e.target.closest && e.target.closest('.item, .actierij, .aankooprij'))));
+      (opBalk || (!tabInBeeld('boodschappen') && !(e.target.closest && e.target.closest('.item, .actierij, .aankooprij'))));
   veeg.x = t.clientX; veeg.y = t.clientY;
 }
 $('midden').addEventListener('touchstart', (e) => veegStart(e, false), { passive: true });
@@ -13042,9 +13044,9 @@ if (SYSTEEM_DONKER) SYSTEEM_DONKER.addEventListener('change', donkerBijwerken);
 async function winkelVerversen() {
   schermAanBijwerken(); // na 30 minuten zonder aanraken: het scherm mag weer uit
   if (document.hidden) return;
-  if (!inBeeld('boodschappen')) { bezigHierKijken(true); return; }
+  if (!tabInBeeld('boodschappen')) { bezigHierKijken(true); return; }
   const eTag = await bezigKijken('b');
-  if (!inBeeld('boodschappen') || document.hidden) return;
+  if (!tabInBeeld('boodschappen') || document.hidden) return;
   const b = winkelBundel();
   if (wachtrij.length && Date.now() - laatsteTik < b.ms && Date.now() - eersteWacht < b.max) return;
   if (eTag && sync.overslaan === rondeSleutel(eTag) && !sync.bezig && !sync.fout && !verstuurbaar(wachtrij)) {

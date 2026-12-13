@@ -532,7 +532,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   actie wanneer of "geen datum" en herhalen; bij een ingrediënt de notitie, het recept met aantal of hoeveelheid en,
   als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig).
   In Afgerond en Aankopen naar links = verwijderen (rood, prullenbak) met Ongedaan maken; naar
-  rechts daar niets. Lang indrukken (34, ½ s) opent overal waar naar links de notitie
+  rechts = Opnieuw (de regel blijft). Lang indrukken (34, ½ s) opent overal waar naar links de notitie
   is hetzelfde paneel, meteen (vinger nog op het scherm); bewegen of scrollen breekt af; het loslaten daarna
   doet niets en selecteert geen woord in het paneel (niet in Afgerond en Aankopen). Op de
   laptop (niet vegen) doet de rechtermuisknop wat naar links vegen doet. Vegen telt pas bij een duidelijk horizontale beweging en na een derde van de
@@ -942,10 +942,11 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Eén melding per regel met de knoppen eronder. Twee stijlen: lichtpaars met paarse
   streep (gelukt, terug te draaien) en lichtoranje (let op of fout). Een fout in een
   editor staat bovenaan; in een paneel bovenin dat paneel.
-- Een melding verdwijnt niet vanzelf, met één bewuste uitzondering: "Ongedaan maken"
+- Een melding verdwijnt niet vanzelf, met bewuste uitzonderingen: "Ongedaan maken"
   (na verwijderen, afronden, mandje leegmaken) staat 6 s in beeld met een aftelbalkje
-  en een ✓ om hem weg te tikken (ongedaanMelding; zie §8). Ongedaan maken is een
-  nieuwe handeling, dus het werkt ook na synchroniseren.
+  en een ✓ om hem weg te tikken (ongedaanMelding; zie §8), en bij de lokale backup de herinnering en "opgeslagen".
+  Met de focus of de muis erop pauzeert het aftellen. Ongedaan maken is een nieuwe handeling, dus het werkt ook na
+  synchroniseren.
 
 ### 5.11 Tags
 - Een tag is `#woord` in een notitie (artikel, winkel, recept, actie), zoals in events
@@ -1360,7 +1361,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   is makkelijk te omzeilen en zegt niets over gedrag. Gedrag hoort in de kern-, scherm- en opmaaktests.
   Afspraken zonder bewaker (een opknapbeurt die af is): regels uit een geheugen via `uitGeheugen`, meegroeien en
   Enter via `vakGroei` en `bijEnter`, het lijstje boven de balk via `lijstje`, of een tabblad in beeld is via
-  `inBeeld`/`tabNu`, de hoeveelheid via `hoeveelDelen`/`invoerUitlezen`, het pijltje van een keuzeveld via de CSS.
+  `tabInBeeld`/`tabNu`, de hoeveelheid via `hoeveelDelen`/`invoerUitlezen`, het pijltje van een keuzeveld via de CSS.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
   een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server
   traag is); de inhoud bij de installatie heeft een grens per stuk (traag maar levend mag, 10 s niets = afbreken, dan

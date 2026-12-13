@@ -2226,7 +2226,7 @@ controle('levenscyclus: één luisteraar voor achtergrond/terug in beeld, en all
 });
 controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
   const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenBoodschappen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels']
-    .every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
+    .every((f) => /\btabInBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
   return gelijk([/hidden/.test(tab), zelf].join(), 'false,true');
 });
 controle('meldingen: elke naam alleen in de tabel M, en geen twee soorten met dezelfde naam', () => {
