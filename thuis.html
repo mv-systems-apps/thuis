@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-4NG030KOMlNvvJBpIIvm+NMazKmPdMVim0z9TmQ42R0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-DWYiifjTxndTF+Twbx4ptnlB2M/vDMIqXMyOfKVyklo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1022,7 +1022,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01A</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01B</div>
   </section>
 </main>
 
@@ -8083,8 +8083,8 @@ function artikelRijVullen(rij, a, opties, { n, tal, normaal, hoeveel, notitieEl 
   if (tal) { rij.querySelector('.aantal').textContent = tal.tekst; if (tal.onbekend) kijkZelf(rij.querySelector('.aantal')); }
   if (notitieEl) rij.querySelector('.notitie').replaceWith(notitieEl);
   hintVullen(rij.querySelector('.hint'), opties.sug ? suggestieRegel(opties.sug) : opties.hint);
-  rij.querySelector('.rondje').setAttribute('aria-label', a.op ? a.naam + ' staat op de lijst; van de lijst halen'
-    : opties.weg ? a.naam + ' weer op de lijst zetten' : a.naam + ' op de lijst zetten');
+  /* Een vaste naam; of het erop staat zegt aria-pressed (anders hoort een schermlezer de stand twee keer). */
+  rij.querySelector('.rondje').setAttribute('aria-label', a.naam + ' op de lijst');
 }
 /* Eén regel: soorticoon, naam (met winkelsymbool, "nieuw", suggestie) en het rondje. */
 function artikelRij(a, opties) {
@@ -8595,7 +8595,6 @@ function tekenLijstKop(zoekend, titel, onder) {
   $('wekAlles').hidden = !wek.length;
   if ($('wekAlles').getAttribute('aria-pressed') !== String(wekAan)) {
     $('wekAlles').setAttribute('aria-pressed', String(wekAan)); $('wekAlles').innerHTML = WEK_IC[wekAan];
-    $('wekAlles').setAttribute('aria-label', wekAan ? 'Alle wekelijkse van de lijst' : 'Alle wekelijkse op de lijst');
   }
   return open;
 }
@@ -8866,7 +8865,8 @@ function ingredientRij(r, x) {
   rij.className = 'item';
   rij.dataset.ing = x.id;
   rij.dataset.recept = r.id;
-  rij.innerHTML = '<button class="icoon" type="button">' + svgIcoon(PADEN.I, KLEUR.K, 28) + '</button>' +
+  /* Het icoon opent hetzelfde als de naam: geen eigen stop voor toetsenbord en schermlezer. */
+  rij.innerHTML = '<button class="icoon" type="button" tabindex="-1" aria-hidden="true">' + svgIcoon(PADEN.I, KLEUR.K, 28) + '</button>' +
     '<div class="tekst"><button class="tekstknop" type="button"><span class="naam"><span></span>' +
       (x.aantal > 1 || x.verp ? '<span class="aantal"></span>' : '') + '</span></button></div>' +
     '<button class="rondje" type="button" aria-pressed="' + aan + '">' + (aan ? RONDJE.aan : RONDJE.plus) + '</button>';
@@ -8875,9 +8875,7 @@ function ingredientRij(r, x) {
   const hv = x.hoeveel ? hoeveelTonen(x.hoeveel) : null;
   if (hv) rij.querySelector('.tekstknop').after(hoeveelRegel(hv));
   if (x.notitie) rij.querySelector('.tekst').appendChild(notitieRegel({ notitie: x.notitie }));
-  rij.querySelector('.icoon').setAttribute('aria-label', 'Ingrediënt ' + x.naam + ' bewerken');
-  rij.querySelector('.rondje').setAttribute('aria-label',
-    aan ? x.naam + ' staat voor ' + r.naam + ' op de lijst; eraf halen' : x.naam + ' voor ' + r.naam + ' op de lijst zetten');
+  rij.querySelector('.rondje').setAttribute('aria-label', x.naam + ' voor ' + r.naam + ' op de lijst');
   return rij;
 }
 /* Boven de balk: namen om toe te voegen (artikelen en ingrediënten uit andere recepten, zodat de namen

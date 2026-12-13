@@ -3444,8 +3444,10 @@ const BEGIN = [
     wA.eval("(() => { const a = artikelen.find((x) => x.naam === 'Kaas'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'opaantal', oud: '', nieuw: '2', keer: a.op }]); })()"); await slaap(30);
     const st = () => wA.eval("artikelen.filter((a) => a.letter === 'W').map((a) => a.naam + ':' + (a.op ? a.eigen : '-')).join()");
     knop.click(); await slaap(30);
-    controle('tik: alle wekelijkse op de lijst met het vaste aantal (Kaas terug naar 1), knop aan, melding met Ongedaan maken', st() === 'Brood:1,Kaas:1,Melk:3' && knop.getAttribute('aria-pressed') === 'true' && knop.getAttribute('aria-label') === 'Alle wekelijkse van de lijst' &&
+    controle('tik: alle wekelijkse op de lijst met het vaste aantal (Kaas terug naar 1), knop aan, melding met Ongedaan maken', st() === 'Brood:1,Kaas:1,Melk:3' && knop.getAttribute('aria-pressed') === 'true' && knop.getAttribute('aria-label') === 'Alle wekelijkse op de lijst' &&
       [...dA.querySelectorAll('#meldingen .melding')].some((m) => /2 wekelijkse artikelen op de lijst gezet/.test(m.textContent) && /Ongedaan maken/.test(m.textContent)), st());
+    { const rd = [...dA.querySelectorAll('#lijst .item .rondje')].map((r) => r.getAttribute('aria-label') + '/' + r.getAttribute('aria-pressed'));
+      controle('rondje: een vaste naam ("… op de lijst"), de stand alleen via aria-pressed', rd.length > 0 && rd.every((x) => /^.+ op de lijst\/(true|false)$/.test(x)), rd.join(' | ')); }
     [...dA.querySelectorAll('#meldingen .melding .knop')].find((k) => /Ongedaan/.test(k.textContent)).click(); await slaap(30);
     controle('ongedaan: de twee weer eraf, Kaas weer 2', st() === 'Brood:-,Kaas:2,Melk:-' && knop.getAttribute('aria-pressed') === 'false', st());
     knop.click(); await slaap(30);
@@ -6515,7 +6517,11 @@ const BEGIN = [
     dR.getElementById('artikelWeg').click(); await slaap(30);
     wR.eval("receptOpenen('sto01')"); await slaap(30);
     controle('recept als kladblok: kop "Ingrediënten", invoer "Ingrediënt", blad-icoon, geen notitie of winkels van het artikel', dR.querySelector('#receptBlok .kopbalk h3').textContent === 'Ingrediënten' && dR.getElementById('invoerTekst').placeholder === 'Ingrediënt' &&
-      dR.querySelector('#ingredienten .item .icoon').getAttribute('aria-label').startsWith('Ingrediënt') && !dR.querySelector('#ingredienten .notitie, #ingredienten .winkels'));
+      !dR.querySelector('#ingredienten .notitie, #ingredienten .winkels'));
+    { const ic = dR.querySelector('#ingredienten .item .icoon'), rd = dR.querySelector('#ingredienten .item .rondje');
+      controle('ingrediënt: het icoon geen eigen stop (opent hetzelfde als de naam); rondje een vaste naam, de stand via aria-pressed',
+        ic.tabIndex === -1 && ic.getAttribute('aria-hidden') === 'true' && / voor .* op de lijst$/.test(rd.getAttribute('aria-label')) && rd.hasAttribute('aria-pressed'),
+        [ic.tabIndex, ic.getAttribute('aria-hidden'), rd.getAttribute('aria-label')].join(' | ')); }
     wR.eval("receptDicht(true)"); await slaap(20);
     controle('artikel Uien verwijderd: het ingrediënt Uien in Stoofpot blijft', wR.eval("!artikelen.find((a) => a.naam === 'Uien') && recepten.find((r) => r.id === 'sto01').ingredienten.map((x) => x.naam).join()") === 'Uien');
     wR.eval("receptOpenen('sto01')"); await slaap(30);

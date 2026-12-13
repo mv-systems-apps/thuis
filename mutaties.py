@@ -662,6 +662,9 @@ MUTATIES = [
   ('volgorde: pijl verkeerd om', '@greepToets', "e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0", "e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0", 'dom:5z57'),
   ('volgorde: voorbij de rand', '@greepToets', "naar < 0 || naar >= rijen.length", "naar < -1 || naar > rijen.length", 'dom:5z57'),
   ('volgorde: greep niet met Tab', '@sleepRij', "g.tabIndex = 0; ", "", 'dom:5z57'),
+  ('voorlezen: wekelijks label wisselt weer', '@tekenLijstKop', "$('wekAlles').innerHTML = WEK_IC[wekAan];\n", "$('wekAlles').innerHTML = WEK_IC[wekAan];\n    $('wekAlles').setAttribute('aria-label', wekAan ? 'Alle wekelijkse van de lijst' : 'Alle wekelijkse op de lijst');\n", 'dom:5z43'),
+  ('voorlezen: rondje met de stand in de naam', '@artikelRijVullen', "setAttribute('aria-label', a.naam + ' op de lijst');", "setAttribute('aria-label', a.naam + (a.op ? ' staat op de lijst; van de lijst halen' : ' op de lijst zetten'));", 'dom:5z43'),
+  ('voorlezen: ingrediënticoon een eigen stop', '@ingredientRij', '<button class="icoon" type="button" tabindex="-1" aria-hidden="true">', '<button class="icoon" type="button">', 'dom:5z44e'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

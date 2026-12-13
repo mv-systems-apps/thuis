@@ -82,6 +82,8 @@ in git.
 - De focusrand (werken met Tab) is in de lichte stand paars; in donker en op paarse vlakken blijft hij cyaan.
 - Meer contrast: de schakelaar in de stand uit, de grijze tekst in een leeg veld (donker), "(gram)" bij een eenheid, en
   "gekocht vandaag" bij een artikel dat niet op de lijst staat (niet meer extra vager).
+- Schermlezer: het rondje en "Alle wekelijkse" hebben een vaste naam (de stand alleen als "ingedrukt"); het icoon van
+  een ingrediënt is geen aparte stop meer.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
