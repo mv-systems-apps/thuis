@@ -432,6 +432,10 @@ controle('aankopenOpDag: zelfde dag en naam (hoofdletters en accenten tellen nie
     ids(K.aankopenOpDag(m.aankopen, new Set(['kaas', 'brood']), '2026-11-21', new Set(['ak002']))), K.gekochtOp(['2026-11-20T08:00', '2026-11-21T10:15'], '2026-11-21')].join('|'),
     'ak001,ak002|ak002|ak001,ak004|2026-11-21T10:15');
 });
+controle('wis-knoppen in de HTML zonder eigen icoon: het kruisje op één plek (WIS_IC, bij het starten)', () => {
+  const knoppen = html.slice(0, html.indexOf('<script', html.indexOf('</style>'))).match(/<button class="wis"[^>]*>[\s\S]*?<\/button>/g) || [];
+  return gelijk(knoppen.length + ':' + knoppen.filter((k) => /<svg/.test(k)).length, '5:0');
+});
 controle('bouwIngredientTerug en bouwAfdelingTerug: Terugzetten na "intussen verwijderd", met wat je invulde', () => gelijk([
   JSON.stringify(K.bouwIngredientTerug('r1111', 'i1111', 'Bloem', { aantal: 2, hoeveel: '500g', notitie: '', verp: '' })),
   JSON.stringify(K.bouwIngredientTerug('r1111', 'i1111', 'Ei', {})),

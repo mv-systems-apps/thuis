@@ -63,13 +63,16 @@ async def schermen(browser, basis):
     c = await browser.new_context(viewport={'width': 390, 'height': 1400}, has_touch=True, is_mobile=True)
     q = await c.new_page()
     await q.goto(basis + 'thuis.html'); await q.wait_for_timeout(600)
+    # Geen overgangen of animaties: een schakelaar die nog schuift (stand pas na het inlezen gezet) gaf soms een verschil
+    # van een paar pixels; zo is elk plaatje de eindstand.
+    await q.add_style_tag(content='*,*::before,*::after{transition:none!important;animation:none!important}')
     await q.evaluate(DATA); await q.evaluate(EXTRA); await q.wait_for_timeout(100)
     uit = {}
     for donker in (False, True):
         await q.evaluate("(d) => { sluitKeuze(); document.documentElement.classList.toggle('donker', d); }", donker)
         for naam, js in SCHERMEN:
             await q.evaluate('() => { ' + js + ' }'); await q.wait_for_timeout(250)
-            uit[naam + ('-donker' if donker else '')] = await q.screenshot()
+            uit[naam + ('-donker' if donker else '')] = await q.screenshot(animations='disabled')
     await c.close()
     return uit
 

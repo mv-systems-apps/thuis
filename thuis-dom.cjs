@@ -2127,6 +2127,10 @@ const BEGIN = [
     await Promise.all([A.eval('toegang()'), B.eval('toegang()')]);
     const m = od.verzoeken.filter((v) => v.includes('/oauth2/')).length - n;
     controle('twee vensters tegelijk een verlopen code: één vernieuwing bij Microsoft', m === 1, String(m));
+    /* Vers lezen (kvVers): wat een ander venster opsloeg, ook in het geheugen van dit venster. */
+    await A.eval("kvSet('map', { driveId: 'D', itemId: 'ANDER', naam: 'ander' })");
+    const vers = await B.eval("kvVers('map').then((m) => m.itemId + '|' + KV_GEHEUGEN.get('map').itemId)");
+    controle('kvVers: vers uit de opslag en het geheugen bijgewerkt', vers === 'ANDER|ANDER', vers);
     A.close(); B.close();
   }
   if (deel('5z15d sync: Ongedaan maken van terugzetten tijdens een ronde')) {
@@ -6007,6 +6011,13 @@ const BEGIN = [
     wS.close();
     /* Starten: de eerste tekening (gegevensLaden) kent de koppeling al, geen "Nog niet gekoppeld" tot toonStatus. */
     const wK = await start(odS); await rust(1500);
+    { const wis = [...wK.document.querySelectorAll('button.wis')];
+      /* De opgesplitste delen (melding, het paneel van een regel, terugzetten) los: doen wat hun naam zegt. */
+      const losse = wK.eval(`[meldingTekst(['a ', { vet: 'b' }]).innerHTML, /lzWinkel/.test(logRegelHtml(true)) && !/lzNotitie/.test(logRegelHtml(true)),
+        /lzNotitie/.test(logRegelHtml(false)), terugzettenNagaan({ geenToegang: true }, false).fout.startsWith('Geen toegang'),
+        meldingKnoppen('x', [{ tekst: 'Ok', actie: () => {} }]).className].join('|')`);
+      controle('melding, regelpaneel en terugzetten in delen: meldingTekst, logRegelHtml, terugzettenNagaan, meldingKnoppen', losse === 'a <b>b</b>|true|true|true|knoppen', losse);
+      controle('starten: elke wis-knop heeft het kruisje', wis.length >= 5 && wis.every((b) => !!b.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]')), wis.length); }
     await wK.eval('gekoppeld = false; gegevensLaden()'); await slaap(30);
     const lijstK = wK.document.getElementById('lijst').textContent;
     controle('starten: de eerste tekening toont meteen de lijst, niet even "Nog niet gekoppeld"', /Melk/.test(lijstK) && !/Nog niet gekoppeld/.test(lijstK), lijstK.slice(0, 80));

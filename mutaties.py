@@ -335,7 +335,7 @@ MUTATIES = [
   ("nieuw: niet meteen rechtgezet", "@handelNieuw", "  if (h.soort === 'artikel') eenmaligHoeveel(verz.get(h.id));\n", ""),
   ("recept: regel wijst naar verwijderd ingrediënt", "@handelVoor", "  const ing = ing0 && rec && rec.ingredienten.has(ing0) ? ing0 : '';", "  const ing = ing0;"),
   ("alleen leesrecht: toch steeds opnieuw", "@planSync", "  if (sync.leesrecht && !handmatig) return;\n", "", 'dom:5z4e3'),
-  ("ander venster afgemeld: aanmelding uit het geheugen", "@toegang", "const auth = await kvLees('auth');", "const auth = await kvGet('auth');", 'dom:5z4e4'),
+  ("ander venster afgemeld: aanmelding uit het geheugen", "@toegang", "const auth = await kvVers('auth');", "const auth = await kvGet('auth');", 'dom:5z4e4'),
   ("ander venster afgemeld: lijst toch terug op het toestel", "@kvNaRonde", "      if (!rm.result) return;\n", "", 'dom:5z4e4'),
   ("afmelden: andere vensters niet ingelicht", "@afmelden", "  vensterBericht('afgemeld');\n", "", 'dom:5z4e4'),
   ("andere map: geheugen blijft", "@opVensterBericht", "KV_GEHEUGEN.clear(); ", "", 'dom:5z4e4'),
@@ -642,6 +642,9 @@ MUTATIES = [
   ('koppelen: eigenaar ook zonder eigen naam', '@mapRechtenMelden', "if (map.eigenaar && ik && normNaam", "if (map.eigenaar && normNaam", 'dom:5z4c2'),
   ('terugzetten: ingrediënt zonder hoeveelheid', '@bouwIngredientTerug', "['notitie', 'hoeveel', 'verp']", "['notitie', 'verp']"),
   ('terugzetten: afdeling zonder plaats', '@bouwAfdelingTerug', "naam }, plaats,", "naam }, plaats: 0,"),
+  ('vers lezen: uit het geheugen', '@kvVers', "  const waarde = await kvLees(sleutel);\n  KV_GEHEUGEN.set(sleutel, waarde);\n", "  const waarde = await kvGet(sleutel);\n", 'dom:5z15c2'),
+  ('wis-knoppen zonder kruisje', "for (const b of document.querySelectorAll('button.wis:empty')) b.innerHTML = WIS_IC;", "", 'dom:5z59'),
+  ('elMet: zonder klasse', '@elMet', "el.className = klasse; ", "", 'dom:5z57'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

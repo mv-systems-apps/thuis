@@ -70,6 +70,9 @@ in git.
   gelezen in plaats van na elkaar.
 - Een paneel dat je naar het hele scherm veegde, gaat mee met het toetsenbord en draaien; Alt+cijfer werkt niet in een
   tekstveld (Mac: Option+cijfer typt daar een teken); na het koppelen geen "map van …" als je eigen naam nog onbekend is.
+- Onderhoud (niets anders te zien): melding, Aankopen/Afgerond tekenen, het paneel van een regel en terugzetten in kleinere
+  delen; aanmelding en map vers lezen op één manier; het kruisje van de wis-knoppen op één plek; de beeldtest zonder
+  overgangen (gaf soms een verschil bij een schakelaar).
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

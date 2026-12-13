@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-FsuEjm7vMKSl9DOBgvyKp6yWLUEB3T5RIPjTtab3Vcg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-HXgO3RwqGoTC5Gw7euz2rhp6uIXdRSE+EItbbQp1VBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-012</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-013</div>
   </section>
 </main>
 
@@ -1025,8 +1025,7 @@ try {
       d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
     <input id="invoerTekst" type="search" aria-label="Artikel zoeken of toevoegen" placeholder="Artikel" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="enter">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
-      stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden></button>
     <button class="plusknop" id="invoerPlus" type="button" aria-label="Toevoegen">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path
         d="M12 5v14M5 12h14"></path></svg>
@@ -1043,8 +1042,7 @@ try {
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="logLinks" type="button" aria-label="Zoeken"></button>
     <input id="logZoek" type="search" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
-      stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden></button>
   </div>
 </div>
 <div class="onderbalk" role="search" id="balk-boodschappen" hidden>
@@ -1052,8 +1050,7 @@ try {
     <button class="linksknop terugknop links" id="bzLinks" type="button" aria-label="Zoeken"></button>
     <input id="bzTekst" type="search" placeholder="Zoeken" aria-label="Zoeken in Boodschappen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="search">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
-      stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden></button>
   </div>
 </div>
 <div class="onderbalk" role="search" id="balk-doen" hidden>
@@ -1061,8 +1058,7 @@ try {
     <button class="linksknop terugknop links" id="doenLinks" type="button" aria-label="Zoeken"></button>
     <input id="doenTekst" type="search" placeholder="Actie" aria-label="Actie zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="enter">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
-      stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden></button>
     <button class="plusknop" id="doenPlus" type="button" aria-label="Toevoegen">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path
         d="M12 5v14M5 12h14"></path></svg>
@@ -1080,8 +1076,7 @@ try {
     <button class="linksknop terugknop links" id="winkelsLinks" type="button" aria-label="Zoeken"></button>
     <input id="winkelsTekst" type="search" placeholder="Winkel" aria-label="Winkel zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
       enterkeyhint="done">
-    <button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8D96A6"
-      stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    <button class="wis" type="button" aria-label="Leegmaken" hidden></button>
     <button class="plusknop" id="winkelsPlus" type="button" aria-label="Toevoegen">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path
         d="M12 5v14M5 12h14"></path></svg>
@@ -4014,6 +4009,13 @@ async function kvGet(sleutel) {
   if (KV_IN_GEHEUGEN.indexOf(sleutel) !== -1) KV_GEHEUGEN.set(sleutel, waarde);
   return waarde;
 }
+/* Vers uit de opslag (niet uit het geheugen) en het geheugen bijwerken: een ander venster kan intussen afgemeld zijn,
+   een andere map gekoppeld of de aanmelding vernieuwd hebben. */
+async function kvVers(sleutel) {
+  const waarde = await kvLees(sleutel);
+  KV_GEHEUGEN.set(sleutel, waarde);
+  return waarde;
+}
 async function kvLees(sleutel) {
   const d = await db();
   return new Promise((resolve, reject) => {
@@ -4135,42 +4137,44 @@ function melding(id, tekst, knoppen, soort, doel) {
   /* soort 'fout': meteen een alert (een schermlezer leest hem direct voor), ook in een paneel. */
   el.setAttribute('role', soort === 'fout' ? 'alert' : 'status');
   el.textContent = '';
-  /* tekst: een string, of een lijst van stukken waarin { vet: '…' } vet wordt
-     (zoals een naam). */
+  el.appendChild(meldingTekst(tekst));
+  if (knoppen && knoppen.length) el.appendChild(meldingKnoppen(id, knoppen));
+}
+/* tekst: een string, of een lijst van stukken waarin { vet: '…' } vet wordt (zoals een naam). */
+function meldingTekst(tekst) {
   const p = document.createElement('p');
   for (const s of Array.isArray(tekst) ? tekst : [tekst]) {
     if (s && typeof s === 'object') { const b = document.createElement('b'); b.textContent = s.vet; p.appendChild(b); }
     else p.appendChild(document.createTextNode(s));
   }
-  el.appendChild(p);
-  if (knoppen && knoppen.length) {
-    const rij = document.createElement('div');
-    rij.className = 'knoppen';
-    for (const k of knoppen) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'knop' + (k.tweede ? ' tweede' : '') + (k.klasse ? ' ' + k.klasse : '');
-      b.textContent = k.tekst;
-      /* aftel: een balkje onderin de knop dat in zoveel ms leegloopt (tot wanneer het nog kan). */
-      if (k.aftel) { const a = document.createElement('span'); a.className = 'aftel'; a.style.animationDuration = k.aftel + 'ms'; b.appendChild(a); }
-      b.addEventListener('click', k.actie);
-      rij.appendChild(b);
-    }
-    /* Met Ongedaan maken: rechts een vinkje = goed zo, melding weg; een herinnering (kruis: true): een kruisje = sluiten. */
-    if (knoppen.some((k) => k.aftel)) {
-      const v = document.createElement('button'), kruis = knoppen.some((k) => k.kruis);
-      v.type = 'button';
-      v.className = 'knop vinkknop' + (kruis ? ' kruisknop' : '');
-      v.setAttribute('aria-label', kruis ? 'Sluiten' : 'Klaar');
-      v.innerHTML = kruis ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + KL.donker +
-        '" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>'
-        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.wit +
-          '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-      v.addEventListener('click', () => meldingWeg(id));
-      rij.appendChild(v);
-    }
-    el.appendChild(rij);
+  return p;
+}
+function meldingKnoppen(id, knoppen) {
+  const rij = elMet('div', 'knoppen');
+  for (const k of knoppen) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'knop' + (k.tweede ? ' tweede' : '') + (k.klasse ? ' ' + k.klasse : '');
+    b.textContent = k.tekst;
+    /* aftel: een balkje onderin de knop dat in zoveel ms leegloopt (tot wanneer het nog kan). */
+    if (k.aftel) { const a = elMet('span', 'aftel'); a.style.animationDuration = k.aftel + 'ms'; b.appendChild(a); }
+    b.addEventListener('click', k.actie);
+    rij.appendChild(b);
   }
+  /* Met Ongedaan maken: rechts een vinkje = goed zo, melding weg; een herinnering (kruis: true): een kruisje = sluiten. */
+  if (knoppen.some((k) => k.aftel)) {
+    const v = document.createElement('button'), kruis = knoppen.some((k) => k.kruis);
+    v.type = 'button';
+    v.className = 'knop vinkknop' + (kruis ? ' kruisknop' : '');
+    v.setAttribute('aria-label', kruis ? 'Sluiten' : 'Klaar');
+    v.innerHTML = kruis ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + KL.donker +
+      '" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>'
+      : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + KL.wit +
+        '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+    v.addEventListener('click', () => meldingWeg(id));
+    rij.appendChild(v);
+  }
+  return rij;
 }
 /* Een melding met alleen "Sluiten" (de meest voorkomende). */
 function sluitMelding(id, tekst, soort) { melding(id, tekst, [{ tekst: 'Sluiten', tweede: true, actie: () => meldingWeg(id) }], soort); }
@@ -4747,7 +4751,7 @@ async function terugVanMicrosoft() {
    blokkeert niets: er komt een rustige melding met de weg terug. */
 async function toegang() {
   /* Vers uit de opslag (een kleine leesactie per verzoek): na afmelden in een ander venster gaat er niets meer naar OneDrive. */
-  const auth = await kvLees('auth'); KV_GEHEUGEN.set('auth', auth);
+  const auth = await kvVers('auth');
   if (!auth || !auth.refresh) throw new Error('niet aangemeld');
   if (auth.access && auth.accessTot - Date.now() > 60000) return auth.access;
   /* Verlopen (invalid_grant): tot opnieuw aanmelden geen aanvragen meer; een nieuwe aanmelding schrijft auth zonder
@@ -4769,8 +4773,7 @@ async function toegang() {
 /* Binnen het slot opnieuw lezen: vernieuwde een ander venster net, dan die code gebruiken. */
 function tokenVernieuwen() {
   const doe = async () => {
-    const a = (await kvLees('auth')) || {};
-    KV_GEHEUGEN.set('auth', a);
+    const a = (await kvVers('auth')) || {};
     if (a.access && a.accessTot - Date.now() > 60000) return { access: a.access };
     return tokenAanvraag({ grant_type: 'refresh_token', refresh_token: a.refresh });
   };
@@ -6093,10 +6096,9 @@ async function syncRonde() {
 /* Voor de ronde: aangemeld, map, online, en geen offline teruggezette backup die eerst een keuze vraagt. Geeft de map
    (of niets: dan geen ronde). */
 async function rondeMap() {
-  /* Vers uit de opslag (twee kleine leesacties per ronde), niet uit het geheugen: een ander venster kan intussen
-     afgemeld zijn of een andere map gekoppeld hebben. */
-  const auth = await kvLees('auth'), map = await kvLees('map');
-  KV_GEHEUGEN.set('auth', auth); KV_GEHEUGEN.set('map', map);
+  /* Vers (twee kleine leesacties per ronde, tegelijk): een ander venster kan intussen afgemeld zijn of een andere map
+     gekoppeld hebben. */
+  const [auth, map] = await Promise.all([kvVers('auth'), kvVers('map')]);
   if (!auth || !auth.refresh || !map) { tekenWolk(); return null; }
   if (!navigator.onLine) {
     sync.offline = true; tekenWolk();
@@ -6475,8 +6477,13 @@ const LOEP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
   '" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>';
 const TERUG_PIJL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="' + KL.grijs +
   '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>';
-const WIS_KNOP = '<button class="wis" type="button" aria-label="Leegmaken" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' +
-  KL.grijsLicht + '" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>';
+/* Een element met een klasse (kaart, lijst, onderregel). */
+function elMet(tag, klasse) { const el = document.createElement(tag); el.className = klasse; return el; }
+/* Het kruisje van een wis-knop: op één plek; de wis-knoppen in de HTML krijgen het bij het starten. */
+const WIS_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + KL.grijsLicht +
+  '" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+const WIS_KNOP = '<button class="wis" type="button" aria-label="Leegmaken" hidden>' + WIS_IC + '</button>';
+for (const b of document.querySelectorAll('button.wis:empty')) b.innerHTML = WIS_IC;
 
 const KLEUR = { E: KL.eenmalig, W: KL.kobalt, R: KL.turkoois, L: KL.paars, S: KL.oker, K: KL.roest };
 /* Soorticonen: een eigen vorm met een teken precies in het midden (9 hoog, van 7,5 tot 16,5).
@@ -7018,7 +7025,7 @@ function keuzeOptie(o, kies) {
   b.querySelector('.nm').textContent = o.naam;
   /* sub: tekst, of stukken waarvan { grijs: '…' } grijs wordt. */
   if (o.sub) {
-    const s = document.createElement('span'); s.className = 'sub';
+    const s = elMet('span', 'sub');
     for (const d of Array.isArray(o.sub) ? o.sub : [o.sub]) {
       const g = document.createElement('span');
       if (d && typeof d === 'object') { g.className = 'grijs'; g.textContent = d.grijs; } else { g.className = 'namen'; g.textContent = d; }
@@ -8580,7 +8587,7 @@ function tekenSuggesties(zoekend) {
   kop.insertAdjacentHTML('afterbegin', svgIcoon(PADEN.S, KLEUR.S, 22));
   sec.appendChild(kop);
   if (scherm.sugOpen) {
-    const l = document.createElement('div'); l.className = 'lijst';
+    const l = elMet('div', 'lijst');
     for (const a of sug) l.appendChild(rijUitGeheugen(a, { sug: sugVan(a, vandaag) }));
     sec.appendChild(l);
   }
@@ -8752,7 +8759,7 @@ function tekenRecepten(zoekend) {
     sec.appendChild(kop);
     koppen.push({ kop, dicht: !!receptStand.dicht[sl], std: false, zet: (d) => { receptStand.dicht[sl] = d; } });
     if (!dicht) {
-      const kaart = document.createElement('div'); kaart.className = 'wkaart';
+      const kaart = elMet('div', 'wkaart');
       for (const r of rijen) {
         const n = r.ingredienten.length;
         const b = lijstRij('receptrij', svgIcoon(PADEN.K, KLEUR.K, 24), r.naam, () => receptOpenen(r.id), r, n);
@@ -10000,12 +10007,18 @@ function tekenLog() {
   const alle = opTijd(verz).filter((x) => !z || logZoekVorm(x).indexOf(z) !== -1);
   lijstEl.innerHTML = '';
   if (!alle.length) { lijstEl.appendChild(kaartLeeg(z ? 'Niets gevonden' : c.leeg)); return; }
+  const { frag, koppen } = logDagen(alle, soort, z, vandaag);
+  /* Alles klappen: standaard de dag waarmee het opende open (logOpenen); dicht = alle dagen, ook die buiten beeld. */
+  if (!z) allesKlappen(koppen, tekenLog, (st) => { logStand.dagOpen = new Set(st ? [] : [logStand.stdDag]); });
+  lijstEl.appendChild(frag);
+}
+/* De regels van Aankopen of Afgerond per dag, met een inklapkop per dag (tijdens zoeken alles open). Een dichte dag
+   kost één regel, een open dag zijn regels; per 50 en "Toon meer" telt de regels die nog niet in beeld zijn. */
+function logDagen(alle, soort, z, vandaag) {
   const frag = document.createDocumentFragment();
   /* Het aantal per dag over alles (ook wat nog niet getoond is). */
   const perDag = new Map();
   for (const x of alle) { const d = x.tijd.slice(0, 10); perDag.set(d, (perDag.get(d) || 0) + 1); }
-  /* Per dag een inklapkop (tijdens zoeken alles open). Een dichte dag kost één regel, een open dag zijn regels; per 50
-     en "Toon meer" telt de regels die nog niet in beeld zijn. */
   let dag = '', lijst = null, getoond = 0, verwerkt = 0, dicht = false;
   const koppen = []; // voor alles in- en uitklappen
   for (const x of alle) {
@@ -10013,11 +10026,11 @@ function tekenLog() {
     if (d !== dag) {
       if (getoond >= logStand.max) break;
       dag = d; dicht = !z && !logStand.dagOpen.has(d);
-      const g = document.createElement('section'); g.className = 'blok aankoopgroep';
+      const g = elMet('section', 'blok aankoopgroep');
       const kop = logDagKop(d, perDag.get(d), dicht);
       g.appendChild(kop);
       koppen.push({ kop, dicht, std: d !== logStand.stdDag });
-      lijst = document.createElement('div'); lijst.className = 'lijst'; g.appendChild(lijst);
+      lijst = elMet('div', 'lijst'); g.appendChild(lijst);
       frag.appendChild(g);
       if (dicht) getoond++;
     }
@@ -10028,9 +10041,7 @@ function tekenLog() {
     lijst.appendChild(logRegel(x, soort, vandaag));
   }
   if (verwerkt < alle.length) frag.appendChild(toonMeerKnop(alle.length - verwerkt, () => { logStand.max += perLijst; tekenLog(); }));
-  /* Alles klappen: standaard de dag waarmee het opende open (logOpenen); dicht = alle dagen, ook die buiten beeld. */
-  if (!z) allesKlappen(koppen, tekenLog, (st) => { logStand.dagOpen = new Set(st ? [] : [logStand.stdDag]); });
-  lijstEl.appendChild(frag);
+  return { frag, koppen };
 }
 /* De kop van een dag in Aankopen of Afgerond: een tik klapt die dag in of uit. */
 function logDagKop(d, aantal, dicht) {
@@ -10099,18 +10110,9 @@ function logZoekVorm(x) {
   }
   return v.z;
 }
-/* Een regel in Aankopen of Afgerond: de velden te wijzigen (naam, datum, tijd; bij een aankoop de winkel, ook
-   "onzeker" weghalen; bij Afgerond de notitie), met onderin de prullenbak, Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje.
-   st: wat er nu in de velden staat (blijft bewaard als je tussendoor een winkel kiest). */
-function logRegelWeg(soort, id, st) {
-  const x = verzameling(model, soort).get(id);
-  if (!x) return;
-  const aankoop = soort === 'aankoop';
-  st = st || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '',
-    onzeker: x.onzeker || '' };
-  let dicht = sluitKeuze;
-  const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false, () => dicht());
-  k.querySelector('.opties').outerHTML = '<div class="paneelmeldingen"></div><div class="logvelden">' +
+/* De velden en knoppen van het paneel van een regel in Aankopen of Afgerond. */
+function logRegelHtml(aankoop) {
+  return '<div class="paneelmeldingen"></div><div class="logvelden">' +
     '<div class="veld"><label for="lzNaam">' + (aankoop ? 'Artikel' : 'Actie') +
       '</label><textarea id="lzNaam" class="groei" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea></div>' +
     /* Afgerond: de notitie achteraf aanvullen, met Datum en Tag erboven (zoals Actie bewerken). */
@@ -10123,6 +10125,19 @@ function logRegelWeg(soort, id, st) {
     '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(KL.paars, 26) + '</button>' +
     '<button class="knop opslaan" id="lzOpslaan" type="button">Opslaan</button></div>';
+}
+/* Een regel in Aankopen of Afgerond: de velden te wijzigen (naam, datum, tijd; bij een aankoop de winkel, ook
+   "onzeker" weghalen; bij Afgerond de notitie), met onderin de prullenbak, Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje.
+   st: wat er nu in de velden staat (blijft bewaard als je tussendoor een winkel kiest). */
+function logRegelWeg(soort, id, st) {
+  const x = verzameling(model, soort).get(id);
+  if (!x) return;
+  const aankoop = soort === 'aankoop';
+  st = st || { naam: x.naam, notitie: x.notitie || '', datum: x.tijd.slice(0, 10), tijd: x.tijd.slice(11, 16), winkel: x.winkel || '',
+    onzeker: x.onzeker || '' };
+  let dicht = sluitKeuze;
+  const k = keuzePaneel(aankoop ? 'Aankoop' : 'Afgerond', false, () => dicht());
+  k.querySelector('.opties').outerHTML = logRegelHtml(aankoop);
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   eenRegel(naamEl, true);
@@ -10430,13 +10445,13 @@ function sleepRij(rij, id, zoekend) {
 }
 /* De winkels van een groep, met (als dat aan staat) het aantal afdelingen en artikelen (n: artikelen per winkel). */
 function winkelKaart(rijen, n, sleep) {
-  const kaart = document.createElement('div'); kaart.className = 'wkaart';
+  const kaart = elMet('div', 'wkaart');
   for (const x of rijen) {
     const b = lijstRij('', ICOON_WINKEL(KL.paars), x.naam, sleep ? () => {} : () => winkelOpenen(x.id), x);
     if (sleep) sleepRij(b, x.id);
     /* "3 afdelingen, 8 artikelen"; zonder afdelingen alleen het aantal artikelen ("geen afdelingen" maakt de lijst onrustig). */
     if (weergave.winkelTal) {
-      const s = document.createElement('span'); s.className = 'sub';
+      const s = elMet('span', 'sub');
       s.textContent = (x.afdelingen.length ? telTekst(x.afdelingen.length, 'afdeling', 'afdelingen') + ', ' : '') + telTekst(n.get(x.id) || 0, 'artikel',
         'artikelen');
       b.querySelector('.nm').appendChild(s);
@@ -11312,7 +11327,7 @@ function tekenGekocht() {
     tekenGekocht();
   })));
   else blok.innerHTML = '<div class="kopbalk"><h3>Gekocht</h3></div>';
-  const kaart = document.createElement('div'); kaart.className = 'wkaart';
+  const kaart = elMet('div', 'wkaart');
   const regel = document.createElement('div'); regel.className = 'gekochtregel'; regel.id = 'gekochtRegel';
   const p = koopPatroon(dagen);
   if (!p) regel.textContent = 'Nog niet gekocht';
@@ -11612,7 +11627,7 @@ function doenVastBlok(doel, lijst, vandaag) {
   });
   sec.appendChild(alsKop(kop));
   if (open) {
-    const l = document.createElement('div'); l.className = 'lijst';
+    const l = elMet('div', 'lijst');
     for (const a of lijst) l.appendChild(actieRijUitGeheugen(a, vandaag, actieGroep(a.datum, vandaag) === 'laat' ? 'laat' : 'vast'));
     sec.appendChild(l);
   }
@@ -11763,7 +11778,7 @@ function doenGedaanBlok(doel, af, vandaag, z) {
   sec.appendChild(alsKop(kop));
   if (doen.gedaanOpen || z) {
     /* Per "Lijsten per" (zoals Acties), met Toon meer: Gedaan ruimt de app niet op en kan lang worden. */
-    const l = document.createElement('div'); l.className = 'lijst';
+    const l = elMet('div', 'lijst');
     const toon = af.slice(0, doen.gedaanMax);
     for (const a of toon) l.appendChild(actieRijUitGeheugen(a, vandaag, 'af'));
     sec.appendChild(l);
@@ -12658,13 +12673,13 @@ async function backupsOpenen() {
     const h = document.createElement('div'); h.className = 'kopbalk'; h.appendChild(document.createElement('h3')).textContent = titel;
     /* Aantal rechts, zoals bij elke kop. */
     const tal = document.createElement('span'); tal.className = 'tal'; tal.textContent = String(deel.length); h.appendChild(tal); g.appendChild(h);
-    const kaart = document.createElement('div'); kaart.className = 'wkaart';
+    const kaart = elMet('div', 'wkaart');
     for (const b of deel) {
       const r = document.createElement('button');
       r.type = 'button'; r.className = 'winkelrij backuprij';
       r.innerHTML = '<span class="nm"></span>' + PIJL_IN;
       r.querySelector('.nm').textContent = b.titel || datumLabel(b.datum);
-      const s = document.createElement('span'); s.className = 'sub';
+      const s = elMet('span', 'sub');
       s.textContent = (b.titel && b.gewijzigd ? logTijd(tijdstipTekst(new Date(b.gewijzigd)).replace('T', ' ')) + ' · ' : '') + Math.max(1,
         Math.round(b.grootte / 1024)) + ' kB';
       r.querySelector('.nm').appendChild(s);
@@ -12862,6 +12877,32 @@ function terugzetten(tekst, voorBewaren, metWachtrij) {
   if (navigator.locks && navigator.locks.request) return navigator.locks.request('thuis-sync', () => terugzettenIn(tekst, voorBewaren, metWachtrij));
   return terugzettenIn(tekst, voorBewaren, metWachtrij);
 }
+/* Mag de backup over het huidige bestand heen? Geeft { fout } of { huidig, nuGelezen } (de tekst en hoe die te lezen is). */
+function terugzettenNagaan(opgehaald, metWachtrij) {
+  if (opgehaald.geenToegang) return { fout: 'Geen toegang tot de gedeelde map; er is niets teruggezet.' };
+  if (opgehaald.weg) return { fout: BESTAND + ' staat niet in de map.' };
+  if (opgehaald.verplaatst) return { fout: BESTAND + ' is verplaatst naar een andere map; er is niets teruggezet.' };
+  const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
+  const nuGelezen = leesBestand(huidig);
+  /* Door een nieuwere app-versie geschreven: nooit een oudere backup eroverheen (dan kan de andere telefoon er niet
+     meer mee verder, en ook Ongedaan maken lukt niet). */
+  if (!nuGelezen.ok && nuGelezen.reden === 'nieuwer-formaat') {
+    return { fout: 'Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.' };
+  }
+  /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
+     dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
+  /* metWachtrij: na offline terugzetten horen de wachtende wijzigingen bovenop de backup (daarna verstuurd). */
+  if (wachtrij.length && nuGelezen.ok && !metWachtrij) {
+    sync.opnieuw = true;
+    return { fout: nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.' };
+  }
+  /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
+     toekomst en ruimt de app de echte backups op. */
+  if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(), new Date())) {
+    return { fout: 'De datum van deze telefoon lijkt niet te kloppen; er is niets teruggezet.' };
+  }
+  return { huidig, nuGelezen };
+}
 async function terugzettenIn(tekst, voorBewaren, metWachtrij) {
   const fout = (t) => { sluitMelding(M.terug, t); return false; };
   const terug = leesBestand(tekst);
@@ -12874,26 +12915,9 @@ async function terugzettenIn(tekst, voorBewaren, metWachtrij) {
   try {
     const map = await kvGet('map');
     const opgehaald = await bestandOphalen(map);
-    if (opgehaald.geenToegang) return fout('Geen toegang tot de gedeelde map; er is niets teruggezet.');
-    if (opgehaald.weg) return fout(BESTAND + ' staat niet in de map.');
-    if (opgehaald.verplaatst) return fout(BESTAND + ' is verplaatst naar een andere map; er is niets teruggezet.');
-    const huidig = opgehaald.tekst || new TextDecoder().decode(opgehaald.bytes);
-    const nuGelezen = leesBestand(huidig);
-    /* Door een nieuwere app-versie geschreven: nooit een oudere backup eroverheen (dan kan de andere telefoon er niet
-       meer mee verder, en ook Ongedaan maken lukt niet). */
-    if (!nuGelezen.ok &&
-      nuGelezen.reden === 'nieuwer-formaat') return fout('Het bestand is door een nieuwere versie van de app geschreven. Werk de app eerst bij.');
-    /* Wachtende wijzigingen: eerst versturen. Behalve als het huidige bestand onleesbaar is:
-       dan kunnen ze niet weg, en worden ze na het terugzetten op de backup toegepast. */
-    /* metWachtrij: na offline terugzetten horen de wachtende wijzigingen bovenop de backup (daarna verstuurd). */
-    if (wachtrij.length && nuGelezen.ok && !metWachtrij) {
-      sync.opnieuw = true;
-      return fout(nieuwereWachten() ? NIEUWER_TEKST : 'Er staan nog wijzigingen klaar. Probeer het zo opnieuw.');
-    }
-    /* Verdachte klok: niet terugzetten. Anders komt er een backup met een datum in de
-       toekomst en ruimt de app de echte backups op. */
-    if (klokIsVerdacht(klokInfo(opgehaald.item), nuGelezen.ok ? nuGelezen.model : leegModel(),
-      new Date())) return fout('De datum van deze telefoon lijkt niet te kloppen; er is niets teruggezet.');
+    const na = terugzettenNagaan(opgehaald, metWachtrij);
+    if (na.fout) return fout(na.fout);
+    const { huidig, nuGelezen } = na;
     if (voorBewaren &&
       !(await huidigeStandBewaren(map, huidig, nuGelezen.ok))) return fout('De huidige stand kon niet worden bewaard; er is niets teruggezet.');
     let res;
