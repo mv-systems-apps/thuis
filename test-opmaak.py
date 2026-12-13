@@ -849,10 +849,10 @@ async def main():
                 check('Opnieuw: het icoon van Doen (lijstje met plus), ook bij vegen', pr[3] is True and pr[5] is True, pr)
                 sk = await q.evaluate("""() => { toonScherm('artikelen'); artikelOpenen('zou01'); const k = [...document.querySelectorAll('#artikelScherm .soorten button')];
                   return k.map((b) => b.getAttribute('aria-pressed') === 'true' ? 'aan' : getComputedStyle(b).backgroundColor).join(); }""")
-                nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.tabInBeeld.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
+                nw = await q.evaluate("""() => { const uit = []; for (const sch of ['boodschappen', 'artikelen']) { toonScherm(sch); gezien.klaar.clear(); gezien.getoond.clear(); if (sch === 'boodschappen') tekenBoodschappen(); else tekenArtikelen();
                   const n = document.querySelector('#scherm-' + sch + ' .nieuw'); uit.push(n ? getComputedStyle(n).backgroundColor : 'geen'); } return uit; }""")
                 check('label nieuw: lichte teal achtergrond, ook in de winkel (rijen .wrij)', nw == ['rgb(221, 241, 242)', 'rgb(221, 241, 242)'], nw)
-                mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.tabInBeeld.clear(); tekenArtikelen();
+                mid = await q.evaluate("""() => { toonScherm('artikelen'); gezien.klaar.clear(); gezien.getoond.clear(); tekenArtikelen();
                   const n = document.querySelector('#scherm-artikelen .item .naam .nieuw'); if (!n) return 'geen';
                   const tekst = n.parentNode.firstChild, st = getComputedStyle(n.parentNode), r = document.createRange(); r.selectNodeContents(tekst);
                   const c = document.createElement('canvas').getContext('2d'); c.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;

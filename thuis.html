@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-5Np59alUTaRkQIRQYNrzv4FPX+i2OK6MbsvCt7lOF18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-FsuEjm7vMKSl9DOBgvyKp6yWLUEB3T5RIPjTtab3Vcg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -808,6 +808,7 @@ try {
   #tagLijst{border-radius:var(--rk)} /* scrollt zelf (overflow-y:auto), dat knipt ook al rond af */
   .melding{border-radius:var(--rk)}
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
+  #keuze .paneel.vol{max-height:none;height:calc(100dvh - var(--boven, 72px))}
   /* Donker: de waas doet op een donker scherm weinig; een sterkere waas, het paneel een tint lichter (ligt erboven, ook de
      velden erin en het leesvenster), een lijn langs de bovenrand en een schaduw. */
   html.donker #keuze{background:rgba(0,0,0,calc(.6 * var(--dim, 1)))}
@@ -1012,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-011</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-012</div>
   </section>
 </main>
 
@@ -3317,6 +3318,16 @@ function bouwLogZet(model, soort, id, st) {
   }
   return hs;
 }
+/* Een ingrediënt dat de ander intussen uit het recept haalde, terugzetten met wat je invulde (Terugzetten). */
+function bouwIngredientTerug(receptId, ingId, naam, extra) {
+  const h = { actie: 'ingredient', soort: 'recept', id: receptId, ingredient: ingId, naam, aantal: String(extra.aantal || 1) };
+  for (const k of ['notitie', 'hoeveel', 'verp']) if (extra[k]) h[k] = extra[k];
+  return h;
+}
+/* Een afdeling die de ander intussen verwijderde, terugzetten met de nieuwe naam, op zijn oude plaats. */
+function bouwAfdelingTerug(winkelId, afdId, naam, plaats) {
+  return { actie: 'terug', soort: 'afdeling', winkel: winkelId, afd: { id: afdId, naam }, plaats, artikelen: [] };
+}
 /* Een regel in Aankopen of Afgerond weg; terug: dezelfde regel weer (zelfde id, naam, tijd, winkel), voor Ongedaan
    maken. Een aankoop weg: ook de aankoopdag bij het artikel, behalve als er die dag nog een aankoop van dit artikel
    is (de kern kijkt dat bij het samenvoegen nog eens na: aankoop en naam mee). Geeft null als de regel er niet is. */
@@ -4191,7 +4202,7 @@ document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.shiftKey) return;
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.altKey) {
     const k = $('keuze');
-    const knop = k ? k.querySelector('#lzOpslaan') || (k.querySelector('#bewerkNaam') ? k.querySelector('.bewerkknoppen .knop:last-child') : null)
+    const knop = k ? k.querySelector('.knop.opslaan')
       : actieBewerk.id ? $('actieOpslaan') : artikelBewerk.id ? $('artikelOpslaan') : null;
     if (!knop || knop.disabled) return;
     e.preventDefault(); e.stopPropagation();
@@ -4199,7 +4210,9 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (!e.altKey || e.ctrlKey || e.metaKey) return;
-  const m = /^Digit([1-5])$/.exec(e.code || '');
+  const m = /^Digit([1-5])$/.exec(e.code || ''), t = e.target;
+  /* In een tekstveld niet: op een Mac typt Option+cijfer daar een teken (¡, ™). */
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if (m && !$('keuze') && !deelscherm.el) { e.preventDefault(); toonScherm(TABS[+m[1] - 1]); }
 }, true);
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault());
@@ -4547,7 +4560,7 @@ const KEUZES = {
       gezien.klaar = new Set(v && Array.isArray(v.k) ? v.k : []);
     }, waarde: () => ({ k: Array.from(gezien.klaar) }), leeg: () => {
       gezien.klaar.clear();
-      gezien.tabInBeeld.clear();
+      gezien.getoond.clear();
     }, perMap: true, hulp: true
   },
   mandje: {
@@ -5035,7 +5048,7 @@ async function mapKoppelen(toch) {
    wijzigen (een openbare bewerkkoppeling): dan kan een onbekende je lijst lezen en veranderen. */
 async function mapRechtenMelden(map) {
   const tekst = [];
-  if (map.eigenaar && normNaam(map.eigenaar.split(' ')[0]) !== normNaam(ik)) {
+  if (map.eigenaar && ik && normNaam(map.eigenaar.split(' ')[0]) !== normNaam(ik)) { // eigen naam onbekend: niets zeggen
     tekst.push('Gekoppeld: map ', { vet: map.naam }, ' van ', { vet: map.eigenaar }, '.');
   }
   let openbaar = false;
@@ -6228,7 +6241,7 @@ function verstuurbaar(rij) {
   /* f: het formaat van de versie die de handeling maakte. Van een nieuwere versie (een ander venster dat al bijwerkte):
      wachten tot deze bijwerkt. Een onbekende actie van een oudere versie gaat wel mee: die vervalt (met een melding)
      in plaats van de wachtrij eeuwig op te houden. */
-  const i = rij.findIndex((h) => !h || (isTekst(h.f) && h.f > FORMAAT));
+  const f = formaatGetal(FORMAAT), i = rij.findIndex((h) => !h || (isTekst(h.f) && formaatGetal(h.f) > f));
   return i === -1 ? rij.length : i;
 }
 /* Staat er iets in de wachtrij dat op de nieuwste versie wacht? Dan zeggen terugzetten, afmelden en koppelen dat. */
@@ -7257,8 +7270,9 @@ function paneelVegen(k) {
       const klaar = ev.type === 'pointerup', snel = d / Math.max(1, performance.now() - t0);
       if (klaar && d > VEEG_DREMPEL && (d > h0 * VEEG_SLUIT || snel > VEEG_SNEL)) { k.querySelector('.kruis').click(); return; }
       /* Omhoog gegroeid: zo laten (vol); anders terug naar de eigen hoogte. */
-      if (klaar && groter && d < -VEEG_DREMPEL) { p.classList.add('vol'); p.style.height = volHoogte() + 'px'; }
-      else if (groter) { p.style.maxHeight = ''; p.style.height = ''; }
+      if (groter) { p.style.maxHeight = ''; p.style.height = ''; }
+      /* Vol: de hoogte in CSS (schermhoogte min de kop), zodat hij meegaat met het toetsenbord en draaien. */
+      if (klaar && groter && d < -VEEG_DREMPEL) { k.style.setProperty('--boven', (window.innerHeight - volHoogte()) + 'px'); p.classList.add('vol'); }
     };
     kop.addEventListener('pointermove', beweeg); kop.addEventListener('pointerup', los); kop.addEventListener('pointercancel', los);
   });
@@ -7370,7 +7384,8 @@ function bewerkVelden(opt) {
       (opt.geenLink ? '' :
         '<div class="naamveld"><label for="bewerkLink">Link</label><textarea id="bewerkLink" class="eenregel" rows="1" wrap="off" ' +
         'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>') : '') +
-    '</div><div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK + '</button><button class="knop" type="button">Opslaan</button></div>';
+    '</div><div class="bewerkknoppen"><button class="prul" type="button">' + PRULLENBAK +
+    '</button><button class="knop opslaan" type="button">Opslaan</button></div>';
 }
 /* Het notitieveld (en de link) in het bewerkpaneel: tags kiezen, de knoppen erboven, meegroeien over meer regels. */
 function bewerkNotitie(k, opt) {
@@ -9002,9 +9017,7 @@ function ingredientBewerken(r, x) {
       if (!rNu) { sluitKeuze(); receptDicht(true); if (rec0) weerTerugMelding(r.id, 'recept', recordMetWijzigingen('recept', rec0, {})); return; }
       if (!rNu.ingredienten.has(x.id)) {
         sluitKeuze();
-        weerTerugMelding(x.id, 'recept', null, { naam: getypt, h: Object.assign({ actie: 'ingredient', soort: 'recept', id: r.id, ingredient: x.id,
-          naam: getypt, aantal: String(extra.aantal || 1) }, extra.notitie ? { notitie: extra.notitie } : {}, extra.hoeveel ? { hoeveel: extra.hoeveel } : {},
-          extra.verp ? { verp: extra.verp } : {}) });
+        weerTerugMelding(x.id, 'recept', null, { naam: getypt, h: bouwIngredientTerug(r.id, x.id, getypt, extra) }); // kern
         return;
       }
       return ingredientWijzigen(r, x, getypt, extra);
@@ -9411,16 +9424,16 @@ async function winkelLaden() {
    Boodschappen en dat scherm weer verlaten (ander tabblad, app naar de achtergrond), of hier zelf op de lijst gezet
    (handelen). Per telefoon, niet in het bestand: het bestand houdt niet bij wie wat deed. De sleutel bevat
    het moment van op de lijst zetten, dus opnieuw = weer nieuw. */
-const gezien = { klaar: new Set(), tabInBeeld: new Set() };
+const gezien = { klaar: new Set(), getoond: new Set() };
 function isNieuw(a) {
   if (!a.op || gezien.klaar.has(a.id + '|' + a.op)) return false;
-  gezien.tabInBeeld.add(a.id + '|' + a.op);
+  gezien.getoond.add(a.id + '|' + a.op);
   return true;
 }
 function nieuwGezien() {
-  if (!gezien.tabInBeeld.size) return;
-  for (const k of gezien.tabInBeeld) gezien.klaar.add(k);
-  gezien.tabInBeeld.clear();
+  if (!gezien.getoond.size) return;
+  for (const k of gezien.getoond) gezien.klaar.add(k);
+  gezien.getoond.clear();
   gezienBijwerken();
 }
 /* Alleen bewaren wat nog op de lijst staat (anders groeit het met alles wat je ooit zelf erop zette), dan opslaan. */
@@ -10109,7 +10122,7 @@ function logRegelWeg(soort, id, st) {
       'aria-labelledby="lzWinkelLabel lzWinkel" aria-haspopup="dialog"><span></span></button></div>' : '') +
     '</div><div class="bewerkknoppen" style="padding:10px 14px 14px"><button class="prul" type="button" aria-label="Verwijderen">' + PRULLENBAK + '</button>' +
     '<button class="knop tweede opnknop" type="button" aria-label="Opnieuw">' + OPNIEUW_IC(KL.paars, 26) + '</button>' +
-    '<button class="knop" id="lzOpslaan" type="button">Opslaan</button></div>';
+    '<button class="knop opslaan" id="lzOpslaan" type="button">Opslaan</button></div>';
   const naamEl = k.querySelector('#lzNaam'), datumEl = k.querySelector('#lzDatum'), tijdEl = k.querySelector('#lzTijd');
   naamEl.value = st.naam; datumEl.value = st.datum; tijdEl.value = st.tijd;
   eenRegel(naamEl, true);
@@ -10929,8 +10942,7 @@ function afdelingBewerken(w, afd) {
       if (!wNu) { sluitKeuze(); sluitMelding(M.fout, [{ vet: w.naam }, ' is intussen verwijderd.'], 'fout'); return; }
       if (!wNu.afdelingen.some((x) => x.id === afd.id)) {
         sluitKeuze();
-        weerTerugMelding(afd.id, 'afdeling', null, { naam: nieuw, h: { actie: 'terug', soort: 'afdeling', winkel: w.id, afd: { id: afd.id, naam: nieuw },
-          plaats: w.afdelingen.findIndex((x) => x.id === afd.id), artikelen: [] } });
+        weerTerugMelding(afd.id, 'afdeling', null, { naam: nieuw, h: bouwAfdelingTerug(w.id, afd.id, nieuw, w.afdelingen.findIndex((x) => x.id === afd.id)) });
         return;
       }
       const nn = normNaam(nieuw); // één keer, niet per element

@@ -432,6 +432,13 @@ controle('aankopenOpDag: zelfde dag en naam (hoofdletters en accenten tellen nie
     ids(K.aankopenOpDag(m.aankopen, new Set(['kaas', 'brood']), '2026-11-21', new Set(['ak002']))), K.gekochtOp(['2026-11-20T08:00', '2026-11-21T10:15'], '2026-11-21')].join('|'),
     'ak001,ak002|ak002|ak001,ak004|2026-11-21T10:15');
 });
+controle('bouwIngredientTerug en bouwAfdelingTerug: Terugzetten na "intussen verwijderd", met wat je invulde', () => gelijk([
+  JSON.stringify(K.bouwIngredientTerug('r1111', 'i1111', 'Bloem', { aantal: 2, hoeveel: '500g', notitie: '', verp: '' })),
+  JSON.stringify(K.bouwIngredientTerug('r1111', 'i1111', 'Ei', {})),
+  JSON.stringify(K.bouwAfdelingTerug('w1111', 'a1111', 'Zuivel', 2))].join('|'),
+  '{"actie":"ingredient","soort":"recept","id":"r1111","ingredient":"i1111","naam":"Bloem","aantal":"2","hoeveel":"500g"}|' +
+  '{"actie":"ingredient","soort":"recept","id":"r1111","ingredient":"i1111","naam":"Ei","aantal":"1"}|' +
+  '{"actie":"terug","soort":"afdeling","winkel":"w1111","afd":{"id":"a1111","naam":"Zuivel"},"plaats":2,"artikelen":[]}'));
 controle('bouwLogWeg: aankoop weg neemt de dag bij het artikel mee, tenzij er die dag nog een aankoop is; terug zet alles terug', () => {
   const k = kern();
   const basis = (ook) => lees({ artikelen: { kaa01: { naam: 'Kaas', gekocht: ['2026-11-21T10:15'] } }, aankopen: Object.assign({ ak001: { naam: 'Kaas', tijd: '2026-11-21T10:15', winkel: 'w0001' } }, ook ? { ak002: { naam: 'Kaas', tijd: '2026-11-21T18:00' } } : {}) });

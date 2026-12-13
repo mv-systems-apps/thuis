@@ -1192,7 +1192,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   geïnstalleerde app sluit alleen op die echte terugknop. Nee en het kruisje: blijven. Ja alleen met een muis
   (laptop); op de telefoon alleen Nee. Escape (laptop) doet
   hetzelfde bij een paneel of een deelscherm (editor, Aankopen, Afgerond, Backups, Logboek). Ctrl+Enter (Cmd+Enter)
-  is Opslaan in een bewerkscherm of paneel (niet in een vraag); Alt+1 t/m 5 gaat naar dat tabblad (zoals Doen).
+  is Opslaan in een bewerkscherm of paneel (niet in een vraag); Alt+1 t/m 5 gaat naar dat tabblad (zoals Doen), niet in een tekstveld (op een Mac typt Option+cijfer daar een teken).
 - Invoervelden: lichte rand #CFCBE6, met focus fel paars. Bewust: mooier dan een donkerder rand, ook al haalt
   hij de 3:1 voor contrast niet (getest met #8A83BE, 27-11-2026).
 - Met wijzigingen: terug, kruisje of tik ernaast vraagt "Wijzigingen opslaan?"; terug of het kruisje van

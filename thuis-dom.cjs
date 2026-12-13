@@ -1457,6 +1457,10 @@ const BEGIN = [
     d.getElementById('deellink').value = 'https://1drv.ms/f/s!iemand';
     await w.eval('mapKoppelen(false)'); await rust(1500);
     controle('… zonder openbare koppeling: alleen de eigenaar', /van Onbekende Iemand/.test(m()) && !/iedereen/.test(m()), m());
+    /* Eigen naam op dit toestel nog onbekend: niets over de eigenaar (het kan je eigen map zijn). */
+    { const oud = d.getElementById('m-mapopenbaar'); if (oud) oud.remove(); }
+    await w.eval("ik = ''; mapRechtenMelden({ naam: 'thuis', eigenaar: 'Onbekende Iemand', driveId: 'D', itemId: 'MAP' })"); await slaap(50);
+    controle('… eigen naam onbekend: geen "map van …"', !/van Onbekende Iemand/.test(m()), m());
     w.close();
   }
   /* 5z4c. Dezelfde map opnieuw koppelen (na "Geen toegang"): geen vraag, niets gewist, de wachtrij gaat gewoon mee. */
@@ -2025,6 +2029,22 @@ const BEGIN = [
     w.eval("bevestigPaneel({ titel: 'Zeker?', opJa: () => { window.__ja = 1; } })"); await slaap(20);
     toets(d.body, { key: 'Enter', ctrlKey: true }); await slaap(20);
     controle('Ctrl+Enter in een vraag: niets (geen per ongeluk bevestigen)', !w.eval('window.__ja') && !!d.getElementById('keuze'));
+    w.eval('sluitKeuze()'); await slaap(20);
+    /* De opslaanknop met een vaste klasse (niet "de laatste knop"): in het bewerkpaneel en het paneel van een regel. */
+    w.eval("winkelBewerken(winkels[0])"); await slaap(30);
+    const bk = d.querySelector('#keuze .bewerkknoppen .knop.opslaan');
+    controle('bewerkpaneel: de opslaanknop heeft de klasse opslaan', !!bk && bk.textContent === 'Opslaan', bk && bk.outerHTML);
+    w.eval('sluitKeuze()'); await slaap(20);
+    /* Alt+cijfer in een tekstveld: geen tabblad (op een Mac typt Option+cijfer een teken). */
+    w.eval("toonScherm('artikelen')"); await slaap(20);
+    const iv = d.getElementById('invoerTekst'); iv.focus();
+    toets(iv, { key: '¡', code: 'Digit4', altKey: true }); await slaap(30);
+    controle('Alt+4 in een tekstveld: blijft op Artikelen', d.getElementById('scherm-doen').hidden && !d.getElementById('scherm-artikelen').hidden);
+    /* Versies vergelijken als getal: een kortere maar nieuwere tekst telt niet als nieuwer (FFFFFF < 1352955 hex). */
+    controle('verstuurbaar: formaat als getal, niet als tekst', w.eval("verstuurbaar([{ actie: 'zet', f: 'FFFFFF-001' }, { actie: 'zet', f: 'FFFFFFF-001' }])") === 1,
+      w.eval("verstuurbaar([{ actie: 'zet', f: 'FFFFFF-001' }, { actie: 'zet', f: 'FFFFFFF-001' }])"));
+    /* Wat al getoond is (nieuw): een eigen naam, geen tabblad. */
+    controle('gezien: getoond (regels), geen tabInBeeld', w.eval("gezien.getoond instanceof Set && !('tabInBeeld' in gezien)"));
     w.close();
   }
   if (deel('5z15c5 sync: een veel te groot bestand wordt niet gedownload')) {
@@ -5607,9 +5627,12 @@ const BEGIN = [
     const volH = w.innerHeight - Math.round(d.querySelector('header').getBoundingClientRect().bottom + 8);
     P('pointerdown', 300, kv); nu += 300; P('pointermove', 200, kv); const groeit = pv.style.height;
     P('pointerup', 200, kv); await slaap(30);
-    const vol = [groeit, pv.classList.contains('vol'), pv.style.height === volH + 'px', !!d.getElementById('keuze')].join();
-    controle('paneel: op zijn hoogste omhoog vegen maakt het groter (meegroeiend) en daarna het hele scherm onder de kop',
-      vol === '600px,true,true,true', vol);
+    const kVol = d.getElementById('keuze');
+    const vol = [groeit, pv.classList.contains('vol'), pv.style.height, kVol && kVol.style.getPropertyValue('--boven') === (w.innerHeight - volH) + 'px', !!kVol].join();
+    /* Vol: de hoogte in CSS (gaat mee met toetsenbord en draaien), niet vast in px. */
+    const regel = [...d.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r.selectorText === '#keuze .paneel.vol');
+    controle('paneel: op zijn hoogste omhoog vegen maakt het groter (meegroeiend) en daarna het hele scherm onder de kop, via CSS',
+      vol === '600px,true,,true,true' && !!regel && /100dvh/.test(regel.style.height), vol + ' | ' + (regel && regel.cssText));
     controle('paneel: sluiten voorbij een derde van de hoogte (300 hoog: 80 niet, 110 wel) of na een snelle veeg, zoals Doen',
       derdeNiet && derdeWel && snelDicht, [derdeNiet, derdeWel, snelDicht].join());
   }
