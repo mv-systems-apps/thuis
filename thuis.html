@@ -2,9 +2,9 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-DWYiifjTxndTF+Twbx4ptnlB2M/vDMIqXMyOfKVyklo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-K9MjETEDqIEchiAth9KI9sac2bl8F9m73SCMHghRNQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
 <meta name="color-scheme" content="only light">
 <title>thuis</title>
@@ -60,10 +60,8 @@ try {
   /* Een eigen display (flex) mag hidden niet overstemmen. */
   [hidden]{display:none!important}
   html,body{height:100%}
-  /* Geen knijpzoom (telefoon, touchpad): dat vergroot alleen het zichtbare deel, waardoor rand en tabbalk
-     buiten beeld vallen. Ctrl+ / Ctrl− (de hele pagina) blijft werken; Ctrl+muiswiel niet (de browser
-     geeft dat hetzelfde door als knijpen op het touchpad). */
-  html{touch-action:pan-x pan-y}
+  /* Knijpzoomen mag (toegankelijk: wie slecht ziet, vergroot); geen dubbeltik-zoom (die vertraagt elke tik). */
+  html{touch-action:pan-x pan-y pinch-zoom}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;color:var(--tekst);background:var(--achter);
        display:flex;flex-direction:column;overflow:hidden;position:fixed;inset:0}
   /* Vast aan de randen van het scherm (zoals trends) in plaats van 100dvh: die
@@ -731,7 +729,7 @@ try {
   .notitievol .hic{width:17px;flex-shrink:0;display:flex;justify-content:center;margin-top:1px}
   /* Vegen: de rij schuift mee (--dx); eronder rechts-vegen paars met een vinkje, links-vegen lichtpaars met het notitie-icoon
      (altijd paars; een rij zonder artikel of actie: geen icoon), in Afgerond en Aankopen rood met de prullenbak. */
-  .wrij,.item,.actierij,.aankooprij{touch-action:pan-y}
+  .wrij,.item,.actierij,.aankooprij{touch-action:pan-y pinch-zoom}
   .vegen{position:relative;overflow:hidden}
   .vegen>*{position:relative;z-index:2;transform:translateX(var(--dx,0))}
   .vegen>.vlaag{position:absolute;inset:0;z-index:1;background:var(--vlak)}
@@ -1022,7 +1020,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01B</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01C</div>
   </section>
 </main>
 
@@ -4213,8 +4211,6 @@ function meldingWeg(id) {
   if (el) el.remove();
 }
 
-/* Knijpzoom op het touchpad komt binnen als wiel + Ctrl (Chromium) of als gesture (Safari): tegenhouden. */
-window.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 /* Op de laptop (zoals Doen): Ctrl+Enter (Cmd+Enter op een Mac) is Opslaan in het bewerkscherm of paneel dat open is,
    ook vanuit een notitieveld; niet in een vraag (geen per ongeluk bevestigen). Alt+1 t/m 5: naar dat tabblad. */
 document.addEventListener('keydown', (e) => {
@@ -4234,7 +4230,6 @@ document.addEventListener('keydown', (e) => {
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if (m && !$('keuze') && !deelscherm.el) { e.preventDefault(); toonScherm(TABS[+m[1] - 1]); }
 }, true);
-for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault());
 
 /* ---------- ongedaan maken ---------- */
 /* Hoe lang de melding met Ongedaan maken blijft staan. */

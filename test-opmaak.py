@@ -22,7 +22,7 @@ DELEN = [
     ('slepen', 'afdeling verslepen met aanraken'),
     ('tikvlakken', 'tikvlakken minstens 44 px; tik op de tekst zet een schakelaar om'),
     ('tekst', 'lange winkelnaam op twee regels, niets vet, Standaard tonen kort'),
-    ('laptop', 'geen knijpzoom, tabknoppen, echte scrollbalk'),
+    ('laptop', 'knijpzoomen mag, tabknoppen, echte scrollbalk'),
     ('notitie', 'notitie met meer regels: in een lijst één regel, in de band alles'),
     ('notitieknoppen', 'Datum en Tag bij een lange notitie: de cursorregel in beeld; vensters scrollen, Opslaan in beeld'),
     ('scrollbalk', 'scrollbalk verspringt niet; Wanneer: knop terug naar nu'),
@@ -239,11 +239,12 @@ async def main():
 
         if deel('laptop'):
             try:
-                # 9. Geen knijpzoom: touchpad (wiel + Ctrl) tegengehouden, viewport met maximum-scale=1, touch-action op html
+                # 9. Knijpzoomen mag: touchpad (wiel + Ctrl) niet tegengehouden, viewport zonder maximum-scale, touch-action met pinch-zoom
                 kz = await pg.evaluate("""() => { const e = new WheelEvent('wheel', { ctrlKey: true, deltaY: -10, cancelable: true, bubbles: true }); document.getElementById('midden').dispatchEvent(e);
-                  const g = new WheelEvent('wheel', { deltaY: 10, cancelable: true, bubbles: true }); document.getElementById('midden').dispatchEvent(g);
-                  return [e.defaultPrevented, g.defaultPrevented, /maximum-scale=1/.test(document.querySelector('meta[name=viewport]').content), getComputedStyle(document.documentElement).touchAction]; }""")
-                check('knijpzoom uit: Ctrl+wiel tegengehouden, gewoon scrollen niet; maximum-scale=1; touch-action pan', kz[0] and not kz[1] and kz[2] and kz[3] == 'pan-x pan-y', kz)
+                  const rij = document.querySelector('.item, .wrij, .actierij');
+                  return [e.defaultPrevented, /maximum-scale|user-scalable/.test(document.querySelector('meta[name=viewport]').content), getComputedStyle(document.documentElement).touchAction,
+                    rij ? getComputedStyle(rij).touchAction : 'pan-y pinch-zoom']; }""")
+                check('knijpzoomen mag: Ctrl+wiel niet tegengehouden; geen maximum-scale; touch-action met pinch-zoom (ook op een rij)', kz == [False, False, 'manipulation', 'pan-y pinch-zoom'], kz)
 
                 # 10. Laptop: tabknoppen even breed als de inhoud; telefoon: over de hele breedte
                 await pg.set_viewport_size({'width': 1280, 'height': 700}); await pg.wait_for_timeout(300)
@@ -389,10 +390,10 @@ async def main():
                 for i in range(1, 9): await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': xn - 15 * i, 'y': yn}]})
                 await cdp2.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
                 naarDoen = await pg.evaluate("() => !document.getElementById('scherm-doen').hidden")
-                panY = await pg.evaluate("() => { const r = document.querySelector('#winkelLijst .wrij'); return r ? getComputedStyle(r).touchAction : 'pan-y'; }")
+                panY = await pg.evaluate("() => { const r = document.querySelector('#winkelLijst .wrij'); return r ? getComputedStyle(r).touchAction : 'pan-y pinch-zoom'; }")
                 sel = await pg.evaluate("() => [...document.querySelectorAll('#winkelLijst .wrij .vink')].every((v) => getComputedStyle(v).userSelect === 'none')")
-                check('vegen (rij: touch-action pan-y, geen wachten bij scrollen; geen tekstselectie op elke rij): kort = terug, tikken op een rij met notitie vinkt af, ver naar rechts = afgevinkt, naar links = notitie, schuin = niets; in Boodschappen tabwissel alleen op de tabbalk',
-                      kort == [mstart, False] and recht == mstart + 1 and tik and links and schuin == [True, True] and nogWinkel and naarDoen and panY == 'pan-y' and sel, [kort, recht, tik, links, schuin, nogWinkel, naarDoen, panY, sel])
+                check('vegen (rij: touch-action pan-y en knijpzoom, geen wachten bij scrollen; geen tekstselectie op elke rij): kort = terug, tikken op een rij met notitie vinkt af, ver naar rechts = afgevinkt, naar links = notitie, schuin = niets; in Boodschappen tabwissel alleen op de tabbalk',
+                      kort == [mstart, False] and recht == mstart + 1 and tik and links and schuin == [True, True] and nogWinkel and naarDoen and panY == 'pan-y pinch-zoom' and sel, [kort, recht, tik, links, schuin, nogWinkel, naarDoen, panY, sel])
 
                 # 13b. Vegen in de andere lijsten (Artikelen, Doen, Afgerond); lang indrukken doet niets
                 await pg.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'W'; tekenArtikelen(); }"); await pg.wait_for_timeout(200)

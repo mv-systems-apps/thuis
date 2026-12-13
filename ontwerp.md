@@ -1267,8 +1267,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Aankopen bijhouden: eigen keuzepaneel in de stijl van de app.
 - Op een breed scherm (laptop) staat de inhoud in een kolom van 612 px; de tabknoppen zijn even breed
   (de balk zelf loopt over de hele breedte), zodat ze onder de lijst staan.
-- Geen knijpzoom (telefoon en touchpad): dat vergroot alleen het zichtbare deel, waardoor rechts en
-  onder (tabbalk) buiten beeld vallen terwijl de browser 100% zegt. Ctrl+ / Ctrl− blijft werken.
+- Knijpzoomen mag (telefoon en touchpad; toegankelijkheid): wie slecht ziet, vergroot. Het vergroot
+  alleen het zichtbare deel (rand en tabbalk kunnen even buiten beeld vallen). Geen dubbeltik-zoom.
 - Geen knop in een knop: in elke lijst (artikelen, Boodschappen, acties, winkels, recepten) is de hele
   regel tikbaar, maar alleen de naam (of het afvinkrondje) is de knop; de notitie (tags zijn daar gewone
   tekst, alleen in de band onder de titel tikbaar)
