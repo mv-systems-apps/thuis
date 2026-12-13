@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-it3a29br/2SsctY4uVMnFdFuGYGiDZTKUMUwRP/U2tI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-gDz/vi6IqegBhwiMknjPw7n/n1j+b+qxkyV3cl0/DJc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -274,7 +274,6 @@ try {
   .knop.tweede{background:var(--vlak);color:var(--paars);border:2px solid var(--paars)}
   .knop.rood{background:var(--vlak);color:var(--rood);border:2px solid var(--rood)}
   .knop.oranje{background:var(--oranjev);color:#FFFFFF}
-  #keuze .paneeltekst.waarschuw{margin:4px 16px 6px;padding:10px 12px;border-radius:var(--r);background:var(--oranje-bg);color:var(--oranje)}
   .knop:disabled{opacity:.45}
   .knoppen{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
   .knoppen.vol .knop{flex:1 1 100%}
@@ -1013,7 +1012,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00F</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-010</div>
   </section>
 </main>
 
@@ -6528,6 +6527,10 @@ const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" vi
   '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>' +
   '<circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
+/* Het volle oog (zoals Doen) bovenin het leesvenster. */
+const OOG_VOL = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M1.5 12s3.8-7.5 10.5-7.5S22.5 12 22.5 12s-3.8 7.5-10.5 7.5S1.5 12 1.5 12z" fill="' + KL.paars + '"></path>' +
+  '<circle cx="12" cy="12" r="3.4" fill="' + KL.wit + '"></circle></svg>';
 /* Per kant het icoon onder de rij. Het paneel is er altijd; alleen bij een rij zonder artikel of actie (leeg) geen icoon. */
 const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: '' };
 /* Op de lijst zetten (+) of eraf halen (−): het icoon volgt wat naar rechts vegen doet, net als het rondje. */
@@ -6623,11 +6626,9 @@ function dagIn(el, voor, t, na) {
 function bevestigPaneel(o) {
   const k = keuzePaneel(o.titel, false);
   k.querySelector('.opties').outerHTML = (o.tekst ? '<p class="paneeltekst"></p>' : '') +
-    '<div class="bewerkknoppen" style="padding:10px 14px 14px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
-    '<button class="knop' + (o.oranje ? ' oranje' : o.rood === false ? '' : ' rood') + '" type="button"></button></div>';
+    '<div class="bewerkknoppen" style="padding:6px 16px 16px">' + (o.nee === false ? '' : '<button class="knop tweede grijs" type="button"></button>') +
+    '<button class="knop' + (o.oranje ? ' oranje' : o.rood === false ? '' : ' rood') + '" type="button"></button></div>'; // oranje: alleen de knop
   if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;
-  /* oranje: een waarschuwing met gevolgen (offline terugzetten); de tekst in een oranje vlak. */
-  if (o.oranje && o.tekst) k.querySelector('.paneeltekst').classList.add('waarschuw');
   /* nee: false = alleen de ja-knop (annuleren met het kruisje). */
   const knoppen = k.querySelectorAll('.bewerkknoppen .knop'), ja = knoppen[knoppen.length - 1], nee = knoppen.length > 1 ? knoppen[0] : null;
   if (nee) { nee.textContent = o.nee || 'Annuleren'; nee.addEventListener('click', () => { sluitKeuze(); if (o.opNee) o.opNee(); }); }
@@ -8181,7 +8182,7 @@ function notitiePaneel(a, inhoud) {
   sluitKeuze();
   /* Na 400 ms: de klik die na het loslaten nog op het scherm valt, sluit het paneel niet meteen weer. */
   const k = paneelBasis({
-    label: 'Notitie bij ' + a.naam, klasse: 'lees', kop: '<span class="leesplek">' + OOG(24) + '</span>', binnen: '<h3 class="leesnaam"></h3>', vertraging: 400
+    label: 'Notitie bij ' + a.naam, klasse: 'lees', kop: '<span class="leesplek">' + OOG_VOL + '</span>', binnen: '<h3 class="leesnaam"></h3>', vertraging: 400
   });
   k.querySelector('h3').textContent = a.naam;
   k.querySelector('.paneel').appendChild(inhoud || notitieVol(a));

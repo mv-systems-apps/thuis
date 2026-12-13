@@ -517,7 +517,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Detailschermen (band onder de titel, notitiepaneel): eerst de notitie, dan de link op een
   eigen regel, dan de tags; ook een ingrediëntnotitie heeft daar zijn tags op een eigen regel. Letter
   en regelafstand overal gelijk aan de lijsten (17 px, 1,3, geen extra ruimte tussen de regels).
-- Leesvenster (notitiepaneel: naar links vegen, lang indrukken), opzet van Doen: bovenaan links het oog (geen knop),
+- Leesvenster (notitiepaneel: naar links vegen, lang indrukken), opzet van Doen: bovenaan links het volle oog (geen knop),
   rechts de knoppen 4 px uit elkaar zoals rechtsboven op elk scherm, zonder achtergrond; daaronder de naam over de volle
   breedte (20 px, vet, donker); het venster in de achtergrondkleur van de app (in donker: zie het paneel bij Uiterlijk).
 - Knoppen rechtsboven (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster): overal 4 px ertussen, zoals Doen.
@@ -1092,7 +1092,7 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   niet meer staat, is door het andere venster verstuurd); vóór een ronde de wachtrij uit de opslag bijwerken; na
   een ronde kopie en wachtrij in één transactie. Leegmaken (afmelden, andere map, Leeg beginnen, offline
   terugzetten), na een ronde en Ongedaan maken: vervangen.
-- Offline terugzetten uit bestand: offline of nog niet gekoppeld een oranje bevestiging met de gevolgen; wat nog op
+- Offline terugzetten uit bestand: offline of nog niet gekoppeld een bevestiging met de gevolgen en een oranje knop (de tekst gewoon, zoals Doen); wat nog op
   verzending wacht, vervalt (gelogd). De backup staat meteen in beeld (`terugWacht`, ook voor een tweede venster);
   de kopie blijft de stand van OneDrive. Bij de volgende verbinding eerst de vraag "Backup van … terugzetten in
   OneDrive?" (met of het bestand intussen gewijzigd is): Terugzetten = zoals online, daarna wat je sindsdien deed;

@@ -4481,7 +4481,12 @@ const BEGIN = [
       wO.eval('window.__b = ' + JSON.stringify(BACKUP));
       wO.eval("lokaalTerugVragen('thuis_lokaal_20261128_2010.json', 0, window.__b)"); await slaap(30);
       const k = dO.getElementById('keuze');
-      if (keuze === 'Terugzetten') controle('offline: oranje bevestiging met de gevolgen en wat vervalt', !!k && /Je bent offline/.test(k.textContent) && /1 wijziging die nog niet verstuurd is, vervalt\./.test(k.textContent) && !!k.querySelector('.knop.oranje') && !!k.querySelector('.paneeltekst.waarschuw'), k && k.textContent);
+      if (keuze === 'Terugzetten') {
+        const pt = k && k.querySelector('.paneeltekst'), bk = k && k.querySelector('.bewerkknoppen');
+        controle('oranje bevestiging zoals Doen: alleen de knop oranje (de tekst gewoon), knoppen 6/16 px', !!pt && !pt.className.includes('waarschuw') &&
+          bk.style.padding === '6px 16px 16px', [pt && pt.className, bk && bk.style.padding].join());
+      }
+      if (keuze === 'Terugzetten') controle('offline: oranje bevestiging met de gevolgen en wat vervalt', !!k && /Je bent offline/.test(k.textContent) && /1 wijziging die nog niet verstuurd is, vervalt\./.test(k.textContent) && !!k.querySelector('.knop.oranje'), k && k.textContent);
       k.querySelector('.knop.oranje').click(); await slaap(50);
       if (keuze === 'Terugzetten') controle('offline teruggezet: de backup in beeld, de wachtrij leeg, de kopie (OneDrive) ongewijzigd, melding', wO.eval("artikelen.map((a) => a.naam).join()") === 'Thee' && wO.eval('wachtrij.length') === 0 && /Melk/.test(wO.eval('kopie.tekst')) && !!dO.getElementById('m-terugklaar') && !!(await wO.eval("kvGet('terugWacht')")));
       wO.eval("handelen([{ actie: 'nieuw', soort: 'artikel', id: 'kof01', velden: { naam: 'Koffie', soort: 'wekelijks' } }])"); await slaap(50);
@@ -5578,6 +5583,10 @@ const BEGIN = [
     await veeg(null, 150); const vraag = /Wijzigingen opslaan/.test((d.querySelector('#keuze h3') || {}).textContent || '');
     controle('paneel: omlaag vegen aan de titelbalk sluit (ver genoeg), kort vegen veert terug, niet vanaf een knop; met een wijziging eerst "Wijzigingen opslaan?"',
       kort && vanKnop && lang && vraag, [kort, vanKnop, lang, vraag].join());
+    /* Het leesvenster: bovenin het volle oog (zoals Doen), geen lijntjesoog. */
+    w.eval("notitiePaneel({ naam: 'Proef', notitie: 'n' }, document.createElement('div'))"); await slaap(20);
+    { const s = d.querySelector('#keuze .leesplek svg path'); controle('leesvenster: het volle oog (gevuld, geen lijn)', !!s && s.getAttribute('fill') !== null && s.getAttribute('fill') !== 'none', s && s.outerHTML); }
+    { const oud = d.getElementById('keuze'); if (oud) oud.remove(); }
     controle('paneel: omhoog vegen veert een klein stukje mee (een kwart, hooguit 16 px) en terug, sluit niet', veer === 'translateY(-5px),translateY(-16px),,true', veer);
     /* Zoals Doen: voorbij een derde van de hoogte sluit het; daaronder niet (jsdom heeft geen opmaak: een hoogte van 300). */
     /* Eerst het open "Wijzigingen opslaan?" weg: een vers paneel. Een rustige veeg: 500 ms (een eigen klok). */

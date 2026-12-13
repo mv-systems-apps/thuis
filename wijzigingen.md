@@ -64,6 +64,8 @@ in git.
 - Panelen vegen zoals Doen: omlaag sluit voorbij een derde van de hoogte of na een snelle veeg (de waas wordt lichter);
   omhoog groeit een vol paneel mee tot het hele scherm onder de kop.
 - "… staat al op de lijst" en "… staat al open" bij Opnieuw zijn een gewone melding (paars), geen waarschuwing meer.
+- Zoals Doen: een oranje bevestiging heeft alleen een oranje knop (de tekst gewoon), de knoppen 6/16 px marge; in het
+  leesvenster het volle oog.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

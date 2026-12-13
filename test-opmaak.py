@@ -675,10 +675,10 @@ async def main():
                   const k = document.getElementById('keuze'), kop = k.querySelector('.kop'), kn = [...kop.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
                   const tussen = kn.slice(1).map((r, i) => Math.round(r.left - kn[i].right)), h = k.querySelector('h3');
                   const uit = [kn.length, tussen.join('/'), [...new Set([...kop.querySelectorAll('button')].map((x) => getComputedStyle(x).backgroundColor))].join(),
-                    !!kop.querySelector('.leesplek svg path[d^="M2 12s3.6"]'), !kop.contains(h) && h.getBoundingClientRect().top >= kop.getBoundingClientRect().bottom - 1,
+                    !!kop.querySelector('.leesplek svg path[d^="M1.5 12s3.8"]'), !kop.contains(h) && h.getBoundingClientRect().top >= kop.getBoundingClientRect().bottom - 1,
                     getComputedStyle(h).fontSize, getComputedStyle(k.querySelector('.paneel')).backgroundColor];
                   sluitKeuze(); return uit.join(); }""")
-                check('leesvenster: oog links, knoppen 4 px uit elkaar zonder achtergrond, naam 20 px eronder, achtergrond van de app', lv == '3,4/4,rgba(0, 0, 0, 0),true,true,20px,rgb(244, 243, 251)', lv)
+                check('leesvenster: het volle oog links, knoppen 4 px uit elkaar zonder achtergrond, naam 20 px eronder, achtergrond van de app', lv == '3,4/4,rgba(0, 0, 0, 0),true,true,20px,rgb(244, 243, 251)', lv)
                 # Knoppen rechtsboven: overal 4 px ertussen, zoals Doen. Periodeknoppen: alleen de gekozen met achtergrond.
                 q2 = await c.new_page(); await q2.goto(BASIS + 'thuis.html'); await q2.wait_for_timeout(600); await q2.evaluate(DATA); await q2.wait_for_timeout(100)
                 tg = await q2.evaluate("""() => { const t = (sel) => { const kn = [...document.querySelectorAll(sel)].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left);

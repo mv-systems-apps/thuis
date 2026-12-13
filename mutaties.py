@@ -627,6 +627,10 @@ MUTATIES = [
   ("dubbele functienaam", "@handelingTijd", "function handelingTijd(h) {", "function leegModel() {}\nfunction handelingTijd(h) {"),
   ('melding: staat al op de lijst als waarschuwing', '@logOpnieuw', "' staat al op de lijst.'], 'info');", "' staat al op de lijst.']);", 'dom:5z1c'),
   ('melding: staat al open als waarschuwing', '@logOpnieuw', "' staat al open.'], 'info');", "' staat al open.']);", 'dom:5z11'),
+  ('bevestigen: oranje tekstvlak terug', '@bevestigPaneel', "  if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;\n",
+   "  if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;\n  if (o.oranje && o.tekst) k.querySelector('.paneeltekst').classList.add('waarschuw');\n", 'dom:5z78'),
+  ('bevestigen: knopmarge 10/14', '@bevestigPaneel', "padding:6px 16px 16px", "padding:10px 14px 14px", 'dom:5z78'),
+  ('leesvenster: lijntjesoog', '@notitiePaneel', "'<span class=\"leesplek\">' + OOG_VOL + '</span>'", "'<span class=\"leesplek\">' + OOG(24) + '</span>'", 'dom:5z95'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()
