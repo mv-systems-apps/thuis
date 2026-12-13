@@ -78,6 +78,7 @@ in git.
   keer, zoals terugtikken onder Gedaan.
 - Het wolkje (zoals Doen): offline een streep erdoor; vraagt OneDrive om even te wachten, dan "even wachten" met een
   klokje in plaats van "niet gelukt".
+- Volgorde (afdelingen in de route, favoriete winkels) ook met het toetsenbord: Tab naar de greep, pijl omhoog of omlaag.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

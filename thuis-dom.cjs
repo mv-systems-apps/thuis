@@ -6104,6 +6104,20 @@ const BEGIN = [
     const opgeslagen = (await wF.eval("kvGet('favorieten')") || []).join();
     controle('slepen: AH bovenaan, bewaard per telefoon', wF.eval('winkelsStand.favorieten.join()') === [id('AH'), id('Plus'), id('Jumbo')].join() && namen(sec()[0]) === 'AH,Plus,Jumbo'
       && opgeslagen === [id('AH'), id('Plus'), id('Jumbo')].join(), wF.eval('winkelsStand.favorieten.join()') + ' / ' + opgeslagen);
+    /* Met het toetsenbord: Tab naar de greep van Jumbo (derde), pijl omhoog: één plek op; de focus blijft op die greep. */
+    { const g = sec()[0].querySelectorAll('.sleeprij .greep')[2];
+      const label = g.getAttribute('role') + '|' + g.tabIndex + '|' + g.getAttribute('aria-label');
+      g.focus(); g.dispatchEvent(new wF.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); await slaap(40);
+      const f = dF.activeElement, rij = f && f.closest('.sleeprij');
+      controle('volgorde met het toetsenbord: greep is een knop; pijl omhoog: Jumbo één plek op, focus blijft op zijn greep',
+        label === 'button|0|Verplaatsen, pijl omhoog of omlaag' && namen(sec()[0]) === 'AH,Jumbo,Plus' && !!rij && rij.dataset.id === id('Jumbo') && f.classList.contains('greep'),
+        label + ' / ' + namen(sec()[0]) + ' / ' + (rij && rij.dataset.id));
+      dF.activeElement.dispatchEvent(new wF.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); await slaap(40);
+      dF.activeElement.dispatchEvent(new wF.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })); await slaap(40);
+      controle('… bovenaan: nog eens omhoog doet niets', namen(sec()[0]) === 'Jumbo,AH,Plus', namen(sec()[0]));
+      dF.activeElement.dispatchEvent(new wF.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); await slaap(40);
+      controle('… pijl omlaag: weer één plek terug', namen(sec()[0]) === 'AH,Jumbo,Plus', namen(sec()[0]));
+      dF.activeElement.dispatchEvent(new wF.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); await slaap(40); } // terug: AH,Plus,Jumbo
     /* Een tik op een rij tijdens schuiven opent de winkel niet. */
     sec()[0].querySelector('.sleeprij .naamknop').click(); await slaap(20);
     controle('schuiven: een tik op een winkel opent hem niet', !wF.eval('winkelsStand.open'), wF.eval('winkelsStand.open'));

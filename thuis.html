@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-QlRiPHeutWc6STFc8hB4+RUa5CCV45bPs7kba8x15qI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-4NG030KOMlNvvJBpIIvm+NMazKmPdMVim0z9TmQ42R0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -775,7 +775,8 @@ try {
   .weggehaald .item{opacity:.7}
   .rondsvg{flex-shrink:0}
   button:focus-visible{outline:none}
-  html.toets button:focus-visible{outline:3px solid var(--cyaan);outline-offset:2px}
+  html.toets button:focus-visible,html.toets .greep:focus-visible{outline:3px solid var(--cyaan);outline-offset:2px}
+  .greep:focus:not(:focus-visible){outline:none}
   /* Een invoervak krijgt geen losse rand binnen de balk: de hele balk licht op,
      en een los vak krijgt een paarse rand. */
   input:focus,input:focus-visible{outline:none}
@@ -1013,7 +1014,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-018</div>
   </section>
 </main>
 
@@ -10467,7 +10468,8 @@ function sleepRij(rij, id, zoekend) {
   rij.classList.add('sleeprij'); rij.dataset.id = id;
   const g = document.createElement('span'); g.className = 'greep';
   if (zoekend) g.style.visibility = 'hidden';
-  else { g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'Verslepen'); g.innerHTML = GREEP; }
+  /* Ook met het toetsenbord (Tab naar de greep, pijl omhoog of omlaag; zie slepenAan). */
+  else { g.setAttribute('role', 'button'); g.tabIndex = 0; g.setAttribute('aria-label', 'Verplaatsen, pijl omhoog of omlaag'); g.innerHTML = GREEP; }
   rij.lastElementChild.replaceWith(g);
 }
 /* De winkels van een groep, met (als dat aan staat) het aantal afdelingen en artikelen (n: artikelen per winkel). */
@@ -10890,10 +10892,24 @@ function sleepStart(e, lijstEl, klaar) {
 }
 function slepenAan(lijstEl, klaar) {
   lijstEl.addEventListener('pointerdown', (e) => sleepStart(e, lijstEl, klaar));
+  lijstEl.addEventListener('keydown', (e) => greepToets(e, lijstEl, klaar));
   /* Lang drukken op de greep: geen menu of tekstselectie. */
   lijstEl.addEventListener('contextmenu', (e) => { if (e.target.closest('.greep')) e.preventDefault(); });
 }
 
+/* Pijl omhoog of omlaag op een greep (toetsenbord, schermlezer): die rij één plek op, zoals slepen, en zeggen waar hij
+   nu staat. De focus komt na het hertekenen vanzelf terug op dezelfde greep (focusPlek). */
+function greepToets(e, lijstEl, klaar) {
+  const greep = e.target.closest && e.target.closest('.greep'), stap = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+  if (!greep || !stap || winkelsStand.sleept) return;
+  e.preventDefault();
+  const rijen = Array.from(lijstEl.querySelectorAll('.sleeprij')), van = rijen.indexOf(greep.closest('.sleeprij')), naar = van + stap;
+  if (van < 0 || naar < 0 || naar >= rijen.length) return;
+  const volgorde = rijen.map((r) => r.dataset.id);
+  volgorde.splice(naar, 0, volgorde.splice(van, 1)[0]);
+  klaar(volgorde);
+  zeg('Plek ' + (naar + 1) + ' van ' + rijen.length);
+}
 /* Het icoon in de kop van winkel en afdeling klapt de hele naam open en dicht. Open blijft open als het
    scherm opnieuw getekend wordt (winkelsStand.kopVol), tot je een andere winkel of afdeling opent. */
 function kopIcoonKnop(svg, vol = winkelsStand.kopVol) {

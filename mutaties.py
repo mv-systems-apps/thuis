@@ -658,6 +658,10 @@ MUTATIES = [
   ('wolkje: even wachten wordt niet gelukt', '@tekenWolk', "else if (sync.fout && sync.drukTot > Date.now()) tekst = 'even wachten';", "else if (false) tekst = 'even wachten';", 'dom:5z15c '),
   ('wolkje: offline zonder streep', '@tekenWolk', "tekst.startsWith('offline') ? WOLK_STREEP :", "false ? WOLK_STREEP :", 'dom:5z15c '),
   ('wolkje: even wachten zonder klokje', '@tekenWolk', "tekst === 'even wachten' ? WOLK_KLOK :", "false ? WOLK_KLOK :", 'dom:5z15c '),
+  ('volgorde: geen pijltjes', '@slepenAan', "  lijstEl.addEventListener('keydown', (e) => greepToets(e, lijstEl, klaar));\n", "", 'dom:5z57'),
+  ('volgorde: pijl verkeerd om', '@greepToets', "e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0", "e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0", 'dom:5z57'),
+  ('volgorde: voorbij de rand', '@greepToets', "naar < 0 || naar >= rijen.length", "naar < -1 || naar > rijen.length", 'dom:5z57'),
+  ('volgorde: greep niet met Tab', '@sleepRij', "g.tabIndex = 0; ", "", 'dom:5z57'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()
