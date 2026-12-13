@@ -2075,6 +2075,11 @@ const BEGIN = [
     nieuweWinkel(w, 'wesc1'); w.eval("toonScherm('winkels'); winkelOpenen('wesc1')"); await slaap(30);
     d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await slaap(100);
     controle('Escape in een open winkel: dicht', !w.eval('winkelsStand.open'));
+    w.eval("toonScherm('boodschappen'); logOpenen('aankoop')"); await slaap(30);
+    const kr = d.querySelector('#aankopenScherm .aankooprij[data-id="k1111"]');
+    w.eval('veegActies(arguments[0]).links()'.replace('arguments[0]', "document.querySelector('#aankopenScherm .aankooprij[data-id=\"k1111\"]')")); await slaap(30);
+    controle('Aankopen: naar links vegen opent het venster van de regel (niet meteen weg)', !!kr && !!d.getElementById('keuze') && w.eval("model.aankopen.has('k1111')"));
+    w.eval('sluitKeuze(); logSluiten()'); await slaap(20);
     controle('klappijl: een vaste naam, open of dicht via aria-expanded (niet dubbel voorgelezen)', w.eval("[klapPijl('Zuivel', true), klapPijl('Zuivel', false)].map((p) => p.getAttribute('aria-label') + '/' + p.getAttribute('aria-expanded')).join()") === 'Zuivel/true,Zuivel/false');
     controle('koppen: Op de lijst en de afdelingen in Boodschappen zijn koppen voor een schermlezer', d.getElementById('lijstKop').getAttribute('role') === 'heading' &&
       w.eval("klapbareKop({ klasse: 'afdkop', titel: 'Zuivel', tal: '1', open: true, klik() {} }).getAttribute('aria-level')") === '3');

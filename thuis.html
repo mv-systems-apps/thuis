@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-1llfVTZdChBNEd56n/xrkEDscsZdUd859l1PDD5P+xA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-dhwL4qJoKs9O6EP2FSZBZpSx/u8Woy/WgTcbaZnYihM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -35,7 +35,7 @@ try {
     --vlak:#FFFFFF; --knop:#E9E6F8; --kopvlak:#ECEAF8; --gekozenvlak:#F1EFFB; --nieuwrijvlak:#F4F2FC; --dofvlak:#FAFAFD; --uitvlak:#C9CDD5;
     --zwak:#6B7482; --dof:#9AA0AA; --warm:#A84A0A; --notitie:#8E3A22; --nieuw:#0A6570; --nieuwvlak:#DDF1F2;
     --bezig:#0B6E75; --balk:#DCD7F3; --oplicht:#DCD6F7; --prulrand:#B4232A;
-    --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32; --oranjev:#C2410C; --wegv:#B4232A;
+    --paarsv:#4B3CC0; --violetv:#7A3FC8; --kobaltv:#1D3FAF; --herhaalv:#2F7D32; --oranjev:#C2410C;
     /* Op de paarse kop en vlakken (gelijk in donker): zachte tekst, de winkelnaam, cyaan (focusrand, voortgang), de
        afteller; en de waarschuwknop in een melding. */
     --kopzacht:#E4E0FF; --kopwinkel:#7FE9F0; --cyaan:#5EE0E8; --aftel:#9A93C9; --warnvlak:#E0A458; --warntekst:#2A1A02;
@@ -737,7 +737,6 @@ try {
   .vegen>.vonder{position:absolute;inset:0;z-index:0;transform:none;display:flex;align-items:center;padding:0 22px}
   .vegen>.vonder.r,.vegen>.vonder.opn{background:var(--paarsv);justify-content:flex-start}
   .vegen>.vonder.not,.vegen>.vonder.leeg{background:var(--knop);justify-content:flex-end}
-  .vegen>.vonder.weg{background:var(--wegv);justify-content:flex-end}
   .veegterug>*{transition:transform .15s ease-out}
   /* Geen tekstselectie of menu bij vegen of een lange aanraking, ook op een rij zonder notitie (iOS). */
   .wrij .vink{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1014,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00C</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00D</div>
   </section>
 </main>
 
@@ -6530,8 +6529,7 @@ const OOG = (maat, kleur) => '<svg width="' + maat + '" height="' + maat + '" vi
   '<circle cx="12" cy="12" r="3"></circle></svg>';
 const VEEG_NOTITIE = OOG(28);
 /* Per kant het icoon onder de rij. Het paneel is er altijd; alleen bij een rij zonder artikel of actie (leeg) geen icoon. */
-const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: '',
-  weg: PRULLENBAK.replaceAll(KL.prul, KL.wit).replace('width="24" height="24"', 'width="28" height="28"') };
+const VEEG_ICOON = { r: VEEG_VINK, opn: OPNIEUW_IC(KL.wit, 28), not: VEEG_NOTITIE, leeg: '' };
 /* Op de lijst zetten (+) of eraf halen (−): het icoon volgt wat naar rechts vegen doet, net als het rondje. */
 VEEG_ICOON.plus = '<svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7v14M7 14h14" fill="none" stroke="' + KL.wit +
   '" stroke-width="3" stroke-linecap="round"></path></svg>';
@@ -6767,7 +6765,8 @@ function veegActies(r) {
   const id = r.dataset.id;
   if (r.classList.contains('aankooprij')) {
     const soort = logStand.open;
-    return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelWegMetOngedaan(soort, id), weg: true, opnieuw: true } : {};
+    /* Naar links: het venster van de regel (zoals Doen; daar staat de prullenbak), niet meteen verwijderen. */
+    return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelWeg(soort, id), opnieuw: true } : {};
   }
   const rondje = r.querySelector('.rondje');
   const rechts = rondje ? () => rondje.click() : null;
@@ -6875,7 +6874,7 @@ $('midden').addEventListener('pointermove', (e) => {
     /* Meer omhoog/omlaag dan opzij: de telefoon scrollt. Naar rechts zonder rondje: niets. */
     v.acties = veegActies(r);
     if (Math.abs(dx) < 1.5 * Math.abs(dy) || (dx > 0 && !v.acties.rechts) ||
-      (dx < 0 && !v.acties.links && !v.acties.weg && !r.classList.contains('wrij') && !r.querySelector('.rondje'))) {
+      (dx < 0 && !v.acties.links && !r.classList.contains('wrij') && !r.querySelector('.rondje'))) {
       v.uit = true;
       return;
     }
@@ -6889,7 +6888,7 @@ $('midden').addEventListener('pointermove', (e) => {
   /* Naar rechts alleen met een rondje. */
   v.dx = v.acties.rechts ? dx : Math.min(0, dx);
   const onder = r.querySelector(':scope > .vonder');
-  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : v.acties.rechtsIc || 'r') : v.acties.weg ? 'weg' : v.acties.links ? 'not' : 'leeg';
+  const k = v.dx >= 0 ? (v.acties.opnieuw ? 'opn' : v.acties.rechtsIc || 'r') : v.acties.links ? 'not' : 'leeg';
   if (onder.dataset.k !== k) {
     onder.dataset.k = k;
     onder.className = 'vonder ' + (k === 'plus' || k === 'min' || k === 'dubbel' ? 'r' : k);
@@ -10220,8 +10219,7 @@ function logOpnieuw(soort, id) {
 }
 /* Vanuit Afgerond naar de actie in Doen (Afgerond dicht), zodat je hem meteen ziet. */
 function naarDoenActie(id) { logSluiten(); toonScherm('doen'); naarActie(id); }
-/* Weg (bij allebei), met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd, winkel) terug.
-   Ook naar links vegen in Afgerond en Aankopen. */
+/* Weg (bij allebei), met Ongedaan maken: zet dezelfde regel (zelfde id, naam, tijd, winkel) terug. */
 function logRegelWegMetOngedaan(soort, id) {
   const x = verzameling(model, soort).get(id), b = bouwLogWeg(model, soort, id);
   if (!b) return;

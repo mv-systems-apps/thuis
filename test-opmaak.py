@@ -428,12 +428,12 @@ async def main():
                 await veeg('#dveeg', 200)
                 doen_r = await pg.evaluate("() => doen.vertrekt.has('vg001')")
                 await pg.wait_for_timeout(1800)
-                # Afgerond: naar links = weg, met Ongedaan maken; die zet hem terug
+                # Afgerond: naar links = het venster van de regel (zoals Doen); de regel blijft
                 await pg.evaluate("() => { logOpenen('afgerond'); }"); await pg.wait_for_timeout(300)
                 await pg.evaluate("() => { const r = [...document.querySelectorAll('#afgerondScherm .aankooprij')].find((x) => /Veegactie/.test(x.textContent)); r.id = 'hveeg'; window.__hid = r.dataset.id; }")
                 await veeg('#hveeg', -200)
-                weg = await pg.evaluate("() => !model.afgerond.has(window.__hid) && [...document.querySelectorAll('.melding')].some((m) => /Veegactie/.test(m.textContent) && /Ongedaan maken/.test(m.textContent))")
-                await pg.evaluate("() => [...document.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
+                weg = await pg.evaluate("() => !!document.getElementById('keuze') && /Afgerond/.test(document.querySelector('#keuze h3').textContent) && model.afgerond.has(window.__hid)")
+                await pg.evaluate("() => sluitKeuze()"); await pg.wait_for_timeout(200)
                 terug = await pg.evaluate("() => model.afgerond.has(window.__hid)")
                 await pg.evaluate("() => logSluiten()")
                 # recept: naar links op een ingrediënt met een notitie = die notitie
@@ -441,7 +441,7 @@ async def main():
                 await pg.evaluate("() => { document.querySelector('#ingredienten .item[data-ing=ivg01]').id = 'iveeg'; }")
                 await veeg('#iveeg', -200)
                 ing = await pg.evaluate("() => { const k = document.getElementById('keuze'); const v = !!k && /Zelfrijzend/.test(k.textContent) && /Bloem/.test(k.querySelector('h3').textContent); if (k) k.querySelector('.kruis').click(); receptDicht(true); return v; }")
-                check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Afgerond links = weg met Ongedaan maken; recept links = notitie van het ingrediënt; Op de lijst links = paneel',
+                check('vegen in de andere lijsten: Artikelen rechts = op de lijst, links = paneel, ook zonder notitie (31; geen tabwissel), lang indrukken = paneel na ½ s met de vinger er nog op, loslaten sluit het niet (geen bewerkscherm); Doen rechts = afronden; Afgerond links = het venster van de regel (de regel blijft); recept links = notitie van het ingrediënt; Op de lijst links = paneel',
                       [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l] == [True] * 11, [art_r, art_l, grijs, leeg, tab, lang, doen_r, weg, terug, ing, lijst_l])
 
                 check('paneel: na vegen geen focusrand op het kruisje (de app laat hem dan weg)', veeg_rand == 'none', veeg_rand)

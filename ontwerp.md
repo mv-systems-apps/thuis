@@ -531,8 +531,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   paneel van het artikel of de actie (31: altijd; notitie, link, recepten, grijs soort, aantal en winkels; bij een
   actie wanneer of "geen datum" en herhalen; bij een ingrediënt de notitie, het recept met aantal of hoeveelheid en,
   als er een artikel met die naam is, grijs soort, aantal en winkels). Een tik opent overal meteen het bewerkscherm (geen leesstand meer). Ook op Op de lijst (eenduidig).
-  In Afgerond en Aankopen naar links = verwijderen (rood, prullenbak) met Ongedaan maken; naar
-  rechts = Opnieuw (de regel blijft). Lang indrukken (34, ½ s) opent overal waar naar links de notitie
+  In Afgerond en Aankopen naar links = het venster van de regel (zoals Doen; verwijderen met de prullenbak daar, met
+  Ongedaan maken); naar rechts = Opnieuw (de regel blijft). Lang indrukken (34, ½ s) opent overal waar naar links de notitie
   is hetzelfde paneel, meteen (vinger nog op het scherm); bewegen of scrollen breekt af; het loslaten daarna
   doet niets en selecteert geen woord in het paneel (niet in Afgerond en Aankopen). Op de
   laptop (niet vegen) doet de rechtermuisknop wat naar links vegen doet. Vegen telt pas bij een duidelijk horizontale beweging en na een derde van de

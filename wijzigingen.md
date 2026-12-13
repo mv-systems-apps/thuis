@@ -59,6 +59,8 @@ in git.
 - De pijl van een inklapkop heeft een vaste naam (open of dicht zegt de schermlezer zelf). Schuld: namen gelijk aan Doen
   (inBeeld, tabInBeeld, drukTot); volledige namen van de schermtestdelen; test-opmaak zonder dubbele lijst; ontwerp.md
   rechtgezet (vegen in Afgerond en Aankopen, meldingen die vanzelf weggaan).
+- Afgerond en Aankopen: naar links vegen opent het venster van de regel (zoals Doen); verwijderen gaat met de prullenbak
+  daar, niet meer met één veeg.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
