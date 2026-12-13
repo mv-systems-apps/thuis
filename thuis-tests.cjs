@@ -85,8 +85,8 @@ controle('service worker: eigen cachenaam en thuis.html in de verplichte lijst',
 function kern() {
   const m = /\/\* == kern == \*\/([\s\S]*?)\/\* == einde kern == \*\//.exec(scripts);
   if (!m) throw new Error('kernblok ontbreekt');
-  /* De klok staat vast op 26 nov 2026 (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
-  class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 26, 12, 0])); } static now() { return new VasteDatum().getTime(); } }
+  /* De klok staat vast op 30 nov 2026 10:00 (dezelfde testdatum als de schermtests) (jaartal alleen als het niet dit jaar is), zodat de tests ook volgend jaar kloppen. */
+  class VasteDatum extends Date { constructor(...a) { super(...(a.length ? a : [2026, 10, 30, 10, 0])); } static now() { return new VasteDatum().getTime(); } }
   const ctx = vm.createContext({ TextDecoder, Intl, Map, Set, Date: VasteDatum, JSON, URL });
   /* Alles wat de kern bovenin definieert (functies, const en let op het hoogste niveau) komt vanzelf in __k: geen
      handlijst die bij elke nieuwe functie mee moet. */
@@ -2227,9 +2227,7 @@ controle('levenscyclus: één luisteraar voor achtergrond/terug in beeld, en all
 controle('elk tabblad kijkt zelf of het in beeld is; tekenTab roept ze gewoon allemaal aan', () => {
   const tab = functieBron('tekenTab'), zelf = ['tekenArtikelen', 'tekenBoodschappen', 'tekenDoen', 'tekenInstellingen', 'tekenWinkels']
     .every((f) => /\binBeeld\('/.test(functieBron(f).split('\n').slice(0, 4).join('\n')));
-  /* Of een tabblad in beeld is: alleen via inBeeld of tabNu (niet los $('scherm-…').hidden); alleen toonScherm zet het. */
-  const los = (scripts.match(/\$\('scherm-(?:\w+'|' \+ [^)]+)\)\.hidden(?! =)/g) || []).length;
-  return gelijk([/hidden/.test(tab), zelf, los].join(), 'false,true,1');
+  return gelijk([/hidden/.test(tab), zelf].join(), 'false,true');
 });
 controle('meldingen: elke naam alleen in de tabel M, en geen twee soorten met dezelfde naam', () => {
   const tab = /const M = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(scripts);
@@ -2269,8 +2267,8 @@ controle('geen regel langer dan 160 tekens (behalve de CSP en een data-URI: gege
 });
 
 /* ---------- één plek ---------- */
-controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, actieOpNaam, artikelOpId, actieOpId, receptOpId, winkelOpId), niet door een lijst te lopen', () => {
-  const los = [...scripts.matchAll(/\b(?:artikelen|acties|recepten|winkels)\.(?:find|some|filter)\(\((\w+)\) => \1\.(?:sleutel|id) ===[^\n]*|acties\.(?:find|some)\([^\n]*normNaam\([^\n]*/g)]
+controle('code: opzoeken op naam of id via de opzoektabellen (artikelOpNaam, actieOpNaam, winkelOpNaam, receptOpNaam, artikelOpId, actieOpId, receptOpId, winkelOpId), niet door een lijst te lopen', () => {
+  const los = [...scripts.matchAll(/\b(?:artikelen|acties|recepten|winkels)\.(?:find|some|filter)\(\((\w+)\) => \1\.(?:sleutel|id) ===[^\n]*|(?:acties|winkels|recepten)\.(?:find|some)\([^\n]*normNaam\([^\n]*/g)]
     .map((m) => m[0].slice(0, 80)).filter((t) => !t.startsWith("acties.find((a) => a.id !== behalve && !a.van"));
   return !los.length || los.join(' | ');
 });
@@ -2282,22 +2280,6 @@ controle('code: "zelfde dag + zelfde naam" alleen in aankopenOpDag (geen eigen f
 });
 /* Het lijstje boven de balk of een veld (tagLijst) gaat alleen via lijstje: daar worden de opties gebouwd (ook de focus
    vasthouden), en welk lijstje open is staat in lijstje.soort, niet in het label voor de schermlezer. */
-controle('lijstje boven de balk: opties, sluiten, soort, tonen en plaatsen alleen via het object lijstje', () => {
-  const tel = (re, t = scripts) => (t.match(re) || []).length;
-  const obj = scripts.slice(scripts.indexOf('const lijstje = {'), scripts.indexOf('\n};', scripts.indexOf('const lijstje = {')));
-  const buiten = (re) => tel(re) - tel(re, obj);
-  return gelijk([tel(/className = 'tagoptie/g), tel(/tagLijst\.hidden = true/g), tel(/tagLijst\.getAttribute\('aria-label'\)/g),
-    buiten(/tagLijst\.style\./g), buiten(/tagLijst\.hidden = false/g)].join(), '1,2,0,0,0');
-});
-controle('tekstvakken: meegroeien (vakGroei) en Enter (bijEnter) elk op één plek', () => gelijk([
-  (scripts.match(/style\.height = 'auto'/g) || []).length, (scripts.match(/e\.key === 'Enter'\) \{ e\.preventDefault\(\);/g) || []).length].join(), '1,1'));
-controle('lijstregels uit het geheugen op één plek (uitGeheugen: één regel voor hergebruik, één grens)', () =>
-  gelijk([(scripts.match(/return g\.rij/g) || []).length, (scripts.match(/[a-z]Geheugen\.size > (?:artikelen|acties)\.length/g) || []).length].join(), '1,0'));
-controle('code: hoeveelheid en invoer op één plek (scheidingsteken alleen in hoeveelDelen, uitlezen van getypte tekst via invoerUitlezen, de regel via hoeveelRegel)', () => {
-  const js = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>'));
-  const tel = (re) => (js.match(re) || []).length;
-  return gelijk([tel(/split\('; '\)/g), tel(/naamUitlezen\(/g), tel(/className = 'hoeveel'|class="hoeveel"/g)].join(), '1,2,1');
-});
 controle('eenheden: één tabel (EENHEDEN); herkennen en tonen zijn daaruit afgeleid, elk woord één keer', () => {
   const woorden = K.EENHEDEN.flatMap((e) => e.woorden);
   const uniek = new Set(woorden).size === woorden.length;
@@ -2311,7 +2293,6 @@ controle('keuzeknoppen: alleen keuzeKnop zet "gekozen = kleur, anders zonder ach
   const los = [...buiten.matchAll(/style\.background = [^;\n]*\? [^;\n]*: 'transparent'/g)].map((m) => m[0].slice(0, 70));
   return (k > 0 && !los.length) || los.join(' | ') || 'keuzeKnop ontbreekt';
 });
-controle('het pijltje van een keuzeveld (mveld) alleen via de CSS (--pijl), niet los in de opmaak', () => gelijk((html.match(/M6 9l6 6 6-6/g) || []).length, 2));
 controle('opmaak: elk data-plaatje (pijltje enz.) staat één keer in de CSS (hergebruik via een variabele)', () => {
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   const dubbel = Object.entries((css.match(/url\("data:[^"]+"\)/g) || []).reduce((t, u) => ((t[u] = (t[u] || 0) + 1), t), {})).filter(([, n]) => n > 1);
@@ -2546,9 +2527,8 @@ controle('testhulp: recepten en velden met een object (voor, ingredienten) gaan 
   return terug === regels || terug;
 });
 controle('tests: typen + Enter, meldingtekst en een testwinkel via de hulpjes in test-hulp.cjs (niet per testdeel opnieuw)', () => {
-  const dom = fs.readFileSync(path.join(__dirname, 'thuis-dom.cjs'), 'utf8'), hulp = fs.readFileSync(path.join(__dirname, 'test-hulp.cjs'), 'utf8');
-  const enter = (dom.match(/KeyboardEvent\('keydown', \{ key: 'Enter' \}\)/g) || []).length;
-  return gelijk([/async function typEnter/.test(hulp), /function meldingTekst/.test(hulp), /function nieuweWinkel/.test(hulp), enter <= 7].join(), 'true,true,true,true');
+  const hulp = fs.readFileSync(path.join(__dirname, 'test-hulp.cjs'), 'utf8');
+  return gelijk([/async function typEnter/.test(hulp), /function meldingTekst/.test(hulp), /function nieuweWinkel/.test(hulp)].join(), 'true,true,true');
 });
 console.log((fout ? 'FOUT' : 'OK') + ': ' + goed + ' goed, ' + fout + ' fout  (' + path.basename(path.dirname(APP)) + '/' + path.basename(APP) + ')');
 process.exit(fout ? 1 : 0);

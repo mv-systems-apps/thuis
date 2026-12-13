@@ -361,7 +361,7 @@ MUTATIES = [
   ("omzetten: geen stap", "@leesBestand", "const om = eigen(OMZETTINGEN, data.versie);", "const om = null;"),
   ("formaat: aantal tot 98 zonder nieuw FORMAAT", "const AANTAL = /^([2-9]|[1-9]\\d)$/;", "const AANTAL = /^([2-9]|[1-8]\\d|9[0-8])$/;"),
   ("formaat: id-patroon korter zonder nieuw FORMAAT", "const ID_PATROON = /^[a-z0-9]{3,12}$/;", "const ID_PATROON = /^[a-z0-9]{3,8}$/;"),
-  ("formaat: bewaren tot 999 zonder nieuw FORMAAT", "const LOG_BEWAREN_BEWAREN = /^(0|[1-9]\\d{0,2}|1000)$/;", "const LOG_BEWAREN_BEWAREN = /^(0|[1-9]\\d{0,2})$/;"),
+  ("formaat: bewaren tot 999 zonder nieuw FORMAAT", "const LOG_BEWAREN_GELDIG = /^(0|[1-9]\\d{0,2}|1000)$/;", "const LOG_BEWAREN_GELDIG = /^(0|[1-9]\\d{0,2})$/;"),
   ("vegen: ook in een bewerkscherm", "@veegStart", " && (opBalk || !deelscherm.el)", "", 'dom:basis'),
   ("vegen: ook vanuit een tekstveld", "@veegInTekst", "return tekst(doel) || (tekst(a) && !a.closest('.onderbalk'));", "return false;", 'dom:basis'),
   ("dubbel getikt: tweede tik telt", "@lijstKlik", "if (Date.now() - rondjeSlot.t < 400 && rondjeSlot.id !== a.id && rondjeSlot.plek === plek) return;", "", 'dom:5z68z'),

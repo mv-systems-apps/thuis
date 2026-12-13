@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-UbhOGlnjB/UOM7zKI2/34Ek+8cZ3L2LDPHqlJAwDbCY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-k/XrxOpv/sVxsh56iLPOG9KccTQqEwHdFx8crFp2Iuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1011,7 +1011,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-008</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-009</div>
   </section>
 </main>
 
@@ -1139,7 +1139,7 @@ document.documentElement.classList.add('klaar');
      (stil aanmelden) · __herladen, __swUpdateLaatst, __swRegistratie, updateBarShown (nieuwe versie).
    Gegevens: kopie (laatst gelezen bestand) · wachtrij (eigen handelingen) · model (kopie + wachtrij) · terugWacht
      (offline teruggezette backup) · artikelen, acties, winkels, recepten (lijsten uit het model) · winkelOpId,
-     receptOpId, artikelOpId, actieOpId, artikelOpNaam, artikelVoorIng (opzoektabellen) · ik (naam op deze telefoon) · gekoppeld
+     receptOpId, artikelOpId, actieOpId, artikelOpNaam, winkelOpNaam, receptOpNaam, artikelVoorIng (opzoektabellen) · ik (naam op deze telefoon) · gekoppeld
      (map gekoppeld) · laatsteTik, eersteWacht (bundeltijd) · nietBewaard (niet opgeslagen kenmerken) · wachtrijGezien
      (bekende kenmerken) · eigenTeller (eigen wijzigingen) · naTerug (wijzigingen na terugzetten) · kapotGesloten
      (weggeklikte kapotte regels) · onleesbaar (onleesbaar bestand) · logboekKetting (logboek schrijven).
@@ -1228,8 +1228,8 @@ const AANMELD_GRENS = 24 * 3600 * 1000;
 const $ = (id) => document.getElementById(id);
 
 /* == kern == */
-/* De klok van de kern: op één plek, zodat tests hem kunnen vastzetten. De kern krijgt de tijd verder
-   mee (synchroniseer: nu; handelingen: t; model.nu); alleen het jaartal in teksten en een terugval lezen hem. */
+/* De klok van de kern: de enige plek waar de kern zelf de tijd leest. De kern krijgt de tijd verder mee
+   (synchroniseer: nu; handelingen: t; model.nu); alleen het jaartal in teksten en een terugval lezen hem. */
 const kernKlok = { nu: () => new Date() };
 /* De kern: thuis.json lezen, streng controleren en schrijven, en handelingen
    samenvoegen. Alleen pure functies, zonder DOM of netwerk, zodat
@@ -1463,7 +1463,7 @@ const SCHEMA = {
         return n;
       } },
     /* Lijstaantal: alleen deze keer ("1"–"99"); leeg = het vaste aantal. Gaat weg als het van de lijst gaat.
-       Tijdelijk: bij gelijktijdig wijzigen wint stil de laatste (geen melding). */
+       Omdat het alleen voor deze keer is: bij gelijktijdig wijzigen wint stil de laatste (geen melding). */
     /* Hoort bij een artikel op de lijst, en niet bij "alleen voor recepten", "?" of eenmalig; en bij die keer (keer = het
        op-tijdstip: is het intussen opnieuw op de lijst gezet, dan geldt een laat binnenkomend lijstaantal niet meer). */
     opaantal: { type: 'tekst', zet: true, geldig: OOK_LEEG((v) => RECEPT_AANTAL.test(v)), samen: 'stil',
@@ -1541,7 +1541,7 @@ const DEEL = { winkels: 'winkel', artikelen: 'artikel', recepten: 'recept', acti
 const LOG_SOORTEN = ['aankoop', 'afgerond'];
 const TIJDSTIP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 /* Aankopen en afgerond: gedeelde logboeken (wat, wanneer; niet wie). Hoeveel er blijven: 0 t/m 1000, standaard 500. */
-const LOG_BEWAREN_BEWAREN = /^(0|[1-9]\d{0,2}|1000)$/;
+const LOG_BEWAREN_GELDIG = /^(0|[1-9]\d{0,2}|1000)$/;
 const LOG_BEWAREN_STANDAARD = 500;
 const LOG_BEWAREN_KEUZES = [50, 100, 250, 500, 1000];
 
@@ -2490,9 +2490,9 @@ const IN_BEWAREN = (v) => Object.prototype.hasOwnProperty.call(BEWAREN, v);
    Lezen, wijzigen en de schermen gebruiken deze tabel; een nieuwe instelling = één
    regel hier. Laatste wint. */
 const INSTELLINGEN = {
-  aankopen: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_BEWAREN.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
+  aankopen: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_GELDIG.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
   /* Afgerond (het logboek onder Doen): hoeveel regels blijven, zoals Aankopen (0 = uit). */
-  afgerond: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_BEWAREN.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
+  afgerond: { velden: { bewaren: { geldig: (v) => LOG_BEWAREN_GELDIG.test(v), zet: true, standaard: String(LOG_BEWAREN_STANDAARD) } } },
   /* Niet op de lijst: eenmalige artikelen die niet op de lijst staan; weg als ze zo lang niet gekocht zijn. */
   nietOpLijst: { velden: { bewaren: { geldig: IN_BEWAREN, zet: true, standaard: '1j' } } },
   /* Na het terugzetten van een backup: tot en met die dag niet opruimen. */
@@ -5307,8 +5307,10 @@ let artikelen = [];        // artikelLijst(model), één keer per wijziging
 let acties = [];           // actieLijst(model), idem
 let winkels = [];          // winkelLijst(model), één keer per wijziging
 let winkelOpId = new Map();
+let winkelOpNaam = new Map(); // genormaliseerde naam → winkel
 let recepten = [];         // receptLijst(model), idem
 let receptOpId = new Map();
+let receptOpNaam = new Map(); // genormaliseerde naam → recept
 let artikelOpId = new Map();
 let actieOpId = new Map();
 let artikelOpNaam = new Map();
@@ -5344,6 +5346,7 @@ function afgeleid() {
   artikelen = artikelLijst(model);
   winkels = winkelLijst(model);
   winkelOpId = new Map(winkels.map((w) => [w.id, w]));
+  winkelOpNaam = new Map(winkels.map((w) => [normNaam(w.naam), w]));
   artikelOpId = new Map(artikelen.map((a) => [a.id, a]));
   artikelOpNaam = new Map(artikelen.map((a) => [a.sleutel, a]));
   /* Welk artikel staat voor welk ingrediënt van welk recept op de lijst ("recept|ingrediënt" → artikel). */
@@ -5351,6 +5354,7 @@ function afgeleid() {
   for (const a of artikelen) for (const v of a.voor) if (v.ing) artikelVoorIng.set(v.recept + '|' + v.ing, a);
   recepten = receptLijst(model);
   receptOpId = new Map(recepten.map((r) => [r.id, r]));
+  receptOpNaam = new Map(recepten.map((r) => [normNaam(r.naam), r]));
   acties = actieLijst(model);
   actieOpId = new Map(acties.map((a) => [a.id, a]));
   mandjeOpschonen();
@@ -8834,7 +8838,7 @@ function ingredientUitlezen(tekst) {
 /* Nieuw recept (of het bestaande met die naam) en meteen openen. */
 function receptMaken(naam) {
   const nn = normNaam(naam); // één keer, niet per element
-  const bestaand = recepten.find((r) => normNaam(r.naam) === nn);
+  const bestaand = receptOpNaam.get(nn);
   invoerLeeg();
   $('invoerTekst').blur();
   const id = bestaand ? bestaand.id : nieuweId();
@@ -8983,7 +8987,7 @@ function receptBewerken(r) {
     metNotitie: true, notitie: r.notitie, link: r.link,
     opslaan: (nieuw, extra) => {
       const nn = normNaam(nieuw); // één keer, niet per element
-      const nf = naamFout(nieuw, r.naam, recepten.some((x) => x.id !== r.id && normNaam(x.naam) === nn), 'een recept');
+      const nf = naamFout(nieuw, r.naam, (receptOpNaam.get(nn) || r).id !== r.id, 'een recept');
       if (nf) return nf;
       /* Intussen verwijderd (de ander): niet stil sluiten, maar zeggen, met Terugzetten (met jouw wijzigingen). */
       if (!model.recepten.get(r.id)) {
@@ -10797,7 +10801,7 @@ function winkelBewerken(w) {
     metNotitie: true, zonderNotitieKnoppen: true, notitie: w.notitie, link: w.link,
     opslaan: (nieuw, extra) => {
       const nn = normNaam(nieuw); // één keer, niet per element
-      const nf = naamFout(nieuw, w.naam, winkels.some((x) => x.id !== w.id && normNaam(x.naam) === nn), 'een winkel');
+      const nf = naamFout(nieuw, w.naam, (winkelOpNaam.get(nn) || w).id !== w.id, 'een winkel');
       if (nf) return nf;
       const r = model.winkels.get(w.id);
       if (!r) {
@@ -10877,7 +10881,7 @@ function winkelsToevoegen() {
   vakLeeg(inp);
   inp.blur();
   const nn = normNaam(v); // één keer, niet per element
-  const bestaand = winkels.find((x) => normNaam(x.naam) === nn);
+  const bestaand = winkelOpNaam.get(nn);
   const id = bestaand ? bestaand.id : nieuweId();
   if (!bestaand) handelen([{ actie: 'nieuw', soort: 'winkel', id, velden: { naam: v } }]);
   winkelOpenen(id);
@@ -11268,7 +11272,7 @@ function artikelWinkelKiezen() {
     kies,
     zoek: { placeholder: 'Winkel', nieuw: (naam) => {
       const nn = normNaam(naam); // één keer, niet per element
-      const bestaand = winkels.find((w) => normNaam(w.naam) === nn);
+      const bestaand = winkelOpNaam.get(nn);
       if (bestaand) { kies(bestaand.id); return; }
       const id = nieuweId();
       handelen([{ actie: 'nieuw', soort: 'winkel', id, velden: { naam } }]);
@@ -11835,7 +11839,7 @@ tagKeuze('bzTekst', () => artikelen.filter((a) => a.op || boodschappenStand.mand
 tagKeuze('logZoek', () => (logStand.open === 'afgerond' ? [...model.afgerond.values()].map((x) => x.notitie || '') : []));
 /* Na de tagkeuzes (die het lijstje verbergen als er geen # staat). Het icoon volgt de soort die + maakt. */
 plusKeuze('invoerTekst', () => (receptStand.open ? '' : receptModus() ? 'K' : scherm.nieuwSoort),
-  (nn) => (receptModus() ? recepten.some((r) => normNaam(r.naam) === nn) : artikelOpNaam.has(nn)), () => toevoegen());
+  (nn) => (receptModus() ? receptOpNaam.has(nn) : artikelOpNaam.has(nn)), () => toevoegen());
 plusKeuze('doenTekst', () => 'actie', (nn) => !!actieOpNaam(nn), () => actieToevoegen());
 linksKnop('winkelsLinks', 'winkelsTekst', () => tekenWinkels());
 bijEnter($('doenTekst'), () => actieToevoegen());
@@ -12241,7 +12245,7 @@ function logBewarenKiezen(naam) {
 /* opnieuw: daarna het paneel weer tonen (de schakelaar: je ziet meteen de nieuwe stand). */
 function logBewarenZetten(naam, v, opnieuw) {
   const L = LOGBEWAAR[naam], nu = String(L.nu());
-  if (!LOG_BEWAREN_BEWAREN.test(v) || v === nu) return;
+  if (!LOG_BEWAREN_GELDIG.test(v) || v === nu) return;
   /* Het paneel opnieuw (keuzeLijst sluit het oude); de focus terug op de schakelaar. */
   const f = opnieuw && $('keuze') ? $('keuze').terugFocus : null;
   const weer = () => {

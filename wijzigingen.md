@@ -47,6 +47,9 @@ in git.
 - Schuld: CSV Afgerond met notitie, periode en herhaling; geen reviewcodes meer in het commentaar van de tests (met
   bewaker); test-delen-los vindt elk deel; release.py zet stempel en cacheversie terug als check_app faalt (geen dubbele
   ophoging) en draait de kruistest.
+- Schuld: zes bewakers die een afgeronde opknapbeurt vastpinden weg (de afspraken staan in ontwerp.md §7a); opzoeken
+  van winkels en recepten op naam via winkelOpNaam/receptOpNaam; kerntests op dezelfde testdatum als de schermtests
+  (30 nov); kleine namen en commentaar.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
