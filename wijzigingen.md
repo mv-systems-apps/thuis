@@ -15,6 +15,17 @@ in git.
     melding (hield anders de wachtrij op).
   - Een instelling die niet klopt maakt het bestand niet meer onleesbaar (standaard gebruikt, waarde bewaard); een
     oud venster houdt zijn lijst en herlaadt als een ander venster een nieuwer formaat schreef.
+- Snelheid en offline:
+  - Aankopen of Afgerond op het maximum: afvinken duwt hier meteen de oudste eruit; de ronde daarna tekent niet alles
+    opnieuw. Bewaren kan nu ook 1000.
+  - Zwak bereik: een trage maar levende download komt er wel (grens per stuk); vastgelopen = "Trage verbinding" (niet
+    offline) en vanzelf opnieuw. Ook de installatie van een nieuwe versie blijft niet eeuwig hangen.
+  - Starten: de koppeling meteen in beeld; een mislukte controle of Microsoft bereikbaar is, niet bij elke start opnieuw.
+    Wie tikt of typt terwijl de app stil wil aanmelden, blijft in de app.
+  - In de winkel langer bundelen als de ander niet bezig is (20 s, hooguit 60 s); de dagbackup niet uploaden als de
+    andere telefoon hem vandaag al maakte.
+  - Gedaan per "Lijsten per" met Toon meer; één luisteraar voor een ander formaat; test-prestaties meet van tik tot
+    scherm.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

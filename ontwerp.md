@@ -54,7 +54,9 @@ scripts; de app gebruikt het systeemlettertype.
   Daarom meldt de app bij het openen opnieuw aan als die grens nadert en er
   netwerk is (5.1: ouder dan 20 uur, alleen bij het starten en als er niets openstaat: stil heen en weer naar
   Microsoft met prompt=none, zonder vragen; alleen als Microsoft binnen 3 s bereikbaar is en hooguit eens per half uur,
-  zodat wifi met een inlogpagina of een dode verbinding de app niet steeds wegstuurt). Lukt dat niet (ook bij Microsoft afgemeld), dan geen foutmelding maar
+  ook na een mislukte controle, zodat wifi met een inlogpagina of een dode verbinding de app niet steeds wegstuurt of
+  laat wachten; wie intussen tikt, typt of iets opent, blijft in de app). De koppeling staat bij het starten meteen in
+  beeld, niet pas na die controle. Lukt dat niet (ook bij Microsoft afgemeld), dan geen foutmelding maar
   de gewone melding, en die dag niet nog eens stil. Geen iframe: dat vraagt een andere CSP dan de conventies.
   Verlopen is nooit een blokkade: er verschijnt een rustige balk "Opnieuw
   aanmelden" en de wachtrij wacht. Weigert Microsoft de vernieuwing (`invalid_grant`), dan onthoudt de app dat
@@ -739,7 +741,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Laptop: zoekbalk en tabbalk houden dezelfde ruimte voor de scrollbalk vrij als de lijst; kop en notitieband even breed
   als de blokken (telefoon: rand tot rand, ongewijzigd).
 - Versturen in Boodschappen (2.2): 8 s na de laatste tik, maar hooguit 25 s na de oudste niet-verstuurde tik (ook als
-  jullie allebei steeds tikken); een ander tabblad of de app wegklikken: meteen.
+  jullie allebei steeds tikken). Is de ander niet bezig met de boodschappen: 20 s, hooguit 60 s (scheelt mobiele data;
+  niemand wacht erop). Een ander tabblad of de app wegklikken: meteen.
 - Zoeken (26, "heb ik dit al?"): in de voortgangskop (naam · getal · loep · winkelicoon) een loep; een tik opent
   onderin een zoekvak (zonder +; links loep of terugpijl zoals elders) met het toetsenbord. Typen toont alleen wat past
   (op naam) in "Winkel?", de winkel, Elders en de winkelmand, alles open (koppen klappen dan niet); niet Aankopen; de
@@ -762,7 +765,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   filter de koppen Te laat (gewoon lichtpaars; de datum in de regel rood) en Deze week / Later / Zonder periode /
   Herhalend. Alles is één lijst onder de inklapkop Acties (met het aantal; geen verdere tussenkoppen): eerst wat te
   laat is, dan alle andere op alfabet, per 50 met "Toon meer" (te laat altijd helemaal; een net toegevoegde
-  actie staat er altijd bij; een ander filter of zoekterm begint weer bij 50); daaronder Gedaan. In elke actieregel staat voor de datum klein het icoon van Nu of Later, in die kleur. Een nieuwe actie
+  actie staat er altijd bij; een ander filter of zoekterm begint weer bij 50); daaronder Gedaan (ook per 50). In elke actieregel staat voor de datum klein het icoon van Nu of Later, in die kleur. Een nieuwe actie
   buiten het gekozen filter: naar het filter waar hij staat. In Instellingen per telefoon te kiezen (dezelfde iconen
   en kleuren met de kortste naam: Alles, Nu, Later, Ooit, Herhaal). Vastzetten en belangrijk (gedeeld in het bestand:
   velden vast en ster, "1"; de veldnaam blijft voor oudere apps): een
@@ -976,7 +979,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Dagbackup `backups/thuis_backup_JJJJMMDD.json` (de submap maakt de app zelf; zo blijft de lijst van de gedeelde map
   klein): de versie van vóór het eerste schrijven die dag, gemaakt met `conflictBehavior=fail`, zodat maar één telefoon
   hem maakt. De ronde maakt hem ná het schrijven van thuis.json, met de tekst van ervoor: tussen lezen en schrijven zit
-  niets.
+  niets. Eerst kijkt de app in de lijst van `backups` of hij er vandaag al is (de andere telefoon): dan geen upload.
 - Bewaren: de laatste 14 dagen plus de eerste van elke maand van de laatste 12
   maanden. De app ruimt op nadat er een dagbackup bij kwam (hooguit één keer per dag) en verwijdert alleen
   bestanden met precies die naam in `backups`. Mislukt de dagbackup (bv. OneDrive vol), dan een uur niet opnieuw (anders
@@ -1133,9 +1136,9 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   aankoop onthoudt de winkel, optioneel veld `winkel`; oudere aankopen hebben hem niet),
   uit te zetten bij Instellingen → Weergave.
   De regels Aankopen onder Boodschappen en Afgerond onder Doen tonen ook "0". Het woord "Historie" komt in de app niet meer voor.
-- Lange lijsten: Niet op de lijst, Aankopen, Afgerond en (2.4) Alle, Wekelijks en Regelmatig tonen 50 regels
-  (een net toegevoegd artikel staat er altijd bij; een ingeklapte lijst wordt niet opgebouwd); onderaan "Toon meer (nog n)",
-  een tik toont er 50 bij; zoeken in Artikelen ook. Een ander filter, scherm of zoekterm begint weer bij 50. Zoeken gaat altijd door alles;
+- Lange lijsten: Niet op de lijst, Aankopen, Afgerond, (2.4) Alle, Wekelijks en Regelmatig, en in Doen Acties en
+  Gedaan tonen 50 regels (of wat "Lijsten per" zegt; een net toegevoegd artikel staat er altijd bij; een ingeklapte
+  lijst wordt niet opgebouwd); onderaan "Toon meer (nog n)", een tik toont er zoveel bij; zoeken in Artikelen ook. Een ander filter, scherm of zoekterm begint weer bij 50. Zoeken gaat altijd door alles;
   in Aankopen en Afgerond telt de dagkop alle regels van die dag.
 - Niet op de lijst (eenmalig): daar gedempt met "gekocht 12 okt" of "van de lijst 12 okt"; bij
   zoeken niet gedempt, wel met dat regeltje. Standaard 1 jaar; korter vraagt eerst met het aantal. Wordt
@@ -1332,7 +1335,9 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   toestand, ids), niet om een afgeronde opknapbeurt vast te pinnen door een oude tekstvorm te verbieden: zo'n bewaker
   is makkelijk te omzeilen en zegt niets over gedrag. Gedrag hoort in de kern-, scherm- en opmaaktests.
 - Service worker volgens conventies.md §3: voorvoegsel afgeleid uit CACHE_NAME, oude caches op nummer,
-  een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server traag is), alle iconen uit het manifest in de cache;
+  een fout antwoord bij de installatie wordt afgebroken (body.cancel: de verbinding komt meteen vrij, ook als de server
+  traag is); de inhoud bij de installatie heeft een grens per stuk (traag maar levend mag, 10 s niets = afbreken, dan
+  geen eeuwig hangende installatie); alle iconen uit het manifest in de cache;
   registreren bij `isSecureContext` (https of lokaal). Tests: `test-sw-*.py`, gelijk aan de andere apps.
 - Commentaar in de code legt uit waarom, zonder verwijzingen naar reviewpunten; ook testnamen noemen geen reviewpunten (kerntest).
 - Release: `release.py klaarzetten` zet in vaste volgorde scripthash, kerntests, stempel (vandaag in hex met het
@@ -1426,15 +1431,18 @@ winkel en de koppeling met de map.
   opnieuw inlezen. Gewijzigd = anders dan de gelezen tekst (niet het gelezen model nog eens schrijven).
 - Het interval voor suggesties alleen herberekenen bij een nieuwe aankoop (per dag onthouden).
 - Netwerk: schrijfacties bundelen; een ronde vraagt alleen id, eTag, tijd en downloadlink op (`$select`), de inhoud
-  alleen als de eTag anders is. De tijdsgrens geldt ook voor het lezen van de inhoud; uploaden krijgt 10 s plus 1 s
-  per 25 kB. De naam bij Microsoft hooguit eens per week (en na opnieuw aanmelden). Het aantal backups bij
+  alleen als de eTag anders is. De tijdsgrens geldt ook voor het lezen van de inhoud: bij downloaden per stuk
+  (10 s zonder nieuwe bytes = afbreken; een trage maar levende verbinding komt er wel), uploaden krijgt 10 s plus 1 s
+  per 5 kB. Afgebroken door de grens = "Trage verbinding" (niet offline), opnieuw na de wachttijd; geen verbinding =
+  offline. De naam bij Microsoft hooguit eens per week (en na opnieuw aanmelden). Het aantal backups bij
   Instellingen is onthouden van de laatste keer dat de lijst toch al werd opgehaald.
 - Opruimen en aankopen beperken gebeuren ook op de telefoon (bouwModel, zelfde regels en klokcontrole): korter
   bewaren is meteen te zien, ook offline.
 - Gemeten (Chrome, 4× trager ≈ middenklasse telefoon; `test-prestaties.py`, dat ook Boodschappen opnieuw tekenen, een
   actie afronden en typen met een hoeveelheid meet): 300 artikelen: bestand 147 KB, ±50 ms per tik, Alle 109 ms.
-  2000 artikelen: bestand 511 KB, ±190 ms per tik (afgeleid ±30, tekenen ±40, rest opslaan), Alle 428 ms (niet per
-  50), zoeken 30–75 ms per toets, sync-ronde ±130 ms (lezen + schrijven).
+  2000 artikelen: handelen ±50 ms, van tik tot scherm (Event Timing: wachten, verwerken en tekenen) bij
+  afvinken ±140 ms en bij typen ±70 ms per toets, Artikelen ±50–140 ms per filter, sync-ronde ±130 ms (lezen +
+  schrijven). De test faalt boven ruim 2,5× die stand.
 - In Winkels hebben de regels een eigen geheugen (een regel kan niet op twee plekken tegelijk staan): `aanbodGeheugen`
   voor een winkel zonder afdelingen, een afdeling en de zoektreffers; `zonderGeheugen` voor Afdeling? (met het
   afdelingsicoon, dat de open winkel pas bij de tik opzoekt). Een regel die nog in beeld is, wordt nooit hergebruikt.

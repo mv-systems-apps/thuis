@@ -14,7 +14,7 @@
    Het versiestempel in thuis.html is een eigen teller; release.py klaarzetten
    zet het (zie ontwerp.md §8). */
 
-const CACHE_VERSION = 50;
+const CACHE_VERSION = 51;
 const CACHE_NAME = 'thuis-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches
@@ -100,9 +100,32 @@ function uitlezen(res) {
 function haal(url) {
   return metGrens(volledig(url).href, GRENS, { cache: 'reload' }).then(
     /* Ook een fout antwoord (404) afhandelen: zie uitlezen. */
-    (res) => (res && res.ok) ? res : uitlezen(res),
+    (res) => (res && res.ok) ? inhoudMetGrens(res) : uitlezen(res),
     () => null
   );
+}
+
+/* De inhoud lezen met een grens per stuk: zolang er bytes binnenkomen mag het
+   duren (een trage maar levende verbinding komt er wel), maar GRENS zonder nieuwe
+   bytes = afbreken (null). Anders bleef een installatie met een vastgelopen inhoud
+   eeuwig hangen (cache.put wacht op de hele inhoud). Zonder stroom: zoals het was. */
+function inhoudMetGrens(res) {
+  if (!res.body || typeof res.body.getReader !== 'function') return Promise.resolve(res);
+  const lezer = res.body.getReader();
+  const stukken = [];
+  return new Promise((klaar) => {
+    let klok = 0;
+    const af = () => { clearTimeout(klok); klok = setTimeout(() => { lezer.cancel().catch(() => null); klaar(null); }, GRENS); };
+    const volgende = () => lezer.read().then(({ done, value }) => {
+      if (done) {
+        clearTimeout(klok);
+        klaar(new Response(new Blob(stukken), { status: res.status, statusText: res.statusText, headers: res.headers }));
+        return;
+      }
+      stukken.push(value); af(); volgende();
+    }, () => { clearTimeout(klok); klaar(null); });
+    af(); volgende();
+  });
 }
 
 /* Een optioneel bestand dat niet binnenkwam, overnemen uit de nieuwste vorige

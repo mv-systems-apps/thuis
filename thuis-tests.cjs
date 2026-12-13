@@ -1908,6 +1908,16 @@ controle('ronde: meerDanWachtrij alleen als er iets anders veranderde dan de eig
   const t2 = K.schrijfBestand(lees({ artikelen: { lam01: { naam: 'Lampje', soort: 'eenmalig', gekocht: ['2026-11-01T00:00'] } } }));
   return gelijk([K.synchroniseer(t1, [], NU).meerDanWachtrij, K.synchroniseer(t2, [], NU).meerDanWachtrij, K.synchroniseer(t2, [H({ actie: 'zet', soort: 'artikel', id: 'lam01', veld: 'aantal', oud: '', nieuw: '2' })], NU).meerDanWachtrij].join(), 'true,false,false');
 });
+controle('ronde: Aankopen op het maximum; de eigen aankoop duwt de oudste eruit: geen andere verandering (niet alles opnieuw)', () => {
+  const ak = {};
+  for (let i = 0; i < 50; i++) ak['k' + String(1000 + i)] = { naam: 'Melk', tijd: '2026-11-' + String(1 + (i % 19)).padStart(2, '0') + 'T10:' + String(i % 60).padStart(2, '0') };
+  const vol = K.schrijfBestand(lees({ instellingen: { aankopen: { bewaren: '50' } }, aankopen: ak }));
+  const een = K.synchroniseer(vol, [H({ actie: 'aankoop', soort: 'aankoop', id: 'k2000', naam: 'Kaas', tijd: '2026-11-20T10:00' })], NU);
+  /* Lager gezet op de andere telefoon: dan wel (er ging meer weg dan de eigen wachtrij erbij zette). */
+  const lager = K.synchroniseer(K.schrijfBestand(lees({ instellingen: { aankopen: { bewaren: '40' } }, aankopen: ak })),
+    [H({ actie: 'aankoop', soort: 'aankoop', id: 'k2000', naam: 'Kaas', tijd: '2026-11-20T10:00' })], NU);
+  return gelijk([een.meerDanWachtrij, Object.keys(JSON.parse(een.tekst).aankopen).length, lager.meerDanWachtrij].join(), 'false,50,true');
+});
 controle('ronde: zonder wachtrij en zonder terugzetten is er niets te schrijven', () => {
   return gelijk(K.synchroniseer(K.schrijfBestand(lees(VB)), [], NU).gewijzigd, false);
 });

@@ -66,6 +66,10 @@ MEET = """async () => {
     const tw = (t) => { wv.value = t; wv.dispatchEvent(new Event('input')); lay(); };
     m('winkel zonder afdelingen: typen "a"', () => tw('a')); m('winkel zonder afdelingen: typen "ar"', () => tw('ar')); m('winkel zonder afdelingen: typen "art"', () => tw('art')); tw(''); }
   return uit; }"""
+TIK_BEGIN = """() => { toonScherm('boodschappen'); window.__tik = [];
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__tik.push([e.name, e.duration]); }).observe({ type: 'event', durationThreshold: 16, buffered: false }); }"""
+TIK_EIND = """() => { const max = (namen) => Math.round(Math.max(0, ...window.__tik.filter((x) => namen.includes(x[0])).map((x) => x[1])));
+  return { 'tik tot scherm: afvinken': max(['pointerdown', 'pointerup', 'click']), 'tik tot scherm: typen per toets': max(['keydown', 'keypress', 'keyup', 'input', 'beforeinput']) }; }"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME)
@@ -76,12 +80,22 @@ async def main():
         t = await pg.evaluate(DATA, N)
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
         r = await pg.evaluate(MEET)
+        # Van tik tot scherm (zoals de telefoon het voelt): echte tikken en toetsen, gemeten met de Event Timing API
+        # (wachten + verwerken + tekenen), het langste per soort.
+        await pg.evaluate(TIK_BEGIN)
+        for _ in range(3):
+            await pg.click('#winkelLijst .wrij:not(.afgevinkt) .vink'); await pg.wait_for_timeout(400)
+        await pg.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen(); }")
+        await pg.click('#invoerTekst'); await pg.wait_for_timeout(300)
+        await pg.keyboard.type('mel', delay=300); await pg.wait_for_timeout(500)
+        r.update(await pg.evaluate(TIK_EIND))
         await b.close()
     GRENS = {'synchroniseer zonder wachtrij': 250, 'lezen + model': 450, 'Artikelen filter L': 450, 'Artikelen filter W': 300,
              'Artikelen filter R': 300, 'Artikelen filter E': 300, 'Artikelen filter alles': 300, 'zoeken "m"': 300, 'zoeken "mel"': 120,
              'zoeken B "/art"': 300, 'één artikel op de lijst (handelen)': 300, '  tekenAlles() op Op de lijst': 250,
              'tab Boodschappen': 350, 'tab Doen': 600, 'Aankopen openen': 700, 'Recepten': 400,
              'Boodschappen opnieuw tekenen (na afvinken)': 250, 'actie afronden (Doen)': 400, 'typen met een hoeveelheid "artikel 12 250g"': 120,
+             'tik tot scherm: afvinken': 500, 'tik tot scherm: typen per toets': 500,
              'winkel zonder afdelingen: typen "a"': 120, 'winkel zonder afdelingen: typen "ar"': 120, 'winkel zonder afdelingen: typen "art"': 120}
     fout = 0
     if r.get('rondgang gelijk') is not True: print('  FOUT schrijven en lezen geven niet hetzelfde bestand'); fout += 1
