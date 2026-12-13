@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-ssix9MB+xM1O8fvjBm2bwNlUhsH156wE/WDWHmvnlTg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-pgAiFF/p+nK5sT8aj27rHdTJwpJ7HpQARX06eW/Sxlw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -847,6 +847,7 @@ try {
 
 <main id="midden">
   <div id="meldingen" aria-live="polite"></div>
+  <div id="gesproken" class="vh" aria-live="polite"></div>
   <section class="scherm" id="deel" hidden>
     <div id="artikelScherm" hidden></div>
     <div id="actieScherm" hidden></div>
@@ -862,7 +863,8 @@ try {
   <section class="scherm" id="scherm-artikelen" aria-labelledby="tab-artikelen">
     <div class="filters" id="filters" role="group" aria-label="Welke lijst"></div>
     <div class="blok" id="lijstBlok">
-      <div class="kopbalk klapkop" id="lijstKop"><span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal" id="lijstAantal"></span>
+      <div class="kopbalk klapkop" id="lijstKop" role="heading" aria-level="2">
+        <span class="kopnaam" id="lijstTitel">Op de lijst</span><span class="tal" id="lijstAantal"></span>
         <button class="alleskl" type="button" id="lijstKlap" hidden></button><button class="kopknop wekalles" type="button" id="wekAlles" hidden
         aria-label="Alle wekelijkse op de lijst" aria-pressed="false"></button><button class="klappijl" type="button" id="lijstPijl"
         aria-expanded="true" aria-label="Op de lijst dichtklappen"></button></div>
@@ -1012,7 +1014,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00A</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00B</div>
   </section>
 </main>
 
@@ -1147,8 +1149,9 @@ document.documentElement.classList.add('klaar');
    Synchroniseren: sync (rondes: planning, lopend, uitkomst) · syncSessie (eenmalig per sessie) · syncKeuze (wat je koos) · getekend (versie op het scherm) ·
       bezig (wie ook bezig is) · backupStand (dagbackup) ·
      statusGetekend (status in beeld).
-   Meldingen en lagen: meldingKeer (volgnummer) · laagNummer, lagen, tabLaag, backupLaag, basisLaag (terugknop; basisLaag = Thuis afsluiten?) · deelscherm
-     (open deelscherm) · eigenScroll (wanneer je zelf scrolde: sluit het taglijstje).
+   Meldingen en lagen: meldingKeer (volgnummer) · focusPlek (focus terug na hertekenen) · laagNummer, lagen, tabLaag,
+     backupLaag, basisLaag (terugknop; basisLaag = Thuis afsluiten?) · deelscherm (open deelscherm) · eigenScroll (wanneer je
+     zelf scrolde: sluit het taglijstje).
    Instellingen: perLijst, logboekMax, backupTal (aantallen) · lokaal (lokale backup) ·
    lokaalMapH (gekozen map) · donkerInst, donkerTimer (donkere modus) · laatsteTab (tabblad bij weggaan) · schermAan (scherm aan in de
    winkel).
@@ -4291,7 +4294,7 @@ function deelOpen(el, balk) {
     deelscherm.scroll = $('midden').scrollTop;
     /* Waar de focus was (de regel die je opende), om na het sluiten terug te zetten (anders valt hij naar body). */
     const f = document.activeElement, rij = f && f.closest && f.closest('[data-id]');
-    deelscherm.focus = f && f !== document.body ? { el: f, id: rij ? rij.dataset.id : '' } : null;
+    deelscherm.focus = f && f !== document.body ? { el: f, id: rij ? rij.dataset.id : '', elId: f.id || '' } : null;
     const b = $('balk-' + deelscherm.tab);
     if (b) b.hidden = true;
   } else if (deelscherm.el !== el) deelscherm.el.hidden = true;
@@ -4302,6 +4305,13 @@ function deelOpen(el, balk) {
   el.hidden = false;
   if (deelscherm.balk) $(deelscherm.balk).hidden = false;
   naarBoven();
+  /* De focus mee naar het scherm (de terugknop in de kop), tenzij het scherm zelf al een veld koos (een editor). Een
+     beeldje later: Aankopen, Backups en Logboek vullen het scherm pas na het openen. */
+  requestAnimationFrame(() => {
+    if (deelscherm.el !== el || el.contains(document.activeElement)) return;
+    const k = el.querySelector('.terug, .kruis');
+    if (k) k.focus({ preventScroll: true });
+  });
 }
 function deelDicht() {
   if (!deelscherm.el) return;
@@ -4322,7 +4332,7 @@ function deelDicht() {
      getekend, dan de nieuwe regel met dezelfde id. */
   const fo = deelscherm.focus; deelscherm.focus = null;
   if (fo) {
-    let el = fo.el && fo.el.isConnected ? fo.el : null;
+    let el = fo.el && fo.el.isConnected ? fo.el : fo.elId ? $(fo.elId) : null;
     if (!el && fo.id) {
       const r = Array.from(document.querySelectorAll('#midden [data-id]')).find((x) => x.dataset.id === fo.id);
       el = r && (r.querySelector('.tekstknop, button') || r);
@@ -4334,7 +4344,8 @@ function deelDicht() {
    Afgerond, Backups, Logboek). Zijn er wijzigingen, dan eerst de vraag (via de laag, zoals bij terug). */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
-  if (!$('keuze') && !deelscherm.el) return;
+  /* Ook een open winkel of recept (die hebben een eigen stap; terug sluit ze). */
+  if (!$('keuze') && !deelscherm.el && !winkelsStand.open && !receptStand.open) return;
   e.preventDefault();
   history.back();
 });
@@ -4414,6 +4425,28 @@ for (const b of document.querySelectorAll('nav button')) {
 }
 $('wolk').addEventListener('click', () => toonScherm('instellingen'));
 
+/* Voor een schermlezer: kort zeggen wat een tik deed (afvinken, op of van de lijst, afronden), zonder melding op het
+   scherm. */
+function zeg(tekst) { const g = $('gesproken'); g.textContent = ''; setTimeout(() => { g.textContent = tekst; }, 50); }
+/* Na het hertekenen van een lijst staat de focus niet meer op de knop die je gebruikte (die regel is opnieuw gemaakt of
+   weg): dan terug naar dezelfde knop in dezelfde regel, of op die plek de volgende regel (toetsenbord, schermlezer). */
+const focusPlek = { el: null, id: '', klasse: '', lijst: '', index: -1 };
+document.addEventListener('focusin', (e) => {
+  const el = e.target, rij = el && el.closest && el.closest('#midden [data-id]');
+  if (!rij) { focusPlek.el = null; return; }
+  const lijst = rij.parentElement && rij.parentElement.closest('[id]');
+  Object.assign(focusPlek, { el, id: rij.dataset.id, klasse: el === rij ? '' : el.classList[0] || '', lijst: lijst ? lijst.id : 'midden',
+    index: lijst ? [...lijst.querySelectorAll('[data-id]')].indexOf(rij) : -1 });
+});
+new MutationObserver(() => {
+  const f = focusPlek;
+  if (!f.el || f.el.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+  const lijst = $(f.lijst) || $('midden'), rijen = [...lijst.querySelectorAll('[data-id]')];
+  const rij = rijen.find((r) => r.dataset.id === f.id) || rijen[Math.min(f.index, rijen.length - 1)];
+  if (!rij) return;
+  const doel = (f.klasse && rij.querySelector('.' + f.klasse)) || (rij.matches('[tabindex], button') ? rij : rij.querySelector('button, [tabindex="0"]'));
+  if (doel) doel.focus({ preventScroll: true });
+}).observe($('midden'), { childList: true, subtree: true });
 /* Alleen tekenen wat in beeld is; een tabblad tekent zich bij het openen. */
 function tekenAlles() {
   /* Met een deelscherm open alleen dat bijwerken; het tabblad eronder tekent bij sluiten. */
@@ -6613,6 +6646,8 @@ function klapbareKop(o) {
   const kop = document.createElement('div');
   kop.className = o.klasse + ' klapkop' + (o.knop ? ' klapbaar' : '');
   if (o.sleutel) kop.dataset.klap = o.sleutel;
+  /* Een afdeling, Elders of de Winkelmand: een kop (de schermlezer springt van kop naar kop). */
+  if (/\bafdkop\b/.test(o.klasse)) { kop.setAttribute('role', 'heading'); kop.setAttribute('aria-level', '3'); }
   const naam = document.createElement('span');
   if (o.naamKlasse) naam.className = o.naamKlasse;
   naam.textContent = o.titel;
@@ -8567,10 +8602,12 @@ function opWisselen(a, opArtikelen) {
     /* Onthoud de recepten, zodat terugtikken ze er weer bij zet (zoals in de winkel). */
     if (opArtikelen && (scherm.filter === 'L' || scherm.filter === 'E') && normNaam(scherm.zoek) === '') scherm.weggehaald.set(id, bewaarDezeKeer(a));
     handelen(bouwVanDeLijst(a, datumTekst(new Date())));
+    zeg(a.naam + ' van de lijst');
   } else {
     const w = scherm.weggehaald.get(id);
     scherm.weggehaald.delete(id);
     handelen(bouwWeerOpDeLijst(a, model.artikelen.get(id), w, t));
+    zeg(a.naam + ' op de lijst');
   }
 }
 /* De handelingen om een artikel (dat er niet op staat) op de lijst te zetten, op tijdstip t (kern). */
@@ -9502,6 +9539,7 @@ function afvinken(a) {
   }, VERTRAGING));
   handelen(hs);
   trilAfvinken();
+  zeg(a.naam + ' in de winkelmand');
 }
 
 function terugOpLijst(id) {
@@ -9514,6 +9552,7 @@ function terugOpLijst(id) {
   const hs = bouwTerugUitMand(m, artikelOpId.get(id) || null, model.aankopen, tijdstipTekst(new Date())); // kern
   handelen(hs);
   trilAfvinken();
+  zeg(m.naam + ' terug op de lijst');
 }
 
 /* Leegmaken haalt het groepje uit beeld (de aankopen blijven); 6 s terug te zetten. */
@@ -9882,6 +9921,8 @@ function logRij(doel, soort) {
   /* Ook bij 0: een leeg vak lijkt op "nog niet bekend". */
   k.querySelector('.waarde').textContent = String(verz.size);
   k.querySelector('button').addEventListener('click', () => logOpenen(soort));
+  /* Een vaste id: na sluiten van Aankopen of Afgerond gaat de focus terug naar deze (opnieuw getekende) knop. */
+  k.querySelector('button').id = 'naar-' + soort;
   doel.appendChild(k);
 }
 function aankopenRij(doel) { logRij(doel, 'aankoop'); }
@@ -11743,6 +11784,7 @@ function actieAfronden(a) {
   const verstuur = () => { if (!doen.vertrekt.has(a.id)) return; clearTimeout(doen.vertrekt.get(a.id).timer); doen.vertrekt.delete(a.id); handelen(hs); };
   doen.vertrekt.set(a.id, { timer: setTimeout(verstuur, VERTRAGING), verstuur });
   tekenDoen();
+  zeg(a.naam + ' afgerond');
 }
 /* Terugtikken binnen 1,5 s: niets versturen. Later (onder Gedaan) heropenen: weer open, Afgerond blijft. */
 function actieHeropenen(a) {

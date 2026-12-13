@@ -2055,6 +2055,30 @@ const BEGIN = [
       .every((id) => d.getElementById(id).getAttribute('role') === 'search'));
     w.close();
   }
+  if (deel('5z15c7 app: toegankelijk: focus blijft na een tik in de lijst, en de schermlezer hoort wat er gebeurde')) {
+    const op = '2026-11-20T10:00';
+    const w = await start(onedrive('artikel;Appel;op=' + op + '\nartikel;Brood;op=' + op + '\n')); await rust(300); const d = w.document;
+    w.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(20);
+    const knop = d.querySelector('#lijst .item .rondje'); knop.focus(); knop.click(); await slaap(80);
+    const a = d.activeElement;
+    controle('van de lijst gehaald met het toetsenbord: de focus staat weer op een rondje in de lijst (niet op body)', !!a && a.classList.contains('rondje') && !!a.closest('#lijst'),
+      a && (a.id || a.className || a.tagName));
+    controle('… en de schermlezer hoort "Appel van de lijst"', d.getElementById('gesproken').textContent === 'Appel van de lijst', d.getElementById('gesproken').textContent);
+    /* Aankopen openen en sluiten: de focus gaat mee en komt terug op de knop. */
+    w.eval("handelen([{ actie: 'aankoop', soort: 'aankoop', id: 'k1111', naam: 'Kaas', tijd: '2026-11-20T10:00' }])");
+    w.eval("toonScherm('boodschappen')"); await slaap(30);
+    const naar = d.getElementById('naar-aankoop'); naar.focus(); naar.click(); await slaap(60);
+    controle('Aankopen openen: de focus op de terugknop van het scherm', !!d.activeElement && d.activeElement.classList.contains('terug'), d.activeElement && d.activeElement.className);
+    d.activeElement.click(); await slaap(60);
+    controle('Aankopen sluiten: de focus terug op de knop Aankopen', d.activeElement && d.activeElement.id === 'naar-aankoop', d.activeElement && (d.activeElement.id || d.activeElement.tagName));
+    /* Escape in een open winkel: terug naar het overzicht. */
+    nieuweWinkel(w, 'wesc1'); w.eval("toonScherm('winkels'); winkelOpenen('wesc1')"); await slaap(30);
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await slaap(100);
+    controle('Escape in een open winkel: dicht', !w.eval('winkelsStand.open'));
+    controle('koppen: Op de lijst en de afdelingen in Boodschappen zijn koppen voor een schermlezer', d.getElementById('lijstKop').getAttribute('role') === 'heading' &&
+      w.eval("klapbareKop({ klasse: 'afdkop', titel: 'Zuivel', tal: '1', open: true, klik() {} }).getAttribute('aria-level')") === '3');
+    w.close();
+  }
   if (deel('5z15c2 sync: twee vensters vernieuwen de aanmelding één keer (slot)')) {
     const od = onedrive('artikel;Melk\n'); const g = new (require('fake-indexeddb').IDBFactory)();
     const A = await start(od, undefined, g), B = await start(od, undefined, g);

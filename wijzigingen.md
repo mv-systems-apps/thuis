@@ -53,6 +53,9 @@ in git.
 - Toegankelijkheid: Tab vanuit een tekstveld zet de focusrand aan; Ongedaan maken pauzeert met de focus of muis erop;
   met een paneel open is de rest onbereikbaar (inert); de naam van de Wanneer-knoppen begint met wat er staat; de
   titel van het venster noemt het tabblad; de zoekbalken onderin zijn een zoekgebied.
+- Toegankelijkheid: na een tik in een lijst blijft de focus op die regel (of de volgende) en hoort een schermlezer wat
+  er gebeurde ("Melk in de winkelmand"); de focus gaat mee naar Aankopen, Afgerond, Backups en Logboek en terug naar de
+  knop; Escape sluit ook een open winkel of recept; afdelingen en Op de lijst zijn koppen.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
