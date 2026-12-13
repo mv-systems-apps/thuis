@@ -1835,9 +1835,20 @@ const BEGIN = [
     [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)).click(); await slaap(30);
     await slaap(30);
     controle('afgerond: Ongedaan maken: weer afgerond, de regel terug', !bellen().open && hs.querySelectorAll('.aankooprij').length === 2, hs.querySelectorAll('.aankooprij').length);
-    wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Afval').id)"); await slaap(20);
-    controle('afgerond: Opnieuw bij een (herhalende) actie die al open staat: alleen zeggen, als info', /Afval staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || '') &&
-      (dH2.getElementById('m-opnieuw') || { className: '' }).className.includes('info'), JSON.stringify([[...dH2.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent), wH2.eval("JSON.stringify(acties.find((a) => a.naam === 'Afval'))")]));
+    /* Een herhalende (de kopie van die keer bestaat nog): Opnieuw = terug naar die keer, zoals terugtikken onder Gedaan. */
+    const afval = () => wH2.eval("JSON.stringify([acties.filter((a) => a.naam === 'Afval').map((a) => (a.datum || '') + (a.open ? '+' : '-')).sort(), " +
+      "[...model.afgerond.values()].filter((x) => x.naam === 'Afval').length])");
+    const afvalVoor = afval();
+    wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Afval').id)"); await slaap(30);
+    const afvalNa = afval();
+    { const ob = [...dH2.querySelectorAll('.melding button')].find((b) => /Ongedaan maken/.test(b.textContent)); if (ob) ob.click(); } await slaap(30);
+    controle('afgerond: Opnieuw bij een herhalende: terug naar die keer (datum 28 nov, open), kopie en regel weg; Ongedaan maken zet alles terug',
+      afvalNa === JSON.stringify([['2026-11-28+'], 0]) && afval() === afvalVoor, [afvalVoor, afvalNa, afval()].join(' / '));
+    /* Staat de actie al open (hier zelf weer open gezet): alleen zeggen, als info. */
+    wH2.eval("handelen([{ actie: 'zet', soort: 'actie', id: acties.find((a) => a.naam === 'Bellen').id, veld: 'klaar', oud: model.acties.get(acties.find((a) => a.naam === 'Bellen').id).klaar, nieuw: '' }])"); await slaap(20);
+    wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
+    controle('afgerond: Opnieuw bij een actie die al open staat: alleen zeggen, als info', /Bellen staat al open/.test((dH2.getElementById('m-opnieuw') || {}).textContent || '') &&
+      (dH2.getElementById('m-opnieuw') || { className: '' }).className.includes('info'), [...dH2.querySelectorAll('.melding')].map((m) => m.id + ':' + m.textContent).join(' | '));
     wH2.eval("handelen([{ actie: 'weg', soort: 'actie', id: acties.find((a) => a.naam === 'Bellen').id }])"); await slaap(20);
     wH2.eval("logOpnieuw('afgerond', Array.from(model.afgerond.values()).find((x) => x.naam === 'Bellen').id)"); await slaap(20);
     controle('afgerond: Opnieuw bij een verdwenen actie: een nieuwe (zonder datum: had er geen), de regel eruit', !!bellen() && bellen().open && bellen().datum === '' &&

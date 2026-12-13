@@ -1156,7 +1156,8 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   Opnieuw (ook naar rechts vegen, paars met hetzelfde icoon). Bij een aankoop = "nog een keer": de regel blijft en
   het artikel met die naam gaat weer op de lijst (het vaste aantal); bestaat het niet meer, dan een nieuw eenmalig
   artikel. Bij een afgeronde actie = "nog niet klaar": de actie weer open met zijn datum (voorbij: Te laat) en de regel
-  uit Afgerond; bestaat hij niet meer, dan een nieuwe actie met de notitie en datum van toen. Staat het al op de lijst
+  uit Afgerond; bestaat hij niet meer, dan een nieuwe actie met de notitie en datum van toen. Bij een herhalende
+  (de kopie van die keer bestaat nog): terug naar die keer, zoals terugtikken onder Gedaan. Staat het al op de lijst
   of open, dan alleen een melding. Met Ongedaan maken (zet ook de regel terug).
   Zonder tijdstip (de dag zegt genoeg). Bij een aankoop grijs de winkel eronder (een
   aankoop onthoudt de winkel, optioneel veld `winkel`; oudere aankopen hebben hem niet),

@@ -652,6 +652,9 @@ MUTATIES = [
   ('vers lezen: uit het geheugen', '@kvVers', "  const waarde = await kvLees(sleutel);\n  KV_GEHEUGEN.set(sleutel, waarde);\n", "  const waarde = await kvGet(sleutel);\n", 'dom:5z15c2'),
   ('wis-knoppen zonder kruisje', "for (const b of document.querySelectorAll('button.wis:empty')) b.innerHTML = WIS_IC;", "", 'dom:5z59'),
   ('elMet: zonder klasse', '@elMet', "el.className = klasse; ", "", 'dom:5z57'),
+  ('Opnieuw herhalend: staat al open', '@logOpnieuw', "  if (kop && actieOpId.has(kop.id)) {", "  if (false) {", 'dom:5z11 '),
+  ('Opnieuw herhalend: Ongedaan zonder regel terug', '@omkerenMet', "    return bouwLogWeg(model, h.soort, h.id).terug; // kern", "    return [];", 'dom:5z11 '),
+  ('Opnieuw herhalend: Ongedaan zonder de kopie', '@omkerenMet', "    if (h.soort === 'actie') return [{ actie: 'terug'", "    if (h.soort === 'actie') return [];\n    if (false) return [{ actie: 'terug'", 'dom:5z11 '),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

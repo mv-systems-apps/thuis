@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-eiGnlTQkAVjqcRTL4vyWJngA9aZUTw3PZujle5xG2vY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-1W6tv8F7UUOL00XkOaTeWIZtxSh9hBs+6Th3bom3pKo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-015</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-016</div>
   </section>
 </main>
 
@@ -4238,6 +4238,15 @@ function omkeren(hs) {
     if (h.actie === 'zet') return { actie: 'zet', soort: h.soort, id: h.id, veld: h.veld, oud: h.nieuw, nieuw: h.oud };
     if (h.actie === 'afgerond' || h.actie === 'aankoop') return { actie: 'weg', soort: h.soort, id: h.id };
     throw new Error('omkeren kent ' + h.actie + ' niet');
+  });
+}
+/* Zoals omkeren, ook voor weghalen: een actie (terug met het record van nu) en een regel in Afgerond of Aankopen (terug
+   zoals hij was). Vóór het toepassen maken: het leest het model van nu. */
+function omkerenMet(model, hs) {
+  return hs.slice().reverse().flatMap((h) => {
+    if (h.actie !== 'weg') return omkeren([h]);
+    if (h.soort === 'actie') return [{ actie: 'terug', soort: 'actie', id: h.id, record: recordMetWijzigingen('actie', model.acties.get(h.id), {}) }];
+    return bouwLogWeg(model, h.soort, h.id).terug; // kern
   });
 }
 /* Melding met Ongedaan maken, 6 s in beeld. terug: handelingen, of een functie
@@ -10246,6 +10255,16 @@ function logOpnieuw(soort, id) {
     const nid = nieuweId();
     handelen([{ actie: 'nieuw', soort: 'artikel', id: nid, velden: { naam: x.naam, soort: 'eenmalig', op: t } }]);
     ongedaanMelding([{ vet: x.naam }, ' staat weer op de lijst.'], [{ actie: 'weg', soort: 'artikel', id: nid }]);
+    return;
+  }
+  /* Van een herhalende (de kopie van die keer bestaat nog): zoals terugtikken onder Gedaan, terug naar die keer. */
+  const kop = [...model.acties.values()].find((r) => r.afgerond === id && r.van && r.klaar);
+  if (kop && actieOpId.has(kop.id)) {
+    const herh = model.acties.get(kop.van) || null, hs = bouwTerugGedaan(actieOpId.get(kop.id), kop, herh, model.afgerond); // kern
+    const terug = omkerenMet(model, hs);
+    handelen(hs);
+    ongedaanMelding([{ vet: x.naam }, ' staat weer open.'], terug);
+    naarDoenActie(model.acties.has(kop.id) ? kop.id : kop.van);
     return;
   }
   const a = actieOpNaam(nn);
