@@ -655,6 +655,9 @@ MUTATIES = [
   ('Opnieuw herhalend: staat al open', '@logOpnieuw', "  if (kop && actieOpId.has(kop.id)) {", "  if (false) {", 'dom:5z11 '),
   ('Opnieuw herhalend: Ongedaan zonder regel terug', '@omkerenMet', "    return bouwLogWeg(model, h.soort, h.id).terug; // kern", "    return [];", 'dom:5z11 '),
   ('Opnieuw herhalend: Ongedaan zonder de kopie', '@omkerenMet', "    if (h.soort === 'actie') return [{ actie: 'terug'", "    if (h.soort === 'actie') return [];\n    if (false) return [{ actie: 'terug'", 'dom:5z11 '),
+  ('wolkje: even wachten wordt niet gelukt', '@tekenWolk', "else if (sync.fout && sync.drukTot > Date.now()) tekst = 'even wachten';", "else if (false) tekst = 'even wachten';", 'dom:5z15c '),
+  ('wolkje: offline zonder streep', '@tekenWolk', "tekst.startsWith('offline') ? WOLK_STREEP :", "false ? WOLK_STREEP :", 'dom:5z15c '),
+  ('wolkje: even wachten zonder klokje', '@tekenWolk', "tekst === 'even wachten' ? WOLK_KLOK :", "false ? WOLK_KLOK :", 'dom:5z15c '),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

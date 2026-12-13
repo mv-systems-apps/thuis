@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-1W6tv8F7UUOL00XkOaTeWIZtxSh9hBs+6Th3bom3pKo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-QlRiPHeutWc6STFc8hB4+RUa5CCV45bPs7kba8x15qI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -838,7 +838,7 @@ try {
   </div>
   <button id="wolk" type="button" aria-label="Synchroniseren">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-      aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path
+      aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"></path><path id="wolkTeken"
       d="M9.5 13.5l2 2 3.5-3.5"></path></svg>
     <span id="wolkTekst">—</span>
   </button>
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-016</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-017</div>
   </section>
 </main>
 
@@ -6397,6 +6397,7 @@ function tekenToestand(auth, map) {
 }
 $('btnSyncNu').addEventListener('click', (e) => { onleesbaar.eTag = ''; if (sync.aanmelden) aanmelden(e); else planSync(0, true, true); });
 
+const WOLK_VINK = 'M9.5 13.5l2 2 3.5-3.5', WOLK_STREEP = 'M4 4l16 16', WOLK_KLOK = 'M12 11v2.5l1.5 1';
 function tekenWolk() {
   kvGet('map').then((map) => kvGet('auth').then((auth) => {
     tekenToestand(auth, map);
@@ -6407,10 +6408,13 @@ function tekenWolk() {
     else if (sync.bezig) tekst = 'bezig…';
     else if (sync.offline) tekst = 'offline' + (wachtrij.length ? ' · ' + wachtrij.length : '');
     else if (sync.traag) tekst = 'traag' + (wachtrij.length ? ' · ' + wachtrij.length : '');
+    else if (sync.fout && sync.drukTot > Date.now()) tekst = 'even wachten'; // OneDrive vroeg erom: gaat vanzelf over
     else if (sync.fout) tekst = 'niet gelukt';
     else if (sync.laatst) tekst = new Date(sync.laatst).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     else tekst = 'gekoppeld';
     $('wolkTekst').textContent = tekst;
+    /* In het wolkje (zoals Doen): offline een streep erdoor, even wachten een klokje, anders het vinkje. */
+    $('wolkTeken').setAttribute('d', tekst.startsWith('offline') ? WOLK_STREEP : tekst === 'even wachten' ? WOLK_KLOK : WOLK_VINK);
     $('wolk').setAttribute('aria-label', 'Synchroniseren: ' + tekst + (sync.fout ? ' (' + sync.fout + ')' : ''));
   }));
 }

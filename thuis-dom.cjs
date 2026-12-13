@@ -2002,6 +2002,12 @@ const BEGIN = [
     controle('429: de fout in gewone woorden', /OneDrive vraagt om even te wachten \(429\)/.test(wC.eval('sync.fout')), wC.eval('sync.fout'));
     const over = wC.eval('sync.drukTot - Date.now()');
     controle('429 met Retry-After 120: de volgende poging pas na 2 minuten', over > 100000 && over <= 120000, over);
+    await slaap(50);
+    const wolk = () => wC.document.getElementById('wolkTekst').textContent + '|' + wC.document.getElementById('wolkTeken').getAttribute('d');
+    controle('wolkje: OneDrive vraagt te wachten → "even wachten" met een klokje (niet "niet gelukt")', wolk() === 'even wachten|M12 11v2.5l1.5 1', wolk());
+    wC.eval("sync.offline = true; tekenWolk()"); await slaap(50);
+    controle('wolkje: offline → een streep erdoor', /^offline/.test(wolk()) && wolk().endsWith('|M4 4l16 16'), wolk());
+    wC.eval("sync.offline = false; tekenWolk()"); await slaap(50);
     const n = odC.verzoeken.length;
     wC.eval('planSync(0, true)'); await slaap(800);
     controle('429: binnen de wachttijd geen nieuw verzoek', odC.verzoeken.length === n, odC.verzoeken.slice(n).join());

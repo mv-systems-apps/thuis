@@ -76,6 +76,8 @@ in git.
 - Een afgeronde actie weer open (Opnieuw in Afgerond, of terugtikken onder Gedaan) = nog niet klaar: de regel gaat uit
   Afgerond en de datum blijft (voorbij: Te laat). Ongedaan maken zet beide terug. Een herhalende gaat terug naar die
   keer, zoals terugtikken onder Gedaan.
+- Het wolkje (zoals Doen): offline een streep erdoor; vraagt OneDrive om even te wachten, dan "even wachten" met een
+  klokje in plaats van "niet gelukt".
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
