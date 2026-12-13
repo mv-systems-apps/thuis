@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-k/XrxOpv/sVxsh56iLPOG9KccTQqEwHdFx8crFp2Iuk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-ssix9MB+xM1O8fvjBm2bwNlUhsH156wE/WDWHmvnlTg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -334,6 +334,7 @@ try {
   .aftel{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--aftel);transform-origin:left;animation:aftellen linear forwards}
   @keyframes aftellen{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media (prefers-reduced-motion:reduce){.aftel{animation-timing-function:steps(6)}}
+  .melding.pauze .aftel{animation-play-state:paused}
   .melding .knop.warn{background:var(--warnvlak);color:var(--warntekst);border-color:var(--warnvlak)}
   body.geenselectie,body.geenselectie *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .melding .knoppen .knop.vinkknop.kruisknop{background:transparent;border:2px solid var(--warnvlak)}
@@ -1011,11 +1012,11 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-009</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00A</div>
   </section>
 </main>
 
-<div class="onderbalk" id="balk-artikelen">
+<div class="onderbalk" role="search" id="balk-artikelen">
   <div class="invoerbalk">
     <button class="linksknop terugknop" id="invoerZoek" type="button"></button>
     <button class="linksknop terugknop" id="invoerTerug" type="button" aria-label="Annuleren" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none"
@@ -1037,7 +1038,7 @@ try {
     <button class="knop" id="artikelOpslaan" type="button">Opslaan</button>
   </div>
 </div>
-<div class="onderbalk" id="balk-log" hidden>
+<div class="onderbalk" role="search" id="balk-log" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="logLinks" type="button" aria-label="Zoeken"></button>
     <input id="logZoek" type="search" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">
@@ -1045,7 +1046,7 @@ try {
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
   </div>
 </div>
-<div class="onderbalk" id="balk-boodschappen" hidden>
+<div class="onderbalk" role="search" id="balk-boodschappen" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="bzLinks" type="button" aria-label="Zoeken"></button>
     <input id="bzTekst" type="search" placeholder="Zoeken" aria-label="Zoeken in Boodschappen" autocomplete="off" autocapitalize="sentences"
@@ -1054,7 +1055,7 @@ try {
       stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
   </div>
 </div>
-<div class="onderbalk" id="balk-doen" hidden>
+<div class="onderbalk" role="search" id="balk-doen" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="doenLinks" type="button" aria-label="Zoeken"></button>
     <input id="doenTekst" type="search" placeholder="Actie" aria-label="Actie zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
@@ -1073,7 +1074,7 @@ try {
     <button class="knop" id="actieOpslaan" type="button">Opslaan</button>
   </div>
 </div>
-<div class="onderbalk" id="balk-winkels" hidden>
+<div class="onderbalk" role="search" id="balk-winkels" hidden>
   <div class="invoerbalk">
     <button class="linksknop terugknop links" id="winkelsLinks" type="button" aria-label="Zoeken"></button>
     <input id="winkelsTekst" type="search" placeholder="Winkel" aria-label="Winkel zoeken of toevoegen" autocomplete="off" autocapitalize="sentences"
@@ -4229,10 +4230,19 @@ function ongedaanMelding(tekst, terug, voorvoegsel) {
 /* De enige meldingen die vanzelf weggaan (6 s, met een aftelbalkje): Ongedaan maken, en bij de lokale backup de
    herinnering en "opgeslagen" (bewust). Alle andere blijven tot je ze wegtikt.
    Na 6 s weg, maar alleen als het nog dezelfde melding is: een nieuwere met dezelfde naam (bv. een fout bij de
-   volgende backup) blijft staan. */
+   volgende backup) blijft staan. Niet zolang de focus erop staat of de muis erboven is (dan pauzeert ook het
+   aftelbalkje): wie met het toetsenbord of een schermlezer naar Ongedaan maken gaat, moet er ook bij kunnen. */
 function meldingTijdelijk(id) {
   const el = $(id), keer = el && el.dataset.keer;
-  setTimeout(() => { const nu = $(id); if (nu && nu.dataset.keer === keer) nu.remove(); }, ONGEDAAN);
+  if (!el) return;
+  let over = ONGEDAAN, begin = 0, klok = 0;
+  const weg = () => { const nu = $(id); if (nu && nu.dataset.keer === keer) nu.remove(); };
+  const loop = () => { if (klok || el.dataset.keer !== keer) return; begin = Date.now(); klok = setTimeout(weg, over); el.classList.remove('pauze'); };
+  const stop = () => { if (!klok) return; clearTimeout(klok); klok = 0; over = Math.max(1000, over - (Date.now() - begin)); el.classList.add('pauze'); };
+  el.addEventListener('focusin', stop); el.addEventListener('mouseenter', stop);
+  el.addEventListener('focusout', () => setTimeout(() => { if (!el.contains(document.activeElement)) loop(); }, 0));
+  el.addEventListener('mouseleave', () => { if (!el.contains(document.activeElement)) loop(); });
+  loop();
 }
 
 /* ---------- terugknop ---------- */
@@ -4351,6 +4361,9 @@ function toonScherm(naam) {
   if (actieBewerk.id && bdGewijzigd()) { actieVraag(() => toonScherm(naam)); return; }
   deelscherm.wissel = true;
   try { tabWisselen(vorig, naam); } finally { deelscherm.wissel = false; }
+  /* De titel van het venster zegt welk tabblad (voor een schermlezer en de lijst met vensters). */
+  const tab = document.querySelector('nav [data-scherm="' + naam + '"]');
+  document.title = 'Thuis · ' + (tab ? tab.getAttribute('aria-label') : naam);
   metenLater(); // wat op dit tabblad nog niet gemeten kon worden
   schermAanBijwerken();
 }
@@ -7128,7 +7141,7 @@ function keuzeGekozenInBeeld(opties) {
 function sluitKeuze() {
   const k = $('keuze');
   if (!k) return;
-  laagDicht(k.laag); k.remove();
+  laagDicht(k.laag); k.remove(); achtergrondInert();
   focusTerug(k);
   /* naSluiten: hoe dan ook dicht (kiezen, kruisje, achtergrond, terugknop), daarna terug naar waar je was. */
   if (k.naSluiten) setTimeout(k.naSluiten, 0);
@@ -7139,10 +7152,19 @@ function focusTerug(k) {
   if (f && f.isConnected && f !== document.body && typeof f.focus === 'function' && !f.matches('input,textarea,select,[contenteditable]')) f.focus({
     preventScroll: true });
 }
+/* Met een paneel open is de rest van de pagina onbereikbaar (inert), ook voor een schermlezer (Chrome negeert
+   aria-modal): alles direct in body behalve het paneel en het lijstje erboven. Volgt vanzelf openen en sluiten. */
+function achtergrondInert() {
+  const open = !!$('keuze');
+  for (const el of document.body.children) if (el.id !== 'keuze' && el.id !== 'keuzeWacht' && el.id !== 'tagLijst' && el.inert !== open) el.inert = open;
+}
+/* Meteen bij openen en sluiten (anders kan een focus direct daarna niet op de pagina), en als vangnet bij elke
+   verandering in body. */
+new MutationObserver(achtergrondInert).observe(document.body, { childList: true });
 /* Een paneel tonen, als laag: terug sluit het (of vraagt eerst, via k.vraag). zonderLaag: geen eigen stap (de vraag
    "Thuis afsluiten?": nog eens terug sluit dan de app). */
 function keuzeTonen(k, zonderLaag) {
-  document.body.appendChild(k);
+  document.body.appendChild(k); achtergrondInert();
   /* Focus in het paneel en erin houden (Tab gaat rond), zodat een schermlezer of
      toetsenbord niet achter het paneel belandt. */
   if (!k.contains(document.activeElement)) { const kr = k.querySelector('.kruis'); if (kr) kr.focus({ preventScroll: true }); }
@@ -7157,7 +7179,7 @@ function keuzeTonen(k, zonderLaag) {
   if (zonderLaag) { paneelVegen(k); return; }
   k.laag = laagOpen(() => {
     if (k.vraag) { const v = k.vraag(); if (v) return v; }
-    k.remove();
+    k.remove(); achtergrondInert();
     focusTerug(k);
     if (k.naSluiten) setTimeout(k.naSluiten, 0);
     return true;
@@ -11922,7 +11944,8 @@ function segment(doel, opties, nu, kies, kleur) {
     b.type = 'button'; b.className = 'segic';
     b.innerHTML = svgIcoon(g.pad(kl), kl, 20) + '<span></span>';
     b.lastChild.textContent = g.kort;
-    b.setAttribute('aria-label', g.lang);
+    /* De naam begint met wat er staat (spraakbediening: "tik Wk"), dan het hele woord. */
+    b.setAttribute('aria-label', g.kort === g.lang ? g.lang : g.kort + ', ' + g.lang.toLowerCase());
     b.setAttribute('aria-pressed', String(aan));
     /* Kan niet bij deze periode: vaag en uit (zoals Doen). */
     if (uit) b.disabled = true;
@@ -11935,7 +11958,7 @@ function herhaalBij(soort) { return soort === 'dag' ? 'week' : soort; }
 function herhaalKnop(soort, herhaalInBeeld) {
   const hk = document.createElement('button'), aan = !!actieBewerk.herhaal;
   hk.type = 'button'; hk.id = 'herhaalAan'; hk.className = 'segic herhaalaan';
-  hk.setAttribute('role', 'switch'); hk.setAttribute('aria-checked', String(aan)); hk.setAttribute('aria-label', 'Herhalen');
+  hk.setAttribute('role', 'switch'); hk.setAttribute('aria-checked', String(aan)); hk.setAttribute('aria-label', 'Herh., herhalen');
   hk.innerHTML = HERHAAL_AAN_IC + '<span>Herh.</span>';
   hk.disabled = !soort;
   hk.addEventListener('click', () => {
@@ -12907,7 +12930,9 @@ async function opslagVastzetten() {
    ook als de app een knop focust (het kruisje van een paneel). */
 const TOETS_NAV = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 document.addEventListener('keydown', (e) => {
-  if (TOETS_NAV.has(e.key) && !e.target.closest('input, textarea')) document.documentElement.classList.add('toets');
+  /* Tab telt altijd (ook vanuit een tekstveld: dan ga je naar het volgende element); pijltjes alleen buiten een
+     tekstveld (daar verplaatsen ze de cursor). */
+  if (e.key === 'Tab' || (TOETS_NAV.has(e.key) && !e.target.closest('input, textarea'))) document.documentElement.classList.add('toets');
 }, true);
 document.addEventListener('pointerdown', () => document.documentElement.classList.remove('toets'), true);
 document.addEventListener('visibilitychange', () => {

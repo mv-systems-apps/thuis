@@ -50,6 +50,9 @@ in git.
 - Schuld: zes bewakers die een afgeronde opknapbeurt vastpinden weg (de afspraken staan in ontwerp.md §7a); opzoeken
   van winkels en recepten op naam via winkelOpNaam/receptOpNaam; kerntests op dezelfde testdatum als de schermtests
   (30 nov); kleine namen en commentaar.
+- Toegankelijkheid: Tab vanuit een tekstveld zet de focusrand aan; Ongedaan maken pauzeert met de focus of muis erop;
+  met een paneel open is de rest onbereikbaar (inert); de naam van de Wanneer-knoppen begint met wat er staat; de
+  titel van het venster noemt het tabblad; de zoekbalken onderin zijn een zoekgebied.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

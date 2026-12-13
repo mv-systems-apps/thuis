@@ -1059,6 +1059,9 @@ const BEGIN = [
     rijC('Vuilnis buiten zetten').querySelector('.tekst').click(); await slaap(30);
     controle('doen: bewerkscherm met Actie, Notitie, Link, Wanneer (niets gekozen, Herh. uit en vaag), geen Herhalen', !dC.getElementById('actieScherm').hidden && dC.getElementById('actieNaam').value === 'Vuilnis buiten zetten'
       && [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.textContent).join() === 'Dag,Wk,Mnd,Kw.,Jr,Herh.' && !dC.querySelector('#wanneerSoort [aria-pressed="true"]') && dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalVeld').hidden);
+    const namen = [...dC.querySelectorAll('#wanneerSoort button')].map((b) => b.getAttribute('aria-label') || b.textContent);
+    controle('Wanneer: de naam van elke knop begint met wat er staat (Wk, week; Kw., kwartaal)', [...dC.querySelectorAll('#wanneerSoort button')]
+      .every((b, i) => namen[i].startsWith(b.textContent)), namen.join(' | '));
     [...dC.querySelectorAll('#wanneerSoort button')][0].click(); await slaap(10);
     controle('doen: Dag gekozen: Herh. te kiezen, Herhalen nog niet in beeld', !dC.getElementById('herhaalAan').disabled && dC.getElementById('herhaalAan').getAttribute('aria-checked') === 'false' && dC.getElementById('herhaalVeld').hidden);
     dC.getElementById('herhaalAan').click(); await slaap(10);
@@ -2028,6 +2031,28 @@ const BEGIN = [
     w.eval('planSync(0, true)'); await rust(1500);
     controle('thuis.json groter dan 5 MB: fout "te groot", geen download', /te groot/.test(w.eval('sync.fout')) && !od.verzoeken.slice(n).some((v) => v.includes('download.test')),
       w.eval('sync.fout'));
+    w.close();
+  }
+  if (deel('5z15c6 app: toegankelijk: Tab vanuit een tekstveld, Ongedaan maken pauzeert met de focus erop')) {
+    const w = await start(onedrive('artikel;Melk;op=2026-11-20T10:00\nartikel;Kaas\n')); await rust(300); const d = w.document;
+    const vak = d.getElementById('invoerTekst'); vak.focus();
+    vak.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    controle('Tab vanuit een tekstveld: de focusrand gaat aan', d.documentElement.classList.contains('toets'));
+    w.eval("ongedaanMelding('Proef weg.', [])"); await slaap(20);
+    const m = () => [...d.querySelectorAll('.melding')].find((x) => /Proef weg/.test(x.textContent));
+    m().querySelector('button').focus(); await slaap(8000);
+    controle('Ongedaan maken met de focus erop: blijft staan (na 8 s), aftelbalkje gepauzeerd', !!m() && m().classList.contains('pauze'));
+    m().querySelector('button').blur(); d.body.focus(); await slaap(8000);
+    controle('… focus weg: daarna toch weg', !m());
+    w.eval("bevestigPaneel({ titel: 'Zeker?', opJa: () => {} })"); await slaap(20);
+    const achter = () => [...d.body.children].filter((x) => x.id !== 'keuze' && x.id !== 'tagLijst');
+    controle('paneel open: de rest van de pagina onbereikbaar (inert)', achter().every((x) => x.inert === true));
+    w.eval('sluitKeuze()'); await slaap(20);
+    controle('paneel dicht: weer bereikbaar', achter().every((x) => !x.inert));
+    w.eval("toonScherm('doen')"); await slaap(20);
+    controle('de titel van het venster noemt het tabblad', d.title === 'Thuis · Doen', d.title);
+    controle('de balken onderin met een zoekvak zijn een zoekgebied (role=search)', ['balk-artikelen', 'balk-log', 'balk-boodschappen', 'balk-doen', 'balk-winkels']
+      .every((id) => d.getElementById(id).getAttribute('role') === 'search'));
     w.close();
   }
   if (deel('5z15c2 sync: twee vensters vernieuwen de aanmelding één keer (slot)')) {

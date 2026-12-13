@@ -539,7 +539,7 @@ async def main():
                 await pg.evaluate("() => { toonScherm('doen'); actieOpenen(acties[0].id); }"); await pg.wait_for_timeout(200)
                 await pg.click('#wanneerSoort button[aria-label="Dag"]'); await pg.wait_for_timeout(700)
                 await pg.click('#herhaalAan'); await pg.wait_for_timeout(300)
-                await pg.click('#herhaalSoort button[aria-label="Maand"]'); await pg.wait_for_timeout(800)
+                await pg.click('#herhaalSoort button[aria-label="Mnd, maand"]'); await pg.wait_for_timeout(800)
                 r = await pg.evaluate('''() => { const u = document.getElementById('herhaalUitleg').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
                   const res = [!!document.getElementById('herhaalUitleg').textContent, u.bottom <= m.bottom + 1, u.top >= m.top]; document.getElementById('actieDicht').click();
                   const k = document.getElementById('keuze'); if (k) [...k.querySelectorAll('.knop')][0].click(); return res.join(); }''')
