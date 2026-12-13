@@ -319,7 +319,7 @@ async def main():
                 vensters = []
                 for hoog in (700, 400):
                     await pg.set_viewport_size({'width': 360, 'height': hoog}); await pg.wait_for_timeout(100)
-                    await pg.evaluate("() => { handelen([{ actie: 'afgerond', soort: 'afgerond', id: 'hv001', naam: 'Lang', tijd: '2026-11-20T10:00', notitie: " + LANG + " }]); logRegelWeg('afgerond', 'hv001'); }")
+                    await pg.evaluate("() => { handelen([{ actie: 'afgerond', soort: 'afgerond', id: 'hv001', naam: 'Lang', tijd: '2026-11-20T10:00', notitie: " + LANG + " }]); logRegelPaneel('afgerond', 'hv001'); }")
                     await pg.wait_for_timeout(150); vensters.append(await pg.evaluate(KNOP)); await pg.evaluate('() => sluitKeuze()')
                     await pg.evaluate("() => { handelen([{ actie: 'nieuw', soort: 'recept', id: 'rlv01', velden: { naam: 'Lang', notitie: " + LANG + " } }]); receptBewerken(recepten.find((r) => r.id === 'rlv01')); }")
                     await pg.wait_for_timeout(150); vensters.append(await pg.evaluate(KNOP)); await pg.evaluate('() => sluitKeuze()')
@@ -839,7 +839,7 @@ async def main():
                 pr = await q.evaluate("""() => { const m = (p) => [getComputedStyle(p).backgroundColor, getComputedStyle(p).borderTopWidth + ' ' + getComputedStyle(p).borderTopColor, /#B4232A/.test(p.innerHTML)].join('|');
                   const uit = []; toonScherm('doen'); actieOpenen('ac1'); uit.push(m(document.querySelector('#balk-actie .prul'))); actieDicht();
                   toonScherm('artikelen'); artikelOpenen(artikelen[0].id); uit.push(m(document.querySelector('#balk-artikel .prul'))); artikelDicht();
-                  handelen([{ actie: 'aankoop', soort: 'aankoop', id: 'akp01', naam: 'Melk', tijd: tijdstipTekst(new Date()) }]); logRegelWeg('aankoop', 'akp01');
+                  handelen([{ actie: 'aankoop', soort: 'aankoop', id: 'akp01', naam: 'Melk', tijd: tijdstipTekst(new Date()) }]); logRegelPaneel('aankoop', 'akp01');
                   uit.push(m(document.querySelector('#keuze .bewerkknoppen .prul'))); const o = document.querySelector('#keuze .opnknop');
                   uit.push(o && o.innerHTML.includes('M4 6h10M4 12h10M4 18h6') && o.innerHTML.includes('M18 14v6M15 17h6')); sluitKeuze();
                   toonScherm('winkels'); winkelBewerken(winkelOpId.get('pls')); uit.push(m(document.querySelector('#keuze .bewerkknoppen .prul'))); sluitKeuze();

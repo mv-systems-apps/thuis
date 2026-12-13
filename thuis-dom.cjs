@@ -2102,6 +2102,7 @@ const BEGIN = [
     const kr = d.querySelector('#aankopenScherm .aankooprij[data-id="k1111"]');
     w.eval('veegActies(arguments[0]).links()'.replace('arguments[0]', "document.querySelector('#aankopenScherm .aankooprij[data-id=\"k1111\"]')")); await slaap(30);
     controle('Aankopen: naar links vegen opent het venster van de regel (niet meteen weg)', !!kr && !!d.getElementById('keuze') && w.eval("model.aankopen.has('k1111')"));
+    controle('het venster van een regel heet logRegelPaneel (opent, verwijdert niet)', w.eval("typeof logRegelPaneel === 'function' && typeof logRegelWeg === 'undefined'"));
     w.eval('sluitKeuze(); logSluiten()'); await slaap(20);
     controle('klappijl: een vaste naam, open of dicht via aria-expanded (niet dubbel voorgelezen)', w.eval("[klapPijl('Zuivel', true), klapPijl('Zuivel', false)].map((p) => p.getAttribute('aria-label') + '/' + p.getAttribute('aria-expanded')).join()") === 'Zuivel/true,Zuivel/false');
     controle('koppen: Op de lijst en de afdelingen in Boodschappen zijn koppen voor een schermlezer', d.getElementById('lijstKop').getAttribute('role') === 'heading' &&

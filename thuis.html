@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-HXgO3RwqGoTC5Gw7euz2rhp6uIXdRSE+EItbbQp1VBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-LmgJU+em59Fdhy6ph5W7lGhR4ai8nDKa3YWFJox0MLg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-013</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-014</div>
   </section>
 </main>
 
@@ -6787,7 +6787,7 @@ function veegActies(r) {
   if (r.classList.contains('aankooprij')) {
     const soort = logStand.open;
     /* Naar links: het venster van de regel (zoals Doen; daar staat de prullenbak), niet meteen verwijderen. */
-    return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelWeg(soort, id), opnieuw: true } : {};
+    return soort && id ? { rechts: () => logOpnieuw(soort, id), links: () => logRegelPaneel(soort, id), opnieuw: true } : {};
   }
   const rondje = r.querySelector('.rondje');
   const rechts = rondje ? () => rondje.click() : null;
@@ -9984,7 +9984,7 @@ function logOpenen(soort) {
   doel.querySelector('.terug').addEventListener('click', () => logSluiten());
   doel.querySelector('.loglijst').addEventListener('click', (e) => {
     const rij = e.target.closest('.aankooprij');
-    if (rij) logRegelWeg(soort, rij.dataset.id);
+    if (rij) logRegelPaneel(soort, rij.dataset.id);
   });
   logStand.laag = laagOpen(() => { logStand.laag = null; logSluiten(); return true; });
   tekenLog();
@@ -10129,7 +10129,7 @@ function logRegelHtml(aankoop) {
 /* Een regel in Aankopen of Afgerond: de velden te wijzigen (naam, datum, tijd; bij een aankoop de winkel, ook
    "onzeker" weghalen; bij Afgerond de notitie), met onderin de prullenbak, Opnieuw (icoon) en Opslaan. Annuleren gaat met het kruisje.
    st: wat er nu in de velden staat (blijft bewaard als je tussendoor een winkel kiest). */
-function logRegelWeg(soort, id, st) {
+function logRegelPaneel(soort, id, st) {
   const x = verzameling(model, soort).get(id);
   if (!x) return;
   const aankoop = soort === 'aankoop';
@@ -10176,7 +10176,7 @@ function logVeranderd(x, st, metNotitie) {
 /* De winkel van een aankoop: Huidig (met vraagteken als onzeker; daaronder dezelfde winkel "zeker" en Onbekend),
    dan Favorieten en Overige winkels, zoals bij "Welke winkel?". Kiezen of het kruisje: terug naar de aankoop. */
 function logWinkelKiezen(soort, id, st) {
-  const terug = () => logRegelWeg(soort, id, st);
+  const terug = () => logRegelPaneel(soort, id, st);
   const w = winkelOpId.get(st.winkel);
   const huidig = [];
   if (st.winkel) huidig.push({ id: 'nu', naam: (w ? w.naam : 'Verwijderde winkel') + (st.onzeker ? '?' : ''), actief: true, icoon: ICOON_WINKEL(KL.paars) });
