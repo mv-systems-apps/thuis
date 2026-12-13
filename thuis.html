@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-43njkGjzF6SAkkQHq6yjW5hP0xOBb6dZfUTy9HVBxaM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eTYSinyvgd7plct211zUPbikn+/tySULtGJSRu1nKiw=' 'sha256-11nlI6cfG4ZlkUVFRbHhHDu3UUukg5MfGZfEY5jjiUE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1007,7 +1007,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295C-017</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-001</div>
   </section>
 </main>
 
@@ -1198,6 +1198,7 @@ const M = Object.freeze({
   versie: 'm-versie',
   vervallen: 'm-vervallen',
   weerop: 'm-weerop',
+  weeraf: 'm-weeraf',
   weg: 'm-weg',
   wegVoor: 'm-weg-'
 });
@@ -1401,7 +1402,7 @@ const SCHEMA = {
       naZet: (r, h, nieuw) => {
         const dag = String(h.t || '').slice(0, 10);
         if (nieuw === 'eenmalig' && DATUM.test(dag) && dag > (r.weg || '')) { r.weg = dag; if (!r.op) wegTijd(r, h); }
-        eenmaligHoeveel(r);
+        eenmaligHoeveel(r); SCHEMA.artikel.wegtijd.rechtzet(r); // wegtijd hoort alleen bij eenmalig
       } },
     aantal: { type: 'aantal', zet: true, geldig: OOK_LEEG((v) => AANTAL.test(v)) },
     notitie: { type: 'tekst', zet: true },
@@ -1416,6 +1417,9 @@ const SCHEMA = {
        ("2026-11-29T06:33|2026-11-29T07:33"). Alleen om te vergelijken wie het laatst was (weerop), los van tijdzone en
        zomer-/wintertijd; zet de kern zelf. Hoort het niet bij de huidige op, dan telt het niet. */
     opu: { type: 'tekst', geldig: OOK_LEEG((v) => /^\d{4}-\d\d-\d\dT\d\d:\d\d\|/.test(v)) },
+    /* afu: wanneer het (door afvinken of eraf halen) van de lijst ging, in wereldtijd. Zo wint een oude "weer op de
+       lijst" (bv. offline terug uit de mand) niet van een latere aankoop door de ander (weeraf). Zet de kern zelf. */
+    afu: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) },
     weg: { type: 'datum', zet: true, geldig: OOK_LEEG((v) => DATUM.test(v)), samen: 'nieuwste' },
     /* Tijdstip dat een eenmalig artikel van de lijst ging (kopen of weghalen): alleen voor de volgorde van het
        Niet op de lijst (het laatste bovenaan), niet getoond. Zet de kern zelf (geen eigen handeling). */
@@ -1504,7 +1508,11 @@ const SCHEMA = {
       type: 'tekst'
     }, hoeveel: {
       type: 'tekst', geldig: OOK_LEEG(hoeveelGeldig)
-    }, onzeker: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') }, gewijzigd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) }
+    }, onzeker: { type: 'tekst', geldig: OOK_LEEG((v) => v === '1') }, gewijzigd: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) },
+    /* artikel en keer: van welk artikel, en voor welke keer op de lijst (de op van toen). Zo herkent de kern een tweede
+       afvinken van dezelfde keer (de ander vinkte ook af) en legt hij een echte aankoop toch vast als de ander het
+       intussen alleen van de lijst haalde. Optioneel (oudere regels hebben ze niet). */
+    artikel: { type: 'tekst', geldig: OOK_LEEG((v) => ID_PATROON.test(v)) }, keer: { type: 'tekst', geldig: OOK_LEEG((v) => TIJDSTIP.test(v)) }
   },
   /* notitie, datum en herhaal: van de actie op het moment van afronden (zoals Doen), om terug te zien; optioneel (oudere
      regels hebben ze niet). De notitie is achteraf te wijzigen. */
@@ -2000,7 +2008,7 @@ const HANDELINGEN = {
   afdWeg: { soort: 'winkel', bestaand: true, doe: handelAfdWeg, ids: ['id', 'afd'] },
   volgorde: { soort: 'winkel', bestaand: true, doe: handelVolgorde, ids: ['id', 'volgorde'] },
   instelling: { soort: null, bestaand: false, doe: handelInstelling, ids: [] },
-  aankoop: { soort: 'aankoop', bestaand: false, doe: handelAankoop, ids: ['id', 'winkel'] },
+  aankoop: { soort: 'aankoop', bestaand: false, doe: handelAankoop, ids: ['id', 'winkel', 'artikel'] },
   afgerond: { soort: 'afgerond', bestaand: false, doe: handelAankoop, ids: ['id'] },
   /* Een regel in Aankopen of Afgerond wijzigen: naam, tijd; bij een aankoop ook winkel en onzeker. */
   logZet: { soort: null, bestaand: true, doe: handelLogZet, ids: ['id', 'winkel'] },
@@ -2035,7 +2043,7 @@ function opMetWereldtijd(verz, h, doe) {
   const res = doe();
   const r = verz.get(res && res.id ? res.id : h.id) || voor;
   if (!r) return res;
-  if (!r.op) r.opu = '';
+  if (!r.op) { r.opu = ''; if (voorOp) { const t = handelingTijd(h); if (t) r.afu = t; } }
   else if (r.op !== voorOp) { const t = handelingTijd(h); r.opu = t ? t + '|' + r.op : ''; }
   return res;
 }
@@ -2059,11 +2067,14 @@ function handelNieuw(model, h, verz) {
     /* Wat de eerste leeg liet, aanvullen met wat de tweede invulde (verpakking, hoeveelheid, notitie, link, deze keer …);
        wat beide invulden, blijft van de eerste. Niet: wanneer, wie, kopie-velden. */
     if (zelfde.id !== h.id) samenvoegVelden(h.soort, zelfde, v);
+    if (h.soort === 'artikel') eenmaligHoeveel(zelfde);
     return zelfde.id === h.id ? { status: 'al' } : { status: 'samengevoegd', id: zelfde.id };
   }
   const o = Object.assign({}, v);
   if (h.soort === 'winkel') o.afdelingen = [];
   try { verz.set(h.id, recordUitJson(h.soort, h.id, o)); } catch (e) { return { status: 'vervallen', reden: 'ongeldig' }; }
+  /* Eenmalig met een hoeveelheid ("stroop 450g" getypt): meteen als hoeveel opslaan, zoals lezen het rechtzet. */
+  if (h.soort === 'artikel') eenmaligHoeveel(verz.get(h.id));
   return { status: 'ok' };
 }
 
@@ -2163,6 +2174,12 @@ function handelZet(model, h, verz, r) {
   const zet = () => { doel[h.veld] = nieuw; if (spec.naZet) spec.naZet(r, h, nieuw); };
   const gelijk = () => (spec.bijGelijk && spec.bijGelijk(r, h, nieuw) ? { status: 'ok' } : { status: 'al' });
   if (cur === nieuw) return gelijk();
+  /* Weer op de lijst, maar de ander kocht het of haalde het er later af dan jij tikte: dat wint (het recentste), met een
+     melding; zoals weerop andersom. */
+  if (h.veld === 'op' && oud === '' && nieuw !== '' && cur === '' && r.afu) {
+    const hu = handelingTijd(h);
+    if (hu && r.afu > hu) return { status: 'weeraf' };
+  }
   if (cur === oud) { zet(); return { status: 'ok' }; }
   if (spec.samen === 'lijst') {
     /* Op of van de lijst: staat het er bij beiden op, dan is er niets te doen (behalve de eigen regel bij gelijk). */
@@ -2200,12 +2217,21 @@ function zetNaam(verz, h, r) {
 /* Een regel in een gedeeld logboek (aankoop of afgerond); dezelfde id twee keer = één keer. */
 function handelAankoop(model, h, verz) {
   if (verz.has(h.id)) return { status: 'al' };
-  /* Afgevinkt terwijl de ander het al had afgevinkt (die keer op de lijst is voorbij): geen tweede aankoop. */
-  if (h.soort === 'aankoop' && isTekst(h.artikel) && isTekst(h.keer)) {
-    const a = model.artikelen.get(h.artikel);
-    if (a && a.op !== h.keer) return { status: 'al' };
+  const perKeer = h.soort === 'aankoop' && isTekst(h.artikel) && ID_PATROON.test(h.artikel) && isTekst(h.keer) && TIJDSTIP.test(h.keer);
+  /* Afgevinkt terwijl de ander die keer al had afgevinkt: geen tweede aankoop. Herkend aan een aankoop van hetzelfde
+     artikel voor dezelfde keer; bij een oudere regel zonder artikel en keer aan dezelfde naam op dezelfde dag (zoals
+     aankopenOpDag), en alleen als die keer voorbij is. Haalde de ander het alleen van de lijst (of eraf en er weer op),
+     dan is er geen aankoop van die keer: dan wordt deze gewoon vastgelegd. */
+  if (perKeer) {
+    const a = model.artikelen.get(h.artikel), voorbij = a && a.op !== h.keer;
+    const dag = String(h.tijd || '').slice(0, 10), nn = normNaam(h.naam);
+    for (const k of verz.values()) {
+      const zelfde = k.artikel ? k.artikel === h.artikel && k.keer === h.keer : voorbij && String(k.tijd).slice(0, 10) === dag && normNaam(k.naam) === nn;
+      if (zelfde) return { status: 'al' };
+    }
   }
   const o = { naam: h.naam, tijd: h.tijd };
+  if (perKeer) { o.artikel = h.artikel; o.keer = h.keer; }
   if (h.soort === 'aankoop' && isTekst(h.winkel) && h.winkel) o.winkel = h.winkel;
   if (h.soort === 'aankoop' && h.onzeker === '1') o.onzeker = '1';
   /* De hoeveelheid van die keer (zoals op de lijst stond), om later terug te zien. */
@@ -2400,7 +2426,11 @@ function handelVoor(model, h, verz, r) {
   const bron = isTekst(h.bron) ? model.artikelen.get(h.bron) : r;
   if (isTekst(h.keer) && (!bron || bron.op !== h.keer || !bron.voor.has(h.recept))) return { status: 'al' };
   const naam = schoonTekst(h.naam);
-  const ing = isTekst(h.ing) && ID_PATROON.test(h.ing) ? h.ing : (nu ? nu.ing : '');
+  /* ing: het ingrediënt in het recept. Haalde de ander het intussen uit het recept (of is het recept weg), dan leeg:
+     anders wijst de regel naar iets dat niet bestaat en is hij via het recept niet meer uit te zetten. */
+  const rec = model.recepten.get(h.recept);
+  const ing0 = isTekst(h.ing) && ID_PATROON.test(h.ing) ? h.ing : (nu ? nu.ing : '');
+  const ing = ing0 && rec && rec.ingredienten.has(ing0) ? ing0 : '';
   /* hoeveel, verp, notitie: wat bij het verwijderen van het recept bewaard was; zonder in de handeling: die van nu. */
   const bewaard = {};
   for (const k of VOOR_BEWAARD) { const v = bewaardGeldig(h, k); bewaard[k] = v ? (k === 'notitie' ? schoonNotitie(v) : v) : (nu && nu[k]) || ''; }
@@ -2482,16 +2512,25 @@ function vervangIds(h, alias) {
   return n;
 }
 
+/* keerAlias: artikel-id → { van, naar }: na samenvoegen hoort "deze keer" van het eigen artikel (op van toen) bij de op
+   van het samengevoegde; lijstaantal, hoeveelheid en aankoop van die keer volgen dat (anders vervallen ze stil). */
+function keerVolgen(h, keerAlias) {
+  const k = isTekst(h.keer) && keerAlias.get(h.actie === 'aankoop' ? h.artikel : h.id);
+  return k && h.keer === k.van ? Object.assign({}, h, { keer: k.naar }) : h;
+}
+function keerAliasNa(model, h, id, keerAlias) {
+  const a = h.soort === 'artikel' && model.artikelen.get(id), van = h.velden ? h.velden.op : h.record && h.record.op;
+  if (a && isTekst(van) && van && a.op && a.op !== van) keerAlias.set(id, { van, naar: a.op });
+}
 /* Een reeks handelingen toepassen. Geeft de resultaten en de vervangingen:
    een id die samenviel met een bestaande (bv. twee keer "Melk" offline). */
-function pasAllesToe(model, reeks) {
-  const alias = new Map();
+function pasAllesToe(model, reeks, alias = new Map(), keerAlias = new Map()) {
   /* Wat een eerdere handeling uit deze reeks in een veld zette (soort|id|veld → waarde). Twee vensters op dezelfde
      telefoon gaan allebei uit van dezelfde oude waarde: die tweede wijziging is geen botsing met de ander, maar met
      jezelf; de laatste tik wint dan stil. */
   const gezet = new Map();
   const resultaten = reeks.map((h0) => {
-    const h = vervangIds(h0, alias);
+    const h = keerVolgen(vervangIds(h0, alias), keerAlias);
     /* Een handeling met een onverwachte vorm vervalt; de rest gaat door. */
     let res;
     try { res = pasToe(model, h); } catch (e) { res = { status: 'vervallen', reden: 'ongeldig' }; }
@@ -2500,7 +2539,10 @@ function pasAllesToe(model, reeks) {
       if (res.status === 'botsing' && gezet.has(k) && gezet.get(k) === (res.vorige || '')) res = { status: 'ok' };
       if (res.status === 'ok' || res.status === 'botsing') gezet.set(k, isTekst(h.nieuw) ? (h.veld === 'naam' ? schoonTekst(h.nieuw) : h.nieuw) : '');
     }
-    if (res.status === 'samengevoegd') { const regel = eigen(HANDELINGEN, h.actie); alias.set(regel && regel.nieuweId ? regel.nieuweId(h) : h.id, res.id); }
+    if (res.status === 'samengevoegd') {
+      const regel = eigen(HANDELINGEN, h.actie); alias.set(regel && regel.nieuweId ? regel.nieuweId(h) : h.id, res.id);
+      keerAliasNa(model, h, res.id, keerAlias);
+    }
     return Object.assign({ h }, res);
   });
   return { resultaten, alias };
@@ -2617,6 +2659,29 @@ function verwerktZetten(model, wachtrij, telId, nu) {
   v[telId] = { h: hids, t: tijdstipTekst(nu) };
   model.extra.verwerkt = v;
 }
+/* Een handeling die al in het bestand stond: is wat hij maakte daar met iets gelijknamigs samengevoegd, dan [eigen id,
+   id van het samengevoegde]; anders null. Voor alles wat kan samenvoegen: nieuw, terug (artikel), afdeling erbij en
+   ingrediënt erbij. */
+function overAlias(model, h) {
+  if (!h || !isTekst(h.id)) return null;
+  if (h.actie === 'nieuw' || (h.actie === 'terug' && h.record && !h.record.van)) {
+    const verz = verzameling(model, h.soort), naam = h.actie === 'nieuw' ? h.velden && h.velden.naam : h.record.naam;
+    const z = verz && !verz.has(h.id) && isTekst(naam) ? zoekOpNaam(verz, naam) : null;
+    return z ? [h.id, z.id] : null;
+  }
+  if (h.actie === 'afdErbij' && isObject(h.afd) && isTekst(h.afd.naam)) {
+    const w = model.winkels.get(h.id), nn = normNaam(h.afd.naam);
+    if (!w || w.afdelingen.some((a) => a.id === h.afd.id)) return null;
+    const z = w.afdelingen.find((a) => normNaam(a.naam) === nn);
+    return z ? [h.afd.id, z.id] : null;
+  }
+  if (h.actie === 'ingredient' && !h.weg && isTekst(h.naam) && isTekst(h.ingredient)) {
+    const r = model.recepten.get(h.id), nn = normNaam(h.naam);
+    if (!r || r.ingredienten.has(h.ingredient)) return null;
+    for (const [id, x] of r.ingredienten) if (normNaam(x.naam) === nn) return [h.ingredient, id];
+  }
+  return null;
+}
 /* Eén synchronisatieronde, zonder netwerk: de nieuwste tekst uit OneDrive plus de
    wachtrij → de tekst om terug te schrijven. */
 function synchroniseer(remote, wachtrij, nu, klok, telId) {
@@ -2635,14 +2700,13 @@ function synchroniseer(remote, wachtrij, nu, klok, telId) {
      één ronde voorzichtig, daarna gewoon. */
   const verdacht = klokIsVerdacht(klok, model, nu);
   const { over, reeks } = alVerwerkt(model, wachtrij, telId);
-  const { resultaten: res1, alias } = pasAllesToe(model, reeks);
-  const resultaten = over.map((h) => {
-    if (h.actie === 'nieuw') {
-      const verz = verzameling(model, h.soort), z = verz && !verz.has(h.id) && h.velden ? zoekOpNaam(verz, h.velden.naam) : null;
-      if (z) alias.set(h.id, z.id);
-    }
-    return { h, status: 'al', reden: 'verwerkt' };
-  }).concat(res1);
+  /* Wat al in het bestand stond (antwoord op de upload kwijt) maar daar met iets van de ander is samengevoegd: eerst
+     bepalen naar welke id het nu wijst, zodat latere handelingen uit de reeks dat volgen (anders vervallen ze als
+     "intussen verwijderd"). */
+  const voorAlias = new Map(), voorKeer = new Map();
+  for (const h of over) { const a = overAlias(model, h); if (a) { voorAlias.set(a[0], a[1]); keerAliasNa(model, h, a[1], voorKeer); } }
+  const { resultaten: res1, alias } = pasAllesToe(model, reeks, voorAlias, voorKeer);
+  const resultaten = over.map((h) => ({ h, status: 'al', reden: 'verwerkt' })).concat(res1);
   /* Alles al verwerkt (antwoord op de upload kwijt): niets nieuws, dus ook het tijdstip niet bijwerken (anders een
      volle upload en download voor niets). */
   if (reeks.length) verwerktZetten(model, wachtrij, telId, nu);
@@ -5974,6 +6038,11 @@ function meldResultaten(resultaten) {
   if (weerop.length) sluitMelding(M.weerop, [{
     vet: Array.from(new Set(weerop)).join(', ')
   }, (weerop.length === 1 ? ' staat weer op de lijst: de ander zette het er later op.' : ' staan weer op de lijst: de ander zette ze er later op.')]);
+  /* Wat jij weer op de lijst zette, maar de ander later kocht of eraf haalde. */
+  const weeraf = resultaten.filter((r) => r.status === 'weeraf').map((r) => naamVan(r.h));
+  if (weeraf.length) sluitMelding(M.weeraf, [{ vet: Array.from(new Set(weeraf)).join(', ') },
+    (weeraf.length === 1 ? ' staat niet weer op de lijst: de ander kocht het of haalde het er later af.'
+      : ' staan niet weer op de lijst: de ander kocht ze of haalde ze er later af.')]);
   const botsing = resultaten.filter((r) => r.status === 'botsing');
   if (botsing.length) {
     /* Eén melding per botsing, die blijft tot je hem sluit (ook als een volgende ronde weer een botsing geeft); dezelfde

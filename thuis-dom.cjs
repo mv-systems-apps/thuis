@@ -303,7 +303,7 @@ const BEGIN = [
   await slaap(3000);
   const t5 = R(od.bestanden['thuis.json'].tekst);
   controle('botsing 412: opnieuw gelezen, beide wijzigingen staan erin',
-    /artikel;Hagelslag;/.test(t5) && /artikel;Melk;soort=wekelijks\n/.test(t5), t5);
+    /artikel;Hagelslag;/.test(t5) && /artikel;Melk;soort=wekelijks(;afu=[^;\n]*)?\n/.test(t5), t5);
   controle('botsing 412: Hagelslag ook in de lijst', namenInLijst(w).includes('Hagelslag'));
   controle('botsing 412: Melk van de lijst', !namenInLijst(w).includes('Melk'));
 
@@ -434,12 +434,12 @@ const BEGIN = [
   await rust(2500);
   const vandaag = new Date(); const dstr = vandaag.getFullYear() + '-' + String(vandaag.getMonth() + 1).padStart(2, '0') + '-' + String(vandaag.getDate()).padStart(2, '0');
   const t5d = R(od.bestanden['thuis.json'].tekst);
-  controle('winkel: in OneDrive van de lijst, met de aankoopdatum', new RegExp('^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;gekocht=2000-01-01T09:00\\|' + dstr + 'T\\d{2}:\\d{2}$', 'm').test(t5d), t5d);
+  controle('winkel: in OneDrive van de lijst, met de aankoopdatum', new RegExp('^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;(afu=[^;]*;)?gekocht=2000-01-01T09:00\\|' + dstr + 'T\\d{2}:\\d{2}$', 'm').test(t5d), t5d);
   [...d.querySelectorAll('#winkelLijst .wrij.gedaan .vink')].find((b) => b.textContent.includes('Bananen')).click();
   await rust(2500);
   const t5e = R(od.bestanden['thuis.json'].tekst);
   controle('winkel: terugtikken zet hem terug op de lijst, zonder de aankoopdatum',
-    /^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;op=[^;]+;(opu=[^;]*;)?gekocht=2000-01-01T09:00$/m.test(t5e), t5e);
+    /^artikel;Bananen;soort=wekelijks;ligt=Albert Heijn:Groente & fruit;op=[^;]+;(opu=[^;]*;)?(afu=[^;]*;)?gekocht=2000-01-01T09:00$/m.test(t5e), t5e);
   rijVan('Bananen').querySelector('.vink').click();
   await rust(1800);
   /* mandje per winkel: in een andere winkel begint de teller op 0 en is het mandje leeg */
@@ -582,7 +582,7 @@ const BEGIN = [
   [...bev.querySelectorAll('.bewerkknoppen .knop')].find((b) => b.textContent === 'Verwijderen').click();
   await rust(2500);
   const tWeg = R(od.bestanden['thuis.json'].tekst);
-  controle('winkel verwijderen: meteen weg in OneDrive, ook bij Bananen', !/^winkel;AH/m.test(tWeg) && /^artikel;Bananen;soort=wekelijks;(op|gekocht)/m.test(tWeg) && !/Bananen;[^\n]*ligt=/.test(tWeg), tWeg);
+  controle('winkel verwijderen: meteen weg in OneDrive, ook bij Bananen', !/^winkel;AH/m.test(tWeg) && /^artikel;Bananen;soort=wekelijks;(op|afu|gekocht)/m.test(tWeg) && !/Bananen;[^\n]*ligt=/.test(tWeg), tWeg);
   const ongedaan = [...d.querySelectorAll('.melding button')].find((b) => b.textContent === 'Ongedaan maken');
   ongedaan.click();
   await rust(2500);
@@ -860,7 +860,7 @@ const BEGIN = [
       controle('Niet op de lijst: op dezelfde dag het laatst weggehaalde bovenaan (Zout na Aardbeien)', volg === 'Zout,Aardbeien', volg); }
     const t7 = R(od7.bestanden['thuis.json'].tekst);
     const vandaag = new Date(); const dstr7 = vandaag.getFullYear() + '-' + String(vandaag.getMonth() + 1).padStart(2, '0') + '-' + String(vandaag.getDate()).padStart(2, '0');
-    controle('Niet op de lijst: "weg" met de datum van vandaag in het bestand', new RegExp('^artikel;Pesto;soort=eenmalig;weg=' + dstr7 + ';wegtijd=' + dstr7 + 'T\\d\\d:\\d\\d$', 'm').test(t7), t7);
+    controle('Niet op de lijst: "weg" met de datum van vandaag in het bestand', new RegExp('^artikel;Pesto;soort=eenmalig;(afu=[^;]*;)?weg=' + dstr7 + ';wegtijd=' + dstr7 + 'T\\d\\d:\\d\\d$', 'm').test(t7), t7);
     d7.getElementById('tab-instellingen').click(); await slaap(50);
     const ak = d7.getElementById('nietOpLijstBewaren');
     controle('instelling Niet op de lijst: keuzeveld met "1 jaar" (standaard)', ak.classList.contains('mveld') && ak.textContent === '1 jaar', ak.textContent);
@@ -2222,7 +2222,7 @@ const BEGIN = [
     controle('afvinken: twee in het mandje, teller 2 van 2', /Winkelmand/.test(lijstA.textContent) && dA.getElementById('winkelTeller').textContent === '2 van 2', dA.getElementById('winkelTeller').textContent);
     await rust(2500);
     const tA = R(odA.bestanden['thuis.json'].tekst);
-    controle('afvinken: aankopen in het gedeelde bestand (naam, tijd en winkel, niet wie)', (tA.match(/^aankoop;(Melk|Brood);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2};winkel=\w+$/gm) || []).length === 2, tA);
+    controle('afvinken: aankopen in het gedeelde bestand (naam, tijd en winkel, niet wie)', (tA.match(/^aankoop;(Melk|Brood);tijd=\d{4}-\d{2}-\d{2}T\d{2}:\d{2};winkel=\w+(;artikel=\w+;keer=[^;\n]+)?$/gm) || []).length === 2, tA);
     wA.eval('boodschappenStand.mandjeOpen = true; tekenBoodschappen()');
     const melk = wA.eval("artikelen.find((a) => a.naam === 'Melk').id");
     wA.eval("handelen([{ actie: 'zet', soort: 'artikel', id: '" + melk + "', veld: 'op', oud: '', nieuw: '2026-11-28T06:00' }])");
