@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-dhwL4qJoKs9O6EP2FSZBZpSx/u8Woy/WgTcbaZnYihM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-jcD4ji72Iki4l9wXF8YHFJJ6uC2Qvng2DXS7sJDgJ4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -678,7 +678,7 @@ try {
   .kopbalk .tal + .klappijl,.afdkop .tal + .klappijl,.uitklapper .tal + .klappijl{margin-left:-4px}
   .afdkop .icoonknop.mandleeg svg{stroke:var(--turkoois)}
   /* ---------- keuzelijst van onderen ---------- */
-  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(24,20,60,.35)}
+  #keuze{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(24,20,60,calc(.35 * var(--dim, 1)))}
   .oplicht{animation:oplichten 1s ease-out}
   @keyframes oplichten{0%,40%{background:var(--oplicht)}100%{background:var(--vlak)}}
   @media (prefers-reduced-motion:reduce){.oplicht{animation:none;outline:3px solid var(--oplicht)}}
@@ -811,7 +811,7 @@ try {
   #keuze .paneel{border-radius:14px 14px 0 0;overflow:hidden}
   /* Donker: de waas doet op een donker scherm weinig; een sterkere waas, het paneel een tint lichter (ligt erboven, ook de
      velden erin en het leesvenster), een lijn langs de bovenrand en een schaduw. */
-  html.donker #keuze{background:rgba(0,0,0,.6)}
+  html.donker #keuze{background:rgba(0,0,0,calc(.6 * var(--dim, 1)))}
   html.donker #keuze .paneel{--vlak:var(--paneelvlak);border-top:1px solid var(--paneelrand);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
   html.donker #keuze.lees .paneel{background:var(--vlak)}
   .item .nieuw,.wrij .nieuw{border-radius:4px}
@@ -1013,7 +1013,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-00D</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-00E</div>
   </section>
 </main>
 
@@ -7221,29 +7221,43 @@ function keuzeTonen(k, zonderLaag) {
   });
   paneelVegen(k);
 }
-/* Het paneel omlaag vegen aan de titelbalk (met het greepje): het volgt je vinger; voorbij VEEG_DICHT px sluit het
-   zoals het kruisje (met "Wijzigingen opslaan?" waar dat hoort), anders veert het terug. Niet vanaf een knop in de kop. */
-const VEEG_DICHT = 80, VEER_MAX = 16;
+/* Het paneel aan de titelbalk (met het greepje) vegen, zoals Doen. Omlaag: het volgt je vinger en de waas wordt
+   lichter; voorbij een derde van de hoogte, of na een snelle veeg, sluit het zoals het kruisje (met "Wijzigingen
+   opslaan?" waar dat hoort), anders veert het terug. Omhoog: staat het paneel op zijn hoogste (het scrollt), dan groeit
+   het mee tot het hele scherm onder de kop en blijft het zo; anders veert het een klein stukje mee en terug. Niet
+   vanaf een knop of veld in de kop. */
+const VEEG_SLUIT = 1 / 3, VEEG_SNEL = 0.8, VEEG_DREMPEL = 40, VEER_MAX = 16; // deel van de hoogte; px per ms; px; px
 function paneelVegen(k) {
   const kop = k.querySelector('.kop'), p = k.querySelector('.paneel');
   if (!kop || !p) return;
+  const volHoogte = () => window.innerHeight - Math.round(document.querySelector('header').getBoundingClientRect().bottom + 8);
+  const kanGroter = () => {
+    if (p.classList.contains('vol')) return false;
+    const h = p.getBoundingClientRect().height, max = parseFloat(getComputedStyle(p).maxHeight);
+    return h > 0 && h >= max - 2 && h < volHoogte() - 2;
+  };
   kop.addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest('button, input')) return;
-    const y0 = e.clientY, id = e.pointerId;
-    let dy = 0;
+    if (e.button || e.target.closest('button, input, textarea')) return;
+    const y0 = e.clientY, id = e.pointerId, t0 = performance.now(), h0 = p.getBoundingClientRect().height, groter = kanGroter();
+    let d = 0;
     try { kop.setPointerCapture(id); } catch (x) { /* niet nodig */ }
     p.style.transition = 'none';
-    /* Omhoog heeft geen zin: het paneel veert een klein stukje mee (een kwart, hooguit VEER_MAX) en terug. */
     const beweeg = (ev) => {
       if (ev.pointerId !== id) return;
-      const d = ev.clientY - y0, t = d >= 0 ? d : Math.max(-VEER_MAX, d / 4);
-      dy = Math.max(0, d); p.style.transform = t ? 'translateY(' + t + 'px)' : '';
+      d = ev.clientY - y0;
+      if (d >= 0) { p.style.transform = d ? 'translateY(' + d + 'px)' : ''; if (h0) k.style.setProperty('--dim', String(Math.max(0, 1 - d / h0))); }
+      else if (groter) { p.style.transform = ''; p.style.maxHeight = 'none'; p.style.height = Math.min(volHoogte(), h0 - d) + 'px'; }
+      else p.style.transform = 'translateY(' + Math.max(-VEER_MAX, d / 4) + 'px)';
     };
     const los = (ev) => {
       if (ev.pointerId !== id) return;
       kop.removeEventListener('pointermove', beweeg); kop.removeEventListener('pointerup', los); kop.removeEventListener('pointercancel', los);
-      p.style.transition = ''; p.style.transform = '';
-      if (dy > VEEG_DICHT && ev.type === 'pointerup') k.querySelector('.kruis').click();
+      p.style.transition = ''; p.style.transform = ''; k.style.removeProperty('--dim');
+      const klaar = ev.type === 'pointerup', snel = d / Math.max(1, performance.now() - t0);
+      if (klaar && d > VEEG_DREMPEL && (d > h0 * VEEG_SLUIT || snel > VEEG_SNEL)) { k.querySelector('.kruis').click(); return; }
+      /* Omhoog gegroeid: zo laten (vol); anders terug naar de eigen hoogte. */
+      if (klaar && groter && d < -VEEG_DREMPEL) { p.classList.add('vol'); p.style.height = volHoogte() + 'px'; }
+      else if (groter) { p.style.maxHeight = ''; p.style.height = ''; }
     };
     kop.addEventListener('pointermove', beweeg); kop.addEventListener('pointerup', los); kop.addEventListener('pointercancel', los);
   });

@@ -5573,9 +5573,33 @@ const BEGIN = [
     w.eval("bewerkPaneel({ titel: 'Ingrediënt', naam: 'Ui', opslaan: () => true })"); await slaap(20);
     const nv = d.getElementById('bewerkNaam'); nv.value = 'Prei'; nv.dispatchEvent(new w.Event('input', { bubbles: true }));
     await veeg(null, 150); const vraag = /Wijzigingen opslaan/.test((d.querySelector('#keuze h3') || {}).textContent || '');
-    controle('paneel: omlaag vegen aan de titelbalk sluit (voorbij 80 px), kort vegen veert terug, niet vanaf een knop; met een wijziging eerst "Wijzigingen opslaan?"',
+    controle('paneel: omlaag vegen aan de titelbalk sluit (ver genoeg), kort vegen veert terug, niet vanaf een knop; met een wijziging eerst "Wijzigingen opslaan?"',
       kort && vanKnop && lang && vraag, [kort, vanKnop, lang, vraag].join());
     controle('paneel: omhoog vegen veert een klein stukje mee (een kwart, hooguit 16 px) en terug, sluit niet', veer === 'translateY(-5px),translateY(-16px),,true', veer);
+    /* Zoals Doen: voorbij een derde van de hoogte sluit het; daaronder niet (jsdom heeft geen opmaak: een hoogte van 300). */
+    /* Eerst het open "Wijzigingen opslaan?" weg: een vers paneel. Een rustige veeg: 500 ms (een eigen klok). */
+    { const oud = d.getElementById('keuze'); if (oud) oud.remove(); }
+    let nu = 0; w.performance.now = () => nu;
+    const rustig = async (dy) => {
+      const kp = d.querySelector('#keuze .kop'); d.querySelector('#keuze .paneel').getBoundingClientRect = () => ({ top: 400, bottom: 700, height: 300 });
+      P('pointerdown', 100, kp); nu += 500; P('pointermove', 100 + dy, kp); P('pointerup', 100 + dy, kp); await slaap(30);
+    };
+    await zeker(); await rustig(80); const derdeNiet = !!d.getElementById('keuze');
+    await zeker(); await rustig(110); const derdeWel = !d.getElementById('keuze');
+    /* Een snelle veeg (60 px in 20 ms) sluit wel, ook onder een derde. */
+    await zeker(); { const kp = d.querySelector('#keuze .kop'); P('pointerdown', 100, kp); nu += 20; P('pointermove', 160, kp); P('pointerup', 160, kp); await slaap(30); }
+    const snelDicht = !d.getElementById('keuze');
+    /* Omhoog op een paneel dat op zijn hoogste staat: het groeit mee en blijft dan het hele scherm onder de kop. */
+    await zeker(); const pv = d.querySelector('#keuze .paneel'), kv = d.querySelector('#keuze .kop');
+    pv.style.maxHeight = '500px'; pv.getBoundingClientRect = () => ({ top: 260, bottom: 760, height: 500 });
+    const volH = w.innerHeight - Math.round(d.querySelector('header').getBoundingClientRect().bottom + 8);
+    P('pointerdown', 300, kv); nu += 300; P('pointermove', 200, kv); const groeit = pv.style.height;
+    P('pointerup', 200, kv); await slaap(30);
+    const vol = [groeit, pv.classList.contains('vol'), pv.style.height === volH + 'px', !!d.getElementById('keuze')].join();
+    controle('paneel: op zijn hoogste omhoog vegen maakt het groter (meegroeiend) en daarna het hele scherm onder de kop',
+      vol === '600px,true,true,true', vol);
+    controle('paneel: sluiten voorbij een derde van de hoogte (300 hoog: 80 niet, 110 wel) of na een snelle veeg, zoals Doen',
+      derdeNiet && derdeWel && snelDicht, [derdeNiet, derdeWel, snelDicht].join());
   }
   if (deel('5z97 instellingen: donkere modus: instelling, stand, onthouden en inlezen')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);

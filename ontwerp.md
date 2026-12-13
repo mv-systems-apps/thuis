@@ -1277,8 +1277,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Tekstvakken (in een veld, in Artikel en Actie bewerken en in het paneel): één basisregel in de CSS (`:where(…)`,
   zwak, zodat `eenregel` en `groei` voorgaan); het paneel heeft altijd een paarse rand.
 - Het paneel van onderen (keuzes, bewerken, het leesvenster): op een telefoon de hele breedte, op een breed scherm
-  (laptop) hooguit 640 px zoals de schermen, in het midden met ronde bovenhoeken. Een greepje bovenaan; omlaag vegen aan de titelbalk sluit
-  het voorbij 80 px, zoals het kruisje; omhoog veert het een kwart mee, hooguit 16 px, en terug. De titel 21 px in de
+  (laptop) hooguit 640 px zoals de schermen, in het midden met ronde bovenhoeken. Een greepje bovenaan; vegen aan de titelbalk gaat zoals Doen:
+  omlaag volgt het je vinger (de waas wordt lichter) en sluit het voorbij een derde van de hoogte of na een snelle
+  veeg, zoals het kruisje; omhoog groeit een paneel dat op zijn hoogste staat mee tot het hele scherm onder de kop,
+  anders veert het een kwart mee, hooguit 16 px, en terug. De titel 21 px in de
   tekstkleur, een lijn onder de titelbalk, niet hoger dan zonder; invoervelden in de vlakkleur van de app. In donker een
   sterkere waas (zwart 60%), het paneel een tint lichter (ook de velden en het leesvenster), een lila lijn langs de
   bovenrand en een schaduw. De CSS van het paneel staat bij elkaar.

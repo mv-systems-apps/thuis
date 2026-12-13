@@ -61,6 +61,8 @@ in git.
   rechtgezet (vegen in Afgerond en Aankopen, meldingen die vanzelf weggaan).
 - Afgerond en Aankopen: naar links vegen opent het venster van de regel (zoals Doen); verwijderen gaat met de prullenbak
   daar, niet meer met één veeg.
+- Panelen vegen zoals Doen: omlaag sluit voorbij een derde van de hoogte of na een snelle veeg (de waas wordt lichter);
+  omhoog groeit een vol paneel mee tot het hele scherm onder de kop.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)
