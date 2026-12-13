@@ -66,6 +66,8 @@ in git.
 - "… staat al op de lijst" en "… staat al open" bij Opnieuw zijn een gewone melding (paars), geen waarschuwing meer.
 - Zoals Doen: een oranje bevestiging heeft alleen een oranje knop (de tekst gewoon), de knoppen 6/16 px marge; in het
   leesvenster het volle oog.
+- Starten: de lijst toont meteen of je gekoppeld bent (niet meer even "Nog niet gekoppeld"); de keuzes worden tegelijk
+  gelezen in plaats van na elkaar.
 
 ## 12 december 2026
 (ook wat er op 11 december na de lijst hieronder bijkwam)

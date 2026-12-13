@@ -5060,10 +5060,10 @@ const BEGIN = [
     w5.close();
     /* Starten terwijl de app kijkt of Microsoft bereikbaar is: de koppeling staat al in beeld (niet "Nog niet gekoppeld"). */
     let tijdens = null;
-    odS.microsoftWeg = true; odS.microsoftWacht = 1500; odS.bijMicrosoft = () => { const w = vensters[vensters.length - 1]; tijdens = w.eval('gekoppeld'); };
+    odS.microsoftWeg = true; odS.microsoftWacht = 1500; odS.bijMicrosoft = () => { const w = vensters[vensters.length - 1]; tijdens = w.eval("gekoppeld && !$('btnAfmelden').hidden && $('mapNaam').textContent === 'thuis'"); };
     const w6 = await start(odS, { auth: oud, stilGeprobeerd: 0 }); await slaap(400);
     odS.microsoftWeg = false; odS.microsoftWacht = 0; odS.bijMicrosoft = null;
-    controle('starten: de koppeling meteen in beeld, ook terwijl de app nog naar Microsoft kijkt', tijdens === true, String(tijdens));
+    controle('starten: de koppeling meteen in beeld (lijst en instellingen), ook terwijl de app nog naar Microsoft kijkt', tijdens === true, String(tijdens));
     w6.close();
   }
   if (deel('5z66d doen: herhalend afronden: kopie in Gedaan, terugtikken, niet dubbel')) {
@@ -5982,6 +5982,16 @@ const BEGIN = [
     await wS.eval("kvDel('map').then(() => toonStatus())"); await slaap(30);
     controle('koppelen verandert: wel opnieuw getekend ("Nog niet gekoppeld")', wS.eval('window.__n') === 1 && /Nog niet gekoppeld/.test(wS.document.getElementById('lijst').textContent), wS.eval('window.__n'));
     wS.close();
+    /* Starten: de eerste tekening (gegevensLaden) kent de koppeling al, geen "Nog niet gekoppeld" tot toonStatus. */
+    const wK = await start(odS); await rust(1500);
+    await wK.eval('gekoppeld = false; gegevensLaden()'); await slaap(30);
+    const lijstK = wK.document.getElementById('lijst').textContent;
+    controle('starten: de eerste tekening toont meteen de lijst, niet even "Nog niet gekoppeld"', /Melk/.test(lijstK) && !/Nog niet gekoppeld/.test(lijstK), lijstK.slice(0, 80));
+    /* De keuzes lezen tegelijk (bij een koude start telt elke leesactie): meer dan één leesactie tegelijk onderweg. */
+    wK.eval("window.__tegelijk = 0; window.__max = 0; { const o = kvGet; kvGet = async (k) => { window.__max = Math.max(window.__max, ++window.__tegelijk); try { return await o(k); } finally { window.__tegelijk--; } }; }");
+    await wK.eval('winkelLaden()'); await slaap(20);
+    controle('starten: de keuzes tegelijk gelezen, niet na elkaar', wK.eval('window.__max') > 1, wK.eval('window.__max'));
+    wK.close();
   }
   if (deel('5z58 app: lange lijsten per 50, ingeklapt niet bouwen')) {
     let tekst = 'winkel;Plus\n';

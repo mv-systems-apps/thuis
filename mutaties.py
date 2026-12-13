@@ -350,7 +350,7 @@ MUTATIES = [
   ("zwak bereik: grens niet per stuk", "@metGrens", "leesStroom(res.body, () => opnieuw(GRENS))", "leesStroom(res.body, () => {})", 'dom:5z67z'),
   ("zwak bereik: traag wordt offline", "@rondeMislukt", "sync.traag = !!e.traag && !sync.offline;", "sync.traag = false; sync.offline = true;", 'dom:5z67z'),
   ("zwak bereik: niet vanzelf opnieuw", "@rondeEinde", "  else if (sync.traag) planSync(0);\n", "", 'dom:5z67z'),
-  ("starten: koppeling pas na Microsoft", "    /* De koppeling meteen tonen (niet \"Nog niet gekoppeld\" tot de terugkeer van Microsoft of de controle klaar is). */\n    toonStatus();\n", "", 'dom:5z66'),
+  ("starten: koppeling pas na Microsoft", "    /* De status (instellingen, wolkje) meteen tonen, niet pas na de terugkeer van Microsoft of de controle. */\n    toonStatus();\n", "", 'dom:5z66'),
   ("stil aanmelden: onbereikbaar niet onthouden", "@aanmeldingOpTijd", "    await kvSet('stilGeprobeerd', Date.now());\n    /*", "    if (bereikbaar) await kvSet('stilGeprobeerd', Date.now());\n    /*", 'dom:5z66'),
   ("stil aanmelden: tik tijdens controle telt niet", "@aanmeldingOpTijd", "if (bereikbaar && stilRustig(begin))", "if (bereikbaar)", 'dom:5z66'),
   ("winkel: alleen even kort bundelen", "@winkelBundel", "{ ms: SYNC_WINKEL.alleenMs, max: SYNC_WINKEL.alleenMax }", "{ ms: SYNC_WINKEL.ms, max: SYNC_WINKEL.max }", 'dom:5z63'),
@@ -631,6 +631,9 @@ MUTATIES = [
    "  if (o.tekst) k.querySelector('.paneeltekst').textContent = o.tekst;\n  if (o.oranje && o.tekst) k.querySelector('.paneeltekst').classList.add('waarschuw');\n", 'dom:5z78'),
   ('bevestigen: knopmarge 10/14', '@bevestigPaneel', "padding:6px 16px 16px", "padding:10px 14px 14px", 'dom:5z78'),
   ('leesvenster: lijntjesoog', '@notitiePaneel', "'<span class=\"leesplek\">' + OOG_VOL + '</span>'", "'<span class=\"leesplek\">' + OOG(24) + '</span>'", 'dom:5z95'),
+  ('starten: koppeling pas bij toonStatus', '@gegevensLaden', "  gekoppeld = !!(auth && auth.refresh) && !!map;\n", "", 'dom:5z59'),
+  ('starten: keuzes na elkaar', '@winkelLaden', "await Promise.all(namen.map((k) => kvGet(k)));\n  namen.forEach((k, i) => KEUZES[k].lees(waarden[i]));",
+   "[];\n  for (const k of namen) KEUZES[k].lees(await kvGet(k));", 'dom:5z59'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

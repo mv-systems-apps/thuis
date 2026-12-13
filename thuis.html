@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-gDz/vi6IqegBhwiMknjPw7n/n1j+b+qxkyV3cl0/DJc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-5Np59alUTaRkQIRQYNrzv4FPX+i2OK6MbsvCt7lOF18='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1012,7 +1012,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-010</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-011</div>
   </section>
 </main>
 
@@ -9348,7 +9348,9 @@ async function gegevensLaden() {
       ' van vóór de update worden alsnog verstuurd.']);
   }
   terugWacht = (await kvGet('terugWacht')) || null;
-  const auth = await kvGet('auth');
+  /* De koppeling meteen (zoals toonStatus): de eerste tekening toont dan niet even "Nog niet gekoppeld". */
+  const [auth, map] = await Promise.all([kvGet('auth'), kvGet('map')]);
+  gekoppeld = !!(auth && auth.refresh) && !!map;
   ik = ((auth && auth.naam) || '').split(' ')[0];
   /* Wat al gezien is vóór de eerste tekening (anders staat er even "nieuw" bij wat je al zag). */
   KEUZES.gezien.lees(await kvGet('gezien'));
@@ -9400,8 +9402,10 @@ function tabNu() { return TABS.find(tabInBeeld); }
 
 function huidigeWinkel() { return winkelOpId.get(boodschappenStand.id) || null; }
 
+/* Alle keuzes tegelijk lezen (niet na elkaar: bij een koude start telt elke leesactie). */
 async function winkelLaden() {
-  for (const k of Object.keys(KEUZES)) KEUZES[k].lees(await kvGet(k));
+  const namen = Object.keys(KEUZES), waarden = await Promise.all(namen.map((k) => kvGet(k)));
+  namen.forEach((k, i) => KEUZES[k].lees(waarden[i]));
 }
 /* "nieuw": op de lijst gezet en op deze telefoon nog niet gezien. Gezien = in beeld geweest op Artikelen of
    Boodschappen en dat scherm weer verlaten (ander tabblad, app naar de achtergrond), of hier zelf op de lijst gezet
@@ -13077,7 +13081,7 @@ setInterval(winkelVerversen, VERVERS_WINKEL);
     await winkelLaden();
     laatsteTabTerug();
     opslagVastzetten();
-    /* De koppeling meteen tonen (niet "Nog niet gekoppeld" tot de terugkeer van Microsoft of de controle klaar is). */
+    /* De status (instellingen, wolkje) meteen tonen, niet pas na de terugkeer van Microsoft of de controle. */
     toonStatus();
     await terugVanMicrosoft();
     stilMag = true; // alleen bij het starten
