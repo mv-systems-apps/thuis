@@ -1,4 +1,4 @@
-"""Service worker: de inhoud van een verplicht bestand komt traag of loopt vast (review 13-12-2026).
+"""Service worker: de inhoud van een verplicht bestand komt traag of loopt vast.
 Een eigen server stuurt de kop van thuis.html meteen en de inhoud in stukken.
 - Traag maar levend (een stuk per 2 s, 16 s in totaal): de installatie slaagt.
 - Vastgelopen (na het eerste stuk niets meer): de installatie houdt binnen ruim 10 s op,

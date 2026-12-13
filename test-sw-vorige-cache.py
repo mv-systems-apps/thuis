@@ -1,6 +1,5 @@
 """Service worker: een optioneel bestand dat bij de installatie niet binnenkomt, wordt
-overgenomen uit de nieuwste vorige eigen cache, op nummer gesorteerd (review thuis,
-24-11-2026). Drie oude caches, in de volgorde v20, v11, v12 aangemaakt (of v30, v21, v22 als de app zelf v20, v11 of v12 is) (zo zegt de volgorde
+overgenomen uit de nieuwste vorige eigen cache, op nummer gesorteerd. Drie oude caches, in de volgorde v20, v11, v12 aangemaakt (of v30, v21, v22 als de app zelf v20, v11 of v12 is) (zo zegt de volgorde
 van caches.keys() niets), elk met een eigen icon.svg; het icoon komt bij de installatie
 niet binnen. Daarna moet de nieuwe cache het icoon uit v20 hebben. Met de fout uit thuis
 (slice één teken te ver) wordt v20 als 0 gelezen, v11 als 1 en v12 als 2, en komt het uit v12. Ook een cache van een

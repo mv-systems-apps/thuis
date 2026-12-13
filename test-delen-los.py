@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 hier = os.path.dirname(os.path.abspath(__file__))
 bron = open(os.path.join(hier, 'thuis-dom.cjs'), encoding='utf-8').read()
-delen = [m.group(1).split(' ')[0] for m in re.finditer(r"deel\('([^']*)'\)", bron)]
+delen = [m.group(1).split(' ')[0] for m in re.finditer(r"^  if \(deel\('((?:[^'\\]|\\.)*)'", bron, re.M)]  # zoals de kerntest: ook met \' in de naam
 
 
 def draai(deel):

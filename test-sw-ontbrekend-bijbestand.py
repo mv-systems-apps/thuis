@@ -1,4 +1,4 @@
-"""Service worker: ontbreken er online een paar bijbestanden (in thuis de PNG-iconen), dan blijft een update toch snel (review thuis, 24-11-2026). Een fout
+"""Service worker: ontbreken er online een paar bijbestanden (in thuis de PNG-iconen), dan blijft een update toch snel. Een fout
 antwoord (404) dat niet wordt uitgelezen, houdt een verbinding bezet; met een paar
 ontbrekende bestanden wachtte de rest van de installatie dan op de grens van 10 s, en
 duurde een update in Golf zo'n 20 s.

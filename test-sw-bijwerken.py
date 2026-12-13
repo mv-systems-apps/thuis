@@ -1,4 +1,4 @@
-"""App bijwerken (het bestand is van een nieuwere versie): één tik is genoeg (review thuis, 27-11-2026).
+"""App bijwerken (het bestand is van een nieuwere versie): één tik is genoeg.
 De service worker bedient de pagina uit de cache (stale-while-revalidate). Gewoon herladen gaf daardoor
 eerst nog de oude versie. appBijwerken haalt de pagina vers op, zet hem in de eigen cache als het stempel
 nieuwer is, en herlaadt pas dan. Zonder nieuwere versie: een melding en geen herladen.

@@ -1,4 +1,4 @@
-"""Service worker: een trage 404 houdt de installatie niet op (review thuis, 24-11-2026).
+"""Service worker: een trage 404 houdt de installatie niet op.
 Een eigen server stuurt voor één bijbestand (icon.svg) eerst de 404-kop en daarna de
 inhoud met 1 byte per seconde. Een fout antwoord moet worden afgebroken met
 body.cancel(); uitlezen (arrayBuffer) wacht tot de hele inhoud binnen is, en een grens

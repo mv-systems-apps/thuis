@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-qgLlZam/eLKs6350hm93XOXHyhGkefxgydbt/YpMeIM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-UbhOGlnjB/UOM7zKI2/34Ek+8cZ3L2LDPHqlJAwDbCY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1011,7 +1011,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-007</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-008</div>
   </section>
 </main>
 
@@ -3817,7 +3817,9 @@ function backupCsv(model) {
       soort: 'Aankoop', naam: k.naam, winkel: k.winkel ? naamOp(model.winkels, k.winkel) || '?' : '', datum: csvDatum(k.tijd),
         hoeveel: k.hoeveel ? hoeveelTonen(k.hoeveel).tekst : '', status: k.onzeker === '1' ? 'winkel onzeker' : ''
     });
-  for (const h of [...model.afgerond.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Afgerond', naam: h.naam, datum: csvDatum(h.tijd) });
+  /* Afgerond: wanneer afgerond (datum), met de notitie en de periode en herhaling van de actie (status). */
+  for (const h of [...model.afgerond.values()].sort((x, y) => y.tijd.localeCompare(x.tijd))) rij({ soort: 'Afgerond', naam: h.naam, datum: csvDatum(h.tijd),
+    notitie: h.notitie, type: h.herhaal ? herhaalWoord(h.herhaal) : '', status: h.datum ? 'voor ' + csvDatum(h.datum) : '' });
   return '﻿' + regels.map((r) => r.map(csvCel).join(';')).join('\r\n') + '\r\n';
 }
 /* Bestandsnaam met datum en tijd: thuis_lokaal_JJJJMMDD_HHMM (.json en .csv horen bij elkaar; een andere naam dan de
@@ -4471,11 +4473,6 @@ async function metGrens(url, init, grootte) {
 }
 
 /* ---------- per telefoon: instellingen en weergave (KEUZES) ---------- */
-/* Keuzes die alleen op deze telefoon staan (niet in het bestand): per sleutel hoe
-   hij wordt ingelezen (lees), wat er wordt bewaard (waarde), de beginwaarde (leeg),
-   of hij bij een andere map weg moet (perMap) en of mislukt opslaan geen melding
-   geeft (hulp). Inlezen, opnieuw opslaan, afmelden en een andere map gebruiken deze
-   tabel; een nieuwe keuze per telefoon = één regel hier. */
 const LOGBOEK_KEUZES = [25, 50, 100];
 /* Lange lijsten (per telefoon): hoeveel regels per keer, met "Toon meer (nog n)" eronder. */
 const PER_KEUZES = [50, 100, 150, 200, 250];
@@ -4486,6 +4483,11 @@ let donkerTimer = 0;
 let logboekMax = 25;
 /* Volgende week vanaf (Doen, per telefoon): 1 = maandag … 7 = zondag, 0 = n.v.t.; gaat als invoer naar de kern. */
 let volgendeWeekVanaf = 0;
+/* Keuzes die alleen op deze telefoon staan (niet in het bestand): per sleutel hoe
+   hij wordt ingelezen (lees), wat er wordt bewaard (waarde), de beginwaarde (leeg),
+   of hij bij een andere map weg moet (perMap) en of mislukt opslaan geen melding
+   geeft (hulp). Inlezen, opnieuw opslaan, afmelden en een andere map gebruiken deze
+   tabel; een nieuwe keuze per telefoon = één regel hier. */
 const KEUZES = {
   winkel: { lees: (v) => { boodschappenStand.id = v || ''; }, waarde: () => boodschappenStand.id, leeg: () => { boodschappenStand.id = ''; }, perMap: true },
   favorieten: {

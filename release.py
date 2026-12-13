@@ -4,11 +4,13 @@ Een release van thuis klaarzetten, in vaste volgorde, en na de push de zip maken
 Commit en push doet dit script nooit: dat blijft een losse stap.
 
     python3 release.py klaarzetten [--basis ../apps-basis] [--sw]
-        1. scripthash bijwerken en de kerntests en check_app draaien (rood = stoppen, er is dan niets opgehoogd);
+        1. scripthash bijwerken, de kerntests en de kruistest met de vorige versie draaien (rood = stoppen, er is dan
+           niets opgehoogd);
         2. het versiestempel in thuis.html zetten: de datum van vandaag in hex, met het volgende nummer van die dag
            (1352954-001, 1352954-002, …; een nieuwe dag begint bij 001);
         3. de cacheversie in sw-thuis.js ophogen en de scripthash opnieuw zetten (update_cache_version.py);
-        4. check_app nog eens, met het nieuwe stempel; met --sw ook de service worker-tests (test-sw-*.py)
+        4. check_app, met het nieuwe stempel (rood: stempel en cacheversie terug, niets opgehoogd); met --sw ook de
+           service worker-tests (test-sw-*.py)
            (SW_START="python3 …" als ze via een eigen starter moeten);
         5. een samenvatting: oud en nieuw stempel, cacheversie, gewijzigde bestanden (git status).
 
@@ -88,10 +90,20 @@ def klaarzetten(a):
     oud, cache_oud = stempel_lezen(), cacheversie()
     draai('scripthash', [sys.executable, str(HIER / 'update_cache_version.py'), '--alleen-hash'])
     draai('kerntests', ['node', str(HIER / 'thuis-tests.cjs')], env=dict(os.environ, APP=str(HTML)))
+    # De vorige versie (laatste tag) en deze lezen elkaars bestand (alleen als er een tag is).
+    if subprocess.run(['git', 'describe', '--tags', '--abbrev=0', 'HEAD^'], cwd=HIER, capture_output=True).returncode == 0:
+        draai('kruistest', ['node', str(HIER / 'test-kruis.cjs')])
     nieuw = volgend_stempel(oud, vandaag())
-    stempel_zetten(nieuw)
-    draai('cacheversie en scripthash', [sys.executable, str(HIER / 'update_cache_version.py')])
-    check_app(basis)
+    # Mislukt stap 3 of 4, dan stempel en cacheversie terug: anders hoogt een tweede poging nog eens op (twee keer +1).
+    html_was, sw_was = HTML.read_text(encoding='utf-8'), SW.read_text(encoding='utf-8')
+    try:
+        stempel_zetten(nieuw)
+        draai('cacheversie en scripthash', [sys.executable, str(HIER / 'update_cache_version.py')])
+        check_app(basis)
+    except BaseException:
+        HTML.write_text(html_was, encoding='utf-8'); SW.write_text(sw_was, encoding='utf-8')
+        print('Stempel en cacheversie teruggezet (er is niets opgehoogd).', file=sys.stderr)
+        raise
     if a.sw:
         start = os.environ.get('SW_START', sys.executable).split()
         for t in sorted(HIER.glob('test-sw-*.py')):

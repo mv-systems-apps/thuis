@@ -1,4 +1,4 @@
-"""Prestatiegrens als regressietest (review 3.4): 2000 artikelen, 60 recepten, 300 acties en 500 aankopen in Chrome met
+"""Prestatiegrens als regressietest: 2000 artikelen, 60 recepten, 300 acties en 500 aankopen in Chrome met
 4x tragere processor (een middenklasse telefoon). Elke meting moet onder een ruime grens blijven (zo'n 2,5x de stand
 van 28-11-2026); te traag = FOUT. Gebruik: python3 test-prestaties.py   (Chrome via playwright; APP=map met thuis.html)
 """
@@ -22,7 +22,7 @@ DATA = """(N) => { gekoppeld = true; const v = datumTekst(new Date()); const hs 
     for (let k = 0; k < 10; k++) hs.push({ actie: 'ingredient', soort: 'recept', id: 're' + String(r).padStart(4, '0'), ingredient: 'in' + r + 'x' + k, naam: 'Artikel ' + ((r * 31 + k * 7) % N), aantal: '1' }); }
   for (let a = 0; a < 300; a++) hs.push({ actie: 'nieuw', soort: 'actie', id: 'ac' + String(a).padStart(4, '0'), velden: { naam: 'Actie ' + a, datum: a % 3 ? verschuif(v, a % 40 - 5, 'dag') : '' } });
   for (let k = 0; k < 500; k++) hs.push({ actie: 'aankoop', soort: 'aankoop', id: 'ak' + String(k).padStart(4, '0'), naam: 'Artikel ' + (k * 7 % N), tijd: verschuif(v, -Math.floor(k / 10), 'dag') + 'T10:' + String(k % 60).padStart(2, '0'), winkel: 'w' + (k % 6) + 'xyz' });
-  /* Een winkel zonder afdelingen met 400 artikelen (review 30 nov): typen in het zoekvak. */
+  /* Een winkel zonder afdelingen met 400 artikelen: typen in het zoekvak. */
   hs.push({ actie: 'nieuw', soort: 'winkel', id: 'w9xyz', velden: { naam: 'Bouwmarkt' } });
   for (let i = 0; i < 400; i++) hs.push({ actie: 'plaats', soort: 'artikel', id: 'ar' + String(i * 5).padStart(5, '0'), winkel: 'w9xyz', afd: '' });
   const t0 = performance.now(); handelen(hs); return performance.now() - t0; }"""
@@ -39,7 +39,7 @@ MEET = """async () => {
   const vak = document.getElementById('invoerTekst');
   const typ = (t) => { vak.value = t; vak.dispatchEvent(new Event('input')); lay(); };
   vak.focus(); m('zoeken "m"', () => typ('m')); m('zoeken "me"', () => typ('me')); m('zoeken "mel"', () => typ('mel'));
-  /* Typen met een hoeveelheid: de naam wordt uitgelezen en er wordt gezocht op "artikel 12" (review 5 dec). */
+  /* Typen met een hoeveelheid: de naam wordt uitgelezen en er wordt gezocht op "artikel 12". */
   typ('artikel 1'); m('typen met een hoeveelheid "artikel 12 250g"', () => typ('artikel 12 250g')); typ('mel');
   m('zoeken B "/art"', () => typ('/art')); m('zoeken B "/arti"', () => typ('/arti')); typ(''); vak.blur();
   m('één artikel op de lijst (handelen)', () => { handelen(opDeLijst(artikelen.find((a) => !a.op), tijdstipTekst(new Date()))); lay(); });
@@ -52,7 +52,7 @@ MEET = """async () => {
   m('  pasAllesToe 1 handeling', () => pasAllesToe(model, [{ actie: 'zet', soort: 'artikel', id: artikelen[5].id, veld: 'notitie', oud: artikelen[5].notitie || '', nieuw: 'x', t: tijdstipTekst(new Date()) }]));
   m('  bewaar-voorbereiding: JSON wachtrij', () => JSON.stringify(wachtrij));
   m('tab Boodschappen', () => { boodschappenStand.id = winkels[0].id; toonScherm('boodschappen'); lay(); });
-  /* Na afvinken tekent Boodschappen opnieuw; de regels komen uit het geheugen (review 5 dec). */
+  /* Na afvinken tekent Boodschappen opnieuw; de regels komen uit het geheugen. */
   m('Boodschappen opnieuw tekenen (na afvinken)', () => { tekenBoodschappen(); lay(); });
   m('tab Doen', () => { toonScherm('doen'); lay(); });
   /* Een actie afronden: handelen en Doen opnieuw (per 50). */

@@ -43,6 +43,15 @@ r = subprocess.run([sys.executable, str(m / 'release.py'), 'klaarzetten', '--bas
 check('klaarzetten: een rode kerntest stopt, en stempel en cacheversie blijven staan', r.returncode != 0 and lees(m) == voor and 'Gestopt: kerntests' in r.stdout + r.stderr, [r.returncode, lees(m), voor])
 shutil.rmtree(m)
 
+# check_app rood (na het ophogen): stempel en cacheversie terug, zodat een tweede poging niet nog eens ophoogt.
+m = kopie(); voor = lees(m)
+ix = m / 'index.html'
+ix.write_text(ix.read_text(encoding='utf-8').replace("style-src 'self' 'unsafe-inline'", "style-src 'self'", 1), encoding='utf-8')
+r = subprocess.run([sys.executable, str(m / 'release.py'), 'klaarzetten', '--basis', BASIS], capture_output=True, text=True)
+check('klaarzetten: check_app rood: stempel en cacheversie weer zoals ze waren', r.returncode != 0 and lees(m) == voor and 'teruggezet' in r.stdout + r.stderr,
+      [r.returncode, lees(m), voor, (r.stdout + r.stderr)[-300:]])
+shutil.rmtree(m)
+
 # nagaan: een gewijzigd of nieuw bestand dat niet klaarstaat, stopt de release. Eigen notities staan in
 # .git/info/exclude en tellen daardoor niet mee; release.py kent zelf geen namen van notities.
 m = kopie()

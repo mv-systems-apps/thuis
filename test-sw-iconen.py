@@ -1,6 +1,5 @@
 """Service worker: elk icoon dat manifest.json noemt (ook de PNG's van de snelkoppelingen)
-staat na de installatie in de cache, zodat ze ook offline te laden zijn (review thuis,
-24-11-2026; daar ontbraken icon-192.png en icon-512.png). Eerst de lijst in de service
+staat na de installatie in de cache, zodat ze ook offline te laden zijn. Eerst de lijst in de service
 worker tegen het manifest, dan echt: installeren en in de nieuwe cache kijken.
 
   python3 test-sw-iconen.py            (vanuit de map van de app)

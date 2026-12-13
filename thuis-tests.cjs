@@ -125,7 +125,7 @@ const VB_CSV = () => { const m = lees(Object.assign({}, VB, {
   recepten: { rec01: { naam: 'Pizza', notitie: '#Italiaans', ingredienten: { ing01: { naam: 'Bloem', aantal: '2', notitie: '150g per persoon' } } } },
   acties: { act01: { naam: 'Schilder bellen', notitie: 'na 17 uur; "dringend"\nanders morgen', datum: '2026-11-24', herhaal: 'week' }, act02: { naam: '=SOM(A1)', notitie: '-5 graden' } },
   aankopen: { k0001: { naam: 'Melk', tijd: '2026-11-14T10:05', winkel: 'plu01' }, k0002: { naam: 'Brood', tijd: '2026-11-15T09:00', winkel: 'weg01', onzeker: '1' } },
-  afgerond: { h0001: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30' } } })); return m; };
+  afgerond: { h0001: { naam: 'Ramen lappen', tijd: '2026-11-20T15:30', notitie: 'ook boven', datum: '2026-11-20', herhaal: 'maand' } } })); return m; };
 controle('CSV: BOM, puntkomma\'s, kop en een regel per winkel/afdeling/artikel/recept/ingrediënt/actie/aankoop/gedaan', () => {
   const t = K.backupCsv(VB_CSV()), r = t.slice(1).split('\r\n');
   const soorten = r.slice(1).filter(Boolean).map((x) => x.split(';')[0]);
@@ -136,7 +136,7 @@ controle('CSV: BOM, puntkomma\'s, kop en een regel per winkel/afdeling/artikel/r
 controle('CSV: namen in plaats van id\'s (winkel › afdeling, recept bij ingrediënt, winkel bij aankoop; verdwenen winkel = ?)', () => {
   const t = K.backupCsv(VB_CSV());
   const ok = [/\nArtikel;Melk;;wekelijks;Albert Heijn › Zuivel \| Plus › Koeling;;;;;;;op de lijst\r/, /\nIngrediënt;Bloem;Pizza;;;2;;;150g per persoon;;;\r/, /\nAankoop;Melk;;;Plus;;;;;;14-11-2026 10:05;\r/,
-    /\nAankoop;Brood;;;\?;;;;;;15-11-2026 09:00;winkel onzeker\r/, /\nAfdeling;Zuivel;Albert Heijn;;;2;;;;;;\r/, /\nArtikel;Bananen;;wekelijks;Albert Heijn › Groente & fruit;;;;;;14-11-2026 00:00;\r/];
+    /\nAankoop;Brood;;;\?;;;;;;15-11-2026 09:00;winkel onzeker\r/, /\nAfgerond;Ramen lappen;;elke maand;;;;;ook boven;;20-11-2026 15:30;voor 20-11-2026\r/, /\nAfdeling;Zuivel;Albert Heijn;;;2;;;;;;\r/, /\nArtikel;Bananen;;wekelijks;Albert Heijn › Groente & fruit;;;;;;14-11-2026 00:00;\r/];
   const mist = ok.filter((x) => !x.test(t)).map(String);
   return !mist.length && !/ah001|plu01|k0001|rec01/.test(t) || mist.join(' ');
 });
@@ -2157,16 +2157,16 @@ controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen de eig
   /* 6.1: geen 'unsafe-inline' voor scripts, maar de hash van het eigen script, en die klopt. */
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => "'sha256-" + require('crypto').createHash('sha256').update(x[1], 'utf8').digest('base64') + "'");
   /* In de mutatieloop (APP gezet) verandert het script en dus de hash: dan alleen nagaan dat er een hash staat. */
-  /* Alleen de hashes (geen 'self': er zijn geen losse scriptbestanden; de service worker valt onder worker-src). */
-  const scriptRegel = process.env.APP ? (/script-src(?: 'sha256-[A-Za-z0-9+/]{43}=')+;/.exec(c) || ['ontbreekt'])[0] : 'script-src ' + scripts.join(' ') + ';';
+  /* De vaste vorm van conventies.md (check_app): 'self' met de hashes. */
+  const scriptRegel = process.env.APP ? (/script-src 'self'(?: 'sha256-[A-Za-z0-9+/]{43}=')+;/.exec(c) || ['ontbreekt'])[0] : "script-src 'self' " + scripts.join(' ') + ';';
   const regels = ["default-src 'none'", scriptRegel, "base-uri 'none'", "form-action 'none'", 'connect-src \'self\' https://login.microsoftonline.com https://graph.microsoft.com'];
   const mist = regels.filter((r) => c.indexOf(r) === -1);
   const vreemd = (/connect-src([^;]*)/.exec(c)[1].match(/https:\/\/[^\s;]+/g) || []).filter((h) => !/(microsoftonline\.com|graph\.microsoft\.com|1drv\.com|microsoftpersonalcontent\.com|sharepoint\.com|livefilestore\.com)$/.test(h));
   return (!mist.length && !vreemd.length) || JSON.stringify({ mist, vreemd });
 });
-controle('veiligheid: index.html (alleen doorsturen) mag niets: geen scripts, geen verbindingen', () => {
+controle('veiligheid: index.html (alleen doorsturen) draait geen enkel script (script-src \'none\', de vaste CSP verder)', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(fs.readFileSync(path.join(path.dirname(APP), 'index.html'), 'utf8'));
-  return gelijk(m && m[1], "default-src 'none'; base-uri 'none'; form-action 'none'");
+  return !!m && /^default-src 'none'; script-src 'none'; /.test(m[1]) || (m && m[1]);
 });
 controle('veiligheid: geen verwijzer meesturen', () => /<meta name="referrer" content="no-referrer">/.test(html) || 'referrer-regel ontbreekt');
 controle('veiligheid: gegevens nooit via innerHTML (alleen vaste tekst, iconen en getallen)', () => {
@@ -2509,12 +2509,17 @@ controle('geen verwijzingen naar reviewpunten in het commentaar van de app of in
     .flatMap((c) => c.split('\n')).filter((r) => PUNT.test(r)).map((r) => r.trim().slice(0, 60));
   const namen = (soort) => ['thuis-tests.cjs', 'thuis-dom.cjs'].flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(new RegExp(soort + "\\('([^']*)'", 'g'))]).map((m) => m[1]);
   const CODE = /\breview\b|\bpunt \d|\((?:[A-Z][0-9]{1,2}(?: ronde [0-9]+| data)?|[0-9]\.[0-9]{1,2})\)|^[A-Z][0-9]{1,2}[: ]|^[a-z]?[0-9]\.[0-9]{1,2}[a-z]?:? /;
-  /* Deelnamen: ook geen losse codes (R7, 020) of data van reviews ("29 nov", "ronde 4"). */
+  /* Deelnamen: ook geen losse codes (een letter met een cijfer, of 020) of data van reviews ("29 nov", "ronde 4"). */
   /* Ook de namen van de mutaties (mutaties.py). */
   const mutaties = [...fs.readFileSync(path.join(__dirname, 'mutaties.py'), 'utf8').matchAll(/^\s*\((["'])(.*?)\1,/gm)].map((m) => m[2]);
   const testen = namen('controle').concat(mutaties).filter((t) => CODE.test(t)).concat(namen('deel').filter((t) => CODE.test(t) || /\b[A-Z][0-9]{1,2}\b|\b[0-9]{1,2} nov\b|\bronde [0-9]|\b0[0-9]{2}\b/.test(t)))
     .map((t) => t.slice(0, 60));
-  return (!app.length && !testen.length) || JSON.stringify({ app, testen });
+  /* Ook het commentaar van de testbestanden (een losse code: een hoofdletter met een cijfer, of "review" met een datum). */
+  const TESTCODE = /(?:^|[\s(\/*])[A-Z][0-9]{1,2}[a-z]?(?:[:),]| ronde| \+ [A-Z][0-9])|\breview (?:thuis|\d)/;
+  const testCommentaar = fs.readdirSync(__dirname).filter((f) => /^(thuis-dom\.cjs|thuis-tests\.cjs|test-.*\.(py|cjs))$/.test(f))
+    .flatMap((f) => [...fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n']*|"""[\s\S]*?"""/g)]
+      .flatMap((m) => m[0].split('\n')).filter((r) => TESTCODE.test(r)).map((r) => f + ': ' + r.trim().slice(0, 50)));
+  return (!app.length && !testen.length && !testCommentaar.length) || JSON.stringify({ app, testen, testCommentaar });
 });
 
 /* ---------- tests ---------- */
