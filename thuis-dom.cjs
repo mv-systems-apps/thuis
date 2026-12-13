@@ -4319,7 +4319,9 @@ const BEGIN = [
     /* Leesvenster: punaise en ster in de kop, meteen */
     wP.veegActies(dP.querySelector('.actierij[data-id="' + id('Kerstkaarten') + '"]')).links(); await slaap(20);
     const k = dP.getElementById('keuze');
-    controle('leesvenster: punaise en belangrijk (uitroepteken, paars) in de kop, uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && !!k.querySelector('.kop .merk-ster') && k.querySelector('.kop .merk-ster').getAttribute('aria-label') === 'Belangrijk' && !!k.querySelector('.kop .merk-ster circle') && !k.querySelector('.kop .merk-ster').innerHTML.includes('C62828') && k.querySelector('.kop .merk-ster').nextElementSibling.classList.contains('kruis'));
+    controle('leesvenster: punaise en belangrijk (uitroepteken) in de kop, uit; uit is het uitroepteken grijs (niet paars)',
+      (k.querySelector('.kop .merk-ster circle') || { getAttribute: () => '' }).getAttribute('fill') === wP.eval('KL.grijs'));
+    controle('leesvenster: punaise en belangrijk (uitroepteken) in de kop, uit', !!k.querySelector('.kop .merk-vast') && k.querySelector('.kop .merk-vast').getAttribute('aria-pressed') === 'false' && !!k.querySelector('.kop .merk-ster') && k.querySelector('.kop .merk-ster').getAttribute('aria-label') === 'Belangrijk' && !!k.querySelector('.kop .merk-ster circle') && !k.querySelector('.kop .merk-ster').innerHTML.includes('C62828') && k.querySelector('.kop .merk-ster').nextElementSibling.classList.contains('kruis'));
     k.querySelector('.merk-vast').focus(); k.querySelector('.merk-vast').click(); await slaap(30);
     controle('punaise: de focus blijft op de knop', dP.activeElement === k.querySelector('.merk-vast'));
     controle('punaise: meteen vastgezet (zonder Opslaan), knop aan, in het bestand gaat het mee', k.querySelector('.merk-vast').getAttribute('aria-pressed') === 'true' && wP.eval("model.acties.get(" + JSON.stringify(id('Kerstkaarten')) + ").vast") === '1');

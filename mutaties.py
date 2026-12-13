@@ -667,6 +667,7 @@ MUTATIES = [
   ('voorlezen: ingrediënticoon een eigen stop', '@ingredientRij', '<button class="icoon" type="button" tabindex="-1" aria-hidden="true">', '<button class="icoon" type="button">', 'dom:5z44e'),
   ('wolkje: naam zonder Instellingen', '@tekenWolk', " + ', naar Instellingen');", ");", 'dom:5z15c '),
   ('wolkje: tijd zonder Bijgewerkt', '@tekenWolk', "tijd ? 'Bijgewerkt ' + tekst :", "false ? 'Bijgewerkt ' + tekst :", 'dom:5z15c '),
+  ('belangrijk: uit weer paars', '@BELANGRIJK', "aan ? KL.prioHoog : KL.grijs;", "aan ? KL.prioHoog : KL.paars;", 'dom:5z73'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

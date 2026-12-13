@@ -795,7 +795,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   velden vast en ster, "1"; de veldnaam blijft voor oudere apps): een
   vastgezette actie staat in elk filter bovenaan in het inklapbare blok Vastgezet (en dan niet nog eens eronder), met
   rechts in de regel een punaise; een belangrijke actie staat in zijn groep bovenaan (in Alles: na te laat), met
-  rechts het rode uitroepteken van Doen (uit: paars); punaise en uitroepteken staan onder elkaar, de punaise boven. De ster is alleen favoriet (winkels, recepten). Aan/uit met
+  rechts het rode uitroepteken van Doen (uit: grijs); punaise en uitroepteken staan onder elkaar, de punaise boven. De ster is alleen favoriet (winkels, recepten). Aan/uit met
   de punaise en het uitroepteken in de kop van het leesvenster en van het bewerkscherm, vóór
   het kruisje: meteen, zonder Opslaan (niet bij een afgeronde actie). Tijdens
   zoeken is geen filter actief; een tik zoekt alleen daarin.

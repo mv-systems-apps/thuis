@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-KClpqYOxm+NDvDckxcwxBSzzsc+5ag26WXl6CEj1TOo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-gwW1xBasgBW+Xxg+0VscNJHckpYDvQ5FDmitOl7W81Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1020,7 +1020,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01D</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01E</div>
   </section>
 </main>
 
@@ -6477,7 +6477,7 @@ const PIN = (aan) => '<svg width="24" height="24" viewBox="0 0 24 24" fill="' + 
   '<path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"></path></svg>';
 /* Belangrijk (veld ster, gedeeld): het rode uitroepteken van Doen, een gevulde wig met een punt; uit: paars.
    De ster blijft voor favorieten (winkels, recepten). */
-const BELANGRIJK = (aan, maat) => { const k = aan ? KL.prioHoog : KL.paars;
+const BELANGRIJK = (aan, maat) => { const k = aan ? KL.prioHoog : KL.grijs; // uit: grijs, aan: rood
   return '<svg width="' + (maat || 24) + '" height="' + (maat || 24) + '" viewBox="0 0 24 24" fill="none" stroke="' + k +
     '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6h3.6l-.65 10.4h-2.3z" fill="' + k +
     '" stroke-width="1"></path><circle cx="12" cy="18.4" r="2" fill="' + k + '" stroke="none"></circle></svg>'; };

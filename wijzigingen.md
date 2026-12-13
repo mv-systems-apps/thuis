@@ -645,3 +645,4 @@ in git.
     punten) uit het commentaar; browsertests met datums ten opzichte van vandaag.
 - Tests datumbestendig gemaakt: de filtertest ("Deze maand" hoort bij Nu in de laatste week van de maand) en de
   opruimtest van lokale backups (namen ten opzichte van vandaag).
+- Acties: het uitroepteken (Belangrijk) is grijs als het uit staat, rood als het aan staat.
