@@ -650,3 +650,6 @@ in git.
   "Kies winkel"; de terugpijl in het zoekvak zet zoeken helemaal uit.
 - Boodschappen, na review: de ingedrukte loep is rond zoals de winkelknop; ook Escape en de loep links in het zoekvak
   zetten zoeken uit (de focus daarna op het vergrootglas); de winkelknop heet zonder winkel "Kies winkel".
+- Tests: vier controles aangescherpt die een fout niet opmerkten (vegen vanuit een tekstveld en in een bewerkscherm,
+  snel vegen bij een paneel, een notitie van twee regels voor de schermlezer); één mutatie bleek geen gedrag te
+  veranderen en is weg.

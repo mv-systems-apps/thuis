@@ -506,7 +506,7 @@ const BEGIN = [
   /* vegen: van Boodschappen naar links → Doen, van Artikelen naar rechts → Winkels, rondom van Winkels naar Instellingen */
   const veeg = (x1, x2, el) => {
     const m = el || d.getElementById('midden');
-    const ev = (type, x) => { const e = new w.Event(type); e.touches = type === 'touchstart' ? [{ clientX: x, clientY: 300 }] : []; e.changedTouches = [{ clientX: x, clientY: 300 }]; return e; };
+    const ev = (type, x) => { const e = new w.Event(type, { bubbles: true }); e.touches = type === 'touchstart' ? [{ clientX: x, clientY: 300 }] : []; e.changedTouches = [{ clientX: x, clientY: 300 }]; return e; };
     m.dispatchEvent(ev('touchstart', x1)); m.dispatchEvent(ev('touchend', x2));
   };
   Object.defineProperty(w, 'innerWidth', { value: 400, configurable: true });
@@ -524,12 +524,16 @@ const BEGIN = [
   controle('vegen: niet vanaf de rand (terug-gebaar)', !d.getElementById('scherm-artikelen').hidden);
   /* Niet in een bewerkscherm en niet in een tekstveld: daar selecteer of scrol je. */
   w.eval('artikelOpenen(artikelen[0].id)'); await slaap(30);
+  /* Niet aan het typen (anders houdt dat het al tegen): alleen het bewerkscherm telt. */
+  if (d.activeElement) d.activeElement.blur(); d.body.classList.remove('typen');
   veeg(150, 300);
   controle('vegen in een open bewerkscherm: geen ander tabblad', !d.getElementById('scherm-artikelen').hidden && !!w.eval('artikelBewerk.id'));
   w.eval('artikelDicht()'); await slaap(20);
-  const zoekVak = d.getElementById('logZoek'); zoekVak.focus(); veeg(150, 300, zoekVak);
+  /* Een tekstveld in het scherm zelf (binnen #midden), niet aan het typen: alleen het tekstveld telt. */
+  const zoekVak = d.createElement('input'); d.getElementById('scherm-artikelen').appendChild(zoekVak);
+  zoekVak.focus(); d.body.classList.remove('typen'); veeg(150, 300, zoekVak);
   controle('vegen vanuit een tekstveld: geen ander tabblad', !d.getElementById('scherm-artikelen').hidden);
-  zoekVak.blur();
+  zoekVak.blur(); zoekVak.remove(); d.getElementById('tab-artikelen').click();
 
   /* 5d. Het tabblad Winkels. */
   d.getElementById('tab-winkels').click();
@@ -1885,6 +1889,9 @@ const BEGIN = [
     controle('afgerond: zoeken vindt ook op de notitie', gevonden === 'Bellen', gevonden);
     controle('afgerond: de schermlezer hoort de periode en de herhaling voluit en alleen de eerste regel van de notitie, zonder tags',
       rij('Bellen').getAttribute('aria-label') === 'Bellen, za 28 november, elke week, teruggebeld, nummer 123, opnieuw of verwijderen', rij('Bellen').getAttribute('aria-label'));
+    { const reg = w.eval("[...model.afgerond.values()].find((x) => x.naam === 'Bellen')");
+      const tweede = w.eval("logRegel(Object.assign({}, [...model.afgerond.values()].find((x) => x.naam === 'Bellen'), { notitie: 'eerste regel\\ntweede regel' }), 'afgerond', datumTekst(new Date())).getAttribute('aria-label')");
+      controle('… een notitie van twee regels: de schermlezer hoort alleen de eerste', /eerste regel/.test(tweede) && !/tweede regel/.test(tweede) && !!reg, tweede); }
     zk.focus(); zk.value = '#'; zk.dispatchEvent(new w.Event('input')); await slaap(30);
     const tagLijst = d.getElementById('tagLijst'), tl = tagLijst && !tagLijst.hidden ? tagLijst.textContent : 'dicht';
     zk.value = ''; zk.dispatchEvent(new w.Event('input')); await slaap(30);
@@ -5677,7 +5684,8 @@ const BEGIN = [
     await zeker(); await rustig(80); const derdeNiet = !!d.getElementById('keuze');
     await zeker(); await rustig(110); const derdeWel = !d.getElementById('keuze');
     /* Een snelle veeg (60 px in 20 ms) sluit wel, ook onder een derde. */
-    await zeker(); { const kp = d.querySelector('#keuze .kop'); P('pointerdown', 100, kp); nu += 20; P('pointermove', 160, kp); P('pointerup', 160, kp); await slaap(30); }
+    await zeker(); { const kp = d.querySelector('#keuze .kop'); d.querySelector('#keuze .paneel').getBoundingClientRect = () => ({ top: 400, bottom: 700, height: 300 });
+      P('pointerdown', 100, kp); nu += 20; P('pointermove', 160, kp); P('pointerup', 160, kp); await slaap(30); }
     const snelDicht = !d.getElementById('keuze');
     /* Omhoog op een paneel dat op zijn hoogste staat: het groeit mee en blijft dan het hele scherm onder de kop. */
     await zeker(); const pv = d.querySelector('#keuze .paneel'), kv = d.querySelector('#keuze .kop');

@@ -236,7 +236,6 @@ MUTATIES = [
   ("voor: bron niet gecontroleerd", "@handelVoor", "const bron = isTekst(h.bron) ? model.artikelen.get(h.bron) : r;", "const bron = r;"),
   ("ingrediënt: aantal zonder keer", "@ingredientWijzigen", "ing: x.id, keer: a.op\n", "ing: x.id\n", 'dom:5z4g'),
   ("ingrediënt: nieuwe naam zonder keer", "@ingredientWijzigen", "Object.assign(naar[naar.length - 1], { keer: a.op, bron: a.id });", "", 'dom:5z4g'),
-  ("typen: getypte verpakking telt niet voor de grens", "@toevoegen", ", verpErbij.length ? { verp: metAantal.verp } : {});", ");", 'dom:5z4h'),
   ("half: ook de knop normaal weg", "@blokkenTonen", "for (const e of $('artikelOpAantal').querySelectorAll('.vlabel, .aantalknoppen')) e.hidden", "$('artikelOpAantal').hidden", 'dom:5z9m'),
   ("eenmalig: hoeveelheid blijft deze keer", "@eenmaligHoeveel", "  if (r.soort !== 'eenmalig' || r.opvoor || !r.ophoeveel) return 0;", "  return 0;"),
   ("eenmalig: alleen voor recepten ook omgezet", "@eenmaligHoeveel", "r.soort !== 'eenmalig' || r.opvoor || !r.ophoeveel", "r.soort !== 'eenmalig' || !r.ophoeveel"),
