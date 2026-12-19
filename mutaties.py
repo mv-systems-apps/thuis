@@ -675,6 +675,10 @@ MUTATIES = [
   ('boodschappen: Escape laat zoeken aan', "if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); bzUit(); }", "if (false) bzUit();", 'dom:5z60'),
   ('boodschappen: loep links sluit niet', "linksKnop('bzLinks', 'bzTekst', bzUit, bzUit);", "linksKnop('bzLinks', 'bzTekst', bzUit);", 'dom:5z60'),
   ('boodschappen: focus niet terug op de loep', '@bzUit', "  if (had) $('zoekBood').focus({ preventScroll: true });\n", "", 'dom:5z60'),
+  ('winkel: lege keuze niet vergeten', '@winkelVergeten', "  boodschappenStand.id = '';\n", "  return false;\n", 'dom:5z17'),
+  ('winkel: net gekozen toch vergeten', '@kiesWinkel', "boodschappenStand.hadIets = false; }", "}", 'dom:5z17'),
+  ('winkel: vergeten met iets in de mand', '@winkelVergeten', " || inMandje0.length) return false;", ") return false;", 'dom:5o'),
+  ('welke winkel: geen groep Favorieten', '@winkelKiezen', "  if (fav.length) secties.push({ titel: 'Favorieten'", "  if (false) secties.push({ titel: 'Favorieten'", 'dom:5z17'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

@@ -2303,8 +2303,10 @@ const BEGIN = [
   if (deel('5z17 boodschappen: Waar ga je heen? zonder iets nodig: toch een kop boven de overige winkels.')) {
     const odW = onedrive('winkel;Plus\nwinkel;Lidl\nartikel;Hhh;op=2026-11-20T10:00\n');
     const wW = await start(odW); await rust(800);
-    wW.eval("boodschappenStand.id = winkels.find((w) => w.naam === 'Plus').id");
     wW.document.getElementById('tab-boodschappen').click(); await slaap(30);
+    /* Net gekozen (in deze sessie): blijft gekozen, ook al is er bij Plus niets te halen. */
+    wW.eval("kiesWinkel(winkels.find((w) => w.naam === 'Plus').id)"); await slaap(30);
+    controle('net gekozen winkel zonder iets te halen: blijft gekozen (kop Plus)', wW.document.getElementById('winkelNaam') ? true : wW.eval('!!huidigeWinkel()'), wW.eval('boodschappenStand.id'));
     wW.eval('winkelKiezen()');
     const kop = wW.document.querySelector('#keuze').textContent;
     controle('welke winkel, niets nodig: kop Overige winkels onder Huidig', /Huidig/.test(kop) && /Overige winkels/.test(kop), kop);
@@ -2319,6 +2321,21 @@ const BEGIN = [
     const sub = (n) => { const o = [...wV.document.querySelectorAll('#keuze .optie')].find((x) => x.textContent.startsWith(n)); return o && o.querySelector('.sub') ? o.querySelector('.sub').textContent : ''; };
     controle('drie of meer alleen hier: "3 alleen hier"; één: de naam', sub('Plus') === '3 alleen hier' && sub('AH') === 'Ee', sub('Plus') + ' | ' + sub('AH'));
     wV.close();
+    /* Een gekozen winkel uit een eerdere sessie (hadIets) waar niets meer te halen is: bij het tekenen vergeten,
+       en dan geen "Huidig" in de keuzelijst (zoals op de foto: Plus huidig, alles onder Winkel?). */
+    const odX = onedrive('winkel;Plus\nwinkel;Lidl\nwinkel;Jumbo\nartikel;Kaarten;op=2026-11-20T10:00\n');
+    const wX = await start(odX); await rust(800);
+    wX.eval("boodschappenStand.id = winkels.find((w) => w.naam === 'Plus').id; boodschappenStand.hadIets = true");
+    wX.document.getElementById('tab-boodschappen').click(); await slaap(30);
+    wX.eval('tekenBoodschappen()'); await slaap(20);
+    controle('eerder gekozen winkel zonder iets te halen: vergeten', wX.eval('boodschappenStand.id') === '', wX.eval('boodschappenStand.id'));
+    /* Favorieten: een eigen open groep in "Welke winkel?", de rest ingeklapt onder Overige winkels. */
+    wX.eval("winkelsStand.favorieten = [winkels.find((w) => w.naam === 'Lidl').id]; winkelKiezen()"); await slaap(20);
+    const koppenX = [...wX.document.querySelectorAll('#keuze .sectiekop, #keuze .klapkop, #keuze .groepkop')].map((k) => k.textContent.trim()).join(' | ');
+    const tekstX = wX.document.getElementById('keuze').textContent;
+    controle('Welke winkel?: Favorieten (open, met Lidl), dan Overige winkels; geen Huidig', /Favorieten/.test(tekstX) && !/Huidig/.test(tekstX) &&
+      tekstX.indexOf('Favorieten') < tekstX.indexOf('Lidl') && tekstX.indexOf('Lidl') < tekstX.indexOf('Overige winkels'), koppenX + ' || ' + tekstX.slice(0, 120));
+    wX.close();
   }
 
   /* 5z18. herhalen uitzetten bij een eerder afgeronde actie → blijft open. */
@@ -2473,6 +2490,7 @@ const BEGIN = [
     controle('leeg: eerst Melk bij de Plus', !!lijstE.querySelector('.winkelkaart') && /Melk/.test(lijstE.textContent));
     [...lijstE.querySelectorAll('.wrij .vink')].find((b) => b.textContent.includes('Melk')).click(); await rust(1800);
     controle('alleen het mandje over: geen lege winkelkaart, wel het mandje (standaard open, 22) met Melk', !lijstE.querySelector('.winkelkaart') && /Winkelmand/.test(lijstE.textContent) && /Melk/.test(lijstE.textContent));
+    controle('alleen het mandje over: de gekozen winkel blijft (je bent nog aan het winkelen)', wE.eval('huidigeWinkel() && huidigeWinkel().naam') === 'Plus', wE.eval('boodschappenStand.id'));
     lijstE.querySelector('.icoonknop.mandleeg').click(); await slaap(50);
     controle('leeg: Boodschappen zonder artikelen toont geen winkel, alleen "Geen artikelen"', !lijstE.querySelector('.winkelkaart') && lijstE.firstElementChild.textContent === 'Geen artikelen' && lijstE.firstElementChild.matches('.kaart.leegregel'), lijstE.innerHTML.slice(0, 200));
     controle('leeg: winkelkop niet los op het scherm', !dE.getElementById('winkelKop'));
@@ -2485,7 +2503,9 @@ const BEGIN = [
     dE.getElementById('tab-boodschappen').click(); await slaap(30);
     controle('leeg: alleen iets zonder winkel → kaart Winkel?, geen lege winkelkaart', !!lijstE.querySelector('.winkelkaart.zonder') && !dE.getElementById('winkelNaam') && /Kaas/.test(lijstE.textContent), lijstE.textContent);
     wE.eval("handelen([{ actie: 'zet', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Melk').id, veld: 'op', oud: '', nieuw: '2026-11-23T10:00' }])"); await slaap(30);
-    controle('leeg: komt er iets voor de winkel op de lijst, dan is de winkelkop er weer', !!lijstE.querySelector('.winkelkaart:not(.zonder)') && dE.getElementById('winkelNaam').textContent === 'Plus' && /Melk/.test(lijstE.textContent), lijstE.textContent);
+    /* Bij Plus niets meer te halen en de mand leeg: de keuze is vergeten (geen gekozen winkel die nergens in beeld is). */
+    controle('leeg: daarna is de winkelkeuze vergeten; komt Melk (bij Plus) weer op de lijst, dan staat er geen winkel gekozen',
+      wE.eval("boodschappenStand.id") === '' && dE.getElementById('winkelNaam').textContent === 'Kies winkel' && /Melk/.test(lijstE.textContent), wE.eval("boodschappenStand.id") + ' | ' + lijstE.textContent.slice(0, 80));
     dE.getElementById('tab-doen').click(); await slaap(30);
     const doenE = dE.getElementById('doenLijst');
     controle('leeg: Doen in dezelfde stijl als Winkels, met daaronder Afgerond', doenE.firstElementChild.textContent === 'Geen acties' && doenE.firstElementChild.matches('.kaart.leegregel') && /Afgerond/.test(doenE.textContent), doenE.innerHTML);

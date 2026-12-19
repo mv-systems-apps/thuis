@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-4eewdXj/Os0/69J5Djqw2+y4gBAwO1LpyO8kCg5k/4w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-Ke5PyMBuVIoWx3uvJMhouT6hH9auroiRh66tJCdwrRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1022,7 +1022,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-021</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-022</div>
   </section>
 </main>
 
@@ -9419,7 +9419,9 @@ const VERVERS_WINKEL = 30 * 1000;
 const boodschappenStand = { id: '', mandje: new Map(), vertraagd: new Map(), kaartOpen: true, zonderOpen: true, eldersOpen: true, mandjeOpen: true,
   /* Afdelingen die dicht zijn (id, '?' = Afdeling?); in de mand de winkels die anders staan dan standaard
      (standaard: alleen de gekozen winkel open). */
-  afdDicht: new Set(), mandAnders: new Set() };
+  afdDicht: new Set(), mandAnders: new Set(),
+  /* hadIets: bij de gekozen winkel stond iets (of hij is niet in deze sessie gekozen); zie tekenBoodschappen. */
+  hadIets: true };
 /* Standaard alleen de gekozen winkel open; zonder gekozen winkel alles open. */
 function mandWinkelOpen(wid) { return (!winkelOpId.has(boodschappenStand.id) || wid === boodschappenStand.id) !== boodschappenStand.mandAnders.has(wid); }
 /* De standaardstand: de gekozen winkel open met alle afdelingen, Elders open, de winkelmand open met alleen de
@@ -9495,10 +9497,12 @@ function winkelKiezen() {
   });
   /* De gekozen winkel bovenaan onder een vaste kop "Huidig" (met de streep); de groepen daaronder zonder hem. */
   const anders = (x) => x.id !== boodschappenStand.id;
-  /* Binnen elke groep eerst de favorieten (eigen volgorde), dan alfabetisch. */
-  const moet = favEerst(tel.filter((x) => x.moet && anders(x))), kan = favEerst(tel.filter((x) => !x.moet && anders(x)));
-  const inTel = new Set(tel.map((x) => x.id));
-  const rest = favEerst(winkels.filter((w) => anders(w) && !inTel.has(w.id)));
+  /* Nodig eerst (favorieten voorop); dan een open groep Favorieten (eigen volgorde) met de favorieten die niet nodig
+     zijn; Ook te koop bij en Overige winkels zonder die favorieten. */
+  const moet = favEerst(tel.filter((x) => x.moet && anders(x))), inTel = new Set(tel.map((x) => x.id));
+  const fav = favEerst(winkels.filter((w) => anders(w) && isFavoriet(w.id) && !moet.some((x) => x.id === w.id)));
+  const kan = tel.filter((x) => !x.moet && anders(x) && !isFavoriet(x.id)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
+  const rest = winkels.filter((w) => anders(w) && !inTel.has(w.id) && !isFavoriet(w.id)).sort((x, y) => SORTEER.compare(x.naam, y.naam));
   const secties = [];
   const gekozen = huidigeWinkel();
   if (gekozen) {
@@ -9506,13 +9510,15 @@ function winkelKiezen() {
     secties.push({ titel: 'Huidig', vast: true, opties: [x ? optie(x) : { id: gekozen.id, naam: gekozen.naam, actief: true, icoon: ICOON_WINKEL(KL.paars) }] });
   }
   if (moet.length) secties.push({ titel: 'Nodig', tal: String(moet.length), opties: moet.map(optie) });
+  if (fav.length) secties.push({ titel: 'Favorieten', tal: String(fav.length), opties: fav.map((w) => optie(tel.find((x) => x.id === w.id) || w)) });
   /* Wat ook elders te koop is: "Ook te koop bij", ingeklapt (naast de gekozen winkel of wat nodig is). Geen gekozen
      winkel en niets nodig: dan is dit de lijst, "Te koop bij" en open. */
   const ook = !!gekozen || moet.length > 0;
   if (kan.length) secties.push({ titel: ook ? 'Ook te koop bij' : 'Te koop bij', ingeklapt: ook, tal: String(kan.length), opties: kan.map(optie) });
   /* Altijd een kop, zoals in de andere keuzelijsten: zonder iets nodig of te koop is
      de groep open; met een gekozen winkel heet hij "Overige winkels", anders "Alle winkels". */
-  if (rest.length) secties.push({ titel: tel.length || gekozen ? 'Overige winkels' : 'Alle winkels', ingeklapt: tel.length > 0, tal: String(rest.length),
+  if (rest.length) secties.push({ titel: tel.length || gekozen || fav.length ? 'Overige winkels' : 'Alle winkels',
+    ingeklapt: tel.length > 0 || fav.length > 0, tal: String(rest.length),
     opties: rest.map((w) => ({ id: w.id, naam: w.naam, actief: w.id === boodschappenStand.id, icoon: ICOON_WINKEL(KL.paars) })) });
   keuzeLijst({
     titel: 'Welke winkel?',
@@ -9528,7 +9534,7 @@ function winkelKiezen() {
 function kiesWinkel(id) {
   const ander = id !== boodschappenStand.id;
   boodschappenStand.id = id;
-  if (ander) winkelStandaard(); // een andere winkel begint in de standaardstand
+  if (ander) { winkelStandaard(); boodschappenStand.hadIets = false; } // een andere winkel begint in de standaardstand
   keuzeBewaren('winkel');
   tekenBoodschappen();
   schermAanBijwerken();
@@ -9930,6 +9936,16 @@ function klapAllesKnop() {
   k.innerHTML = st ? KLAP_IN : KLAP_UIT;
   k.setAttribute('aria-label', st ? 'Alles dichtklappen' : 'Standaard openklappen');
 }
+/* Bij de gekozen winkel niets (meer) te halen en niets in de mand: de keuze vergeten, anders staat er een winkel
+   gekozen die nergens in beeld is. Niet als je hem net koos (dan wil je er misschien juist iets bij zetten). */
+function winkelVergeten(w, ind0, inMandje0) {
+  const hier = ind0.onbekend.length + ind0.groepen.reduce((n, g) => n + g.items.length, 0);
+  if (hier) { boodschappenStand.hadIets = true; return false; }
+  if (!w || !gekoppeld || !boodschappenStand.hadIets || inMandje0.length) return false;
+  boodschappenStand.id = '';
+  keuzeBewaren('winkel');
+  return true;
+}
 function tekenBoodschappen() {
   if (!model || !tabInBeeld('boodschappen')) return;
   const w = huidigeWinkel();
@@ -9941,6 +9957,7 @@ function tekenBoodschappen() {
   pijl.setAttribute('aria-label', w ? w.naam : 'Winkel');
   $('winkelKies').setAttribute('aria-label', w ? 'Andere winkel kiezen' : 'Kies winkel');
   const { ind0, ind, inMandje0, pastBz } = boodschappenIndeling(w);
+  if (winkelVergeten(w, ind0, inMandje0)) return tekenBoodschappen();
   dichtVergeten(ind0, w);
   klapAllesKnop();
   const soortVan = (a) => boodschappenStand.vertraagd.has(a.id) ? 'gedaan' : null;

@@ -1493,3 +1493,6 @@ winkel en de koppeling met de map.
   afdelingsicoon, dat de open winkel pas bij de tik opzoekt). Een regel die nog in beeld is, wordt nooit hergebruikt.
 - Bewust zo gelaten: afgeleid() bouwt de lijsten helemaal opnieuw (±30 ms bij 2000 artikelen op een middenklasse
   telefoon) en zoekOpNaam is lineair (alleen bij nieuw/terug).
+- Boodschappen, "Welke winkel?": Huidig, Nodig, dan een open groep Favorieten (eigen volgorde, wat niet al nodig is),
+  dan ingeklapt Ook te koop bij en Overige winkels. Is er bij de gekozen winkel niets (meer) te halen en de mand leeg,
+  dan vergeet de app de keuze (niet als je hem net koos).

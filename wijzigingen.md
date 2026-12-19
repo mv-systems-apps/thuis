@@ -653,3 +653,5 @@ in git.
 - Tests: vier controles aangescherpt die een fout niet opmerkten (vegen vanuit een tekstveld en in een bewerkscherm,
   snel vegen bij een paneel, een notitie van twee regels voor de schermlezer); één mutatie bleek geen gedrag te
   veranderen en is weg.
+- Boodschappen: een gekozen winkel waar niets meer te halen is (en de mand leeg) wordt vergeten, zodat er geen winkel
+  als huidig staat die nergens in beeld is; in "Welke winkel?" een eigen open groep Favorieten.
