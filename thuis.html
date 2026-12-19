@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-gwW1xBasgBW+Xxg+0VscNJHckpYDvQ5FDmitOl7W81Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-zmvPfLfOC7BcIlC03kKROuzxnhUwgRrAg7uF5pRdZAo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -383,7 +383,9 @@ try {
   #winkelTeller{font-size:17px;color:var(--grijs);line-height:1.2}
   #winkelKies,#zoekBood{margin-left:4px;align-self:center} /* 4 px ertussen, zoals rechtsboven op elk scherm */
   /* Bovenin Boodschappen: alleen het icoon (zoeken aan: wit op paars). */
-  #winkelKies,#zoekBood:not([aria-pressed="true"]){background:transparent}
+  #zoekBood:not([aria-pressed="true"]){background:transparent}
+  /* Winkel kiezen: een volle paarse knop, die valt op (ook tussen veel artikelen zonder winkel). */
+  #winkelKies{background:linear-gradient(135deg,var(--paarsv),var(--violetv));border-radius:50%}
   #zoekBood[aria-pressed="true"]{background:var(--paarsv)}
   #zoekBood:disabled,#klapAlles:disabled{opacity:.4;cursor:default}
   #klapAlles[hidden]{display:none}
@@ -889,7 +891,7 @@ try {
     </div>
     <div id="winkelLijst"></div>
     <div class="winkelkop klapbaar" id="winkelKop">
-      <span class="winkelnaam" id="winkelNaam">Winkel kiezen</span>
+      <span class="winkelnaam" id="winkelNaam">Kies winkel</span>
       <span class="tal" id="winkelHier"></span>
       <button class="alleskl" id="klapAlles" type="button"></button>
       <button class="kaartpijl" id="winkelPijl" type="button"></button>
@@ -1020,7 +1022,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01E</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-01F</div>
   </section>
 </main>
 
@@ -9412,7 +9414,7 @@ const VERTRAGING = 1500;
 const VERVERS_WINKEL = 30 * 1000;
 /* boodschappenStand.id: de gekozen winkel (per telefoon). Het mandje (alle winkels samen, per telefoon):
    artikel-id → { id, naam, winkel, op, datum, alGekocht, aankoop, nietBij }; winkel = waar je het afvinkte.
-   kaartOpen (de winkel zelf, ook "Winkel kiezen"), zonderOpen ("Winkel?"), eldersOpen, mandjeOpen: wat open staat; bij het kiezen van een andere
+   kaartOpen (de winkel zelf, ook "Kies winkel"), zonderOpen ("Winkel?"), eldersOpen, mandjeOpen: wat open staat; bij het kiezen van een andere
    winkel weer de standaard (winkelStandaard). */
 const boodschappenStand = { id: '', mandje: new Map(), vertraagd: new Map(), kaartOpen: true, zonderOpen: true, eldersOpen: true, mandjeOpen: true,
   /* Afdelingen die dicht zijn (id, '?' = Afdeling?); in de mand de winkels die anders staan dan standaard
@@ -9434,7 +9436,7 @@ function winkelAllesDicht() {
   boodschappenStand.mandjeOpen = false;
 }
 function isWinkelStandaard() {
-  /* Ook "Winkel kiezen" (zonder gekozen winkel) klapt in en uit. */
+  /* Ook "Kies winkel" (zonder gekozen winkel) klapt in en uit. */
   return boodschappenStand.kaartOpen && boodschappenStand.zonderOpen && boodschappenStand.eldersOpen && boodschappenStand.mandjeOpen &&
     !boodschappenStand.afdDicht.size && !boodschappenStand.mandAnders.size;
 }
@@ -9833,7 +9835,8 @@ function bzSluiten(tekenen) {
 $('zoekBood').addEventListener('click', () => { if (boodschappenZoek.open) bzSluiten(true); else bzOpenen(); });
 $('bzTekst').addEventListener('input', () => { boodschappenZoek.term = $('bzTekst').value; tekenBoodschappen(); });
 enterSluit($('bzTekst'));
-linksKnop('bzLinks', 'bzTekst', () => { boodschappenZoek.term = ''; tekenBoodschappen(); });
+/* De terugpijl in Boodschappen: zoeken helemaal uit (zoals het vergrootglas), niet alleen het veld leeg. */
+linksKnop('bzLinks', 'bzTekst', () => bzSluiten(true));
 bzKnop();
 KLAP_ALLES.addEventListener('click', () => { if (isWinkelStandaard()) winkelAllesDicht(); else winkelStandaard(); tekenBoodschappen(); });
 /* Wat er in de winkel te zien is: de indeling (net afgevinkt nog op zijn plek), en tijdens zoeken alleen wat past. */
@@ -9923,7 +9926,7 @@ function klapAllesKnop() {
 function tekenBoodschappen() {
   if (!model || !tabInBeeld('boodschappen')) return;
   const w = huidigeWinkel();
-  WINKELKOP.querySelector('#winkelNaam').textContent = w ? w.naam : 'Winkel kiezen';
+  WINKELKOP.querySelector('#winkelNaam').textContent = w ? w.naam : 'Kies winkel';
   const kaartOpen = bzZoekt() || boodschappenStand.kaartOpen;
   const pijl = WINKELKOP.querySelector('#winkelPijl');
   pijl.innerHTML = KLAPPIJL(kaartOpen);
@@ -10353,8 +10356,8 @@ function tekenWinkelkaart(doel, w, ind, soortVan) {
 }
 
 /* Het winkelicoon naast de loep kiest een winkel (gewone grootte, zoals de loep); de winkelkop klapt de winkel open of
-   dicht, ook zonder gekozen winkel ("Winkel kiezen"), behalve op alles in- en uitklappen. */
-$('winkelKies').innerHTML = ICOON_WINKEL(KL.paars);
+   dicht, ook zonder gekozen winkel ("Kies winkel"), behalve op alles in- en uitklappen. */
+$('winkelKies').innerHTML = ICOON_WINKEL(KL.wit);
 $('winkelKies').addEventListener('click', winkelKiezen);
 WINKELKOP.addEventListener('click', (e) => {
   if (e.target.closest('#klapAlles')) return;

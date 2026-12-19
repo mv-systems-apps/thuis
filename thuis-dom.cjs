@@ -371,7 +371,7 @@ const BEGIN = [
   k.querySelector('.plusknop').click();
   await slaap(100);
   controle('winkelicoon: nieuwe winkel gemaakt, Bananen staat er niet meer onder "Zonder winkel", geen vraag naar een afdeling',
-    !d.getElementById('keuze') && !rijVan('Bananen').closest('.winkelkaart.zonder') && d.getElementById('winkelNaam').textContent === 'Winkel kiezen');
+    !d.getElementById('keuze') && !rijVan('Bananen').closest('.winkelkaart.zonder') && d.getElementById('winkelNaam').textContent === 'Kies winkel');
   d.getElementById('winkelKies').click();
   k = d.getElementById('keuze');
   [...k.querySelectorAll('.optie')].find((o) => o.textContent.startsWith('Albert Heijn')).click();
@@ -3992,6 +3992,13 @@ const BEGIN = [
     knop.click(); await slaap(20); vak.value = 'brood'; vak.dispatchEvent(new wZ.Event('input', { bubbles: true })); await slaap(20);
     dZ.getElementById('tab-artikelen').click(); await slaap(20); dZ.getElementById('tab-boodschappen').click(); await slaap(30);
     controle('ander tabblad en terug: niet meer aan het zoeken', dZ.getElementById('balk-boodschappen').hidden && knop.getAttribute('aria-pressed') === 'false' && !!lijst.querySelector('.naaraankopen'));
+    /* De terugpijl links in het zoekvak: zoeken helemaal uit (zoals de loep), niet alleen het veld leeg. */
+    knop.click(); await slaap(20); vak.value = 'kaas'; vak.dispatchEvent(new wZ.Event('input', { bubbles: true })); await slaap(20);
+    dZ.getElementById('bzLinks').click(); await slaap(30);
+    controle('terugpijl in het zoekvak: zoeken uit (balk weg, loep niet ingedrukt)', dZ.getElementById('balk-boodschappen').hidden && knop.getAttribute('aria-pressed') === 'false' &&
+      !wZ.eval('boodschappenZoek.open'), [dZ.getElementById('balk-boodschappen').hidden, knop.getAttribute('aria-pressed')].join());
+    /* De winkelknop rechtsboven: een volle paarse knop met een wit icoon. */
+    controle('winkelknop rechtsboven: wit icoon (op paars)', (dZ.querySelector('#winkelKies svg') || { getAttribute: () => '' }).getAttribute('stroke') === wZ.eval('KL.wit'));
     wZ.close();
   }
   if (deel('5z61 sync: op/van de lijst: recentste wint, met melding')) {
@@ -4088,27 +4095,27 @@ const BEGIN = [
     controle('… een halve seconde later telt een tik weer', w.eval("artikelen.filter((a) => a.op).map((a) => a.naam).join()") === 'Kaas');
     w.close();
   }
-  if (deel('5z68 boodschappen: Winkel? en Winkel kiezen inklapbaar')) {
+  if (deel('5z68 boodschappen: Winkel? en Kies winkel inklapbaar')) {
     const odK = onedrive('winkel;Plus\nartikel;Melk;ligt=Plus;op=2026-11-20T10:00\nartikel;Brood;ligt=Plus;op=2026-11-20T10:00\nartikel;Batterij;op=2026-11-20T10:00\n');
     const wK = await start(odK); await rust(1500); const dK = wK.document;
     dK.getElementById('tab-boodschappen').click(); await slaap(30);
     const L = dK.getElementById('winkelLijst');
     const zonder = () => L.querySelector('.winkelkaart.zonder'), kaart = () => L.querySelector('.winkelkaart:not(.zonder)');
     const rijen = (k) => k ? k.querySelectorAll('.wrij').length : -1;
-    controle('zonder winkel: "Winkel kiezen" met aantal (2) en een pijl, open; "Winkel?" open met pijl', dK.getElementById('winkelNaam').textContent === 'Winkel kiezen' && dK.getElementById('winkelHier').textContent === '2' && !dK.getElementById('winkelPijl').hidden && rijen(kaart()) === 2 && rijen(zonder()) === 1 && klapStand(zonder().querySelector('.winkelkop')) === 'true', [dK.getElementById('winkelHier').textContent, rijen(kaart()), rijen(zonder())].join());
+    controle('zonder winkel: "Kies winkel" met aantal (2) en een pijl, open; "Winkel?" open met pijl', dK.getElementById('winkelNaam').textContent === 'Kies winkel' && dK.getElementById('winkelHier').textContent === '2' && !dK.getElementById('winkelPijl').hidden && rijen(kaart()) === 2 && rijen(zonder()) === 1 && klapStand(zonder().querySelector('.winkelkop')) === 'true', [dK.getElementById('winkelHier').textContent, rijen(kaart()), rijen(zonder())].join());
     zonder().querySelector('h3').click(); await slaap(20);
     controle('tik op "Winkel?": dicht, aantal blijft, knop wordt "Standaard openklappen"', rijen(zonder()) === 0 && zonder().querySelector('.tal').textContent === '1' && dK.getElementById('klapAlles').getAttribute('aria-label') === 'Standaard openklappen');
     zonder().querySelector('.winkelkop .klappijl').click(); await slaap(20);
     controle('tik op de pijl: weer open (één keer gewisseld)', rijen(zonder()) === 1);
     dK.getElementById('winkelNaam').click(); await slaap(20);
-    controle('tik op "Winkel kiezen": de kaart klapt dicht (geen keuzescherm), aantal blijft', rijen(kaart()) === 0 && !dK.getElementById('keuze') && dK.getElementById('winkelHier').textContent === '2');
+    controle('tik op "Kies winkel": de kaart klapt dicht (geen keuzescherm), aantal blijft', rijen(kaart()) === 0 && !dK.getElementById('keuze') && dK.getElementById('winkelHier').textContent === '2');
     dK.getElementById('winkelKies').click(); await slaap(20);
     controle('winkelicoon: opent de winkelkeuze', !!dK.getElementById('keuze'));
     dK.querySelector('#keuze .kruis').click(); await slaap(20);
     dK.getElementById('klapAlles').click(); await slaap(20);
     controle('knop: terug naar de standaard (alles open)', rijen(kaart()) === 2 && rijen(zonder()) === 1 && dK.getElementById('klapAlles').getAttribute('aria-label') === 'Alles dichtklappen');
     dK.getElementById('klapAlles').click(); await slaap(20);
-    controle('knop: alles dicht, ook "Winkel kiezen" en "Winkel?"', rijen(kaart()) === 0 && rijen(zonder()) === 0);
+    controle('knop: alles dicht, ook "Kies winkel" en "Winkel?"', rijen(kaart()) === 0 && rijen(zonder()) === 0);
     dK.getElementById('zoekBood').click(); await slaap(20);
     const t = dK.getElementById('bzTekst'); t.value = 'r'; t.dispatchEvent(new wK.Event('input')); await slaap(20);
     controle('zoeken: alles open (Batterij in "Winkel?", Brood in de kaart)', rijen(zonder()) === 1 && rijen(kaart()) === 1, rijen(zonder()) + '/' + rijen(kaart()));

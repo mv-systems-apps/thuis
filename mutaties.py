@@ -668,6 +668,9 @@ MUTATIES = [
   ('wolkje: naam zonder Instellingen', '@tekenWolk', " + ', naar Instellingen');", ");", 'dom:5z15c '),
   ('wolkje: tijd zonder Bijgewerkt', '@tekenWolk', "tijd ? 'Bijgewerkt ' + tekst :", "false ? 'Bijgewerkt ' + tekst :", 'dom:5z15c '),
   ('belangrijk: uit weer paars', '@BELANGRIJK', "aan ? KL.prioHoog : KL.grijs;", "aan ? KL.prioHoog : KL.paars;", 'dom:5z73'),
+  ('boodschappen: terugpijl laat zoeken aan', "linksKnop('bzLinks', 'bzTekst', () => bzSluiten(true));", "linksKnop('bzLinks', 'bzTekst', () => { boodschappenZoek.term = ''; tekenBoodschappen(); });", 'dom:5z60'),
+  ('boodschappen: winkelknop paars icoon', "$('winkelKies').innerHTML = ICOON_WINKEL(KL.wit);", "$('winkelKies').innerHTML = ICOON_WINKEL(KL.paars);", 'dom:5z60'),
+  ('boodschappen: kop Winkel kiezen', '@tekenBoodschappen', "w ? w.naam : 'Kies winkel';", "w ? w.naam : 'Winkel kiezen';", 'dom:5z68'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

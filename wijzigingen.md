@@ -646,3 +646,5 @@ in git.
 - Tests datumbestendig gemaakt: de filtertest ("Deze maand" hoort bij Nu in de laatste week van de maand) en de
   opruimtest van lokale backups (namen ten opzichte van vandaag).
 - Acties: het uitroepteken (Belangrijk) is grijs als het uit staat, rood als het aan staat.
+- Boodschappen: de winkelknop rechtsboven is een volle paarse knop (valt meer op); zonder gekozen winkel heet de kop
+  "Kies winkel"; de terugpijl in het zoekvak zet zoeken helemaal uit.
