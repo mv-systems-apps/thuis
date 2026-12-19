@@ -668,9 +668,14 @@ MUTATIES = [
   ('wolkje: naam zonder Instellingen', '@tekenWolk', " + ', naar Instellingen');", ");", 'dom:5z15c '),
   ('wolkje: tijd zonder Bijgewerkt', '@tekenWolk', "tijd ? 'Bijgewerkt ' + tekst :", "false ? 'Bijgewerkt ' + tekst :", 'dom:5z15c '),
   ('belangrijk: uit weer paars', '@BELANGRIJK', "aan ? KL.prioHoog : KL.grijs;", "aan ? KL.prioHoog : KL.paars;", 'dom:5z73'),
-  ('boodschappen: terugpijl laat zoeken aan', "linksKnop('bzLinks', 'bzTekst', () => bzSluiten(true));", "linksKnop('bzLinks', 'bzTekst', () => { boodschappenZoek.term = ''; tekenBoodschappen(); });", 'dom:5z60'),
+  ('boodschappen: terugpijl laat zoeken aan', "linksKnop('bzLinks', 'bzTekst', bzUit, bzUit);", "linksKnop('bzLinks', 'bzTekst', () => { boodschappenZoek.term = ''; tekenBoodschappen(); }, bzUit);", 'dom:5z60'),
   ('boodschappen: winkelknop paars icoon', "$('winkelKies').innerHTML = ICOON_WINKEL(KL.wit);", "$('winkelKies').innerHTML = ICOON_WINKEL(KL.paars);", 'dom:5z60'),
   ('boodschappen: kop Winkel kiezen', '@tekenBoodschappen', "w ? w.naam : 'Kies winkel';", "w ? w.naam : 'Winkel kiezen';", 'dom:5z68'),
+  ('boodschappen: winkelknop zonder paars', "  #winkelKies{background:linear-gradient(135deg,var(--paarsv),var(--violetv));border-radius:50%}", "  #winkelKies{background:transparent}", 'dom:5z60'),
+  ('boodschappen: winkelknop naam altijd Andere', '@tekenBoodschappen', "w ? 'Andere winkel kiezen' : 'Kies winkel'", "'Andere winkel kiezen'", 'dom:5z60'),
+  ('boodschappen: Escape laat zoeken aan', "if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); bzUit(); }", "if (false) bzUit();", 'dom:5z60'),
+  ('boodschappen: loep links sluit niet', "linksKnop('bzLinks', 'bzTekst', bzUit, bzUit);", "linksKnop('bzLinks', 'bzTekst', bzUit);", 'dom:5z60'),
+  ('boodschappen: focus niet terug op de loep', '@bzUit', "  if (had) $('zoekBood').focus({ preventScroll: true });\n", "", 'dom:5z60'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

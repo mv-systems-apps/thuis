@@ -660,9 +660,12 @@ async def main():
                   const rij = r ? [r.firstElementChild.tagName.toLowerCase(), r.lastElementChild.className, !!r.querySelector('.potlood')].join() : 'geen';
                   winkelsStand.volgorde = false; tekenWinkels(); winkelBewerken(winkelOpId.get('pls')); uit.push(...bg('#keuze .kruis')); sluitKeuze(); winkelSluiten();
                   toonScherm('artikelen'); artikelOpenen(artikelen[0].id); uit.push(...bg('#artikelScherm .wdkop .icoonknop')); artikelDicht();
-                  toonScherm('boodschappen'); uit.push(...bg('#zoekBood, #winkelKies'));
+                  toonScherm('boodschappen'); uit.push(...bg('#zoekBood'));
+                  const wk = getComputedStyle(document.getElementById('winkelKies')), wkStijl = [/linear-gradient/.test(wk.backgroundImage), wk.borderRadius].join();
+                  document.getElementById('zoekBood').click(); const zb = getComputedStyle(document.getElementById('zoekBood'));
+                  const zbStijl = [zb.backgroundColor !== 'rgba(0, 0, 0, 0)', zb.borderRadius].join(); bzSluiten(true);
                   toonScherm('doen'); actieOpenen('ac1'); uit.push(...bg('#actieScherm .wdkop .icoonknop')); actieDicht();
-                  return [[...new Set(uit)].join(), uit.length, rij]; }""")
+                  return [[...new Set(uit)].join(), uit.length, rij, wkStijl, zbStijl]; }""")
                 await q.evaluate("() => { toonScherm('artikelen'); artikelOpenen(artikelen[0].id); document.getElementById('artikelNaam').focus(); }"); await q.wait_for_timeout(100)
                 zien = "() => { const k = document.querySelector('#artikelScherm .notknop'); return [getComputedStyle(k).visibility, getComputedStyle(k).backgroundColor].join(); }"
                 nk1 = await q.evaluate(zien)
@@ -733,7 +736,8 @@ async def main():
                 check('half of heel: geen teller, het lijstje rechts gelijk met het veld eronder; label op één regel; eigen pijltje met ruimte tot de rand', hh == '0,none,true,none,36px', hh)
                 check('knoppen rechtsboven overal 4 px uit elkaar (Boodschappen, Winkel, Recept, Actie bewerken, leesvenster); periodeknoppen zonder achtergrond; Aankopen een lichte kop', tg == '{"bood":"4","winkel":"4","recept":"4","actie":"4/4","lees":"4/4","aankopen":"none rgb(233, 230, 248)","periode":"rgba(0, 0, 0, 0)"}', tg)
                 await c.close()
-                check('knoppen in de kop van een scherm, bovenin Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
+                check('knoppen in de kop van een scherm, de loep in Boodschappen en het kruisje in een paneel zonder achtergrond', kk[0] == 'rgba(0, 0, 0, 0)' and kk[1] >= 8, kk)
+                check('Boodschappen: de winkelknop een volle paarse ronde knop; de ingedrukte loep ook rond', kk[3:5] == ['true,50%', 'true,50%'], kk[3:5])
                 check('route in Volgorde: afdelingsicoon vooraan, greep rechts, geen potlood', kk[2] == 'svg,greep,false', kk)
                 ob = await pg.evaluate("() => [...document.querySelectorAll('.onderbalk')].map((b) => getComputedStyle(b).backgroundColor + '|' + getComputedStyle(b).borderTopWidth + '|' + getComputedStyle(b).boxShadow)")
                 check('zoek- en invoerbalk onderaan zonder eigen vlak (transparant, geen lijn of schaduw), zoals Doen', len(ob) >= 3 and set(ob) == {'rgba(0, 0, 0, 0)|0px|none'}, ob)

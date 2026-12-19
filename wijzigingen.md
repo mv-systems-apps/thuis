@@ -648,3 +648,5 @@ in git.
 - Acties: het uitroepteken (Belangrijk) is grijs als het uit staat, rood als het aan staat.
 - Boodschappen: de winkelknop rechtsboven is een volle paarse knop (valt meer op); zonder gekozen winkel heet de kop
   "Kies winkel"; de terugpijl in het zoekvak zet zoeken helemaal uit.
+- Boodschappen, na review: de ingedrukte loep is rond zoals de winkelknop; ook Escape en de loep links in het zoekvak
+  zetten zoeken uit (de focus daarna op het vergrootglas); de winkelknop heet zonder winkel "Kies winkel".

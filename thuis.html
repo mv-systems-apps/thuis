@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-zmvPfLfOC7BcIlC03kKROuzxnhUwgRrAg7uF5pRdZAo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-4eewdXj/Os0/69J5Djqw2+y4gBAwO1LpyO8kCg5k/4w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -386,7 +386,7 @@ try {
   #zoekBood:not([aria-pressed="true"]){background:transparent}
   /* Winkel kiezen: een volle paarse knop, die valt op (ook tussen veel artikelen zonder winkel). */
   #winkelKies{background:linear-gradient(135deg,var(--paarsv),var(--violetv));border-radius:50%}
-  #zoekBood[aria-pressed="true"]{background:var(--paarsv)}
+  #zoekBood[aria-pressed="true"]{background:var(--paarsv);border-radius:50%} /* rond, zoals de winkelknop ernaast */
   #zoekBood:disabled,#klapAlles:disabled{opacity:.4;cursor:default}
   #klapAlles[hidden]{display:none}
   /* "Sanne is ook bezig…" onder de kop van de voortgang. */
@@ -1022,7 +1022,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-01F</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-020</div>
   </section>
 </main>
 
@@ -9835,8 +9835,15 @@ function bzSluiten(tekenen) {
 $('zoekBood').addEventListener('click', () => { if (boodschappenZoek.open) bzSluiten(true); else bzOpenen(); });
 $('bzTekst').addEventListener('input', () => { boodschappenZoek.term = $('bzTekst').value; tekenBoodschappen(); });
 enterSluit($('bzTekst'));
-/* De terugpijl in Boodschappen: zoeken helemaal uit (zoals het vergrootglas), niet alleen het veld leeg. */
-linksKnop('bzLinks', 'bzTekst', () => bzSluiten(true));
+/* De terugpijl (en de loep) links in het zoekvak en Escape: zoeken helemaal uit, zoals het vergrootglas; had het knopje of
+   het vak de focus (toetsenbord), dan daarna de focus op het vergrootglas. */
+function bzUit() {
+  const had = document.activeElement === $('bzLinks') || document.activeElement === $('bzTekst');
+  bzSluiten(true);
+  if (had) $('zoekBood').focus({ preventScroll: true });
+}
+linksKnop('bzLinks', 'bzTekst', bzUit, bzUit);
+$('bzTekst').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); bzUit(); } });
 bzKnop();
 KLAP_ALLES.addEventListener('click', () => { if (isWinkelStandaard()) winkelAllesDicht(); else winkelStandaard(); tekenBoodschappen(); });
 /* Wat er in de winkel te zien is: de indeling (net afgevinkt nog op zijn plek), en tijdens zoeken alleen wat past. */
@@ -9932,6 +9939,7 @@ function tekenBoodschappen() {
   pijl.innerHTML = KLAPPIJL(kaartOpen);
   pijl.setAttribute('aria-expanded', String(kaartOpen));
   pijl.setAttribute('aria-label', w ? w.naam : 'Winkel');
+  $('winkelKies').setAttribute('aria-label', w ? 'Andere winkel kiezen' : 'Kies winkel');
   const { ind0, ind, inMandje0, pastBz } = boodschappenIndeling(w);
   dichtVergeten(ind0, w);
   klapAllesKnop();
@@ -11935,8 +11943,9 @@ $('doenTekst').addEventListener('input', tekenDoen);
 
 /* Links in de invoerbalk van Winkels en Doen: een vergrootglas in rust (tik = gaan
    typen), tijdens het typen de pijl terug (vak leeg, toetsenbord dicht, lijst weer
-   compleet). Zelfde breedte, dus niets verspringt. */
-function linksKnop(knopId, vakId, opnieuwTekenen) {
+   compleet). Zelfde breedte, dus niets verspringt. alsLoep: wat een tik op de loep dan doet (Boodschappen: zoeken uit);
+   zonder: de cursor in het vak. */
+function linksKnop(knopId, vakId, opnieuwTekenen, alsLoep) {
   const knop = $(knopId), vak = $(vakId);
   const bij = () => {
     const typen = document.activeElement === vak || vak.value !== '';
@@ -11946,7 +11955,7 @@ function linksKnop(knopId, vakId, opnieuwTekenen) {
   };
   houdFocus(knop);
   knop.addEventListener('click', () => {
-    if (knop.dataset.typen !== 'true') { vak.focus(); bij(); return; }
+    if (knop.dataset.typen !== 'true') { if (alsLoep) alsLoep(); else vak.focus(); bij(); return; }
     if (tagTerug && tagTerug.vak === vakId) { tagTerugGaan(false); bij(); return; }
     vakLeeg(vak);
     vak.blur();

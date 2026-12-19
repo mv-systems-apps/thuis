@@ -750,6 +750,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
   De naam stel je per telefoon in (Instellingen, Weergave: "Naam op deze telefoon"; leeg = de voornaam van het
   Microsoft-account; zonder naam "De ander is ook bezig…").
 - Boodschappen: niets op de lijst en niets in de mand: de loep en de klapknop staan uit.
+- Boodschappen: zoeken gaat uit met het vergrootglas, de terugpijl (of loep) links in het zoekvak en Escape. Ingedrukt
+  is het vergrootglas rond, zoals de volle paarse winkelknop ernaast.
 - Boodschappen: "Winkel?" en ook "Kies winkel" (zonder gekozen winkel; kiezen met de volle paarse winkelknop rechtsboven) klappen in en uit; de standaardstand zet ze
   open, "alles dichtklappen" dicht; de winkel kies je dan met het winkelicoon. "0 van 3" staat links onder de titel.
 - Lokale backup (Instellingen, per telefoon): schakelaar in de kop, standaard uit (kaart dan ingeklapt, geen

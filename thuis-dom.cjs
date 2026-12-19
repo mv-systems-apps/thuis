@@ -3998,7 +3998,22 @@ const BEGIN = [
     controle('terugpijl in het zoekvak: zoeken uit (balk weg, loep niet ingedrukt)', dZ.getElementById('balk-boodschappen').hidden && knop.getAttribute('aria-pressed') === 'false' &&
       !wZ.eval('boodschappenZoek.open'), [dZ.getElementById('balk-boodschappen').hidden, knop.getAttribute('aria-pressed')].join());
     /* De winkelknop rechtsboven: een volle paarse knop met een wit icoon. */
-    controle('winkelknop rechtsboven: wit icoon (op paars)', (dZ.querySelector('#winkelKies svg') || { getAttribute: () => '' }).getAttribute('stroke') === wZ.eval('KL.wit'));
+    { const st = wZ.getComputedStyle(dZ.getElementById('winkelKies'));
+      controle('winkelknop rechtsboven: wit icoon op een paars verloop, rond', (dZ.querySelector('#winkelKies svg') || { getAttribute: () => '' }).getAttribute('stroke') === wZ.eval('KL.wit') &&
+        /linear-gradient/.test(st.backgroundImage || st.background) && st.borderRadius === '50%', [st.backgroundImage, st.background, st.borderRadius].join(' | ')); }
+    /* Zonder gekozen winkel heet de knop "Kies winkel", met een winkel "Andere winkel kiezen". */
+    controle('winkelknop: naam met winkel "Andere winkel kiezen"', dZ.getElementById('winkelKies').getAttribute('aria-label') === 'Andere winkel kiezen');
+    wZ.eval("boodschappenStand.id = null; tekenBoodschappen()"); await slaap(20);
+    controle('winkelknop: naam zonder winkel "Kies winkel"', dZ.getElementById('winkelKies').getAttribute('aria-label') === 'Kies winkel', dZ.getElementById('winkelKies').getAttribute('aria-label'));
+    /* Escape in het zoekvak en de loep links (leeg vak, geen focus): zoeken ook uit; de focus daarna op het vergrootglas. */
+    knop.click(); await slaap(20);
+    vak.dispatchEvent(new wZ.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await slaap(30);
+    controle('Escape in het zoekvak: zoeken uit, focus op het vergrootglas', !wZ.eval('boodschappenZoek.open') && dZ.activeElement === knop, dZ.activeElement && dZ.activeElement.id);
+    knop.click(); await slaap(20); vak.blur(); await slaap(20);
+    const links = dZ.getElementById('bzLinks');
+    controle('… leeg vak zonder focus: links een loep', links.dataset.typen === 'false', links.dataset.typen);
+    links.click(); await slaap(30);
+    controle('… een tik op die loep: zoeken uit', !wZ.eval('boodschappenZoek.open') && dZ.getElementById('balk-boodschappen').hidden);
     wZ.close();
   }
   if (deel('5z61 sync: op/van de lijst: recentste wint, met melding')) {
