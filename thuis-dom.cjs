@@ -1282,6 +1282,21 @@ const BEGIN = [
     controle('tags in een notitie: recept alleen recepten, ingrediënt artikelen en ingrediënten, winkel alleen winkels, actie acties met afgeronde',
       !!r() && [rec, ing, wnk, act].join(' | ') === 'ontbijt | vers,zuivel | klussen | huis,werk', [rec, ing, wnk, act].join(' | '));
   }
+  /* 5n4. Filterrijen krap: zodra in de rij een aantal boven de 99 staat (Artikelen en Doen), anders niet. */
+  if (deel('5n4 app: filterrijen krap boven de 99')) {
+    const regels = [];
+    for (let i = 0; i < 100; i++) regels.push('artikel;Proef ' + String(i).padStart(3, '0') + ';op=2026-11-20T10:00');
+    for (let i = 0; i < 99; i++) regels.push('actie;Taak ' + String(i).padStart(3, '0'));
+    const w = await start(onedrive(regels.join('\n') + '\n'));
+    await rust(800);
+    const d = w.document;
+    const krap = () => [d.getElementById('filters').classList.contains('krap'), d.getElementById('doenFilters').classList.contains('krap')].join();
+    w.eval("toonScherm('artikelen'); toonScherm('doen'); tekenDoen()"); await slaap(30);
+    const eerst = krap();
+    w.eval("handelen([{ actie: 'weg', soort: 'artikel', id: artikelen[0].id }, { actie: 'nieuw', soort: 'actie', id: 'xtaak', velden: { naam: 'Nog een' } }]); toonScherm('artikelen'); toonScherm('doen'); tekenDoen()");
+    await slaap(30);
+    controle('filterrijen: 100 artikelen op de lijst → Artikelen krap, 99 acties niet; 99 artikelen en 100 acties → andersom', eerst === 'true,false' && krap() === 'false,true', eerst + ' | ' + krap());
+  }
 
   /* 5z. een kopie die deze versie niet kan lezen gaat weg, de wachtrij niet. */
   if (deel('5z sync: een kopie van een ouder formaat gaat weg, de wachtrij niet.')) {

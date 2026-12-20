@@ -664,3 +664,6 @@ in git.
   zo vooraan te zien.
 - Tags in een notitie: het lijstje toont de tags van dezelfde soort. Recept alleen recepten (die ontbraken), actie
   alleen acties (ook afgeronde), winkel alleen winkels; artikel en ingrediënt hun tags samen.
+- Filters op Artikelen en Doen: 40 px hoog met het aantal naast het icoon, zoals in Doen, en ze blijven bij schuiven
+  bovenaan staan. Staat in de rij een aantal boven de 99, dan krijgt de hele rij minder ruimte en een iets kleiner
+  icoon, zodat het ook op een smal scherm past.

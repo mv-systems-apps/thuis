@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-CVainx446kaX2POPPaFH/HU+5XjsGMqvPP+F0X+QETM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-02zHHx3Ys1WUJ4WgJsK9dYjtLtay4IIYFQuyPHGLi+Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -379,9 +379,10 @@ try {
   /* Zoekbalken 48 px, zoals alle invoervelden (was 56, keuzelijst 54: na testen eventueel terug). */
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
   .invoerbalk .plusknop,#keuze .zoekbalk .plusknop{width:48px}
-  /* Tijdens het typen staan de treffers bovenaan, onder de filters, ook als het er weinig zijn (eerder
-     onderaan boven het vak, maar op de telefoon schoof het vak dan over de treffers). De filters blijven staan. */
-  body.typen #filters{position:sticky;top:0;z-index:2;background:var(--achter);margin-top:-14px;padding-top:14px}
+  /* De filterrijen (Artikelen en Doen) blijven bij schuiven staan, ook tijdens het typen (de treffers staan dan
+     bovenaan, onder de filters); het vlak erachter loopt door tot de randen van het scherm, zoals in Doen. */
+  #filters,#doenFilters{position:sticky;top:14px;z-index:2}
+  #filters::before,#doenFilters::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;background:var(--achter)}
   .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:var(--vlak);border:2px solid var(--paars);
     box-shadow:0 4px 14px rgba(75,60,192,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
@@ -392,10 +393,13 @@ try {
   .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--paarsv),var(--violetv))}
   .filters{display:flex;gap:6px}
-  /* Filterrijen (Artikelen en Doen): 58 px, het aantal onder het icoon (zo past ook 999 op een smal scherm), alleen
-     het gekozen filter met achtergrond (die zet de code). */
-  .filter{flex:1 1 0;min-width:0;height:58px;border:0;font-size:17px;font-weight:600;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:2px;line-height:1.1;padding:0 4px}
+  /* Filterrijen (Artikelen en Doen): 40 px, het aantal naast het icoon (zoals Doen), alleen het gekozen filter met
+     achtergrond (die zet de code). Staat in de rij een aantal boven de 99 (krap): 4 px tussen icoon en aantal en het
+     icoon 20 px en minder binnenrand, zo past het ook op een smal scherm. */
+  .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;
+    justify-content:center;gap:8px;padding:0 4px}
+  .filters.krap .filter{gap:4px;padding:0 2px} /* zo past 999 ook op 320 px */
+  .filters.krap .filter svg{width:20px;height:20px}
   .filter .n{font-weight:400}
   .kopregel{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 0}
   /* Naam · getal · knop (zoals elke kop). */
@@ -1043,7 +1047,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-026</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-027</div>
   </section>
 </main>
 
@@ -7999,6 +8003,10 @@ function inFilter(a, k, zoekend) {
   if (k === 'E') return a.letter === 'E' && (zoekend || !!a.op);
   return a.letter === k;
 }
+/* == filterrij == */
+/* Krap: ergens in de rij een aantal boven de 99; dan de hele rij smaller (zie .filters.krap). */
+function filterRijKrap(f, getallen) { f.classList.toggle('krap', getallen.some((n) => n > 99)); }
+/* == einde filterrij == */
 /* Zoeken: de knoppen blijven staan, geen is gekleurd (zoeken gaat in alles) en
    ze tellen de treffers. Een tik zoekt alleen in dat filter; nog een tik = weer alles. */
 function tekenFilters(zoekend, gevonden) {
@@ -8025,6 +8033,7 @@ function tekenFilters(zoekend, gevonden) {
     });
     f.appendChild(b);
   }
+  filterRijKrap(f, Object.values(tel));
 }
 
 /* Suggestie per artikel één keer per dag en per aankoopgeschiedenis uitrekenen. */
@@ -11899,12 +11908,13 @@ function gedaanLeegmaken(af) {
   handelen(weg.map((a) => ({ actie: 'weg', soort: 'actie', id: a.id })));
   ongedaanMelding('Gedaan leeggemaakt.', terug);
 }
-/* De filterknoppen: naam, en op de tweede regel het aantal (te laat telt mee). */
+/* De filterknoppen: icoon en ernaast het aantal (te laat telt mee). */
 function tekenDoenFilters(open, vandaag, zoekend, actief) {
-  const f = $('doenFilters');
+  const f = $('doenFilters'), getallen = [];
   f.innerHTML = '';
   for (const k of DOEN_FILTERS) {
     const n = open.filter((a) => inDoenFilter(a.datum, k, vandaag, a.herhaal, volgendeWeekVanaf)).length;
+    getallen.push(n);
     const b = keuzeKnop({ pad: DOEN_PAD[k], kleur: DOEN_KLEUR[k], aan: actief === k, label: DOEN_LANG[k] + ', ' + n, tal: n, klasse: 'filter' });
     houdFocus(b, () => zoekend);
     b.addEventListener('click', () => {
@@ -11913,6 +11923,7 @@ function tekenDoenFilters(open, vandaag, zoekend, actief) {
     });
     f.appendChild(b);
   }
+  filterRijKrap(f, getallen);
 }
 
 /* Afronden: het rondje vult zich meteen, de handelingen gaan pas na 1,5 s weg (VERTRAGING). Binnen die tijd

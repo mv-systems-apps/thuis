@@ -32,10 +32,10 @@ DELEN = [
     ('smal', 'smal of grote systeemletter: Mijn naam, Actie alleen als het past'),
     ('gedrag', 'tabbalk, meldingen, rondjes; alleen licht bij automatisch donker'),
     ('koppen', 'inklapkoppen, leesvenster, knoppen rechtsboven, aantal en eenheid'),
-    ('filters', 'filters met 999 passen op 320 px'),
     ('kortlang', 'kort of lang: alleen wisselen als het moet, lange tekst uit data-lang'),
     ('actie', 'knoppen in Actie, Herhalen op een laag scherm, Winkel? en Volgorde, schuiven'),
     ('panelen', 'koppen zonder :has, contrast, panelen, focusrand, zoekbalk, tekstvakken, Deze keer en Normaal'),
+    ('filters', 'filterrijen 40 px; boven de 99 krap (4 px, icoon 20) en dan past het op 360 px; blijven staan bij schuiven'),
     ('opstarten', 'vangnet: komt het script niet op gang, dan Opnieuw laden; de fout bij de volgende start in het Logboek'),
 ]
 KEUZE = os.environ.get('DEEL', '').strip()  # naam van een deel, of een woord uit de titel; leeg = alles
@@ -273,6 +273,36 @@ async def main():
                 check('laptop: kop, band, blok, zoekbalk en tabknoppen even breed en recht onder elkaar (ook met scrollbalk); telefoon: kop en band rand tot rand',
                       ul[5] > 0 and ul[0] == ul[1] == ul[2] == ul[3] and abs(ul[4][0] - ul[2][0]) <= 1 and abs(ul[4][1] - ul[2][1]) <= 1 and ut[0] == ut[1] == [0, 360] and ut[2] == ut[3] == [14, 346], [ul, ut])
             except Exception as e: kon_niet('laptop', e)
+
+        if deel('filters'):
+            try:
+                fctx = await b.new_context(viewport={'width': 360, 'height': 640})
+                fp = await fctx.new_page(); await fp.goto(BASIS + 'thuis.html'); await fp.wait_for_timeout(600); await fp.evaluate(DATA); await fp.wait_for_timeout(200)
+                # Per knop: ruimte links tot het icoon en rechts na het aantal, de ruimte ertussen en de icoonmaat; en of de rij krap is.
+                MEET = """(sel) => { const f = document.querySelector(sel); return [f.classList.contains('krap'), [...f.querySelectorAll('.filter')].map((b) => {
+                  const r = b.getBoundingClientRect(), i = b.querySelector('svg').getBoundingClientRect(), n = b.querySelector('.n').getBoundingClientRect();
+                  return [Math.round(i.left - r.left), Math.round(r.right - n.right), Math.round(n.left - i.right), Math.round(i.width)]; })]; }"""
+                await fp.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen(); }"); await fp.wait_for_timeout(100)
+                gewoon = await fp.evaluate(MEET, '#filters')
+                check('filters: gewone aantallen → niet krap, 8 px tussen icoon en aantal, icoon 22', not gewoon[0] and all(x[2] == 8 and x[3] == 22 for x in gewoon[1]), gewoon)
+                # Meer dan 99 artikelen: de hele rij krap; op 360 px blijft overal ruimte tot de rand.
+                await fp.evaluate("""() => { const ids = []; for (let i = 0; i < 120; i++) ids.push('x' + String(i).padStart(4, '0'));
+                  handelen(ids.map((id, i) => ({ actie: 'nieuw', soort: 'artikel', id, velden: { naam: 'Proef ' + i, soort: 'eenmalig', op: '2026-12-01T10:00' } }))); tekenArtikelen(); }""")
+                await fp.wait_for_timeout(200)
+                krap = await fp.evaluate(MEET, '#filters')
+                check('filters: een aantal boven de 99 → krap: 4 px, icoon 20, en op 360 px overal minstens 2 px tot de rand',
+                      krap[0] and all(x[2] == 4 and x[3] == 20 and x[0] >= 2 and x[1] >= 2 for x in krap[1]), krap)
+                # Blijven staan: na schuiven staat de rij nog op dezelfde plek, en het vlak erachter dekt wat eronder schuift.
+                vast = await fp.evaluate("""async () => { const f = document.getElementById('filters'), m = document.getElementById('midden'); const voor = f.getBoundingClientRect().top;
+                  m.scrollTop = 400; await new Promise((r) => setTimeout(r, 50)); const na = f.getBoundingClientRect().top, r = f.getBoundingClientRect();
+                  const onder = document.elementFromPoint(r.left - 6, r.top - 6); m.scrollTop = 0;
+                  return [Math.round(voor), Math.round(na), getComputedStyle(f, '::before').backgroundColor === getComputedStyle(document.body).backgroundColor || onder === f]; }""")
+                check('filters: blijven bij schuiven op hun plek (Artikelen), met het vlak erachter', vast[0] == vast[1] and vast[2], vast)
+                await fp.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }"); await fp.wait_for_timeout(100)
+                ds = await fp.evaluate("() => getComputedStyle(document.getElementById('doenFilters')).position")
+                check('filters: ook in Doen blijven ze staan (sticky)', ds == 'sticky', ds)
+                await fctx.close()
+            except Exception as e: kon_niet('filters', e)
 
         if deel('opstarten'):
             try:
@@ -778,11 +808,11 @@ async def main():
 
         if deel('filters'):
             try:
-                # Filters met 999 passen ook op 320 px (aantal onder het icoon).
+                # Filters met 999 passen ook op 320 px (naast het icoon; een aantal boven de 99 maakt de rij krap).
                 c = await b.new_context(viewport={'width': 320, 'height': 700}, has_touch=True, is_mobile=True)
                 q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
                 f9 = await q.evaluate("""() => { const uit = [];
-                  for (const sch of ['artikelen', 'doen']) { toonScherm(sch); if (sch === 'doen') tekenDoen();
+                  for (const sch of ['artikelen', 'doen']) { toonScherm(sch); if (sch === 'doen') tekenDoen(); document.querySelector('#scherm-' + sch + ' .filters').classList.add('krap');
                     for (const k of document.querySelectorAll('#scherm-' + sch + ' .filter')) { k.querySelector('.n').textContent = '999'; uit.push(k.scrollWidth <= k.clientWidth + 1); } }
                   return uit; }""")
                 await c.close()
@@ -899,7 +929,7 @@ async def main():
                   toonScherm('instellingen'); tekenInstellingen(); const s = meet([...document.querySelectorAll('#doenStandaard button')]);
                   return { a, d, s }; }""")
                 ok = lambda lijst, h, plek: len(lijst) >= 4 and sum(x.endswith(' aan ' + plek) or x.split(' ')[1] == 'aan' for x in lijst) == 1 and all(x.startswith(h + ' ') and x.endswith(plek) and (' aan ' in x or 'rgba(0, 0, 0, 0)' in x) for x in lijst)
-                check('filters Artikelen en Doen: 58 px, aantal onder het icoon, alleen het gekozen met achtergrond', ok(fl['a'], '58', 'onder') and ok(fl['d'], '58', 'onder'), fl)
+                check('filters Artikelen en Doen: 40 px, aantal naast het icoon, alleen het gekozen met achtergrond', ok(fl['a'], '40', 'naast') and ok(fl['d'], '40', 'naast'), fl)
                 check('Instellingen, Standaard tonen: 50 px, naam onder het icoon, alleen het gekozen met achtergrond', ok(fl['s'], '50', 'onder'), fl['s'])
                 check('Artikel bewerken: soortknoppen alleen de gekozen met achtergrond, zoals de filters', sk.count('rgba(0, 0, 0, 0)') == 2 and sk.count('aan') == 1, sk)
                 check('Winkel?: pijl donker; Volgorde: icoon van Doen, geen achtergrond, aan paars', kl == ['rgb(90, 100, 114)', 'rgba(0, 0, 0, 0)', 6, 'rgb(75, 60, 192)'], kl)

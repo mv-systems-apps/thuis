@@ -787,7 +787,7 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - Filters bovenaan: Alles (standaard, links) · Nu (te laat plus uiterlijk deze zondag; met "Volgende week vanaf" tot
   en met de zondag van volgende week) · Later (daarna) · Ooit (zonder periode) · Herhalend (alle herhalende acties,
   rechts; een eigen kijk naast de andere). Elke actie staat in precies één van Nu/Later/Ooit, op de einddatum; te laat
-  hoort altijd bij Nu (vraagt nu een beslissing). Als icoon met het aantal eronder (58 px hoog, alleen het gekozen
+  hoort altijd bij Nu (vraagt nu een beslissing). Als icoon met het aantal ernaast (40 px hoog, alleen het gekozen
   filter met achtergrond), elk een eigen kleur: Alles paars (lijst), Nu oranjerood (kalender met één rij), Later
   blauwgroen (kalender met een pijl), Ooit grijs (kalender met een streep), Herhalend groen (herhaalpijlen). In een
   filter de koppen Te laat (gewoon lichtpaars; de datum in de regel rood) en Deze week / Later / Zonder periode /
@@ -1263,9 +1263,10 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
 - Inklapkoppen 41 px zoals Doen (knoppen erin 32 px, tikvlak 44 px), met 14 px rechts; pijltjes op één lijn; tekstkolom op alle tabs op 72 px.
   In elke kop staan het aantal, de knoppen en het pijltje zichtbaar even ver uit elkaar (21 px; correcties per icoon,
   omdat de iconen verschillend veel lucht hebben); de pijltjes staan recht onder elkaar. Geen id-regels voor één kop.
-- Filterknoppen even breed, gemaakt met één hulpfunctie (`keuzeKnop`): een icoon met het aantal eronder (Doen,
-  Artikelen; 58 px hoog, zo past ook 999 op 320 px) of met de kortste naam eronder (Instellingen 50 px, Wanneer, Herhalen, soort in Artikel
-  bewerken); alleen de gekozen knop heeft een achtergrond (zijn kleur, icoon wit); altijd minstens 6 px lucht.
+- Filterknoppen even breed, gemaakt met één hulpfunctie (`keuzeKnop`): een icoon met het aantal ernaast (Doen,
+  Artikelen; 40 px hoog, 8 px tussen icoon en aantal; staat in de rij een aantal boven de 99, dan de hele rij 4 px,
+  icoon 20 px en 2 px binnenrand, zo past ook 999 op 320 px; de rij blijft bij schuiven staan) of met de kortste naam eronder (Instellingen 50 px, Wanneer, Herhalen, soort in Artikel
+  bewerken); alleen de gekozen knop heeft een achtergrond (zijn kleur, icoon wit).
 - "Winkel?" als eigen kaart; voortgangsbalk altijd, ook bij 0 van 0. Lege schermen: "Geen …".
   Een kop die het woord al noemt, toont alleen het getal. Winkelmand leegmaken: kleine turquoise knop.
 - Aankopen bijhouden: eigen keuzepaneel in de stijl van de app.
