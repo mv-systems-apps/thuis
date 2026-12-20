@@ -380,9 +380,11 @@ try {
   .onderbalk .invoerbalk{max-width:612px;margin:0 auto;height:48px;box-shadow:none}
   .invoerbalk .plusknop,#keuze .zoekbalk .plusknop{width:48px}
   /* De filterrijen (Artikelen en Doen) blijven bij schuiven staan, ook tijdens het typen (de treffers staan dan
-     bovenaan, onder de filters); het vlak erachter loopt door tot de randen van het scherm, zoals in Doen. */
-  #filters,#doenFilters{position:sticky;top:14px;z-index:2}
-  #filters::before,#doenFilters::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;background:var(--achter)}
+     bovenaan, onder de filters); het vlak erachter loopt door tot de randen van het scherm, zoals in Doen. Zo ook
+     op Boodschappen de kop met teller, loep, winkelknop en voortgangsbalk. */
+  #filters,#doenFilters,#scherm-boodschappen > .voortgang{position:sticky;top:14px;z-index:2}
+  #filters::before,#doenFilters::before,#scherm-boodschappen > .voortgang::before{content:"";position:absolute;inset:-14px -14px -8px;z-index:-1;
+    background:var(--achter)}
   .invoerbalk{position:relative;display:flex;align-items:stretch;height:60px;background:var(--vlak);border:2px solid var(--paars);
     box-shadow:0 4px 14px rgba(75,60,192,.14)}
   .invoerbalk input{flex:1;min-width:0;border:0;outline:none;padding:0 12px;font-size:20px;color:var(--tekst);background:transparent}
@@ -1047,7 +1049,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-027</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-028</div>
   </section>
 </main>
 

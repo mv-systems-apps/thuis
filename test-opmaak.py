@@ -35,7 +35,7 @@ DELEN = [
     ('kortlang', 'kort of lang: alleen wisselen als het moet, lange tekst uit data-lang'),
     ('actie', 'knoppen in Actie, Herhalen op een laag scherm, Winkel? en Volgorde, schuiven'),
     ('panelen', 'koppen zonder :has, contrast, panelen, focusrand, zoekbalk, tekstvakken, Deze keer en Normaal'),
-    ('filters', 'filterrijen 40 px; boven de 99 krap (4 px, icoon 20) en dan past het op 360 px; blijven staan bij schuiven'),
+    ('filters', 'filterrijen 40 px; boven de 99 krap (4 px, icoon 20) en dan past het op 360 px; blijven staan bij schuiven, net als de kop van Boodschappen'),
     ('opstarten', 'vangnet: komt het script niet op gang, dan Opnieuw laden; de fout bij de volgende start in het Logboek'),
 ]
 KEUZE = os.environ.get('DEEL', '').strip()  # naam van een deel, of een woord uit de titel; leeg = alles
@@ -301,6 +301,15 @@ async def main():
                 await fp.evaluate("() => { toonScherm('doen'); doen.filter = 'alles'; tekenDoen(); }"); await fp.wait_for_timeout(100)
                 ds = await fp.evaluate("() => getComputedStyle(document.getElementById('doenFilters')).position")
                 check('filters: ook in Doen blijven ze staan (sticky)', ds == 'sticky', ds)
+                # Boodschappen: titel, teller, loep, winkelknop en voortgangsbalk blijven bij schuiven staan.
+                await fp.evaluate("""() => { handelen(artikelen.filter((a) => !a.op).map((a) => ({ actie: 'zet', soort: 'artikel', id: a.id, veld: 'op', oud: '', nieuw: '2026-12-20T10:00' })));
+                  if (winkels[0]) kiesWinkel(winkels[0].id); toonScherm('boodschappen'); }"""); await fp.wait_for_timeout(200)
+                bv = await fp.evaluate("""async () => { const v = document.querySelector('#scherm-boodschappen > .voortgang'), m = document.getElementById('midden');
+                  const voor = Math.round(v.getBoundingClientRect().top); m.scrollTop = 300; await new Promise((r) => setTimeout(r, 50));
+                  const r = v.getBoundingClientRect(), b = document.getElementById('winkelVoortgang').parentNode.getBoundingClientRect();
+                  const boven = document.elementFromPoint(r.left + 40, r.top + 10); const uit = [voor, Math.round(r.top), m.scrollTop > 0, v.contains(boven), b.bottom <= r.bottom];
+                  m.scrollTop = 0; return uit; }""")
+                check('Boodschappen: kop met teller, loep, winkelknop en voortgangsbalk blijft bij schuiven staan (en bovenop)', bv[0] == bv[1] and all(bv[2:]), bv)
                 await fctx.close()
             except Exception as e: kon_niet('filters', e)
 

@@ -667,3 +667,4 @@ in git.
 - Filters op Artikelen en Doen: 40 px hoog met het aantal naast het icoon, zoals in Doen, en ze blijven bij schuiven
   bovenaan staan. Staat in de rij een aantal boven de 99, dan krijgt de hele rij minder ruimte en een iets kleiner
   icoon, zodat het ook op een smal scherm past.
+- Boodschappen: de kop met teller, loep, winkelknop en voortgangsbalk blijft bij schuiven bovenaan staan.
