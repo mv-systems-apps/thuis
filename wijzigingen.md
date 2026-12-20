@@ -668,3 +668,4 @@ in git.
   bovenaan staan. Staat in de rij een aantal boven de 99, dan krijgt de hele rij minder ruimte en een iets kleiner
   icoon, zodat het ook op een smal scherm past.
 - Boodschappen: de kop met teller, loep, winkelknop en voortgangsbalk blijft bij schuiven bovenaan staan.
+- Filters: standaard 4 px tussen icoon en aantal (was 8); boven de 99 alleen nog een kleiner icoon en minder binnenrand.

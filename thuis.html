@@ -395,12 +395,12 @@ try {
   .plusknop{width:56px;flex-shrink:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,var(--paarsv),var(--violetv))}
   .filters{display:flex;gap:6px}
-  /* Filterrijen (Artikelen en Doen): 40 px, het aantal naast het icoon (zoals Doen), alleen het gekozen filter met
-     achtergrond (die zet de code). Staat in de rij een aantal boven de 99 (krap): 4 px tussen icoon en aantal en het
-     icoon 20 px en minder binnenrand, zo past het ook op een smal scherm. */
+  /* Filterrijen (Artikelen en Doen): 40 px, het aantal naast het icoon met 4 px ertussen, alleen het gekozen filter met
+     achtergrond (die zet de code). Staat in de rij een aantal boven de 99 (krap): het icoon 20 px en minder
+     binnenrand, zo past het ook op een smal scherm. */
   .filter{flex:1 1 0;min-width:0;height:40px;border:0;font-size:17px;font-weight:600;display:flex;align-items:center;
-    justify-content:center;gap:8px;padding:0 4px}
-  .filters.krap .filter{gap:4px;padding:0 2px} /* zo past 999 ook op 320 px */
+    justify-content:center;gap:4px;padding:0 4px}
+  .filters.krap .filter{padding:0 2px} /* zo past 999 ook op 320 px */
   .filters.krap .filter svg{width:20px;height:20px}
   .filter .n{font-weight:400}
   .kopregel{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 0}
@@ -1049,7 +1049,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-028</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-029</div>
   </section>
 </main>
 

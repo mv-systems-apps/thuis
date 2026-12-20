@@ -284,7 +284,7 @@ async def main():
                   return [Math.round(i.left - r.left), Math.round(r.right - n.right), Math.round(n.left - i.right), Math.round(i.width)]; })]; }"""
                 await fp.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen(); }"); await fp.wait_for_timeout(100)
                 gewoon = await fp.evaluate(MEET, '#filters')
-                check('filters: gewone aantallen → niet krap, 8 px tussen icoon en aantal, icoon 22', not gewoon[0] and all(x[2] == 8 and x[3] == 22 for x in gewoon[1]), gewoon)
+                check('filters: gewone aantallen → niet krap, 4 px tussen icoon en aantal, icoon 22', not gewoon[0] and all(x[2] == 4 and x[3] == 22 for x in gewoon[1]), gewoon)
                 # Meer dan 99 artikelen: de hele rij krap; op 360 px blijft overal ruimte tot de rand.
                 await fp.evaluate("""() => { const ids = []; for (let i = 0; i < 120; i++) ids.push('x' + String(i).padStart(4, '0'));
                   handelen(ids.map((id, i) => ({ actie: 'nieuw', soort: 'artikel', id, velden: { naam: 'Proef ' + i, soort: 'eenmalig', op: '2026-12-01T10:00' } }))); tekenArtikelen(); }""")
