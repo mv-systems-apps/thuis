@@ -581,9 +581,9 @@ controle('donkere modus: aan, uit, systeem, tijdstip (ook over middernacht), zon
     + '[{"modus":"uit","van":1260,"tot":420,"schuif":0},{"modus":"uit","van":1260,"tot":420,"schuif":0},{"modus":"zon","van":90,"tot":0,"schuif":-60}]');
 });
 const kopScript = (/<head>[\s\S]*?<script>([\s\S]*?)<\/script>[\s\S]*?<\/head>/.exec(html) || [])[1] || '';
-controle('donkere modus: geen lichte flits (een klein script in de kop zet de stand vóór de eerste tekening; daarna het grote script; tot dan onzichtbaar)', () => {
+controle('donkere modus: geen lichte flits (een klein script in de kop — de stand vóór de eerste tekening en het vangnet bij het opstarten — daarna het grote script; tot dan onzichtbaar)', () => {
   const begin = (/<body[\s\S]*?<script>([\s\S]*)/.exec(html) || [])[1].replace(/\/\*[\s\S]*?\*\//g, '').trimStart().split('\n').filter((r) => r.trim() && !/^'use strict'/.test(r)).slice(0, 2).join('\n');
-  return gelijk([kopScript.length > 0 && kopScript.length < 1200, kopScript.includes("localStorage.getItem('" + (/const DONKER_ONTHOUDEN = '([^']+)'/.exec(html) || [])[1] + "')"), /classList\.add\('donker'\)/.test(kopScript),
+  return gelijk([kopScript.length > 0 && kopScript.length < 3200, kopScript.includes("localStorage.getItem('" + (/const DONKER_ONTHOUDEN = '([^']+)'/.exec(html) || [])[1] + "')"), /classList\.add\('donker'\)/.test(kopScript),
     /prefers-color-scheme: dark/.test(kopScript), /classList\.add\('klaar'\)/.test(begin), html.includes('html:not(.klaar) body{visibility:hidden}')].join(), 'true,true,true,true,true,true');
 });
 controle('donkere modus: de wachttijd tot het wisselmoment in echte tijd, ook in de nacht van de zomertijd', () => {
@@ -2160,9 +2160,9 @@ controle('een onbekende handeling (hoeveelWeg) en gekocht zonder tijd vervallen;
 /* Geen gedrag maar vorm: wat nieuwe code makkelijk weer breekt (vuistregel in ontwerp.md §7a). */
 /* ---------- veiligheid ---------- */
 controle('geen externe scripts', () => !/<script[^>]*\bsrc=/i.test(html) || 'er staat een <script src>');
-controle('aanmelding niet in localStorage: alleen de stand van de donkere modus (licht of donker) staat er', () => {
+controle('aanmelding niet in localStorage: alleen de stand van de donkere modus en het vangnet bij het opstarten (fouttekst, tijd) staan er', () => {
   const alle = [...scripts.matchAll(/localStorage\.setItem\(([^,]*),/g)].map((m) => m[1]);
-  return gelijk(alle.join(), 'DONKER_ONTHOUDEN');
+  return gelijk(alle.join(), "'thuis-startfout',DONKER_ONTHOUDEN");
 });
 controle('veiligheid: CSP — alleen eigen bestanden en Microsoft, alleen de eigen scripts (hash), geen formulieren of base', () => {
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);

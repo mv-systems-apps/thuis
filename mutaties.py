@@ -679,6 +679,8 @@ MUTATIES = [
   ('winkel: net gekozen toch vergeten', '@kiesWinkel', "boodschappenStand.hadIets = false; }", "}", 'dom:5z17'),
   ('winkel: vergeten met iets in de mand', '@winkelVergeten', " || inMandje0.length) return false;", ") return false;", 'dom:5o'),
   ('welke winkel: geen groep Favorieten', '@winkelKiezen', "  if (fav.length) secties.push({ titel: 'Favorieten'", "  if (false) secties.push({ titel: 'Favorieten'", 'dom:5z17'),
+  ('opstarten: niet gestart', '@startFoutenLoggen', "  document.documentElement.classList.add('gestart');\n", "", 'dom:5z59'),
+  ('opstarten: startfouten niet naar het Logboek', '@startFoutenLoggen', "if (Array.isArray(l) && l.length) logboek(", "if (false) logboek(", 'dom:5z59'),
 ]
 hier = os.path.dirname(os.path.abspath(__file__))
 t = open(os.path.join(hier, 'thuis.html'), encoding='utf-8').read()

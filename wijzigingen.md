@@ -655,3 +655,7 @@ in git.
   veranderen en is weg.
 - Boodschappen: een gekozen winkel waar niets meer te halen is (en de mand leeg) wordt vergeten, zodat er geen winkel
   als huidig staat die nergens in beeld is; in "Welke winkel?" een eigen open groep Favorieten.
+
+## 20 december 2026
+- Opstarten: komt de app niet op gang, dan na 4 seconden een knop Opnieuw laden in plaats van een wit scherm; wat er
+  misging, staat bij de volgende start in het Logboek.

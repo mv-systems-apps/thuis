@@ -1496,3 +1496,6 @@ winkel en de koppeling met de map.
 - Boodschappen, "Welke winkel?": Huidig, Nodig, dan een open groep Favorieten (eigen volgorde, wat niet al nodig is),
   dan ingeklapt Ook te koop bij en Overige winkels. Is er bij de gekozen winkel niets (meer) te halen en de mand leeg,
   dan vergeet de app de keuze (niet als je hem net koos).
+- Vangnet bij het opstarten (klein script in de kop): een fout of een geblokkeerd script wordt onthouden en komt bij de
+  volgende start in het Logboek ("Opstarten ging mis: …"); komt het grote script niet binnen 4 s op gang, dan een knop
+  Opnieuw laden in plaats van een wit scherm.

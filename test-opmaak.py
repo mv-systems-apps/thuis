@@ -36,6 +36,7 @@ DELEN = [
     ('kortlang', 'kort of lang: alleen wisselen als het moet, lange tekst uit data-lang'),
     ('actie', 'knoppen in Actie, Herhalen op een laag scherm, Winkel? en Volgorde, schuiven'),
     ('panelen', 'koppen zonder :has, contrast, panelen, focusrand, zoekbalk, tekstvakken, Deze keer en Normaal'),
+    ('opstarten', 'vangnet: komt het script niet op gang, dan Opnieuw laden; de fout bij de volgende start in het Logboek'),
 ]
 KEUZE = os.environ.get('DEEL', '').strip()  # naam van een deel, of een woord uit de titel; leeg = alles
 if KEUZE and not any(KEUZE == n or KEUZE in t for n, t in DELEN):
@@ -272,6 +273,30 @@ async def main():
                 check('laptop: kop, band, blok, zoekbalk en tabknoppen even breed en recht onder elkaar (ook met scrollbalk); telefoon: kop en band rand tot rand',
                       ul[5] > 0 and ul[0] == ul[1] == ul[2] == ul[3] and abs(ul[4][0] - ul[2][0]) <= 1 and abs(ul[4][1] - ul[2][1]) <= 1 and ut[0] == ut[1] == [0, 360] and ut[2] == ut[3] == [14, 346], [ul, ut])
             except Exception as e: kon_niet('laptop', e)
+
+        if deel('opstarten'):
+            try:
+                # Vangnet bij het opstarten: het grote script geblokkeerd (een kapotte kopie van de pagina) → na 4 s een knop
+                # Opnieuw laden en de fout onthouden; de volgende gewone start zet hem in het Logboek en ruimt hem op.
+                octx = await b.new_context(viewport={'width': 360, 'height': 700})
+                op = await octx.new_page()
+                async def kapot(route):
+                    r = await route.fetch(); tekst = await r.text()
+                    i = tekst.rindex('<script>'); tekst = tekst[:i] + '<script>' + tekst[i + 8:].replace("'use strict';", "'use strict'; dit is kapot", 1)
+                    await route.fulfill(response=r, body=tekst)
+                await op.route('**/thuis.html', kapot)
+                await op.goto(BASIS + 'thuis.html'); await op.wait_for_timeout(4600)
+                knop = await op.evaluate("() => { const k = document.querySelector('body > button'); return [k ? k.textContent : '', getComputedStyle(document.body).visibility]; }")
+                fouten = await op.evaluate("() => JSON.parse(localStorage.getItem('thuis-startfout') || '[]')")
+                check('opstarten: script kwam niet op gang → knop Opnieuw laden (zichtbaar) en de fout onthouden',
+                      knop == ['Opnieuw laden', 'visible'] and any('niet op gang' in f for f in fouten) and any('geblokkeerd' in f for f in fouten), [knop, fouten])
+                await op.unroute('**/thuis.html')
+                await op.goto(BASIS + 'thuis.html'); await op.wait_for_timeout(1200)
+                na = await op.evaluate("async () => [localStorage.getItem('thuis-startfout'), ((await kvGet('logboek')) || []).filter((x) => /Opstarten ging mis/.test(x)).length,"
+                                       " document.documentElement.classList.contains('gestart')]")
+                check('opstarten: de volgende start zet de onthouden fouten in het Logboek en ruimt ze op', na[0] is None and na[1] >= 2 and na[2], na)
+                await octx.close()
+            except Exception as e: kon_niet('opstarten', e)
 
         if deel('notitie'):
             try:

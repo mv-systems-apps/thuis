@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/65Ln4LBqoRm9+r11jldl9Xpo3gdQ/pZCbdhEhPSdjc=' 'sha256-Ke5PyMBuVIoWx3uvJMhouT6hH9auroiRh66tJCdwrRU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-Aasx99ZNCUYkqMtAjgduihtlhQKDlsxMwUcXDAi4RXw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -23,6 +23,27 @@ try {
   if (i && z && (i.modus === 'aan' || (i.modus === 'systeem' && matchMedia('(prefers-color-scheme: dark)').matches) ||
     (g && g[0] !== g[1] && (g[1] < g[0] ? m >= g[0] || m < g[1] : m >= g[0] && m < g[1])))) document.documentElement.classList.add('donker');
 } catch (e) { /* licht */ }
+/* Vangnet bij het opstarten: een fout (ook een geblokkeerd script) onthouden; die komt bij de volgende start in het
+   Logboek. Komt het grote script niet op gang (geen "klaar" na 4 s), dan een knop Opnieuw laden in plaats van wit. */
+try {
+  const h = document.documentElement, onthoud = (f) => { try {
+    const l = JSON.parse(localStorage.getItem('thuis-startfout') || '[]');
+    l.push(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' ' + String(f).slice(0, 200));
+    localStorage.setItem('thuis-startfout', JSON.stringify(l.slice(-5)));
+  } catch (e) { /* geen opslag */ } };
+  addEventListener('error', (e) => { if (!h.classList.contains('gestart')) onthoud((e.message || 'fout') + (e.lineno ? ' (regel ' + e.lineno + ')' : '')); });
+  addEventListener('unhandledrejection', (e) => { if (!h.classList.contains('gestart')) onthoud('belofte: ' + ((e.reason && e.reason.message) || e.reason)); });
+  addEventListener('securitypolicyviolation', (e) => onthoud('geblokkeerd: ' + e.violatedDirective));
+  setTimeout(() => {
+    if (h.classList.contains('klaar') || !document.body) return;
+    onthoud('het script kwam niet op gang');
+    const k = document.createElement('button');
+    k.type = 'button'; k.textContent = 'Opnieuw laden'; k.addEventListener('click', () => location.reload());
+    k.style.cssText = 'font:600 18px system-ui;padding:14px 24px;border:0;border-radius:12px;color:#fff;background:var(--paarsv)';
+    document.body.textContent = ''; document.body.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:100vh';
+    document.body.appendChild(k); h.classList.add('klaar');
+  }, 4000);
+} catch (e) { /* geen vangnet */ }
 </script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1022,7 +1043,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-022</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-023</div>
   </section>
 </main>
 
@@ -13206,7 +13227,15 @@ setInterval(winkelVerversen, VERVERS_WINKEL);
   } catch (e) {
     melding(M.start, 'De app kon zijn gegevens in de browser niet openen (' + (e.message || e) + ').', []);
   }
+  startFoutenLoggen();
 })();
+/* Wat het vangnet in de kop bij een eerdere start onthield: naar het Logboek, en daarna niet meer vangen (gestart). */
+function startFoutenLoggen() {
+  document.documentElement.classList.add('gestart');
+  let l = [];
+  try { l = JSON.parse(localStorage.getItem('thuis-startfout') || '[]'); localStorage.removeItem('thuis-startfout'); } catch (e) { l = []; }
+  if (Array.isArray(l) && l.length) logboek(l.map((x) => 'Opstarten ging mis: ' + String(x)));
+}
 
 </script>
 </body>

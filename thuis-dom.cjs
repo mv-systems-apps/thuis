@@ -6099,6 +6099,12 @@ const BEGIN = [
         /lzNotitie/.test(logRegelHtml(false)), terugzettenNagaan({ geenToegang: true }, false).fout.startsWith('Geen toegang'),
         meldingKnoppen('x', [{ tekst: 'Ok', actie: () => {} }]).className].join('|')`);
       controle('melding, regelpaneel en terugzetten in delen: meldingTekst, logRegelHtml, terugzettenNagaan, meldingKnoppen', losse === 'a <b>b</b>|true|true|true|knoppen', losse);
+      /* Na het starten: het vangnet in de kop vangt niets meer (gestart), en wat het eerder onthield gaat naar het Logboek. */
+      wK.localStorage.setItem('thuis-startfout', JSON.stringify(['2026-11-30 09:00 proef']));
+      await wK.eval('startFoutenLoggen(); logboekKetting'); await slaap(30);
+      const lb = await wK.eval("kvGet('logboek')");
+      controle('starten: gestart, en een onthouden startfout naar het Logboek (en weg uit de opslag)', wK.document.documentElement.classList.contains('gestart') &&
+        (lb || []).some((x) => /Opstarten ging mis: 2026-11-30 09:00 proef/.test(x)) && wK.localStorage.getItem('thuis-startfout') === null, JSON.stringify(lb));
       controle('starten: elke wis-knop heeft het kruisje', wis.length >= 5 && wis.every((b) => !!b.querySelector('svg path[d="M6 6l12 12M18 6L6 18"]')), wis.length); }
     await wK.eval('gekoppeld = false; gegevensLaden()'); await slaap(30);
     const lijstK = wK.document.getElementById('lijst').textContent;
