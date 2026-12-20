@@ -669,3 +669,5 @@ in git.
   icoon, zodat het ook op een smal scherm past.
 - Boodschappen: de kop met teller, loep, winkelknop en voortgangsbalk blijft bij schuiven bovenaan staan.
 - Filters: standaard 4 px tussen icoon en aantal (was 8); boven de 99 alleen nog een kleiner icoon en minder binnenrand.
+- Filters: de ruimte tussen icoon en aantal per knop: 6 px bij één cijfer, 4 px bij twee, 3 px bij drie (iconen in een
+  rij blijven even groot, knoppen even breed).

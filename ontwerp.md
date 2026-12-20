@@ -1264,8 +1264,9 @@ Wat uit de reviews is overgebleven als vaste regel, per onderwerp. Wat wanneer v
   In elke kop staan het aantal, de knoppen en het pijltje zichtbaar even ver uit elkaar (21 px; correcties per icoon,
   omdat de iconen verschillend veel lucht hebben); de pijltjes staan recht onder elkaar. Geen id-regels voor één kop.
 - Filterknoppen even breed, gemaakt met één hulpfunctie (`keuzeKnop`): een icoon met het aantal ernaast (Doen,
-  Artikelen; 40 px hoog, 4 px tussen icoon en aantal; staat in de rij een aantal boven de 99, dan de hele rij met
-  icoon 20 px en 2 px binnenrand, zo past ook 999 op 320 px; de rij blijft bij schuiven staan, net als op Boodschappen
+  Artikelen; 40 px hoog; tussen icoon en aantal per knop 6 px bij één cijfer, 4 px bij twee, 3 px bij drie; staat in
+  de rij een aantal boven de 99, dan de hele rij met icoon 20 px en 2 px binnenrand (iconen in een rij even groot, knoppen
+  even breed), zo past ook 999 op 320 px; de rij blijft bij schuiven staan, net als op Boodschappen
   de kop met teller, loep, winkelknop en voortgangsbalk) of met de kortste naam eronder (Instellingen 50 px, Wanneer, Herhalen, soort in Artikel
   bewerken); alleen de gekozen knop heeft een achtergrond (zijn kleur, icoon wit).
 - "Winkel?" als eigen kaart; voortgangsbalk altijd, ook bij 0 van 0. Lege schermen: "Geen …".

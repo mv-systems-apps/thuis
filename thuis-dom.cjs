@@ -1283,7 +1283,7 @@ const BEGIN = [
       !!r() && [rec, ing, wnk, act].join(' | ') === 'ontbijt | vers,zuivel | klussen | huis,werk', [rec, ing, wnk, act].join(' | '));
   }
   /* 5n4. Filterrijen krap: zodra in de rij een aantal boven de 99 staat (Artikelen en Doen), anders niet. */
-  if (deel('5n4 app: filterrijen krap boven de 99')) {
+  if (deel('5n4 app: filterrijen krap boven de 99, ruimte per knop')) {
     const regels = [];
     for (let i = 0; i < 100; i++) regels.push('artikel;Proef ' + String(i).padStart(3, '0') + ';op=2026-11-20T10:00');
     for (let i = 0; i < 99; i++) regels.push('actie;Taak ' + String(i).padStart(3, '0'));
@@ -1296,6 +1296,9 @@ const BEGIN = [
     w.eval("handelen([{ actie: 'weg', soort: 'artikel', id: artikelen[0].id }, { actie: 'nieuw', soort: 'actie', id: 'xtaak', velden: { naam: 'Nog een' } }]); toonScherm('artikelen'); toonScherm('doen'); tekenDoen()");
     await slaap(30);
     controle('filterrijen: 100 artikelen op de lijst → Artikelen krap, 99 acties niet; 99 artikelen en 100 acties → andersom', eerst === 'true,false' && krap() === 'false,true', eerst + ' | ' + krap());
+    /* Per knop de ruimte naar het aantal cijfers: c1 (één), niets (twee), c3 (drie of meer). */
+    const maten = (id) => [...d.getElementById(id).children].map((b) => b.querySelector('.n').textContent + (b.classList.contains('c1') ? 'c1' : b.classList.contains('c3') ? 'c3' : '')).join(',');
+    controle('filterrijen: per knop de ruimte naar het aantal cijfers (1 → c1, 2 → gewoon, 3 → c3)', maten('doenFilters') === '100c3,0c1,0c1,100c3,0c1' && /^99,99,0c1,0c1,[0-9]c1$/.test(maten('filters')), maten('doenFilters') + ' | ' + maten('filters'));
   }
 
   /* 5z. een kopie die deze versie niet kan lezen gaat weg, de wachtrij niet. */

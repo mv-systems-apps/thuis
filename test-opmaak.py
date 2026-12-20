@@ -35,7 +35,7 @@ DELEN = [
     ('kortlang', 'kort of lang: alleen wisselen als het moet, lange tekst uit data-lang'),
     ('actie', 'knoppen in Actie, Herhalen op een laag scherm, Winkel? en Volgorde, schuiven'),
     ('panelen', 'koppen zonder :has, contrast, panelen, focusrand, zoekbalk, tekstvakken, Deze keer en Normaal'),
-    ('filters', 'filterrijen 40 px; boven de 99 krap (4 px, icoon 20) en dan past het op 360 px; blijven staan bij schuiven, net als de kop van Boodschappen'),
+    ('filters', 'filterrijen 40 px; ruimte per knop (1 cijfer 6, 2 cijfers 4, 3 cijfers 3 px); boven de 99 iconen 20 en past het op 360 px; blijven staan bij schuiven, net als de kop van Boodschappen'),
     ('opstarten', 'vangnet: komt het script niet op gang, dan Opnieuw laden; de fout bij de volgende start in het Logboek'),
 ]
 KEUZE = os.environ.get('DEEL', '').strip()  # naam van een deel, of een woord uit de titel; leeg = alles
@@ -281,17 +281,20 @@ async def main():
                 # Per knop: ruimte links tot het icoon en rechts na het aantal, de ruimte ertussen en de icoonmaat; en of de rij krap is.
                 MEET = """(sel) => { const f = document.querySelector(sel); return [f.classList.contains('krap'), [...f.querySelectorAll('.filter')].map((b) => {
                   const r = b.getBoundingClientRect(), i = b.querySelector('svg').getBoundingClientRect(), n = b.querySelector('.n').getBoundingClientRect();
-                  return [Math.round(i.left - r.left), Math.round(r.right - n.right), Math.round(n.left - i.right), Math.round(i.width)]; })]; }"""
+                  return [Math.round(i.left - r.left), Math.round(r.right - n.right), Math.round(n.left - i.right), Math.round(i.width), Math.round(r.width), b.querySelector('.n').textContent.length]; })]; }"""
+                RUIMTE = {1: 6, 2: 4, 3: 3}
                 await fp.evaluate("() => { toonScherm('artikelen'); scherm.filter = 'L'; tekenArtikelen(); }"); await fp.wait_for_timeout(100)
                 gewoon = await fp.evaluate(MEET, '#filters')
-                check('filters: gewone aantallen → niet krap, 4 px tussen icoon en aantal, icoon 22', not gewoon[0] and all(x[2] == 4 and x[3] == 22 for x in gewoon[1]), gewoon)
+                check('filters: gewone aantallen → niet krap, ruimte naar het aantal cijfers (1: 6 px, 2: 4 px), icoon 22, even breed',
+                      not gewoon[0] and all(x[2] == RUIMTE[x[5]] and x[3] == 22 for x in gewoon[1]) and len({x[4] for x in gewoon[1]}) == 1, gewoon)
                 # Meer dan 99 artikelen: de hele rij krap; op 360 px blijft overal ruimte tot de rand.
                 await fp.evaluate("""() => { const ids = []; for (let i = 0; i < 120; i++) ids.push('x' + String(i).padStart(4, '0'));
                   handelen(ids.map((id, i) => ({ actie: 'nieuw', soort: 'artikel', id, velden: { naam: 'Proef ' + i, soort: 'eenmalig', op: '2026-12-01T10:00' } }))); tekenArtikelen(); }""")
                 await fp.wait_for_timeout(200)
                 krap = await fp.evaluate(MEET, '#filters')
-                check('filters: een aantal boven de 99 → krap: 4 px, icoon 20, en op 360 px overal minstens 2 px tot de rand',
-                      krap[0] and all(x[2] == 4 and x[3] == 20 and x[0] >= 2 and x[1] >= 2 for x in krap[1]), krap)
+                check('filters: een aantal boven de 99 → alle iconen 20, ruimte per knop (3 cijfers: 3 px), even breed, op 360 px overal minstens 2 px tot de rand',
+                      krap[0] and all(x[2] == RUIMTE[min(x[5], 3)] and x[3] == 20 and x[0] >= 2 and x[1] >= 2 for x in krap[1]) and len({x[4] for x in krap[1]}) == 1
+                      and any(x[5] == 3 for x in krap[1]), krap)
                 # Blijven staan: na schuiven staat de rij nog op dezelfde plek, en het vlak erachter dekt wat eronder schuift.
                 vast = await fp.evaluate("""async () => { const f = document.getElementById('filters'), m = document.getElementById('midden'); const voor = f.getBoundingClientRect().top;
                   m.scrollTop = 400; await new Promise((r) => setTimeout(r, 50)); const na = f.getBoundingClientRect().top, r = f.getBoundingClientRect();
@@ -821,8 +824,10 @@ async def main():
                 c = await b.new_context(viewport={'width': 320, 'height': 700}, has_touch=True, is_mobile=True)
                 q = await c.new_page(); await q.goto(BASIS + 'thuis.html'); await q.wait_for_timeout(600); await q.evaluate(DATA); await q.wait_for_timeout(100)
                 f9 = await q.evaluate("""() => { const uit = [];
-                  for (const sch of ['artikelen', 'doen']) { toonScherm(sch); if (sch === 'doen') tekenDoen(); document.querySelector('#scherm-' + sch + ' .filters').classList.add('krap');
-                    for (const k of document.querySelectorAll('#scherm-' + sch + ' .filter')) { k.querySelector('.n').textContent = '999'; uit.push(k.scrollWidth <= k.clientWidth + 1); } }
+                  for (const sch of ['artikelen', 'doen']) { toonScherm(sch); if (sch === 'doen') tekenDoen(); const f = document.querySelector('#scherm-' + sch + ' .filters');
+                    for (const k of f.children) k.querySelector('.n').textContent = '999';
+                    filterRijMaten(f, [...f.children].map(() => 999));
+                    for (const k of f.children) uit.push(k.scrollWidth <= k.clientWidth + 1); }
                   return uit; }""")
                 await c.close()
                 check('filters: 999 past ook op 320 px (Artikelen en Doen)', len(f9) == 10 and all(f9), f9)
