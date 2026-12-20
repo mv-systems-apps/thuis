@@ -511,6 +511,8 @@ navigeert (Winkel, Recept, Aankopen, Afgerond, Backups, Logboek) gaat terug met 
 - # vooraan werkt in elk zoekvak voor wat daar staat: Artikelen, Recepten, Winkels, Doen, in een recept
   (de ingrediënten, op hun notitie) en in een winkel of afdeling (de artikelen die er te koop zijn of liggen),
   steeds met het tagkeuzelijstje.
+- Een # in een notitie biedt de tags van dezelfde soort aan: een recept die van recepten, een actie die van
+  acties (ook afgeronde), een winkel die van winkels; artikel en ingrediënt delen hun tags.
 - Geen aparte leesstand: een tik opent overal het bewerkscherm; lezen gaat met het paneel onderin via vegen of lang
   indrukken. Focusrand (cyaan) alleen na bedienen met het toetsenbord (Tab of een pijltje buiten een veld); aanraken
   zet hem uit, ook als de app een knop focust (het kruisje van een paneel na vegen). Focus in het bewerkscherm: met muis of toetsenbord in het naamveld, op touch op de kop, zodat er geen

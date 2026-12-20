@@ -1236,7 +1236,7 @@ const BEGIN = [
     
     const nt = dD.getElementById('artikelNotitie');
     nt.focus(); nt.value = 'halfvol #'; nt.setSelectionRange(9, 9); nt.dispatchEvent(new wD.Event('input')); await slaap(20);
-    controle('notitie: # toont alle tags (artikelen, winkels, acties)', !dD.getElementById('tagLijst').hidden && opties() === '#buiten1,#kerst1,#klussen1', opties());
+    controle('notitie: # toont de tags van artikelen (niet die van winkels)', !dD.getElementById('tagLijst').hidden && opties() === '#buiten1,#kerst1', opties());
     nt.value = 'halfvol #ke en vers'; nt.setSelectionRange(11, 11); nt.dispatchEvent(new wD.Event('input')); await slaap(20);
     controle('notitie: woord vóór de cursor filtert', opties() === '#kerst1', opties());
     dD.querySelector('#tagLijst .tagoptie').click(); await slaap(20);
@@ -1257,6 +1257,30 @@ const BEGIN = [
     controle('naam: blijft één regel, Enter sluit af', enter2.defaultPrevented);
     dD.getElementById('artikelNotitie').value = 'halfvol'; dD.getElementById('artikelNotitie').dispatchEvent(new wD.Event('input'));
     dD.getElementById('artikelOpslaan').click(); await slaap(30);
+  }
+  /* 5n3. Tags in een notitie: per soort de eigen tags (recept, actie met afgeronde, winkel; artikel en ingrediënt samen). */
+  if (deel('5n3 app: tags in een notitie per soort')) {
+    const od = onedrive('winkel;Gamma;notitie=#klussen\nartikel;Melk;notitie=#zuivel;op=2026-11-20T10:00\n' +
+      'recept;Pap;notitie=#ontbijt;ingredienten={"i0001":{"naam":"Melk","aantal":"1","notitie":"#vers"}}\n' +
+      'actie;Bellen;notitie=#werk\nafgerond;Lamp;notitie=#huis;tijd=2026-11-01T10:00\n');
+    const w = await start(od);
+    await rust(800);
+    const d = w.document;
+    const tags = (vak) => {
+      vak.focus(); vak.value = '#'; vak.setSelectionRange(1, 1); vak.dispatchEvent(new w.Event('input'));
+      return d.getElementById('tagLijst').hidden ? 'dicht' : [...d.querySelectorAll('#tagLijst .tagoptie .nm')].map((b) => b.textContent).join(',');
+    };
+    const r = () => w.eval("recepten.find((x) => x.naam === 'Pap')");
+    w.eval("receptBewerken(recepten.find((x) => x.naam === 'Pap'))"); await slaap(30);
+    const rec = tags(d.getElementById('bewerkNotitie')); w.eval('sluitKeuze()'); await slaap(20);
+    w.eval("ingredientBewerken(recepten.find((x) => x.naam === 'Pap'), recepten.find((x) => x.naam === 'Pap').ingredienten[0])"); await slaap(30);
+    const ing = tags(d.getElementById('bewerkNotitie')); w.eval('sluitKeuze()'); await slaap(20);
+    w.eval('winkelBewerken(winkels[0])'); await slaap(30);
+    const wnk = tags(d.getElementById('bewerkNotitie')); w.eval('sluitKeuze()'); await slaap(20);
+    w.eval("actieOpenen(acties[0].id)"); await slaap(30);
+    const act = tags(d.getElementById('actieNotitie'));
+    controle('tags in een notitie: recept alleen recepten, ingrediënt artikelen en ingrediënten, winkel alleen winkels, actie acties met afgeronde',
+      !!r() && [rec, ing, wnk, act].join(' | ') === 'ontbijt | vers,zuivel | klussen | huis,werk', [rec, ing, wnk, act].join(' | '));
   }
 
   /* 5z. een kopie die deze versie niet kan lezen gaat weg, de wachtrij niet. */

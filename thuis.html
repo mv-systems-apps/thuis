@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-RXb4r6Iu7LliPmHp0Grwzne/5/VDWwaFBtr3vWWCdGo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-ACVdudtRwmfBRUOaGl9y133U6uh0SULzcFo2L+dEq0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1043,7 +1043,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-024</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-025</div>
   </section>
 </main>
 
@@ -7447,12 +7447,12 @@ function bewerkVelden(opt) {
 function bewerkNotitie(k, opt) {
   const nt = k.querySelector('#bewerkNotitie');
   if (!opt.geenLink) { k.querySelector('#bewerkLink').value = linkTekst(opt.link); eenRegel(k.querySelector('#bewerkLink')); }
-  notitieVak(nt, opt.notitie || '', !opt.zonderNotitieKnoppen); // bij een winkel geen knoppen
+  notitieVak(nt, opt.notitie || '', !opt.zonderNotitieKnoppen, opt.tags); // bij een winkel geen knoppen
 }
 /* Een notitieveld in een venster klaarzetten: de tekst, tags kiezen, de knoppen Datum en Tag erboven (knoppen) en
    meegroeien over meer regels (Enter = een nieuwe regel: een notitie mag meer regels hebben). */
-function notitieVak(v, tekst, knoppen) {
-  v.value = tekst; tagKeuze(v, alleNotities, true);
+function notitieVak(v, tekst, knoppen, bron) {
+  v.value = tekst; tagKeuze(v, bron, true);
   if (knoppen) notitieKnoppen(v);
   v.addEventListener('input', () => vakGroei(v)); setTimeout(() => vakGroei(v), 0);
 }
@@ -9063,7 +9063,7 @@ function ingredientUit(r, x) {
 function ingredientBewerken(r, x) {
   const rec0 = model.recepten.get(r.id); // het laatst bekende recept, voor Terugzetten als het intussen weg is
   bewerkPaneel({
-    titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie,
+    titel: 'Ingrediënt', naam: x.naam, wegLabel: 'Uit het recept halen', metNotitie: true, geenLink: true, notitie: x.notitie, tags: TAG_BRON.artikel,
     aantal: x.aantal, hoeveel: x.hoeveel, verp: x.verp,
     /* Een bewerkscherm: de naam zoals getypt (alleen de invoervelden lezen een hoeveelheid uit). */
     opslaan: (getypt, extra) => {
@@ -9126,7 +9126,7 @@ function receptBewerken(r) {
   const rec0 = model.recepten.get(r.id); // het laatst bekende recept, voor Terugzetten als het intussen weg is
   bewerkPaneel({
     titel: 'Recept bewerken', naam: r.naam, wegLabel: 'Recept verwijderen',
-    metNotitie: true, notitie: r.notitie, link: r.link,
+    metNotitie: true, notitie: r.notitie, link: r.link, tags: TAG_BRON.recept,
     opslaan: (nieuw, extra) => {
       const nn = normNaam(nieuw); // één keer, niet per element
       const nf = naamFout(nieuw, r.naam, (receptOpNaam.get(nn) || r).id !== r.id, 'een recept');
@@ -10217,7 +10217,7 @@ function logRegelPaneel(soort, id, st) {
   eenRegel(naamEl, true);
   datumEl.max = datumTekst(new Date());
   const notEl = k.querySelector('#lzNotitie');
-  if (notEl) notitieVak(notEl, st.notitie, true);
+  if (notEl) notitieVak(notEl, st.notitie, true, aankoop ? TAG_BRON.artikel : TAG_BRON.actie);
   const lees = () => { st.naam = naamEl.value; st.datum = datumEl.value; st.tijd = tijdEl.value; if (notEl) st.notitie = notEl.value; };
   if (aankoop) {
     const w = winkelOpId.get(st.winkel);
@@ -11004,7 +11004,7 @@ function winkelBewerken(w) {
   const bij = model.winkels.get(w.id), laatst = bij ? recordNaarJson('winkel', bij) : null, ligtVoor = ligtIn(model, w.id);
   bewerkPaneel({
     titel: 'Winkel bewerken', naam: w.naam, wegLabel: 'Winkel verwijderen',
-    metNotitie: true, zonderNotitieKnoppen: true, notitie: w.notitie, link: w.link,
+    metNotitie: true, zonderNotitieKnoppen: true, notitie: w.notitie, link: w.link, tags: TAG_BRON.winkel,
     opslaan: (nieuw, extra) => {
       const nn = normNaam(nieuw); // één keer, niet per element
       const nf = naamFout(nieuw, w.naam, (winkelOpNaam.get(nn) || w).id !== w.id, 'een winkel');
@@ -11200,7 +11200,7 @@ function artikelOpenen(id) {
   deelOpen(doel, 'balk-artikel');
   doel.innerHTML = artikelSchermHtml();
   /* Naam: één regel tekst die doorloopt, Enter sluit het toetsenbord. Notitie: meer regels, Enter = nieuwe regel. */
-  tagKeuze('artikelNotitie', alleNotities, true);
+  tagKeuze('artikelNotitie', TAG_BRON.artikel, true);
   notitieKnoppen($('artikelNotitie'));
   /* Op de lijst voor recepten: per recept een regel (aantal, recept, notitie van het ingrediënt), zoals in het
      paneel; alleen te lezen (bewerken in het recept). */
@@ -12011,12 +12011,20 @@ linksKnop('logLinks', 'logZoek', tekenLog);
 $('logZoek').addEventListener('input', tekenLog);
 enterSluit($('logZoek'));
 
-/* Alle notities samen, zodat dezelfde tag overal gelijk gespeld wordt. */
-function alleNotities() {
-  const uit = artikelen.map((a) => a.notitie).concat(winkels.map((w) => w.notitie), acties.map((a) => a.notitie));
-  for (const r of recepten) for (const x of r.ingredienten) if (x.notitie) uit.push(x.notitie);
-  return uit;
-}
+/* == tags in een notitie: per soort de eigen tags == */
+/* Een notitieveld biedt de tags van zijn eigen soort aan. Artikel, ingrediënt en aankoop delen ze (op een artikel
+   zoeken vindt ook de tags van zijn ingrediënten); een actie telt de afgeronde mee. */
+const TAG_BRON = {
+  artikel: () => {
+    const uit = artikelen.map((a) => a.notitie);
+    for (const r of recepten) for (const x of r.ingredienten) if (x.notitie) uit.push(x.notitie);
+    return uit;
+  },
+  actie: () => acties.map((a) => a.notitie).concat([...model.afgerond.values()].map((x) => x.notitie || '')),
+  recept: () => recepten.map((r) => r.notitie),
+  winkel: () => winkels.map((w) => w.notitie)
+};
+/* == einde tags in een notitie == */
 /* Bij artikelen ook de tags uit de notities van ingrediënten waarvoor ze op de lijst staan (daarop zoeken kan). */
 const artikelNotities = () => {
   const uit = [];
@@ -12087,7 +12095,7 @@ function actieOpenen(id) {
     '<div class="veld"><label for="actieLink">Link</label><textarea id="actieLink" class="eenregel" rows="1" wrap="off" ' +
       'placeholder="Link of zoekwoorden" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea></div>';
   pasLabel($('actieKop'));
-  tagKeuze('actieNotitie', alleNotities, true);
+  tagKeuze('actieNotitie', TAG_BRON.actie, true);
   notitieKnoppen($('actieNotitie'));
   const hoogte = tekstvakken(actieBewerk, [[$('actieNaam'), 'naam'], [$('actieNotitie'), 'notitie'], [$('actieLink'), 'link']]);
   $('actieDicht').addEventListener('click', () => { if (bdGewijzigd()) actieVraag(); else actieDicht(); });

@@ -661,3 +661,5 @@ in git.
   misging, staat bij de volgende start in het Logboek.
 - Receptregel bij een artikel (lijst, Boodschappen, bewerkscherm, vegen): eerst het aantal of de hoeveelheid, dan de
   receptnaam ("2× Lasagne", "250 g Lasagne"); bij een lange receptnaam blijft het aantal zo vooraan te zien.
+- Tags in een notitie: het lijstje toont de tags van dezelfde soort. Recept alleen recepten (die ontbraken), actie
+  alleen acties (ook afgeronde), winkel alleen winkels; artikel en ingrediënt hun tags samen.

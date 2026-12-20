@@ -22,6 +22,7 @@ function regelsNaarJson(tekst) {
     if (soort === 'winkel') {
       const w = id('w'); winkelId.set(naam, w);
       const o = { naam };
+      if (v.notitie) o.notitie = v.notitie;
       if (v.route) o.afdelingen = v.route.split('|').map((a) => { const ai = id('a'); afdId.set(naam + ':' + a, ai); return { id: ai, naam: a }; });
       d.winkels[w] = o;
       continue;
