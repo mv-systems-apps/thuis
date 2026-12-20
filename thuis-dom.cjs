@@ -5457,8 +5457,8 @@ const BEGIN = [
     const volgt = lijst();
     rij('Boter').querySelector('.rondje').click(); await slaap(30);
     const eraf = w.eval("aankoopHoeveel(artikelOpId.get('bot09')) || '-'");
-    controle('recept: "boter 2x 250g" = 2× met 250 g, "2 teentjes knoflook"; "eieren 3x" en "2 uien" = stuks (turquoise "3 stuks", geen 3×); turquoise regel; op de lijst "Lasagne 2× 250 g" (de aankoop telt 2× 250 g); in het paneel "300 gr + 2 pakjes" = 2 pakjes van 300 g, de lijst volgt; rondje uit = weg',
-      ing === 'Boter:2:250 g,eieren:1:3 stuk,knoflook:1:2 teen,uien:1:2 stuk' && rij('eieren').querySelector('.hoeveel').textContent === '3 stuks' && !rij('eieren').querySelector('.aantal') && regel === '250 g' && op === '2× 250 g/Lasagne 2× 250 g' && begin === '250 g' && fout && volgt === '2× 300 g/Lasagne 2 pakjes van 300 g' && eraf === '-',
+    controle('recept: "boter 2x 250g" = 2× met 250 g, "2 teentjes knoflook"; "eieren 3x" en "2 uien" = stuks (turquoise "3 stuks", geen 3×); turquoise regel; op de lijst "2× 250 g Lasagne" (de aankoop telt 2× 250 g); in het paneel "300 gr + 2 pakjes" = 2 pakjes van 300 g, de lijst volgt; rondje uit = weg',
+      ing === 'Boter:2:250 g,eieren:1:3 stuk,knoflook:1:2 teen,uien:1:2 stuk' && rij('eieren').querySelector('.hoeveel').textContent === '3 stuks' && !rij('eieren').querySelector('.aantal') && regel === '250 g' && op === '2× 250 g/2× 250 g Lasagne' && begin === '250 g' && fout && volgt === '2× 300 g/2 pakjes van 300 g Lasagne' && eraf === '-',
       [ing, regel, op, begin, fout, volgt, eraf].join(' | '));
   }
   if (deel('5z66v2 recepten: hoeveelheid achter de naam van een bestaand ingrediënt')) {
@@ -5490,12 +5490,12 @@ const BEGIN = [
       { actie: 'voor', soort: 'artikel', id: 'bot3', recept: 'las3', naam: 'Lasagne', aantal: '1', ing: 'bot3' }])`);
     w.eval("scherm.filter = 'L'; toonScherm('artikelen')"); await slaap(30);
     const ar = [...d.querySelectorAll('#lijst .item')].find((r) => r.dataset.id === 'bot3');
-    const art = ar ? [ar.querySelector('.hoeveel') ? ar.querySelector('.hoeveel').textContent : 'geen', /Lasagne\s250\sg/.test(ar.textContent.replace(/\u00A0/g, ' '))].join() : 'geen rij';
+    const art = ar ? [ar.querySelector('.hoeveel') ? ar.querySelector('.hoeveel').textContent : 'geen', /250\sg\sLasagne/.test(ar.textContent.replace(/\u00A0/g, ' '))].join() : 'geen rij';
     w.eval("boodschappenStand.id = 'ww005'; toonScherm('boodschappen')"); await slaap(30);
     const br = [...d.querySelectorAll('#winkelLijst .wrij')].find((r) => r.querySelector('.nm').firstChild.textContent === 'Boter');
-    const bood = br ? [br.querySelector('.hoeveel') ? br.querySelector('.hoeveel').textContent : 'geen', /Lasagne\s250\sg/.test(br.textContent.replace(/\u00A0/g, ' ')),
+    const bood = br ? [br.querySelector('.hoeveel') ? br.querySelector('.hoeveel').textContent : 'geen', /250\sg\sLasagne/.test(br.textContent.replace(/\u00A0/g, ' ')),
       br.querySelector('.vinkrond').getAttribute('aria-label')].join() : 'geen rij';
-    controle('hoeveelheid met een recept: op de rij (Artikelen en Boodschappen) en voor de schermlezer alleen je eigen 500 g; "Lasagne 250 g" staat eronder en telt niet mee',
+    controle('hoeveelheid met een recept: op de rij (Artikelen en Boodschappen) en voor de schermlezer alleen je eigen 500 g; "250 g Lasagne" staat eronder en telt niet mee',
       art === '500 g,true' && bood === '500 g,true,Boter, aantal: kijk zelf, 500 g, afvinken', [art, bood].join(' | '));
   }
   if (deel('5z66w artikelen: aantal en hoeveelheid normaal in Artikel bewerken')) {
@@ -5580,7 +5580,7 @@ const BEGIN = [
     controle('verpakking: in Artikel bewerken een eigen keuze naast de teller (?, half, heel, bak, bakje …)', opties === '?,half,heel,bak,bakje', opties);
     controle('verpakking: pakje gekozen en aantal 1 = "1 pakje" op de lijst', m2 === '1 pakje', m2);
     controle('verpakking: recept "1 pak lasagnebladen" = ingrediënt 1 pak (geen stuks)', i1 === 'lasagnebladen:1:pak:-/1 pak', i1);
-    controle('verpakking: het rondje maakt het artikel met verpakking pak, receptregel "Lasagne 1 pak"', a1 === 'pak/Lasagne 1 pak', a1);
+    controle('verpakking: het rondje maakt het artikel met verpakking pak, receptregel "1 pak Lasagne"', a1 === 'pak/1 pak Lasagne', a1);
   }
   if (deel('5z67f artikelen: eigen verpakkingskeuze')) {
     const w = await start(onedrive(BEGIN)), d = w.document; await rust(300);
@@ -6287,8 +6287,8 @@ const BEGIN = [
     /* Beginsituatie: Melk 3 + 5 Lasagne, Gehakt alleen voor Lasagne (2). */
     wR.eval("(() => { const m = artikelen.find((a) => a.naam === 'Melk'), g = artikelen.find((a) => a.naam === 'Gehakt'); handelen([{ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'ime01', aantal: '5' }, { actie: 'voor', soort: 'artikel', id: m.id, recept: 'las01', naam: 'Lasagne', aantal: '5', ing: 'ime01' }, { actie: 'voor', soort: 'artikel', id: g.id, recept: 'las01', naam: 'Lasagne', aantal: '2', ing: 'igh01' }]); })()"); await slaap(30);
     wR.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(20);
-    controle('Op de lijst: Melk "?×" (stond er zelf op, Lasagne erbij) met de receptregel "Lasagne 5×", Gehakt (eenmalig, alleen voor het recept) oranje "?×" met "Lasagne 2×"', rijL('Melk').querySelector('.aantal.onbekend').textContent === '?×' && rr2(rijL('Melk')) === 'Lasagne\u00A05×' &&
-      rijL('Gehakt').querySelector('.aantal.onbekend').textContent === '?×' && rr2(rijL('Gehakt')) === 'Lasagne\u00A02×');
+    controle('Op de lijst: Melk "?×" (stond er zelf op, Lasagne erbij) met de receptregel "5× Lasagne", Gehakt (eenmalig, alleen voor het recept) oranje "?×" met "2× Lasagne"', rijL('Melk').querySelector('.aantal.onbekend').textContent === '?×' && rr2(rijL('Melk')) === '5×\u00A0Lasagne' &&
+      rijL('Gehakt').querySelector('.aantal.onbekend').textContent === '?×' && rr2(rijL('Gehakt')) === '2×\u00A0Lasagne');
     /* Van de lijst en terugtikken onder "Van de lijst gehaald": de recepten komen terug */
     rijL('Melk').querySelector('.rondje').click(); await slaap(450); // een gewone tweede tik, geen dubbeltik
     rijL('Gehakt').querySelector('.rondje').click(); await slaap(20);
@@ -6307,7 +6307,7 @@ const BEGIN = [
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Gehakt'); handelen([{ actie: 'zet', soort: 'artikel', id: a.id, veld: 'opvoor', oud: '', nieuw: '1' }]); })()"); await slaap(30);
     controle('Boodschappen: Gehakt (eenmalig, alleen voor het recept) oranje "?×"', !!wrij('Gehakt') && !!wrij('Gehakt').querySelector('.aantal.onbekend') && wrij('Gehakt').querySelector('.aantal.onbekend').textContent === '?×');
     wR.eval("(() => { const a = artikelen.find((x) => x.naam === 'Gehakt'); handelen(bouwAantalHoeveel(a, { soort: a.letter, verp: a.verp, aantal: a.aantal, hoeveel: null, dkAantal: 1, dkNieuw: true, dkHoeveel: null }, tijdstipTekst(new Date()))); })()"); await slaap(30);
-    controle('Boodschappen: Melk "?×" (recepten niet opgeteld) met het regeltje', !!wrij('Melk') && wrij('Melk').querySelector('.aantal.onbekend').textContent === '?×' && rr2(wrij('Melk')) === 'Lasagne\u00A05×');
+    controle('Boodschappen: Melk "?×" (recepten niet opgeteld) met het regeltje', !!wrij('Melk') && wrij('Melk').querySelector('.aantal.onbekend').textContent === '?×' && rr2(wrij('Melk')) === '5×\u00A0Lasagne');
     wrij('Melk').querySelector('.vink').click(); await slaap(30);
     controle('afgevinkt: recepten eraf', wR.eval("artikelen.find((a) => a.naam === 'Melk').voor.length") === 0);
     await slaap(1600);
@@ -6471,7 +6471,7 @@ const BEGIN = [
     melkRij().querySelector('.icoon').click(); await slaap(20);
     const geenTeller = !tel();
     let r0 = await dkOpen();
-    controle('wekelijks (3) alleen voor een recept: geen teller; "?×" (oranje), Deze keer "?" met − uit, Normaal 3, recept als hint eronder, niets doorgestreept', geenTeller && !dR.getElementById('artikelDezeKeer').hidden && r0.querySelector('.n').textContent === '?' && r0.querySelector('.min').disabled && !dR.getElementById('artikelNaarNormaal').disabled && dR.querySelector('#artikelAantal .n').textContent === '3' && melkRij().querySelector('.aantal.onbekend').textContent === '?×' && !melkRij().querySelector('.normaal') && rr2(melkRij()) === 'Pasta verde\u00A01×' && mt() === '0|3|true', mt());
+    controle('wekelijks (3) alleen voor een recept: geen teller; "?×" (oranje), Deze keer "?" met − uit, Normaal 3, recept als hint eronder, niets doorgestreept', geenTeller && !dR.getElementById('artikelDezeKeer').hidden && r0.querySelector('.n').textContent === '?' && r0.querySelector('.min').disabled && !dR.getElementById('artikelNaarNormaal').disabled && dR.querySelector('#artikelAantal .n').textContent === '3' && melkRij().querySelector('.aantal.onbekend').textContent === '?×' && !melkRij().querySelector('.normaal') && rr2(melkRij()) === '1×\u00A0Pasta verde' && mt() === '0|3|true', mt());
     dR.getElementById('artikelNaarNormaal').click();
     controle('bij "?": de knop normaal zet deze keer op 3 (het vaste aantal), dan uit', r0.querySelector('.n').textContent === '3' && dR.getElementById('artikelNaarNormaal').disabled);
     dR.getElementById('artikelDicht').click(); if (dR.getElementById('keuze')) wR.eval('sluitKeuze()'); await slaap(20);
@@ -6521,7 +6521,7 @@ const BEGIN = [
        haalt het niet weg. */
     wR.eval("scherm.filter = 'E'; tekenArtikelen()"); await slaap(20);
     { const g = () => [...dR.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Gehakt');
-      controle('Eenmalig (bron): dezelfde aantallen en receptregels als de lijst ("?×", "Pasta verde 2×")', !!g() && g().querySelector('.aantal.onbekend').textContent === '?×' && rr2(g()) === 'Pasta verde\u00A02×', g() && g().textContent);
+      controle('Eenmalig (bron): dezelfde aantallen en receptregels als de lijst ("?×", "2× Pasta verde")', !!g() && g().querySelector('.aantal.onbekend').textContent === '?×' && rr2(g()) === '2×\u00A0Pasta verde', g() && g().textContent);
       g().querySelector('.tekst').click(); await slaap(20);
       controle('Eenmalig, alleen voor het recept: Deze keer ook "?", − uit', dR.querySelector('#artikelAantal .n').textContent === '?' && dR.querySelector('#artikelAantal .min').disabled);
       dR.querySelector('#artikelAantal .meer').click(); dR.querySelector('#artikelAantal .meer').click(); dR.getElementById('artikelOpslaan').click(); await slaap(30);
@@ -7316,9 +7316,9 @@ const BEGIN = [
       return uit;
     };
     const geh = await paneel('Gehakt'), bas = await paneel('Basilicum'), mel = await paneel('Melk');
-    controle('vegen op een ingrediënt zonder notitie: paneel met recept en aantal, en soort en winkel van het artikel', /^Gehakt \| Lasagne\u00A02× \| g:Eenmalig · 1× \| g:Plus$/.test(geh), geh);
-    controle('vegen op een ingrediënt zonder artikel: paneel met recept en hoeveelheid', bas === 'Basilicum | Lasagne\u00A020\u00A0g', bas);
-    controle('vegen op een ingrediënt met notitie: de notitie bovenaan', /^Melk \| Volle melk \| Lasagne\u00A04× \| g:Wekelijks · 3× \| g:Plus$/.test(mel), mel);
+    controle('vegen op een ingrediënt zonder notitie: paneel met recept en aantal, en soort en winkel van het artikel', /^Gehakt \| 2×\u00A0Lasagne \| g:Eenmalig · 1× \| g:Plus$/.test(geh), geh);
+    controle('vegen op een ingrediënt zonder artikel: paneel met recept en hoeveelheid', bas === 'Basilicum | 20\u00A0g\u00A0Lasagne', bas);
+    controle('vegen op een ingrediënt met notitie: de notitie bovenaan', /^Melk \| Volle melk \| 4×\u00A0Lasagne \| g:Wekelijks · 3× \| g:Plus$/.test(mel), mel);
     wR.close();
   }
   /* 5z44f. Notitie bij een ingrediënt: in het recept, op de lijst (achter de eigen notitie, met blaadje),
@@ -7343,10 +7343,10 @@ const BEGIN = [
     wR.eval("receptDicht(true)"); await slaap(20);
     wR.eval("scherm.filter = 'L'; tekenArtikelen()"); await slaap(30);
     const rr = (r) => [...r.querySelectorAll('.notitie > *')].map((c) => c.className + ':' + c.textContent).join(' | ');
-    controle('op de lijst: Gehakt alleen voor Lasagne → regel met pannetje en "Lasagne 2×", regel met blaadje en de notitie (zonder tags)', !!rijL('Gehakt') && rr(rijL('Gehakt')) === 'rregel:Lasagne 2× | rregel:Rundergehakt 500 g' && !!rijL('Gehakt').querySelector('.rregel svg'), rijL('Gehakt') && rr(rijL('Gehakt')));
-    controle('op de lijst: Melk eigen notitie (zonder tags en link), dan de receptregels', rr(rijL('Melk')) === 'ntekst:Halfvol | rregel:Lasagne\u00A04× | rregel:Volle melk', rr(rijL('Melk')));
+    controle('op de lijst: Gehakt alleen voor Lasagne → regel met pannetje en "2× Lasagne", regel met blaadje en de notitie (zonder tags)', !!rijL('Gehakt') && rr(rijL('Gehakt')) === 'rregel:2× Lasagne | rregel:Rundergehakt 500 g' && !!rijL('Gehakt').querySelector('.rregel svg'), rijL('Gehakt') && rr(rijL('Gehakt')));
+    controle('op de lijst: Melk eigen notitie (zonder tags en link), dan de receptregels', rr(rijL('Melk')) === 'ntekst:Halfvol | rregel:4×\u00A0Lasagne | rregel:Volle melk', rr(rijL('Melk')));
     wR.eval("handelen([{ actie: 'ingredient', soort: 'recept', id: 'las01', ingredient: 'ime01', notitie: 'Volle melk' }, { actie: 'nieuw', soort: 'recept', id: 'pan01', velden: { naam: 'Pannenkoeken' } }, { actie: 'ingredient', soort: 'recept', id: 'pan01', ingredient: 'ime02', naam: 'Melk', aantal: '1', notitie: 'Halfvol mag ook' }, { actie: 'voor', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Melk').id, recept: 'pan01', naam: 'Pannenkoeken', aantal: '1', ing: 'ime02' }])"); await slaap(30);
-    controle('op de lijst: meer recepten met een notitie → per recept een regel, met de receptnaam', rr(rijL('Melk')) === 'ntekst:Halfvol | rregel:Lasagne\u00A04× | rregel:Volle melk | rregel:Pannenkoeken\u00A01× | rregel:Halfvol mag ook', rr(rijL('Melk')));
+    controle('op de lijst: meer recepten met een notitie → per recept een regel, met de receptnaam', rr(rijL('Melk')) === 'ntekst:Halfvol | rregel:4×\u00A0Lasagne | rregel:Volle melk | rregel:1×\u00A0Pannenkoeken | rregel:Halfvol mag ook', rr(rijL('Melk')));
     wR.eval("handelen([{ actie: 'voor', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Melk').id, recept: 'pan01', aantal: '' }])"); await slaap(30);
     const vak = dR.getElementById('invoerTekst');
     vak.focus(); vak.value = '#slag'; vak.dispatchEvent(new wR.Event('input')); await slaap(20);
@@ -7356,13 +7356,13 @@ const BEGIN = [
     wR.eval('veegActies')(rijL('Melk')).links(); await slaap(30);
     { const vol = dR.querySelector('#keuze .notitievol');
       controle('vegen op Op de lijst: paneel met naam, notitie, receptregel en grijs soort en winkels', dR.querySelector('#keuze h3').textContent === 'Melk'
-        && !!vol && /Halfvol/.test(vol.textContent) && /Lasagne\u00A04×Volle melk/.test(vol.textContent) && vol.querySelectorAll('.nregel').length === 5 && /Wekelijks · 3×Plus$/.test(vol.textContent) && vol.querySelectorAll('.nregel.grijs').length === 2, vol && vol.textContent);
+        && !!vol && /Halfvol/.test(vol.textContent) && /4×\u00A0LasagneVolle melk/.test(vol.textContent) && vol.querySelectorAll('.nregel').length === 5 && /Wekelijks · 3×Plus$/.test(vol.textContent) && vol.querySelectorAll('.nregel.grijs').length === 2, vol && vol.textContent);
       dR.querySelector('#keuze .kruis').click(); await slaap(20); }
     rijL('Melk').querySelector('.tekstknop').click(); await slaap(30);
     { const sch = dR.getElementById('artikelScherm');
       controle('tik op Op de lijst: meteen het bewerkscherm (alle velden, onderbalk)', !sch.hidden && sch.querySelector('.wdkop h2').textContent === 'Artikel' && !dR.getElementById('artikelBewerk') && !sch.querySelector(':scope > .notitievol') && !dR.getElementById('balk-artikel').hidden && !!dR.getElementById('artikelNaam')); }
     const rn = dR.getElementById('artikelRnot');
-    controle('artikel bewerken: receptregel (aantal, recept, notitie) onder het notitieveld, alleen lezen; het notitieveld zelf onveranderd', !!rn && !rn.hidden && rn.textContent === 'Lasagne\u00A04×Volle melk' && rn.querySelectorAll('.nregel').length === 2 && !rn.querySelector('textarea,input') && dR.getElementById('artikelNotitie').value === 'Halfvol #zuivel', rn && rn.textContent);
+    controle('artikel bewerken: receptregel (aantal, recept, notitie) onder het notitieveld, alleen lezen; het notitieveld zelf onveranderd', !!rn && !rn.hidden && rn.textContent === '4×\u00A0LasagneVolle melk' && rn.querySelectorAll('.nregel').length === 2 && !rn.querySelector('textarea,input') && dR.getElementById('artikelNotitie').value === 'Halfvol #zuivel', rn && rn.textContent);
     dR.getElementById('artikelDicht').click(); await slaap(20);
     wR.eval("scherm.filter = 'W'; tekenArtikelen()"); await slaap(30);
     [...dR.querySelectorAll('#lijst .item')].find((r) => naamVanRij(r) === 'Melk').querySelector('.tekstknop').click(); await slaap(30);
@@ -7397,7 +7397,7 @@ const BEGIN = [
     wR.eval("notitiePaneel(artikelen.find((a) => a.naam === 'Melk'))"); await slaap(20);
     const p = dR.getElementById('keuze');
     controle('paneel met de hele notitie (eigen met icoon, recept met blaadje)', !!p && p.querySelector('h3').textContent === 'Melk' && p.querySelectorAll('.notitievol .nregel').length === 3
-      && /Halfvol/.test(p.querySelectorAll('.nregel')[0].textContent) && p.querySelectorAll('.nregel')[1].textContent === 'Lasagne\u00A04×' && p.querySelectorAll('.nregel')[2].textContent === 'Volle melk' && wR.eval('boodschappenStand.mandje.size') === vinkVoor, p && p.textContent);
+      && /Halfvol/.test(p.querySelectorAll('.nregel')[0].textContent) && p.querySelectorAll('.nregel')[1].textContent === '4×\u00A0Lasagne' && p.querySelectorAll('.nregel')[2].textContent === 'Volle melk' && wR.eval('boodschappenStand.mandje.size') === vinkVoor, p && p.textContent);
     p.querySelector('.kruis').click(); await slaap(20);
     controle('paneel dicht met het kruisje', !dR.getElementById('keuze'));
     { const v3 = wrij('Melk').querySelector('.vink'); const e = new wR.MouseEvent('contextmenu', { bubbles: true, cancelable: true }); v3.dispatchEvent(e);

@@ -659,3 +659,5 @@ in git.
 ## 20 december 2026
 - Opstarten: komt de app niet op gang, dan na 4 seconden een knop Opnieuw laden in plaats van een wit scherm; wat er
   misging, staat bij de volgende start in het Logboek.
+- Receptregel bij een artikel (lijst, Boodschappen, bewerkscherm, vegen): eerst het aantal of de hoeveelheid, dan de
+  receptnaam ("2× Lasagne", "250 g Lasagne"); bij een lange receptnaam blijft het aantal zo vooraan te zien.

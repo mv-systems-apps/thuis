@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-Aasx99ZNCUYkqMtAjgduihtlhQKDlsxMwUcXDAi4RXw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-RXb4r6Iu7LliPmHp0Grwzne/5/VDWwaFBtr3vWWCdGo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1043,7 +1043,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-023</div>
+    <div class="stempel" id="app-version-stamp">Versie 135295D-024</div>
   </section>
 </main>
 
@@ -8223,12 +8223,12 @@ function ingredientLeesVol(rec, x) {
   const vol = document.createElement('div');
   vol.className = 'notitievol';
   if (x.notitie) nregel(vol, BLAD_KLEIN(), notitieRegel({ notitie: x.notitie }), 'recept');
-  nregel(vol, PAN_KLEIN(), rec.naam + '\u00A0' + receptHoeveel(x), 'recept');
+  nregel(vol, PAN_KLEIN(), receptHoeveel(x) + '\u00A0' + rec.naam, 'recept');
   const a = voorAan(rec, x) || artikelOpNaam.get(x.sleutel);
   if (a) artikelGegevens(a, vol);
   return vol;
 }
-/* Per recept waarvoor het artikel op de lijst staat: pannetje met "Lasagne 4×" en, als het ingrediënt een
+/* Per recept waarvoor het artikel op de lijst staat: pannetje met "4× Lasagne" en, als het ingrediënt een
    notitie heeft, het blaadje met de hele notitie (tags op een eigen regel). Paneel en bewerkscherm. */
 function receptRegelsVol(a, doel) {
   for (const x of a.op ? a.voor : []) {
@@ -8236,10 +8236,11 @@ function receptRegelsVol(a, doel) {
     if (x.notitie) nregel(doel, BLAD_KLEIN(), notitieRegel({ notitie: x.notitie }), 'recept');
   }
 }
-/* "Lasagne 4×": het aantal van dit artikel voor het recept, altijd erbij (niet "4 Lasagne", dat leest als vier lasagnes).
-   Met een hoeveelheid bij het ingrediënt die in plaats van het aantal: "Lasagne 250 g", en "Lasagne 2× 250 g" bij meer. */
-const receptAantal = (x) => x.naam + '\u00A0' + receptHoeveel(x);
-/* Het aantal of de hoeveelheid van een ingrediënt achter de receptnaam; zonder hoeveelheid "4×" (ook "1×"). */
+/* "4× Lasagne": eerst het aantal van dit artikel voor het recept (altijd erbij, met ×), dan de receptnaam; zo blijft het
+   aantal vooraan te zien bij een lange receptnaam. Met een hoeveelheid bij het ingrediënt die in plaats van het aantal:
+   "250 g Lasagne", en "2× 250 g Lasagne" bij meer. */
+const receptAantal = (x) => receptHoeveel(x) + '\u00A0' + x.naam;
+/* Het aantal of de hoeveelheid van een ingrediënt vóór de receptnaam; zonder hoeveelheid "4×" (ook "1×"). */
 function receptHoeveel(x) {
   const h = x.hoeveel && hoeveelTonen(x.hoeveel), nb = (t) => t.replace(/ /g, '\u00A0');
   /* Met een verpakking: "1 pak", "2 pakjes van 250 g". */
