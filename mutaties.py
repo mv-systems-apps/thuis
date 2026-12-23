@@ -153,6 +153,8 @@ MUTATIES = [
   ('ingrediënt: hoeveelheid niet bewaard', "@VELDTYPEN", 'x.hoeveel ? { hoeveel: x.hoeveel } : {}, x.verp ? { verp: x.verp } : {}); return o; },', 'x.verp ? { verp: x.verp } : {}); return o; },'),
   ("ingrediënt: onleesbare hoeveelheid toegelaten", "@handelIngredient", "(isTekst(h.hoeveel) && (h.hoeveel === '' || hoeveelGeldig(h.hoeveel)) ? h.hoeveel : null)", "(isTekst(h.hoeveel) ? h.hoeveel : null)"),
   ('receptregel: zonder punt tussen aantal en naam', '@receptAantal', "'\\u00A0· ' + x.naam;", "'\\u00A0' + x.naam;", 'dom:5z44f'),
+  ('winkelkeuze: Favorieten altijd open', '@winkelKiezen', "ingeklapt: tel.length > 0 && !fav.some((w) => inTel.has(w.id)),", "ingeklapt: false,", 'dom:5z17'),
+  ('winkelkeuze: Favorieten dicht als er nergens iets is', '@winkelKiezen', "ingeklapt: tel.length > 0 && !fav.some((w) => inTel.has(w.id)),", "ingeklapt: !fav.some((w) => inTel.has(w.id)),", 'dom:5z17'),
   ('filterrij: krap pas boven de 999', '@filterRijMaten', "getallen.some((n) => n > 99)", "getallen.some((n) => n > 999)", 'dom:5n4'),
   ('filterrij: één cijfer niet ruimer', '@filterRijMaten', "b.classList.toggle('c1', c === 1);", "b.classList.toggle('c1', false);", 'dom:5n4'),
   ('filterrij: drie cijfers niet smaller', '@filterRijMaten', "b.classList.toggle('c3', c >= 3);", "b.classList.toggle('c3', false);", 'dom:5n4'),

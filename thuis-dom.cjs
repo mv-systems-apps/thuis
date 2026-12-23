@@ -2377,6 +2377,18 @@ const BEGIN = [
     const tekstX = wX.document.getElementById('keuze').textContent;
     controle('Welke winkel?: Favorieten (open, met Lidl), dan Overige winkels; geen Huidig', /Favorieten/.test(tekstX) && !/Huidig/.test(tekstX) &&
       tekstX.indexOf('Favorieten') < tekstX.indexOf('Lidl') && tekstX.indexOf('Lidl') < tekstX.indexOf('Overige winkels'), koppenX + ' || ' + tekstX.slice(0, 120));
+    wX.eval('sluitKeuze()'); await slaap(20);
+    /* Favorieten dicht als er bij geen van hen iets te halen is (wel elders); open zodra een favoriet iets heeft. */
+    const favStand = async () => {
+      wX.eval('winkelKiezen()'); await slaap(20);
+      const u = [...wX.document.querySelectorAll('#keuze .uitklapper')].find((x) => x.firstChild.textContent === 'Favorieten');
+      const s = u ? (klapStand(u) === 'false' ? 'dicht' : 'open') : 'geen'; wX.eval('sluitKeuze()'); await slaap(20); return s;
+    };
+    wX.eval("handelen([{ actie: 'plaats', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Kaarten').id, winkel: winkels.find((w) => w.naam === 'Plus').id, afd: '' }])");
+    const favElders = await favStand();
+    wX.eval("handelen([{ actie: 'plaats', soort: 'artikel', id: artikelen.find((a) => a.naam === 'Kaarten').id, winkel: winkels.find((w) => w.naam === 'Lidl').id, afd: '' }])");
+    const favHier = await favStand();
+    controle('Welke winkel?: Favorieten dicht als alleen een andere winkel iets heeft, open zodra een favoriet iets heeft', favElders === 'dicht' && favHier === 'open', favElders + ' / ' + favHier);
     wX.close();
   }
 

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-LBM8UZCbPb/tEsIqC0M51DZdnH+Y4kAuxICzlYneBo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nhQoVNlYXV3pR3NjsPstTDQO5IKNPp45SklandsnBCE=' 'sha256-2LhVltKU2QewS9xERL2gMFaWmHzks+gq95itpjP4PBw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.microsoftpersonalcontent.com https://*.sharepoint.com https://*.livefilestore.com">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1D3FAF">
@@ -1052,7 +1052,7 @@ try {
         <div class="rij"><span class="label">Opslag vastgezet</span><span class="waarde" id="appOpslag">—</span></div>
       </div>
     </div>
-    <div class="stempel" id="app-version-stamp">Versie 135295D-02A</div>
+    <div class="stempel" id="app-version-stamp">Versie 1352967-001</div>
   </section>
 </main>
 
@@ -9550,7 +9550,10 @@ function winkelKiezen() {
     secties.push({ titel: 'Huidig', vast: true, opties: [x ? optie(x) : { id: gekozen.id, naam: gekozen.naam, actief: true, icoon: ICOON_WINKEL(KL.paars) }] });
   }
   if (moet.length) secties.push({ titel: 'Nodig', tal: String(moet.length), opties: moet.map(optie) });
-  if (fav.length) secties.push({ titel: 'Favorieten', tal: String(fav.length), opties: fav.map((w) => optie(tel.find((x) => x.id === w.id) || w)) });
+  /* Favorieten open als er bij een van hen iets te halen is, of als er nergens iets te halen is (dan zijn zij de lijst
+     om uit te kiezen, in plaats van Alle winkels); anders ingeklapt. */
+  if (fav.length) secties.push({ titel: 'Favorieten', tal: String(fav.length), ingeklapt: tel.length > 0 && !fav.some((w) => inTel.has(w.id)),
+    opties: fav.map((w) => optie(tel.find((x) => x.id === w.id) || w)) });
   /* Wat ook elders te koop is: "Ook te koop bij", ingeklapt (naast de gekozen winkel of wat nodig is). Geen gekozen
      winkel en niets nodig: dan is dit de lijst, "Te koop bij" en open. */
   const ook = !!gekozen || moet.length > 0;

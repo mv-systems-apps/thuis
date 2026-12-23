@@ -671,3 +671,8 @@ in git.
 - Filters: standaard 4 px tussen icoon en aantal (was 8); boven de 99 alleen nog een kleiner icoon en minder binnenrand.
 - Filters: de ruimte tussen icoon en aantal per knop: 6 px bij één cijfer, 4 px bij twee, 3 px bij drie (iconen in een
   rij blijven even groot, knoppen even breed).
+
+## 23 december 2026
+
+- Welke winkel?: de groep Favorieten staat alleen open als er bij een favoriete winkel iets te halen is, of als er nergens
+  iets te halen is (dan in plaats van Alle winkels); anders ingeklapt.

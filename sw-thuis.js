@@ -14,7 +14,7 @@
    Het versiestempel in thuis.html is een eigen teller; release.py klaarzetten
    zet het (zie ontwerp.md §8). */
 
-const CACHE_VERSION = 51;
+const CACHE_VERSION = 52;
 const CACHE_NAME = 'thuis-v' + CACHE_VERSION;
 /* (de naam blijft letterlijk zo staan: check_app.py en de tests lezen hem uit dit bestand)
    Het deel vóór het nummer, afgeleid uit de naam; voor het sorteren van oude caches
